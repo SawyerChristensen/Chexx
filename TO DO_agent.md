@@ -364,7 +364,7 @@ Notes:
 - [x] Achievement stars: `@ScaledMetric` fixed-width star column (`ProfileView.achievementStarWidth`), `accessibilityLabel` ("Unlocked"/"Locked"), row `accessibilityElement(children: .combine)`, per-row `.padding(.vertical, 4)` replacing the description's `.padding(.bottom, 8)` (kept the existing `.yellow`)
 - [x] Achievements on wide layouts: `LazyVGrid` with an adaptive column (`@ScaledMetric achievementColumnMinWidth` = 320), so one column on phones and two or more on iPad/Mac
 - [x] Country picker: `Menu` wrapping the `Picker` so the label shows the selected flag + name (or the existing translated "Country" string when unset); `.onChange` now `guard let`s instead of force-unwrapping
-- [ ] Country picker on large screens: replace the 195-item `MenuPickerStyle` menu with a button that opens a searchable list sheet
+- [x] Country picker on large screens: the `Menu` is now a `Button` opening a `CountryPickerSheet` (`NavigationStack` + `List` + `.searchable`, checkmark on the selected row, Cancel button; private struct at the top of `ProfileView.swift`)
 - [ ] Size-class bump for large screens if text now looks sparse (see the font-scaling feature's "known consequence" note)
 Notes:
 - "Duo" is not defined anywhere in the repo or the owner's notes. Read here as the adaptive two-up layout on iPad/Mac vs. iPhone; the concrete scope is the three items in parentheses. Owner check added to HUMAN.

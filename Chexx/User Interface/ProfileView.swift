@@ -39,6 +39,51 @@ struct Country: Hashable {
     }
 }
 
+// Searchable list of countries, shown as a sheet from the Profile screen.
+private struct CountryPickerSheet: View {
+    let countries: [Country]
+    @Binding var selection: Country?
+    @Environment(\.dismiss) private var dismiss
+    @State private var searchText = ""
+
+    private var filteredCountries: [Country] {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return countries }
+        return countries.filter { $0.localizedName.localizedCaseInsensitiveContains(query) }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List(filteredCountries, id: \.self) { country in
+                Button {
+                    selection = country
+                    dismiss()
+                } label: {
+                    HStack {
+                        Text("\(country.emoji) \(country.localizedName)")
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        if country == selection {
+                            Image(systemName: "checkmark")
+                                .foregroundStyle(.tint)
+                        }
+                    }
+                }
+            }
+            .searchable(text: $searchText)
+            .navigationTitle("Country")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", role: .cancel) { dismiss() }
+                }
+            }
+        }
+    }
+}
+
 struct ProfileView: View {
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var authViewModel: AuthViewModel
@@ -55,6 +100,7 @@ struct ProfileView: View {
     @State private var password = ""
     
     @State private var selectedCountry: Country? = nil
+    @State private var showCountryPicker = false
     private static let countries: [Country] = [
         // A
         Country(code: "AF", emoji: "🇦🇫"),
@@ -413,24 +459,20 @@ struct ProfileView: View {
                         .lineLimit(1)
                         .layoutPriority(1)
 
-                    // A Menu wrapping the Picker, so the label can show the flag and name (or a
-                    // "Country" prompt) even while nothing is selected yet.
-                    Menu {
-                        Picker("Country", selection: $selectedCountry) {
-                            ForEach(
-                                Self.sortedCountries,
-                                id: \.self
-                            ) { country in
-                                Text("\(country.emoji) \(country.localizedName)")
-                                    .tag(country as Country?)
-                            }
-                        }
+                    // A button (not a Menu) because a 200-item menu is unwieldy on large screens;
+                    // it opens a searchable list sheet instead.
+                    Button {
+                        showCountryPicker = true
                     } label: {
                         if let selectedCountry {
                             Text("\(selectedCountry.emoji) \(selectedCountry.localizedName)")
                         } else {
                             Text("Country")
                         }
+                    }
+                    .crossPlatformHoverEffect()
+                    .sheet(isPresented: $showCountryPicker) {
+                        CountryPickerSheet(countries: Self.sortedCountries, selection: $selectedCountry)
                     }
                     .onAppear {
                         loadSelectedCountry()} // load the selected country when the view appears
