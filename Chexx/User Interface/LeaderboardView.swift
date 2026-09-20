@@ -64,6 +64,7 @@ struct LeaderboardView: View {
             }
         }
         .onAppear(perform: loadLeaderboard)
+        .wideScreenTextBump()
     }
 
     private func loadLeaderboard() {

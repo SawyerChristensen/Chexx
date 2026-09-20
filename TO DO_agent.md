@@ -365,12 +365,13 @@ Notes:
 - [x] Achievements on wide layouts: `LazyVGrid` with an adaptive column (`@ScaledMetric achievementColumnMinWidth` = 320), so one column on phones and two or more on iPad/Mac
 - [x] Country picker: `Menu` wrapping the `Picker` so the label shows the selected flag + name (or the existing translated "Country" string when unset); `.onChange` now `guard let`s instead of force-unwrapping
 - [x] Country picker on large screens: the `Menu` is now a `Button` opening a `CountryPickerSheet` (`NavigationStack` + `List` + `.searchable`, checkmark on the selected row, Cancel button; private struct at the top of `ProfileView.swift`)
-- [ ] Size-class bump for large screens if text now looks sparse (see the font-scaling feature's "known consequence" note)
+- [x] Size-class bump for large screens (`WideScreenTextBump` in `ProfileView.swift`, applied to Profile and Leaderboard: Dynamic Type one step up on regular width / macOS)
 Notes:
 - "Duo" is not defined anywhere in the repo or the owner's notes. Read here as the adaptive two-up layout on iPad/Mac vs. iPhone; the concrete scope is the three items in parentheses. Owner check added to HUMAN.
 - Country list, `Country`, and the picker all live in `Chexx/User Interface/ProfileView.swift`; achievements list is the `ForEach(AchievementManager.shared.achievements)` in the same file.
 - Achievement stars: the "Unlocked"/"Locked" labels are not in `Localizable.xcstrings` (same English-fallback situation as "Play as"); translation filed as 👤.
 - Achievement grid uses `GridItem(.adaptive)` rather than `horizontalSizeClass`: that environment value is unavailable on native macOS, and width-based columns also cover iPad split view and iPhone landscape.
+- `WideScreenTextBump` reads `horizontalSizeClass` on iOS only (unavailable on macOS, where it always bumps); it steps from the user's own Dynamic Type size, capped at `.xxxLarge`. Applied unconditionally rather than "if sparse" since the agent can't view it; the HUMAN size check covers whether one step is enough or too much.
 - `LeaderboardView` also has serif fixed sizes and flag emoji; keep `design: .serif` + weight so the look is unchanged (same rule as the font-scaling feature).
 
 ## Check for newly added Unicode flags

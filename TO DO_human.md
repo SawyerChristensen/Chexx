@@ -112,7 +112,7 @@ Each `##` heading matches a feature in `TO DO.md`. Check a box when it's done an
 - [ ] Translate the new English-only "Play as" string in Localizable.xcstrings (the "white"/"black" labels reuse existing translations), and check the picker looks right in the Single Player submenu on iPhone, iPad and Mac.
 
 ## iPad/macOS/iPhone Duo UI refinement (country picker, fonts, achievement stars)
-- [ ] Tell the agent what "Duo" means here if it isn't the adaptive iPad/Mac vs. iPhone layout (the plan assumes that), and check the Profile screen text sizes on iPhone, iPad and Mac (text is now Dynamic Type-based, so it may look smaller on large screens).
+- [ ] Tell the agent what "Duo" means here if it isn't the adaptive iPad/Mac vs. iPhone layout (the plan assumes that), and check the Profile and Leaderboard text sizes on iPhone, iPad and Mac (text is Dynamic Type-based and bumped one size up on iPad/Mac; say if it's still too small or now too big).
 - [ ] Translate the new English-only VoiceOver labels "Unlocked" and "Locked" (achievement stars in the Profile screen) in `Chexx/Localizable.xcstrings`, and check the star column lines up on iPhone, iPad and Mac.
 - [ ] Check the country picker in the Profile screen on iPhone, iPad and Mac: the button should show the flag and country name ("Country" when none is chosen) and open a searchable list sheet (type to filter, tap a row to pick and close, Cancel to dismiss).
 - [ ] Check the Profile achievements list on iPad and Mac: it should now show two columns when wide and stay one column on iPhone (the 320pt minimum column width is a guess).

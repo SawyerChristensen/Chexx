@@ -77,7 +77,7 @@ Auto-dev works top to bottom. It never starts anything in 💡 Ideas; move an it
 - [x] 50-move no-capture draw rule
 - [x] Threefold repetition draw rule
 - [~] Option to play as Black against the CPU — 👤 human
-- [~] iPad/macOS/iPhone Duo UI refinement (country picker, fonts, achievement stars) — 🤖 agent · 👤 human
+- [~] iPad/macOS/iPhone Duo UI refinement (country picker, fonts, achievement stars) — 👤 human
 - [~] Replace remaining width/height-scaled font sizes with standard text styles — 👤 human
 - [~] Check for newly added Unicode flags — 👤 human
 - [~] Update the project to the most recent frameworks — 👤 human
