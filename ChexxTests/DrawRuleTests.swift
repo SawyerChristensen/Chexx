@@ -198,4 +198,18 @@ final class DrawRuleTests: XCTestCase {
 
         XCTAssertEqual(decoded.cpuColor, "black", "every existing single-player save was played as White against a Black CPU")
     }
+
+    func testTheSinglePlayerSaveFileKeepsTheCPUColor() async throws {
+        let filename = "cpuColorRoundTripTest"
+        saveGameStateToFile(hexPgn: GameState().HexPgn, cpuColor: "white", to: filename)
+        await GameFileStore.shared.flush()
+        XCTAssertEqual(loadGameStateFromFile(from: filename)?.cpuColor, "white")
+
+        saveGameStateToFile(hexPgn: GameState().HexPgn, to: filename) //a save without the field, like every older one
+        await GameFileStore.shared.flush()
+        XCTAssertEqual(loadGameStateFromFile(from: filename)?.cpuColor, "black")
+
+        deleteGameFile(filename: filename)
+        await GameFileStore.shared.flush()
+    }
 }

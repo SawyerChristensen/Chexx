@@ -1082,9 +1082,9 @@ final class GameFileStore: @unchecked Sendable {
 
 // hexPgn is a [UInt8] value copy, so encoding/writing it off the main thread is safe —
 // no shared state with the live GameState is touched.
-func saveGameStateToFile(hexPgn: [UInt8], to filename: String) {
+func saveGameStateToFile(hexPgn: [UInt8], cpuColor: String? = nil, to filename: String) {
     GameFileStore.shared.enqueue {
-        let saveData = HexPgnSaveData(date: Date(), hexPgn: hexPgn)
+        let saveData = HexPgnSaveData(date: Date(), hexPgn: hexPgn, cpuColor: cpuColor)
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601 // Standard format for date
 
@@ -1109,6 +1109,7 @@ func loadGameStateFromFile(from filename: String) -> GameState? {
         if let saveData = try? decoder.decode(HexPgnSaveData.self, from: data) {
             var gameState = GameState() // Initialize empty GameState
             gameState = gameState.HexPgnToGameState(pgn: saveData.hexPgn) // Rebuild from HexPgn
+            gameState.cpuColor = saveData.cpuColor ?? "black"
             //print("Game state loaded from \(url.path)")
             return gameState
         }
@@ -1154,4 +1155,5 @@ extension String {
 struct HexPgnSaveData: Codable {
     let date: Date
     let hexPgn: [UInt8]
+    var cpuColor: String? = nil //single-player saves only; older saves lack it and were played against a Black CPU
 }

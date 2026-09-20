@@ -78,6 +78,7 @@ struct GameView: View {
     @State private var preferredFramesPerSecond: Int = 10
     @AppStorage("hasEnteredOnlineGame") private var hasEnteredOnlineGame = false
     var startNewGame: Bool = false
+    var cpuColor: String? = nil //the CPU's side for a new single-player game; a resumed save keeps its own
     //@State var variant: String
 
     var body: some View {
@@ -244,7 +245,7 @@ struct GameView: View {
     }
 
     private func createScene(size: CGSize) -> SKScene {
-        let newScene = GameScene(size: size, isVsCPU: isVsCPU, isPassAndPlay: isPassAndPlay, isOnlineMultiplayer: isOnlineMultiplayer)
+        let newScene = GameScene(size: size, isVsCPU: isVsCPU, isPassAndPlay: isPassAndPlay, isOnlineMultiplayer: isOnlineMultiplayer, newGameCPUColor: cpuColor)
         newScene.scaleMode = .aspectFill
         //scene.variant = variant
         newScene.redStatusTextUpdater = { text in

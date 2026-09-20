@@ -14,6 +14,7 @@ import AppKit
 
 struct MainMenuView: View {
     @AppStorage("backgroundMusicEnabled") private var backgroundMusicEnabled = true
+    @AppStorage("singlePlayerHumanColor") private var singlePlayerHumanColor = "white" //the side the player takes against the CPU
     //@AppStorage("lowMotionEnabled") private var lowMotionEnabled = false
     //@AppStorage("soundEffectsEnabled") private var soundEffectsEnabled = true
     @StateObject private var audioManager = AudioManager()
@@ -249,7 +250,21 @@ struct MainMenuView: View {
 
                         else if singlePlayerOptions { //can also implement variants here
                             VStack {
-                                NavigationLink(destination: GameView(isVsCPU: true, startNewGame: true).onAppear {
+                                VStack(spacing: 6) {
+                                    Text("Play as")
+                                        .font(.system(size: 20, weight: .medium, design: .serif))
+                                        .foregroundColor(colorScheme == .dark ? .white : .black)
+                                    Picker("Play as", selection: $singlePlayerHumanColor) {
+                                        Text("white").tag("white")
+                                        Text("black").tag("black")
+                                    }
+                                    .pickerStyle(.segmented)
+                                    .labelsHidden()
+                                    .frame(width: 273)
+                                }
+                                .padding(8)
+                                
+                                NavigationLink(destination: GameView(isVsCPU: true, startNewGame: true, cpuColor: singlePlayerHumanColor == "black" ? "white" : "black").onAppear {
                                     audioManager.stopBackgroundMusic()
                                 }) {
                                     Text("New Game")
@@ -263,19 +278,21 @@ struct MainMenuView: View {
                                 .crossPlatformHoverEffect()
                                 .padding(8)
                                 
-                                NavigationLink(destination: GameView(isVsCPU: true).onAppear {
-                                    audioManager.stopBackgroundMusic()
-                                }) {
-                                    Text("Resume")
-                                        .font(.system(size: 26, weight: .semibold, design: .serif))
-                                        .padding()
-                                        .frame(minWidth: 273, maxHeight: 71)
-                                        .background(Color.accentColor)
-                                        .foregroundColor(colorScheme == .dark ? Color.platformSystemGray6 : Color.white)
-                                        .clipShape(HexagonEdgeRectangleShape())
+                                if hasSavedSinglePlayerGame {
+                                    NavigationLink(destination: GameView(isVsCPU: true).onAppear {
+                                        audioManager.stopBackgroundMusic()
+                                    }) {
+                                        Text("Resume")
+                                            .font(.system(size: 26, weight: .semibold, design: .serif))
+                                            .padding()
+                                            .frame(minWidth: 273, maxHeight: 71)
+                                            .background(Color.accentColor)
+                                            .foregroundColor(colorScheme == .dark ? Color.platformSystemGray6 : Color.white)
+                                            .clipShape(HexagonEdgeRectangleShape())
+                                    }
+                                    .crossPlatformHoverEffect()
+                                    .padding(8)
                                 }
-                                .crossPlatformHoverEffect()
-                                .padding(8)
                             }
                         }
                             
@@ -324,37 +341,20 @@ struct MainMenuView: View {
                         else { //no sub menus enabled, go to top level main menu
                             VStack {
                                 
-                                if hasSavedSinglePlayerGame { //if theres a saved single player game...
-                                    Button(action: { // make sure we present the option to resume
-                                        singlePlayerOptions = true
-                                        //if soundEffectsEnabled { audioManager.playSoundEffect(fileName: "piece_move", fileType: "mp3") }
-                                    }) {
-                                        Text("Single Player")
-                                            .font(.system(size: 26, weight: .semibold, design: .serif))
-                                            .padding()
-                                            .frame(minWidth: 273, maxHeight: 71)
-                                            .background(Color.accentColor)
-                                            .foregroundColor(colorScheme == .dark ? Color.platformSystemGray6 : Color.white)
-                                            .clipShape(HexagonEdgeRectangleShape())
-                                    }
-                                    .crossPlatformHoverEffect()
-                                    .padding(8)
-                                    
-                                } else { //there is no saved single player game, jump right in!
-                                    NavigationLink(destination: GameView(isVsCPU: true).onAppear {
-                                        audioManager.stopBackgroundMusic()
-                                    }) {
-                                        Text("Single Player")
-                                            .font(.system(size: 26, weight: .semibold, design: .serif))
-                                            .padding()
-                                            .frame(minWidth: 273, maxHeight: 71)
-                                            .background(Color.accentColor)
-                                            .foregroundColor(colorScheme == .dark ? Color.platformSystemGray6 : Color.white)
-                                            .clipShape(HexagonEdgeRectangleShape())
-                                    }
-                                    .crossPlatformHoverEffect()
-                                    .padding(8)
+                                Button(action: { //the submenu holds the side picker, so it opens even without a saved game
+                                    singlePlayerOptions = true
+                                    //if soundEffectsEnabled { audioManager.playSoundEffect(fileName: "piece_move", fileType: "mp3") }
+                                }) {
+                                    Text("Single Player")
+                                        .font(.system(size: 26, weight: .semibold, design: .serif))
+                                        .padding()
+                                        .frame(minWidth: 273, maxHeight: 71)
+                                        .background(Color.accentColor)
+                                        .foregroundColor(colorScheme == .dark ? Color.platformSystemGray6 : Color.white)
+                                        .clipShape(HexagonEdgeRectangleShape())
                                 }
+                                .crossPlatformHoverEffect()
+                                .padding(8)
                                 
                                 
                                 if hasSavedPassAndPlayGame {

@@ -108,4 +108,5 @@ Each `##` heading matches a feature in `TO DO.md`. Check a box when it's done an
 - [ ] Profile memory in Instruments while repeatedly resizing the iMessage window in Messages.app. Note whether it really grows, and add what you saw here so the agent can fix it.
 
 ## Option to play as Black against the CPU
-- [ ] Once the menu option lands: start a game as Black and check the CPU's opening move plays, the board is rotated with your side at the bottom, and the "Thinking…" text reads sensibly in the rotated layout.
+- [ ] Start a game as Black from the new "Play as" picker in the Single Player menu and check the CPU's opening move plays, the board is rotated with your side at the bottom, and the "Thinking…" text reads sensibly in the rotated layout.
+- [ ] Translate the new English-only "Play as" string in Localizable.xcstrings (the "white"/"black" labels reuse existing translations), and check the picker looks right in the Single Player submenu on iPhone, iPad and Mac.

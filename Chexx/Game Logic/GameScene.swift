@@ -152,7 +152,10 @@ class GameScene: SKScene {
         animationActivityCount = max(0, animationActivityCount - 1)
     }
 
-    init(size: CGSize, isVsCPU: Bool, isPassAndPlay: Bool, isOnlineMultiplayer: Bool) {
+    private let newGameCPUColor: String? //applied only when there is no saved single-player game to resume
+
+    init(size: CGSize, isVsCPU: Bool, isPassAndPlay: Bool, isOnlineMultiplayer: Bool, newGameCPUColor: String? = nil) {
+        self.newGameCPUColor = newGameCPUColor
         self.isVsCPU = isVsCPU
         self.isPassAndPlay = isPassAndPlay
         self.isOnlineMultiplayer = isOnlineMultiplayer
@@ -173,7 +176,12 @@ class GameScene: SKScene {
         if isPassAndPlay {
             gameState = loadGameStateFromFile(from: "currentPassAndPlay") ?? GameState()
         } else if isVsCPU {
-            gameState = loadGameStateFromFile(from: "currentSinglePlayer") ?? GameState()
+            if let savedGame = loadGameStateFromFile(from: "currentSinglePlayer") {
+                gameState = savedGame
+            } else {
+                gameState = GameState()
+                if let newGameCPUColor { gameState.cpuColor = newGameCPUColor }
+            }
             gameCPU = GameCPU(difficulty: CPUDifficulty.extraHard)
         } else if isOnlineMultiplayer {
             gameState = GameState()
@@ -1412,7 +1420,7 @@ class GameScene: SKScene {
         }
 
         if isVsCPU {
-            saveGameStateToFile(hexPgn: gameState.HexPgn, to: "currentSinglePlayer")
+            saveGameStateToFile(hexPgn: gameState.HexPgn, cpuColor: gameState.cpuColor, to: "currentSinglePlayer")
         }
 
     }
