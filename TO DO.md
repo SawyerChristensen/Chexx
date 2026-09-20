@@ -76,13 +76,13 @@ Auto-dev works top to bottom. It never starts anything in 💡 Ideas; move an it
 - [~] iMessage: per-player animated captions live transcript layouts like in deckedout/pocketpoker — 🤖 agent · 👤 human
 - [x] 50-move no-capture draw rule
 - [x] Threefold repetition draw rule
-- [ ] Option to play as Black against the CPU
+- [~] Option to play as Black against the CPU — 🤖 agent
 - [ ] iPad/macOS/iPhone Duo UI refinement (country picker, fonts, achievement stars)
 - [~] Replace remaining width/height-scaled font sizes with standard text styles — 👤 human
 - [~] Check for newly added Unicode flags — 👤 human
 - [~] Update the project to the most recent frameworks — 👤 human
-- [ ] Move history above the board in chess.com-style notation — 👤 human
-- [ ] Whole-project folder reorganization (after both folders are blue) — 👤 human
+- [~] Move history above the board in chess.com-style notation — 👤 human
+- [~] Whole-project folder reorganization (after both folders are blue) — 👤 human
 
 ## 💡 Ideas
 - [ ] Android version

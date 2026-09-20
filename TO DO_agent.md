@@ -215,13 +215,14 @@ Notes:
 
 ## iMessage: per-player animated captions live transcript layouts like in deckedout/pocketpoker
 - [x] Live-layout scaffold: sent messages use `MSMessageLiveLayout` (template layout kept as the alternate), the extension detects `presentationStyle == .transcript`, renders a SwiftUI transcript bubble (board image + caption in the *viewer's* voice: invite / "Your turn" / "Waiting for opponent" / "I won" vs "You won"), reports its height via `contentSizeThatFits`, and never touches game globals (`HexChessLite/MTranscriptView.swift` + transcript guards in `MessagesViewController.swift`; builds warning-free on iOS Simulator and macOS)
-- [ ] Animate the transcript captions: "Waiting for opponent" dots, and a win/loss treatment on the game-over bubble
+- [x] Animate the transcript captions: cycling "Waiting for opponent" dots (unused dots stay laid out but clear so the text doesn't shift) and a gold spring-in reveal on the game-over bubble (`MTranscriptView.swift`; warning-free on iOS Simulator + macOS)
 - [ ] Localize the new caption strings in `HexChessLite` / `Chexx/Localizable.xcstrings` (English first)
 Notes:
 - Reference implementation: `~/Documents/DeckedOut/DeckedOut MessagesExtension/MessagesViewController.swift` (`presentTranscriptView`, `contentSizeThatFits`, `transcriptHeight`, guards on `presentationStyle != .transcript` in `didSelect`/`didReceive`/`willResignActive`) and `Views/Transcript/CaptionTextView.swift`. Docs: `~/Documents/DeckedOut/docs/cribbage/maps/transcripts.md`.
 - Everything the bubble needs is in the message URL: `hexPgn` (turn = `turnCount % 2`; White moves when even), `blackPlayerID`, and a new `over=1` item (only sent when the game ended). The viewer's role comes from `!conversation.remoteParticipantIdentifiers.contains(message.senderParticipantIdentifier)`.
 - Transcript instances are built and torn down for every bubble, so they must never set `latestHexPGN`, `localPlayerColor`, `blackPlayerID` or the presentation-settled counter.
 - New caption strings (`Your turn in Hex Chess!`, `You won in Hex Chess!`) are English-only until the localize task; `Waiting for opponent` and the invite/win captions reuse existing keys. The bubble reuses the template-layout image assets for now.
+- Animation runs from `@State` + a `Timer.publish` inside the SwiftUI view (same approach as DeckedOut's `CaptionTextView`); whether Messages keeps a live-layout bubble ticking off-screen is unverified, so it is filed as a 👤 check. `import Combine` is required in that file or the `Timer.publish` property emits warnings only the `HexChessLite` scheme shows — build that scheme, not just `Chexx`.
 - The global `isGameOver` in `MessagesViewController.swift` is set true at game end and never reset, and draws also set it, so a draw currently sends "I won" captions. Pre-existing; left alone.
 
 ## Update the project to the most recent frameworks
