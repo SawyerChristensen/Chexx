@@ -227,9 +227,9 @@ Notes:
 
 ## Update the project to the most recent frameworks
 - [x] Firebase 11.3.0 → **11.15.0** (twelve minor versions, inside the existing `upToNextMajorVersion` range)
-- [ ] Firebase 12.x — needs the version rule changed and is a major bump (👤 decision)
-- [ ] GoogleSignIn 8.0.0 → 10.x — two majors behind (👤 decision)
-- [ ] Swift 6 language mode — `SWIFT_VERSION` is still 5.0; a separate migration, not a framework bump
+- [ ] Firebase 12.x — needs the version rule changed and is a major bump (needs 👤: Decide on **Firebase 12.x** (latest is 12.19.2). The project's rule allows only 11.x, so this needs the version requirement changed and is a major bump — historically the one that needs code changes.)
+- [ ] GoogleSignIn 8.0.0 → 10.x — two majors behind (needs 👤: Decide on **GoogleSignIn 10.x** (currently 8.0.0, two majors behind).)
+- [ ] Swift 6 language mode — `SWIFT_VERSION` is still 5.0; a separate migration, not a framework bump (needs 👤: Decide on the **Swift 6 language mode**. `SWIFT_VERSION` is still 5.0. This is a real migration, not a framework bump — strict concurrency will surface errors (one was already hit: `NSLock` in an async context is an error under Swift 6).)
 Notes:
 - **Resolving the packages does not update them on its own, and it lies convincingly.** Three separate traps hit in sequence here: SwiftPM used a cached clone with stale tags and reported "no changes"; the first resolve then *recreated* `Package.resolved` at the old version, so every later resolve honoured that pin; and the fix needed both `rm -rf ~/Library/Caches/org.swift.swiftpm/repositories` **and** deleting `Package.resolved`, in that order. The update only actually happened after raising `minimumVersion` in `project.pbxproj`.
 - Toolchain is not a constraint: Xcode 27 / Swift 6.4 installed, and both Firebase 11.3.0 and 11.15.0 declare `swift-tools-version:5.9`.
@@ -361,7 +361,7 @@ Notes:
 ## iPad/macOS/iPhone Duo UI refinement (country picker, fonts, achievement stars)
 - [x] Fonts: `ProfileView` fixed `.system(size:)` → text styles (8 sites: 20/19→`.title3`, 28→`.title`, 22→`.title2`, all `.serif` + `.medium`)
 - [x] Fonts: same conversion in `LeaderboardView` (7 sites: 28→`.title`, 22→`.title2`, rank/Elo 18→`.headline`, name 18→`.body`+weight, flag emoji 20→`.title3`; the rank column is still a fixed 32pt wide, so it may need widening at large Dynamic Type sizes)
-- [ ] Achievement stars: fixed-width star column with `.gold`-ish yellow, `accessibilityLabel` ("Unlocked"/"Locked"), and whole row `accessibilityElement(children: .combine)`; stop the description's `.padding(.bottom, 8)` making unlocked/locked rows uneven
+- [x] Achievement stars: `@ScaledMetric` fixed-width star column (`ProfileView.achievementStarWidth`), `accessibilityLabel` ("Unlocked"/"Locked"), row `accessibilityElement(children: .combine)`, per-row `.padding(.vertical, 4)` replacing the description's `.padding(.bottom, 8)` (kept the existing `.yellow`)
 - [ ] Achievements on wide layouts: on `.regular` horizontal size class lay the list out in a two-column `LazyVGrid` instead of one long column
 - [ ] Country picker: show the selected flag + localized name (not a blank menu label while `selectedCountry == nil`); remove the `selectedCountry!` force-unwraps in `.onChange`
 - [ ] Country picker on large screens: replace the 195-item `MenuPickerStyle` menu with a button that opens a searchable list sheet
@@ -369,6 +369,7 @@ Notes:
 Notes:
 - "Duo" is not defined anywhere in the repo or the owner's notes. Read here as the adaptive two-up layout on iPad/Mac vs. iPhone; the concrete scope is the three items in parentheses. Owner check added to HUMAN.
 - Country list, `Country`, and the picker all live in `Chexx/User Interface/ProfileView.swift`; achievements list is the `ForEach(AchievementManager.shared.achievements)` in the same file.
+- Achievement stars: the "Unlocked"/"Locked" labels are not in `Localizable.xcstrings` (same English-fallback situation as "Play as"); translation filed as 👤.
 - `LeaderboardView` also has serif fixed sizes and flag emoji; keep `design: .serif` + weight so the look is unchanged (same rule as the font-scaling feature).
 
 ## Check for newly added Unicode flags

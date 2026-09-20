@@ -43,6 +43,7 @@ struct ProfileView: View {
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var authViewModel: AuthViewModel
     @Environment(\.dismiss) var dismiss
+    @ScaledMetric private var achievementStarWidth: CGFloat = 32
     @FocusState private var focus: FocusableField?
     
     @State private var gameCenterImage: PlatformImage?
@@ -527,7 +528,6 @@ struct ProfileView: View {
                                             
                                             Text(achievement.description)
                                                 .font(.body)
-                                                .padding(.bottom, 8)
                                         }
                                         
                                         Spacer()
@@ -536,7 +536,11 @@ struct ProfileView: View {
                                         Image(systemName: achievement.isUnlocked ? "star.fill" : "star")
                                             .foregroundColor(.yellow)
                                             .font(.title2)
+                                            .frame(width: achievementStarWidth)
+                                            .accessibilityLabel(LocalizedStringKey(achievement.isUnlocked ? "Unlocked" : "Locked"))
                                     }
+                                    .padding(.vertical, 4)
+                                    .accessibilityElement(children: .combine)
                                 }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
