@@ -198,20 +198,16 @@ class GameScene: SKScene {
             
             self.placePieces(scene: self, gameState: self.gameState) //place all pieces in original positions
             
-            if self.boardIsRotated { //if the board is rotated in Pass & Play mode, unrotate it
-                self.boardIsRotated.toggle()
-                self.rotateBoardImmediately()
-                self.rotateAllPiecesImmediately()
-            }
+            //Pass & Play returns to White at the bottom; against the CPU the human's side stays at the bottom
+            self.setBoardRotatedImmediately(self.isVsCPU && self.humanColor == "black")
         }
     }
     
     override func didMove(to view: SKView) {
         super.didMove(to: view)
         
-        if (isPassAndPlay && gameState.currentPlayer == "black") || (isOnlineMultiplayer && MultiplayerManager.shared.currentPlayerColor == "black") {
-            rotateBoardImmediately()
-            rotateAllPiecesImmediately()
+        if (isPassAndPlay && gameState.currentPlayer == "black") || (isOnlineMultiplayer && MultiplayerManager.shared.currentPlayerColor == "black") || (isVsCPU && humanColor == "black") {
+            setBoardRotatedImmediately(true)
         }
         
         if (isOnlineMultiplayer && gameState.currentPlayer == MultiplayerManager.shared.currentPlayerColor) {
@@ -1701,6 +1697,15 @@ class GameScene: SKScene {
         view.wantsLayer = true
         view.layer?.setAffineTransform(view.layer!.affineTransform().rotated(by: .pi))
         #endif
+    }
+    
+    /// Brings the board (and the pieces already placed on it) to the requested orientation without animating.
+    /// Pieces placed while `boardIsRotated` is true are created upside down, so rotating the board and every
+    /// piece together keeps them upright on screen.
+    func setBoardRotatedImmediately(_ rotated: Bool) {
+        guard boardIsRotated != rotated else { return }
+        rotateBoardImmediately() //toggles boardIsRotated
+        rotateAllPiecesImmediately()
     }
     
     func rotateAllPieces() {

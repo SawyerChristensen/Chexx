@@ -29,11 +29,45 @@ final class GameSceneInteractionTests: XCTestCase {
         try await super.tearDown()
     }
 
+    private var presentingView: SKView? //a scene only holds its view weakly, and rotating the board needs one
+
     private func makeLoadedScene() -> GameScene {
         let scene = GameScene(size: CGSize(width: 900, height: 900), isVsCPU: false, isPassAndPlay: true, isOnlineMultiplayer: false)
         let view = SKView(frame: CGRect(x: 0, y: 0, width: 900, height: 900))
         view.presentScene(scene)
+        presentingView = view
         return scene
+    }
+
+    /// The distinct half-turn positions (0 or 1) the pieces are in, so float rounding in `zRotation` doesn't matter.
+    private func pieceHalfTurns(in scene: GameScene) -> Set<Int> {
+        var halfTurns = Set<Int>()
+        for case let hexagon as HexagonNode in scene.children {
+            for case let piece as SKSpriteNode in hexagon.children {
+                halfTurns.insert(Int((piece.zRotation / .pi).rounded()) % 2)
+            }
+        }
+        return halfTurns
+    }
+
+    // Playing Black against the CPU keeps the human's side at the bottom by rotating the board a half
+    // turn; the pieces have to turn with it or they'd be drawn upside down.
+    func testSetBoardRotatedTurnsBoardAndPiecesTogetherAndIsIdempotent() {
+        let scene = makeLoadedScene()
+        XCTAssertNotNil(scene.view)
+        XCTAssertFalse(scene.boardIsRotated)
+        XCTAssertEqual(pieceHalfTurns(in: scene), [0])
+
+        scene.setBoardRotatedImmediately(true)
+        XCTAssertTrue(scene.boardIsRotated)
+        XCTAssertEqual(pieceHalfTurns(in: scene), [1], "every piece should be turned to stay upright in the rotated board")
+
+        scene.setBoardRotatedImmediately(true)
+        XCTAssertEqual(pieceHalfTurns(in: scene), [1], "asking for the orientation the board already has must not turn it again")
+
+        scene.setBoardRotatedImmediately(false)
+        XCTAssertFalse(scene.boardIsRotated)
+        XCTAssertEqual(pieceHalfTurns(in: scene), [0])
     }
 
     func testSelectingAndMovingAPawnAdvancesTheTurn() {
