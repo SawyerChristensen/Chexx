@@ -197,7 +197,7 @@ Notes:
 ## Main app target folder is grey in Xcode while the iMessage extension is blue
 - [x] **Diagnosed** (cause confirmed, fix not applied)
 - [x] **Pre-conversion audit done (2026-09-17)** — read this before attempting the conversion
-- [ ] Do the conversion (👤: recommended to be done in Xcode, see below)
+- [ ] Do the conversion in Xcode (needs 👤: **Do the grey→blue conversion in Xcode yourself** (right-click `Chexx` and `ChexxTests` → convert to a synchronized folder). It is a one-click action there, and Xcode writes the cross-target exception sets correctly. Doing it by hand in `project.pbxproj` means guessing undocumented semantics, and a wrong guess drops the iMessage extension's resources — which fails at runtime, not at build time.)
 Notes:
 - **Cause confirmed** by reading `project.pbxproj`: only `HexChessLite` and `ChexxWidgets` are `PBXFileSystemSynchronizedRootGroup` (blue, auto-syncing — the newer Xcode default). `Chexx` and `ChexxTests` are still legacy `PBXGroup`s (grey), so every file in them is enumerated by hand in the project file.
 - **This is not cosmetic.** A new file dropped into `Chexx/` or `ChexxTests/` is silently *not compiled* — hit live while adding `AchievementConditionTests.swift`, which built fine and ran "Executed 0 tests" until it was registered manually in all four places (`PBXBuildFile`, `PBXFileReference`, the group's `children`, and the target's `Sources` phase). Any agent adding a new source file to those two folders must do the same.
@@ -212,6 +212,17 @@ Notes:
 - In the Xcode navigator, folder icon colour encodes the *kind* of reference: a blue folder is a real folder reference / synchronized folder, a plain-grey or yellow one is a legacy group whose on-disk layout is tracked manually in `project.pbxproj`. The likely story is that `HexChessLite/` was added as a synchronized folder (newer Xcode default) while `Chexx/` is still an old-style group — confirm by reading the `PBXFileSystemSynchronizedRootGroup` vs `PBXGroup` entries in `Chexx.xcodeproj/project.pbxproj` rather than guessing from the icon.
 - Converting the main target to a synchronized folder is the obvious fix but is NOT risk-free: it changes how files are enumerated into the build, and this project has per-platform filtering (extensions are excluded from macOS builds) plus target-membership subtleties already noted under "Switch sound effects to PocketPoker's audio format". Verify both an iphonesimulator and a native `platform=macOS` build, plus the full ChexxTests suite, before and after.
 - Note the working tree already had uncommitted `project.pbxproj` / `.xcscheme` edits when this was filed — check with the owner whether those are related before touching the project file.
+
+## iMessage: per-player animated captions live transcript layouts like in deckedout/pocketpoker
+- [x] Live-layout scaffold: sent messages use `MSMessageLiveLayout` (template layout kept as the alternate), the extension detects `presentationStyle == .transcript`, renders a SwiftUI transcript bubble (board image + caption in the *viewer's* voice: invite / "Your turn" / "Waiting for opponent" / "I won" vs "You won"), reports its height via `contentSizeThatFits`, and never touches game globals (`HexChessLite/MTranscriptView.swift` + transcript guards in `MessagesViewController.swift`; builds warning-free on iOS Simulator and macOS)
+- [ ] Animate the transcript captions: "Waiting for opponent" dots, and a win/loss treatment on the game-over bubble
+- [ ] Localize the new caption strings in `HexChessLite` / `Chexx/Localizable.xcstrings` (English first)
+Notes:
+- Reference implementation: `~/Documents/DeckedOut/DeckedOut MessagesExtension/MessagesViewController.swift` (`presentTranscriptView`, `contentSizeThatFits`, `transcriptHeight`, guards on `presentationStyle != .transcript` in `didSelect`/`didReceive`/`willResignActive`) and `Views/Transcript/CaptionTextView.swift`. Docs: `~/Documents/DeckedOut/docs/cribbage/maps/transcripts.md`.
+- Everything the bubble needs is in the message URL: `hexPgn` (turn = `turnCount % 2`; White moves when even), `blackPlayerID`, and a new `over=1` item (only sent when the game ended). The viewer's role comes from `!conversation.remoteParticipantIdentifiers.contains(message.senderParticipantIdentifier)`.
+- Transcript instances are built and torn down for every bubble, so they must never set `latestHexPGN`, `localPlayerColor`, `blackPlayerID` or the presentation-settled counter.
+- New caption strings (`Your turn in Hex Chess!`, `You won in Hex Chess!`) are English-only until the localize task; `Waiting for opponent` and the invite/win captions reuse existing keys. The bubble reuses the template-layout image assets for now.
+- The global `isGameOver` in `MessagesViewController.swift` is set true at game end and never reset, and draws also set it, so a draw currently sends "I won" captions. Pre-existing; left alone.
 
 ## Update the project to the most recent frameworks
 - [x] Firebase 11.3.0 → **11.15.0** (twelve minor versions, inside the existing `upToNextMajorVersion` range)

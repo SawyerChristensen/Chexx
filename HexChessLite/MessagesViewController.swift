@@ -65,14 +65,28 @@ class MessagesViewController: MSMessagesAppViewController {
     
     private var menuViewModel: MenuViewModel?
     private var activeGamePGN: [UInt8]?
+    private var transcriptHeight: CGFloat = 200 //fallback until the transcript bubble measures itself
 
     override func viewDidLoad() {
         super.viewDidLoad()
+    }
+
+    override func contentSizeThatFits(_ size: CGSize) -> CGSize { //only asked within a transcript instance
+        return CGSize(width: size.width, height: transcriptHeight)
     }
     
     // MARK: - Conversation Handling
     override func willBecomeActive(with conversation: MSConversation) {
         //print("willBecomeActive")
+        // A transcript instance is built for every bubble and must never touch the game globals
+        guard presentationStyle != .transcript else {
+            super.willBecomeActive(with: conversation)
+            if let message = conversation.selectedMessage,
+               let state = transcriptState(for: message, in: conversation) {
+                presentTranscriptView(state)
+            }
+            return
+        }
         markViewPresentationUnsettled()
         super.willBecomeActive(with: conversation)
 
@@ -89,18 +103,21 @@ class MessagesViewController: MSMessagesAppViewController {
     override func didBecomeActive(with conversation: MSConversation) {
         //print("didBecomeActive")
         super.didBecomeActive(with: conversation)
+        guard presentationStyle != .transcript else { return }
         markViewPresentationSettled()
     }
 
     override func didSelect(_ message: MSMessage, conversation: MSConversation) { //note: we need to make sure that this does NOT fire when the message is sent, it could result in applyHexPGN being called after the most recent move, which shouldnt happen
         //this is for when you tap on a sent game bubble when the menu is open
         //print("didSelect")
+        guard presentationStyle != .transcript else { return }
         guard let moves = decodeMoves(from: message, in: conversation) else { return }
         latestHexPGN = moves
     }
 
     override func willTransition(to presentationStyle: MSMessagesAppPresentationStyle) {
         //print("willTransition")
+        guard presentationStyle != .transcript else { return super.willTransition(to: presentationStyle) }
         markViewPresentationUnsettled()
         super.willTransition(to: presentationStyle)
         guard let conversation = activeConversation else { return } //the paired didTransition still fires and settles this
@@ -122,11 +139,13 @@ class MessagesViewController: MSMessagesAppViewController {
     override func didTransition(to presentationStyle: MSMessagesAppPresentationStyle) {
         //print("didTransition")
         super.didTransition(to: presentationStyle)
+        guard self.presentationStyle != .transcript else { return }
         markViewPresentationSettled()
     }
 
     override func didReceive(_ message: MSMessage, conversation: MSConversation) {
         //print("didReceive")
+        guard presentationStyle != .transcript else { return }
         guard let moves = decodeMoves(from: message, in: conversation) else { return }
         latestHexPGN = moves
     }
@@ -152,6 +171,35 @@ class MessagesViewController: MSMessagesAppViewController {
         presentView(gameController)
     }
     
+    private func presentTranscriptView(_ state: MessagesTranscriptState) {
+        let transcriptView = MessagesTranscriptView(
+            state: state,
+            onHeightChange: { [weak self] height in self?.transcriptHeight = height },
+            onTap: { [weak self] in self?.requestPresentationStyle(.expanded) }
+        )
+        presentView(UIHostingController(rootView: transcriptView))
+    }
+
+    /// Reads a bubble's state from its URL alone, worded for the viewer. Deliberately does not go
+    /// through `decodeMoves`, which assigns the game globals.
+    private func transcriptState(for message: MSMessage, in conversation: MSConversation) -> MessagesTranscriptState? {
+        guard let url = message.url,
+              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
+              let pgnString = items.first(where: { $0.name == "hexPgn" })?.value,
+              let pgn = Data(base64Encoded: pgnString)
+        else { return nil }
+
+        let isFromMe = !conversation.remoteParticipantIdentifiers.contains(message.senderParticipantIdentifier)
+        if pgn.isEmpty { return .invite(isFromMe: isFromMe) }
+
+        let movesMade = max(0, (pgn.count - 1) / 2) //same layout as GameState.turnCount
+        let nextColor: PlayerColor = movesMade % 2 == 0 ? .white : .black
+        if items.contains(where: { $0.name == "over" }) {
+            return .gameOver(winnerColor: nextColor == .white ? .black : .white, iWon: isFromMe) //the sender made the game-ending move
+        }
+        return .turn(nextColor: nextColor, isMyTurn: !isFromMe)
+    }
+
     private func presentView(_ viewController: UIViewController) {
         //dismiss any pop-up (like the promotion window) that might be open
         dismiss(animated: false) { [weak self] in
@@ -201,7 +249,7 @@ class MessagesViewController: MSMessagesAppViewController {
             layout.image = boardImage
         }
         layout.caption = NSLocalizedString("Let's Play Hex Chess!", comment: "iMessage layout text")
-        message.layout = layout
+        message.layout = MSMessageLiveLayout(alternateLayout: layout)
         message.summaryText = NSLocalizedString("Let's Play Hex Chess!", comment: "1st iMessage summary text")
         
         let hexPgn: [UInt8] = []
@@ -282,7 +330,7 @@ extension MessagesViewController: GameSceneDelegate {
             layout.caption = NSLocalizedString("I won in Hex Chess!", comment: "iMessage caption")
         }
         
-        message.layout = layout
+        message.layout = MSMessageLiveLayout(alternateLayout: layout)
         message.summaryText = moveSummary
         
         //encoding HexPGN...
@@ -294,6 +342,9 @@ extension MessagesViewController: GameSceneDelegate {
             URLQueryItem(name: "hexPgn", value: hexPgnString),
             URLQueryItem(name: "blackPlayerID", value: blackPlayerID)
         ]
+        if isGameOver { //lets the transcript bubble word the ending for each viewer
+            components.queryItems?.append(URLQueryItem(name: "over", value: "1"))
+        }
         message.url = components.url
 
         return message

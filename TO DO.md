@@ -69,11 +69,11 @@ Auto-dev works top to bottom. It never starts anything in 💡 Ideas; move an it
 - [~] iMessage: memory while resizing the window — 👤 human
 - [~] iMessage: "Waiting for opponent" wraps badly in Spanish — 👤 human
 - [~] iMessage: start game button sizing hardcoded per screen and language — 👤 human
-- [ ] Main app target folder is grey in Xcode while the iMessage extension is blue
+- [~] Main app target folder is grey in Xcode while the iMessage extension is blue — 👤 human
 - [x] GameSceneInteractionTests.testTappingFarOutsideTheBoardDeselectsWithoutMoving fails
 
 ## 🗺️ Planned
-- [ ] iMessage: per-player animated captions live transcript layouts like in deckedout/pocketpoker
+- [~] iMessage: per-player animated captions live transcript layouts like in deckedout/pocketpoker — 🤖 agent · 👤 human
 - [x] 50-move no-capture draw rule
 - [x] Threefold repetition draw rule
 - [ ] Option to play as Black against the CPU

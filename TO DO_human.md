@@ -57,6 +57,9 @@ Each `##` heading matches a feature in `TO DO.md`. Check a box when it's done an
   - Things the doc recommends **against** for a hex board: magic bitboards, endgame tablebases, and (for now) bitboards generally.
   - Also decide whether the transposition table needs a size cap — it's never cleared between moves, so it grows unbounded over a long game.
 
+## iMessage: per-player animated captions live transcript layouts like in deckedout/pocketpoker
+- [ ] On two real devices (or two Simulators), send an invite and a few moves in Messages. Check each bubble reads correctly for **both** players (sender sees "Waiting for opponent", receiver sees "Your turn in Hex Chess!"), that the bubble height fits, and that tapping it opens the game. Also finish a game and check the "I won" / "You won" wording. Note anything wrong here.
+
 ## Update the project to the most recent frameworks
 - [ ] Decide whether to raise the iOS/macOS deployment targets. That drops older devices, so it's a product call, not a cleanup.
 - [ ] **Smoke-test sign-in and an online game.** Firebase moved 11.3.0 → 11.15.0. Both platforms build and all 55 tests pass, but the suite barely touches Firestore/Auth, so those paths are unverified.
