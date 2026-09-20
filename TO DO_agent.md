@@ -358,6 +358,19 @@ Notes:
 - `wasCapture` is read in `finalizeMove` *before* the destination square is overwritten — the capture is implicit in the assignment, so afterwards it cannot be recovered. En passant leaves the destination empty, but it is a pawn move, which resets the clock anyway.
 - **Depended on the derived-state fix.** `repetitionKey` uses `zobristHash`, which was stale outside CPU search until that landed. The original plan's "Zobrist already exists, just reuse it" would have produced silently wrong repetition detection.
 
+## iPad/macOS/iPhone Duo UI refinement (country picker, fonts, achievement stars)
+- [x] Fonts: `ProfileView` fixed `.system(size:)` → text styles (8 sites: 20/19→`.title3`, 28→`.title`, 22→`.title2`, all `.serif` + `.medium`)
+- [ ] Fonts: same conversion in `LeaderboardView` (7 sites: 28→`.title`, 22→`.title2`, 18→`.headline`/`.body`, flag emoji 20→`.title3`)
+- [ ] Achievement stars: fixed-width star column with `.gold`-ish yellow, `accessibilityLabel` ("Unlocked"/"Locked"), and whole row `accessibilityElement(children: .combine)`; stop the description's `.padding(.bottom, 8)` making unlocked/locked rows uneven
+- [ ] Achievements on wide layouts: on `.regular` horizontal size class lay the list out in a two-column `LazyVGrid` instead of one long column
+- [ ] Country picker: show the selected flag + localized name (not a blank menu label while `selectedCountry == nil`); remove the `selectedCountry!` force-unwraps in `.onChange`
+- [ ] Country picker on large screens: replace the 195-item `MenuPickerStyle` menu with a button that opens a searchable list sheet
+- [ ] Size-class bump for large screens if text now looks sparse (see the font-scaling feature's "known consequence" note)
+Notes:
+- "Duo" is not defined anywhere in the repo or the owner's notes. Read here as the adaptive two-up layout on iPad/Mac vs. iPhone; the concrete scope is the three items in parentheses. Owner check added to HUMAN.
+- Country list, `Country`, and the picker all live in `Chexx/User Interface/ProfileView.swift`; achievements list is the `ForEach(AchievementManager.shared.achievements)` in the same file.
+- `LeaderboardView` also has serif fixed sizes and flag emoji; keep `design: .serif` + weight so the look is unchanged (same rule as the font-scaling feature).
+
 ## Check for newly added Unicode flags
 - [x] Audited the country list against the OS region list; added the three **sovereign states** that were missing
 - [ ] Decide whether to add the remaining territories (needs 👤: see TO DO_human.md)

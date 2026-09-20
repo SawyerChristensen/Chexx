@@ -110,3 +110,6 @@ Each `##` heading matches a feature in `TO DO.md`. Check a box when it's done an
 ## Option to play as Black against the CPU
 - [ ] Start a game as Black from the new "Play as" picker in the Single Player menu and check the CPU's opening move plays, the board is rotated with your side at the bottom, and the "Thinking…" text reads sensibly in the rotated layout.
 - [ ] Translate the new English-only "Play as" string in Localizable.xcstrings (the "white"/"black" labels reuse existing translations), and check the picker looks right in the Single Player submenu on iPhone, iPad and Mac.
+
+## iPad/macOS/iPhone Duo UI refinement (country picker, fonts, achievement stars)
+- [ ] Tell the agent what "Duo" means here if it isn't the adaptive iPad/Mac vs. iPhone layout (the plan assumes that), and check the Profile screen text sizes on iPhone, iPad and Mac (text is now Dynamic Type-based, so it may look smaller on large screens).

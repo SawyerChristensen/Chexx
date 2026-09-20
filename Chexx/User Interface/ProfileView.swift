@@ -380,7 +380,7 @@ struct ProfileView: View {
                     } else {
                         HStack {
                             Text("Display Name:  \(authViewModel.displayName)")
-                                .font(.system(size: 20, weight: .medium, design: .serif))
+                                .font(.system(.title3, design: .serif).weight(.medium))
                                 .lineLimit(1)
                                 .multilineTextAlignment(.leading)
                             
@@ -407,7 +407,7 @@ struct ProfileView: View {
                 // MARK: Country Selection
                 HStack {
                     Text("Representing:")
-                        .font(.system(size: 20, weight: .medium, design: .serif))
+                        .font(.system(.title3, design: .serif).weight(.medium))
                         .lineLimit(1)
                         .layoutPriority(1)
 
@@ -438,7 +438,7 @@ struct ProfileView: View {
                 // appearance: AuthViewModel syncs it from Firestore once per app launch, and GameScene
                 // updates it locally the moment a game finishes adjusting it server-side.
                 Text("Hex Chess Elo Rating:  \(authViewModel.eloScore)")
-                    .font(.system(size: 20, weight: .medium, design: .serif))
+                    .font(.system(.title3, design: .serif).weight(.medium))
                     .onAppear {
                         // verifying happens outside the app (in the user's mail client), so re-check status whenever the profile is shown
                         authViewModel.refreshEmailVerificationStatus()
@@ -474,7 +474,7 @@ struct ProfileView: View {
                 HStack(spacing: 20) {
                     Button(action: authViewModel.signOut) { //maybe make this smaller?
                         Text("Sign Out")
-                            .font(.system(size: 19, weight: .medium, design: .serif))
+                            .font(.system(.title3, design: .serif).weight(.medium))
                             .underline()
                             .padding(5)
                             .foregroundColor(colorScheme == .dark ? Color.white : Color.red)
@@ -483,7 +483,7 @@ struct ProfileView: View {
 
                     Button(action: {showDeleteConfirmation = true}) {
                         Text("Delete Account")
-                            .font(.system(size: 19, weight: .medium, design: .serif))
+                            .font(.system(.title3, design: .serif).weight(.medium))
                             .underline()
                             .padding(5)
                             .foregroundColor(colorScheme == .dark ? Color.white : Color.red)
@@ -510,11 +510,11 @@ struct ProfileView: View {
                         // MARK: - Achievements section
                         HStack {
                             Image(systemName: "trophy.fill")
-                                .font(.system(size: 28, weight: .medium, design: .serif))
+                                .font(.system(.title, design: .serif).weight(.medium))
                                 .foregroundColor(Color.accentColor)
                             
                             Text("Achievements")
-                                .font(.system(size: 22, weight: .medium, design: .serif))
+                                .font(.system(.title2, design: .serif).weight(.medium))
                         }
                         
                         ScrollView {
@@ -523,7 +523,7 @@ struct ProfileView: View {
                                     HStack {
                                         VStack(alignment: .leading) {
                                             Text(achievement.title)
-                                                .font(.system(size: 20, weight: .medium, design: .serif))
+                                                .font(.system(.title3, design: .serif).weight(.medium))
                                             
                                             Text(achievement.description)
                                                 .font(.body)
