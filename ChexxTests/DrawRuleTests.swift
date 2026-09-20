@@ -175,4 +175,27 @@ final class DrawRuleTests: XCTestCase {
         XCTAssertEqual(decoded.halfmoveClock, 3)
         XCTAssertEqual(decoded.positionHistory, state.positionHistory)
     }
+
+    // MARK: - CPU colour persistence
+
+    func testCPUColorDefaultsToBlackAndSurvivesASaveAndReload() throws {
+        XCTAssertEqual(GameState().cpuColor, "black")
+
+        var state = GameState()
+        state.cpuColor = "white"
+        let decoded = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(state))
+
+        XCTAssertEqual(decoded.cpuColor, "white")
+    }
+
+    func testGameStateDecodesSavesWrittenBeforeTheCPUColorExisted() throws {
+        let encoded = try JSONEncoder().encode(GameState())
+        var json = try XCTUnwrap(try JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        XCTAssertNotNil(json["cpuColor"], "cpuColor must be persisted with the save")
+        json.removeValue(forKey: "cpuColor")
+
+        let decoded = try JSONDecoder().decode(GameState.self, from: JSONSerialization.data(withJSONObject: json))
+
+        XCTAssertEqual(decoded.cpuColor, "black", "every existing single-player save was played as White against a Black CPU")
+    }
 }

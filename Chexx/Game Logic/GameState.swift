@@ -107,6 +107,11 @@ struct GameState: Codable {
     /// positives while growing without bound.
     var positionHistory: [UInt64] = []
 
+    /// The colour the CPU plays in a single-player game ("black" unless the player chose to play
+    /// Black). Persisted with the save so a resumed game keeps the side it was started with; it is
+    /// meaningless (and left at the default) in pass-and-play and online games.
+    var cpuColor: String = "black"
+
     // Running counts of sliding pieces (rook/bishop/queen), kept in sync by makeMove/unmakeMove so
     // check detection can cheaply skip ray scans for piece types an opponent no longer has
     var whiteSliderCount: Int = 0
@@ -154,7 +159,7 @@ struct GameState: Codable {
     private enum CodingKeys: String, CodingKey {
         case currentPlayer, gameStatus, board, whiteKingPosition, blackKingPosition, variant, HexPgn, whiteMaterial, blackMaterial
         case whitePromotionCount, blackPromotionCount, whiteTimesPutInCheck, blackTimesPutInCheck, visitedTileIndices
-        case halfmoveClock, positionHistory
+        case halfmoveClock, positionHistory, cpuColor
     }
 
     init(from decoder: Decoder) throws {
@@ -175,6 +180,7 @@ struct GameState: Codable {
         visitedTileIndices = try container.decodeIfPresent(Set<Int>.self, forKey: .visitedTileIndices) ?? []
         halfmoveClock = try container.decodeIfPresent(Int.self, forKey: .halfmoveClock) ?? 0
         positionHistory = try container.decodeIfPresent([UInt64].self, forKey: .positionHistory) ?? []
+        cpuColor = try container.decodeIfPresent(String.self, forKey: .cpuColor) ?? "black"
 
         // Recompute from the decoded board rather than trusting persisted totals, so saves from
         // before material tracking was added (or any drift) always resolve to a correct value

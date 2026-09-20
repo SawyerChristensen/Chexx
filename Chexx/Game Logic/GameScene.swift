@@ -188,7 +188,9 @@ class GameScene: SKScene {
         placePieces(scene: self, gameState: gameState)
         
         onRematch = { //if the rematch button was pressed...
+            let cpuColor = self.gameState.cpuColor
             self.gameState = GameState() //reset the game state
+            self.gameState.cpuColor = cpuColor //a rematch keeps the side the player chose against the CPU
             
             self.removeAllPieces(scene: self) //clear the board
             self.clearValidMoveHighlights()
@@ -855,12 +857,10 @@ class GameScene: SKScene {
     //the only reason this function exists is because the user picking pawn promotion has to happen before the rest of this function executes. making the rest of updateGameState it's own function does this. you there is a way to freeze updateGameState from executing that could be another way of doing this
     /// The colour the CPU plays in a single-player game.
     ///
-    /// Always Black today, so the human is always White. It exists as one property rather than the
-    /// literal `"black"` spelled out at each site that needs it — the CPU turn trigger, auto-queen
-    /// promotion, achievement gating — because those scattered literals are what makes "play as
-    /// Black" awkward to add. Turning this into a real option means making it settable at game
-    /// creation and persisting it with the save; see TO DO.md.
-    let cpuColor: String = "black"
+    /// Lives on `GameState` so it is persisted with the single-player save; the scene reads it
+    /// through here rather than spelling out `"black"` at each site that needs it — the CPU turn
+    /// trigger, auto-queen promotion, achievement gating.
+    var cpuColor: String { gameState.cpuColor }
 
     /// The colour the human plays in a single-player game.
     var humanColor: String { cpuColor == "white" ? "black" : "white" }

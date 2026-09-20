@@ -372,6 +372,8 @@ Notes:
 ## Option to play as Black against the CPU
 - [x] Centralised the CPU's colour — groundwork, no behaviour change
 - [ ] Let the colour actually be chosen: a menu/settings option, persisted with the single-player save
+  - [x] Persistence: `GameState.cpuColor` (default `"black"`, in `CodingKeys`, `decodeIfPresent` so old saves load as before), `GameScene.cpuColor` now reads it, and a rematch keeps it (2 tests in `DrawRuleTests.swift`)
+  - [ ] Menu option: a "Play as White / Black" choice shown when starting a new single-player game (persist the last pick with `@AppStorage`), passed through `GameView` → `GameScene.init` and written to `gameState.cpuColor` only for a *new* game (a resumed save keeps its own). Ship together with the two tasks below, or a Black pick would leave the CPU unable to open the game
 - [ ] Board orientation when the human plays Black (see the `isPassAndPlay`/online rotation at `GameScene` ~line 210 for the existing pattern)
 - [ ] Make the CPU move first when it plays White
 - [ ] `GameCPU.openingBookMove` is gated on `gameState.currentPlayer == "black"` and `HexPgn.count == 3` — it is *Black's* opening book, so it silently does nothing when the CPU plays White. Either generalise it or accept that the CPU has no book as White.
@@ -379,6 +381,7 @@ Notes:
 - The original note said "promotion logic assumes the human is White". It was broader than that: the assumption was spelled out as a literal `"black"`/`"white"` at **six** sites — the CPU turn trigger, auto-queen promotion, Hexpedition gating, `isLocalUser`, and the win/loss branch in both the checkmate and stalemate endings.
 - Now expressed once as `GameScene.cpuColor` (still `"black"`), with `humanColor` and `isCPUControlled(_:)` derived from it. **Deliberately a faithful translation — identical behaviour today**, so the risky part (choosing a colour, orientation, persistence) is isolated in its own change rather than mixed with a six-site refactor.
 - Left alone on purpose: the online `winnerColor == "white"` check at the Multiplayer Achievements block distinguishes the *joiner* from the *creator*, not the human's colour. Changing it would have broken Hexceeded Hexpectations / Friendly Hexchange.
+- `cpuColor` is stored on `GameState`, not the scene, so it rides along in `currentSinglePlayer` with no separate persistence. It is only meaningful when `isVsCPU`; pass-and-play/online games leave it at the default. Build gotcha: `xcodebuild -destination platform=macOS` alone fails with "File exists but is not a directory ... nanopb/build" (two arch matches); use `platform=macOS,arch=arm64`.
 - When the option lands, `isLocalUser` picks up the achievement gating for free, since everything already routes through it.
 
 ## Threefold repetition draw rule — see the combined entry above
