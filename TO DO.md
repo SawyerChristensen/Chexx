@@ -74,8 +74,8 @@ Auto-dev works top to bottom. It never starts anything in 💡 Ideas; move an it
 
 ## 🗺️ Planned
 - [~] iMessage: per-player animated captions live transcript layouts like in deckedout/pocketpoker — 👤 human
-- [x] 50-move no-capture draw rule
-- [x] Threefold repetition draw rule
+- [~] 50-move no-capture draw rule — 👤 human
+- [~] Threefold repetition draw rule — 👤 human
 - [~] Option to play as Black against the CPU — 👤 human
 - [~] iPad/macOS/iPhone Duo UI refinement (country picker, fonts, achievement stars) — 👤 human
 - [~] Replace remaining width/height-scaled font sizes with standard text styles — 👤 human

@@ -42,9 +42,13 @@ Each `##` heading matches a feature in `TO DO.md`. Check a box when it's done an
 - [ ] **Decide: does Hexplorer count a tile as visited when *either* player moves onto it, or only you?** Implemented as either-player, with starting squares not counting until something moves onto them. Say if you want it stricter — it's a one-line change.
 - [ ] **Decide: should the older achievements be fixed to match?** Hexecutioner and Hextreme Measures currently unlock when *either* side wins by that method — so the CPU delivering a smothered-king mate can award you the achievement. Every new achievement is gated on you being the winner. Left alone rather than silently changing long-standing behaviour.
 
-## 50-move and threefold repetition draw rules
+## 50-move no-capture draw rule
 - [ ] Translate three new strings in `Chexx/Localizable.xcstrings`: `Draw by %@!`, `Fifty-Move Rule`, `Threefold Repetition`. English only for now.
 - [ ] Decide whether a draw should have its own sound. It currently plays the loss stinger, because there is no neutral one — which may read as "you lost" for what is actually a draw.
+
+## Threefold repetition draw rule
+- [ ] Translate the new draw strings (shared with the 50-move rule; see that section).
+- [ ] Decide whether a draw should have its own sound (shared with the 50-move rule; see that section).
 
 ## Check for newly added Unicode flags
 - [ ] **Decide how broad the country list should be.** Three sovereign states were genuinely missing and have been added (Côte d'Ivoire, Saint Kitts & Nevis, Saint Lucia). Another 36 codes the OS recognises are still absent — mostly territories like Gibraltar, Greenland, Faroe Islands, Falklands, French Polynesia, US Virgin Islands. The list already includes territories selectively (Puerto Rico, Hong Kong, Taiwan, Cayman Islands), so this is a scope call, not a bug. Some of the 36 aren't countries at all (EU, UN, Antarctica) and a couple have no flag emoji (Bouvet, Heard & McDonald).
