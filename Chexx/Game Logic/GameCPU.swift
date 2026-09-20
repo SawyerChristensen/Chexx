@@ -184,14 +184,18 @@ class GameCPU {
     private static let whitePawnStartRow: [Int: Int] = [1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 3, 7: 2, 8: 1, 9: 0]
     private static let blackPawnStartRow = 6
 
-    // A tiny hardcoded opening book for the CPU's very first move (its reply to White's first
-    // move), so the engine can skip minimax entirely at that point. Currently covers White's most
-    // common/only-really-available first moves — a single or double pawn push — by mirroring it
-    // with Black's pawn in the same column. Anything else (e.g. an opening knight or queen move)
-    // returns nil here and falls through to the normal search in findMove.
+    // A tiny hardcoded opening book for the CPU's very first move, so the engine can skip minimax
+    // entirely at that point. As Black it covers White's most common/only-really-available first
+    // moves — a single or double pawn push — by mirroring it with Black's pawn in the same column;
+    // as White it opens with a random central pawn push. Anything else (e.g. an opening knight or
+    // queen move by the human) returns nil here and falls through to the normal search in findMove.
     private func openingBookMove(for gameState: inout GameState) -> (start: String, destination: String, promotion: String?)? {
-        // HexPgn starts with one variant-tag byte, then 2 bytes per move — 3 bytes means exactly
-        // White's first move has been played and it's now Black's very first move of the game
+        // HexPgn starts with one variant-tag byte, then 2 bytes per move — 1 byte means nothing has
+        // been played and it's White's very first move; 3 bytes means exactly White's first move has
+        // been played and it's now Black's very first move of the game
+        if gameState.HexPgn.count == 1, gameState.currentPlayer == "white" {
+            return whiteOpeningBookMove(for: &gameState)
+        }
         guard gameState.HexPgn.count == 3, gameState.currentPlayer == "black" else { return nil }
 
         for (col, whiteStartRow) in Self.whitePawnStartRow {
@@ -222,6 +226,24 @@ class GameCPU {
         }
 
         return nil
+    }
+
+    // White's opening move: a single or double push of one of the three central pawns (e, f, g),
+    // chosen at random so games against the CPU as White don't all start the same way.
+    private func whiteOpeningBookMove(for gameState: inout GameState) -> (start: String, destination: String, promotion: String?)? {
+        var candidates: [(col: Int, fromRow: Int, toRow: Int)] = []
+        for col in 4...6 {
+            guard let fromRow = Self.whitePawnStartRow[col],
+                  let piece = gameState.pieceAt(col: col, row: fromRow), piece.color == "white", piece.type == "pawn" else { continue }
+            let legalMoves = validMovesForPiece(at: (col, fromRow), color: "white", type: "pawn", in: &gameState)
+            for pushedRows in 1...2 where legalMoves.contains(where: { $0 == (col, fromRow + pushedRows) }) {
+                candidates.append((col, fromRow, fromRow + pushedRows))
+            }
+        }
+        guard let pick = candidates.randomElement() else { return nil }
+
+        let columns = hexColumns
+        return ("\(columns[pick.col])\(pick.fromRow + 1)", "\(columns[pick.col])\(pick.toRow + 1)", nil)
     }
 
     // Formats a (col,row) search move to algebraic notation. Only called once, at the boundary,

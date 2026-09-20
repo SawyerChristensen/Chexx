@@ -185,4 +185,16 @@ final class GameRulesEdgeCaseTests: XCTestCase {
         XCTAssertEqual(move?.start, "k7")
         XCTAssertEqual(move?.destination, "k5")
     }
+
+    func testOpeningBookOpensWithACentralPawnPushWhenCPUPlaysWhite() {
+        let legalOpenings: Set<String> = ["e4-e5", "e4-e6", "f5-f6", "f5-f7", "g4-g5", "g4-g6"]
+        for _ in 0..<20 {
+            var state = GameState()
+            XCTAssertEqual(state.HexPgn.count, 1, "sanity check: no moves recorded yet")
+
+            let cpu = GameCPU(difficulty: .extraHard)
+            guard let move = cpu.findMove(gameState: &state) else { return XCTFail("expected a book move") }
+            XCTAssertTrue(legalOpenings.contains("\(move.start)-\(move.destination)"), "unexpected opening \(move.start)-\(move.destination)")
+        }
+    }
 }
