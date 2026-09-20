@@ -360,7 +360,7 @@ Notes:
 
 ## iPad/macOS/iPhone Duo UI refinement (country picker, fonts, achievement stars)
 - [x] Fonts: `ProfileView` fixed `.system(size:)` → text styles (8 sites: 20/19→`.title3`, 28→`.title`, 22→`.title2`, all `.serif` + `.medium`)
-- [ ] Fonts: same conversion in `LeaderboardView` (7 sites: 28→`.title`, 22→`.title2`, 18→`.headline`/`.body`, flag emoji 20→`.title3`)
+- [x] Fonts: same conversion in `LeaderboardView` (7 sites: 28→`.title`, 22→`.title2`, rank/Elo 18→`.headline`, name 18→`.body`+weight, flag emoji 20→`.title3`; the rank column is still a fixed 32pt wide, so it may need widening at large Dynamic Type sizes)
 - [ ] Achievement stars: fixed-width star column with `.gold`-ish yellow, `accessibilityLabel` ("Unlocked"/"Locked"), and whole row `accessibilityElement(children: .combine)`; stop the description's `.padding(.bottom, 8)` making unlocked/locked rows uneven
 - [ ] Achievements on wide layouts: on `.regular` horizontal size class lay the list out in a two-column `LazyVGrid` instead of one long column
 - [ ] Country picker: show the selected flag + localized name (not a blank menu label while `selectedCountry == nil`); remove the `selectedCountry!` force-unwraps in `.onChange`

@@ -30,11 +30,11 @@ struct LeaderboardView: View {
         VStack {
             HStack {
                 Image(systemName: "trophy.fill")
-                    .font(.system(size: 28, weight: .medium, design: .serif))
+                    .font(.system(.title, design: .serif).weight(.medium))
                     .foregroundColor(Color.accentColor)
 
                 Text("Leaderboard")
-                    .font(.system(size: 22, weight: .medium, design: .serif))
+                    .font(.system(.title2, design: .serif).weight(.medium))
             }
             .padding(.top)
 
@@ -102,23 +102,23 @@ private struct LeaderboardRow: View {
     var body: some View {
         HStack {
             Text("\(rank)")
-                .font(.system(size: 18, weight: .semibold, design: .serif))
+                .font(.system(.headline, design: .serif))
                 .foregroundColor(.secondary)
                 .frame(width: 32, alignment: .leading)
 
             if !entry.country.isEmpty {
                 Text(Country.flagEmoji(forCode: entry.country))
-                    .font(.system(size: 20))
+                    .font(.title3)
             }
 
             Text(entry.displayName)
-                .font(.system(size: 18, weight: isCurrentUser ? .bold : .regular, design: .serif))
+                .font(.system(.body, design: .serif).weight(isCurrentUser ? .bold : .regular))
                 .lineLimit(1)
 
             Spacer()
 
             Text("\(entry.eloScore)")
-                .font(.system(size: 18, weight: .semibold, design: .serif))
+                .font(.system(.headline, design: .serif))
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
