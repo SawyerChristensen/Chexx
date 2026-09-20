@@ -200,6 +200,8 @@ class GameScene: SKScene {
             
             //Pass & Play returns to White at the bottom; against the CPU the human's side stays at the bottom
             self.setBoardRotatedImmediately(self.isVsCPU && self.humanColor == "black")
+            
+            self.startCPUTurnIfNeeded() //when the CPU plays White it opens the new game
         }
     }
     
@@ -226,6 +228,8 @@ class GameScene: SKScene {
         }
         
         //updateGameStatusUI(gameStatus: gameStatus) //this is also called in applyHexPgn
+        
+        startCPUTurnIfNeeded() //a new (or resumed) game where the CPU plays White starts on its move
     }
     
     enum Direction { //for use with calcualte new center
@@ -435,7 +439,7 @@ class GameScene: SKScene {
                let pieceColor = String(pieceDetails[1]) as String? {
 
                 if (pieceColor == gameState.currentPlayer &&
-                    (!isVsCPU || gameState.currentPlayer == "white") &&
+                    (!isVsCPU || gameState.currentPlayer == humanColor) &&
                     (!isOnlineMultiplayer || pieceColor == MultiplayerManager.shared.currentPlayerColor)) {
                     if selectedPiece == pieceNode { // Tapped on the already selected piece, deselect it
                         deselectCurrentPiece()
@@ -943,7 +947,7 @@ class GameScene: SKScene {
             //print("updating king position from", from, "to", to)
             if color == "white" {
                 gameState.whiteKingPosition = "\(columns[colIndex])\(rowIndex + 1)"
-                if gameState.whiteKingPosition == "g10" { //achievement unlocked! (unlocks for both players, could maybe be more robust)
+                if gameState.whiteKingPosition == "g10" && !isCPUControlled(color) { //achievement unlocked! (unlocks for both players, could maybe be more robust)
                     AchievementManager.shared.unlockAchievement(withID: "hexpedition")
                     GameCenterManager.shared.reportAchievement(identifier: "Hexpedition")
                 }
@@ -1400,50 +1404,8 @@ class GameScene: SKScene {
         updateGameStatusUI(gameStatus: gameStatus)
         
         if isVsCPU && gameState.currentPlayer == cpuColor {
-            // The human's move was just made and the real search is about to start: stop any
-            // background pondering first. cpuSearchExecutor's explicit chain is serial, so
-            // enqueueing the real search below guarantees it won't actually run until the ponder
-            // loop above has observed the cancellation and returned, even though we don't block
-            // waiting for it here.
-            stopPondering()
-
-            // Only bother with the "Thinking…" status text if the search is actually expected to
-            // take long enough for the player to notice — no point animating dots for a sub-100ms lookup.
-            let legalMoveCount = gameCPU.legalMoveCount(for: &gameState)
-            let estimatedDuration = gameCPU.estimatedThinkingDuration(legalMoveCount: legalMoveCount, gameState: &gameState)
-            let shouldShowThinkingIndicator = estimatedDuration > 0.3
-
-            var dotCount = 0
-            var thinkingTimer: Timer?
-            if shouldShowThinkingIndicator {
-                thinkingTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { _ in
-                    let base = NSLocalizedString("Thinking", comment: "CPU thinking text")
-                    let animatedThinkingText = base + String(repeating: ".", count: dotCount)
-                    self.whiteStatusTextUpdater?(animatedThinkingText)
-                    dotCount = (dotCount + 1) % 4
-                }
-            }
-
-            let delay: TimeInterval = gameCPU.difficulty == .extraHard ? 0.01 : 0.1 //delay isnt really needed
-            // Snapshot the live gameState on the main thread. The CPU search runs on this
-            // value-type copy so the background thread never mutates the scene's gameState.board
-            // concurrently with the main thread — that data race corrupted the array buffer and
-            // trapped in unmakeMove (_ArrayBuffer._checkValidSubscriptMutating).
-            let cpuSearchState: GameState = gameState
-            Task {
-                try? await Task.sleep(for: .seconds(delay))
-                let searchTask = await cpuSearchExecutor.enqueue {
-                    self.cpuMakeMove(searchState: cpuSearchState)
-                }
-                await searchTask.value
-
-                // Once the CPU move is complete, stop the thinking timer and reset the status text on the main thread
-                await MainActor.run {
-                    thinkingTimer?.invalidate() // Stop the timer, if it was started
-                    self.whiteStatusTextUpdater?("") // Clear the status text
-                }
-            }
-        } else if isVsCPU && gameState.currentPlayer == "white" {
+            startCPUTurnIfNeeded()
+        } else if isVsCPU && gameState.currentPlayer == humanColor {
             // It's now the human's turn: warm the transposition table in the background while
             // they think, so the CPU's real search above can reuse overlapping subtrees.
             startPondering()
@@ -1455,6 +1417,55 @@ class GameScene: SKScene {
 
     }
     
+    // Starts the CPU's search if it is the CPU's turn. Called after every move, and when a game
+    // begins (or resumes) with the CPU to move, i.e. when it plays White.
+    func startCPUTurnIfNeeded() {
+        guard isVsCPU, gameState.currentPlayer == cpuColor else { return }
+        // The CPU's turn is starting and the real search is about to run: stop any
+        // background pondering first. cpuSearchExecutor's explicit chain is serial, so
+        // enqueueing the real search below guarantees it won't actually run until the ponder
+        // loop above has observed the cancellation and returned, even though we don't block
+        // waiting for it here.
+        stopPondering()
+
+        // Only bother with the "Thinking…" status text if the search is actually expected to
+        // take long enough for the player to notice — no point animating dots for a sub-100ms lookup.
+        let legalMoveCount = gameCPU.legalMoveCount(for: &gameState)
+        let estimatedDuration = gameCPU.estimatedThinkingDuration(legalMoveCount: legalMoveCount, gameState: &gameState)
+        let shouldShowThinkingIndicator = estimatedDuration > 0.3
+
+        var dotCount = 0
+        var thinkingTimer: Timer?
+        if shouldShowThinkingIndicator {
+            thinkingTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { _ in
+                let base = NSLocalizedString("Thinking", comment: "CPU thinking text")
+                let animatedThinkingText = base + String(repeating: ".", count: dotCount)
+                self.whiteStatusTextUpdater?(animatedThinkingText)
+                dotCount = (dotCount + 1) % 4
+            }
+        }
+
+        let delay: TimeInterval = gameCPU.difficulty == .extraHard ? 0.01 : 0.1 //delay isnt really needed
+        // Snapshot the live gameState on the main thread. The CPU search runs on this
+        // value-type copy so the background thread never mutates the scene's gameState.board
+        // concurrently with the main thread — that data race corrupted the array buffer and
+        // trapped in unmakeMove (_ArrayBuffer._checkValidSubscriptMutating).
+        let cpuSearchState: GameState = gameState
+        Task {
+            try? await Task.sleep(for: .seconds(delay))
+            let searchTask = await cpuSearchExecutor.enqueue {
+                self.cpuMakeMove(searchState: cpuSearchState)
+            }
+            await searchTask.value
+
+            // Once the CPU move is complete, stop the thinking timer and reset the status text on the main thread
+            await MainActor.run {
+                thinkingTimer?.invalidate() // Stop the timer, if it was started
+                self.whiteStatusTextUpdater?("") // Clear the status text
+            }
+        }
+    }
+
     func cpuMakeMove(searchState: GameState) { //for single player, also moves the piece
         // Search on a private mutable copy so the minimax makeMove/unmakeMove churn stays off
         // the scene's live gameState (which the main thread may read concurrently). The real

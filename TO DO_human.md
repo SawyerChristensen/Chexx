@@ -106,3 +106,6 @@ Each `##` heading matches a feature in `TO DO.md`. Check a box when it's done an
 
 ## iMessage: memory while resizing the window
 - [ ] Profile memory in Instruments while repeatedly resizing the iMessage window in Messages.app. Note whether it really grows, and add what you saw here so the agent can fix it.
+
+## Option to play as Black against the CPU
+- [ ] Once the menu option lands: start a game as Black and check the CPU's opening move plays, the board is rotated with your side at the bottom, and the "Thinking…" text reads sensibly in the rotated layout.

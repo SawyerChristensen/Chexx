@@ -70,6 +70,35 @@ final class GameSceneInteractionTests: XCTestCase {
         XCTAssertEqual(pieceHalfTurns(in: scene), [0])
     }
 
+    // When the CPU plays White it owns the first turn: the human can't select White's pieces, and
+    // startCPUTurnIfNeeded makes the CPU open the game instead of waiting for a tap.
+    @MainActor
+    func testCPUPlayingWhiteOpensTheGameAndTheHumanCannotMoveItsPieces() async throws {
+        await GameFileStore.shared.flush()
+        deleteGameFile(filename: "currentSinglePlayer")
+        let scene = GameScene(size: CGSize(width: 900, height: 900), isVsCPU: true, isPassAndPlay: false, isOnlineMultiplayer: false)
+        let view = SKView(frame: CGRect(x: 0, y: 0, width: 900, height: 900))
+        view.presentScene(scene)
+        presentingView = view
+        scene.gameState.cpuColor = "white"
+        XCTAssertEqual(scene.gameState.currentPlayer, "white")
+
+        guard let fromHexagon = scene.hexagonsByName["f5"] else {
+            return XCTFail("expected an f5 hexagon to exist on a freshly-generated board")
+        }
+        scene.touchDown(atPoint: fromHexagon.position)
+        XCTAssertNil(scene.selectedPiece, "White is the CPU's, so tapping its pieces must not select them")
+
+        scene.startCPUTurnIfNeeded()
+        for _ in 0..<600 where scene.gameState.currentPlayer == "white" {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        XCTAssertEqual(scene.gameState.currentPlayer, "black", "the CPU should have made White's opening move")
+
+        await GameFileStore.shared.flush()
+        deleteGameFile(filename: "currentSinglePlayer")
+    }
+
     func testSelectingAndMovingAPawnAdvancesTheTurn() {
         let scene = makeLoadedScene()
         XCTAssertEqual(scene.gameState.currentPlayer, "white")
