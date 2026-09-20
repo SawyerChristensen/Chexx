@@ -73,7 +73,7 @@ Auto-dev works top to bottom. It never starts anything in 💡 Ideas; move an it
 - [x] GameSceneInteractionTests.testTappingFarOutsideTheBoardDeselectsWithoutMoving fails
 
 ## 🗺️ Planned
-- [~] iMessage: per-player animated captions live transcript layouts like in deckedout/pocketpoker — 🤖 agent · 👤 human
+- [~] iMessage: per-player animated captions live transcript layouts like in deckedout/pocketpoker — 👤 human
 - [x] 50-move no-capture draw rule
 - [x] Threefold repetition draw rule
 - [~] Option to play as Black against the CPU — 🤖 agent

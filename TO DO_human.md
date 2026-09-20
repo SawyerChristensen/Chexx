@@ -59,6 +59,7 @@ Each `##` heading matches a feature in `TO DO.md`. Check a box when it's done an
 
 ## iMessage: per-player animated captions live transcript layouts like in deckedout/pocketpoker
 - [ ] On two real devices (or two Simulators), send an invite and a few moves in Messages. Check each bubble reads correctly for **both** players (sender sees "Waiting for opponent", receiver sees "Your turn in Hex Chess!"), that the bubble height fits, and that tapping it opens the game. Also finish a game and check the "I won" / "You won" wording, that the "Waiting for opponent" dots animate without the text shifting sideways, and that the game-over bubble's gold spring-in plays. Note anything wrong here.
+- [ ] Have a native speaker skim the machine-drafted translations of `Your turn in Hex Chess!` and `You won in Hex Chess!` in `Chexx/Localizable.xcstrings` (all 24 locales; each reuses that locale's existing game name).
 
 ## Update the project to the most recent frameworks
 - [ ] Decide whether to raise the iOS/macOS deployment targets. That drops older devices, so it's a product call, not a cleanup.
