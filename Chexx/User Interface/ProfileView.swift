@@ -413,25 +413,35 @@ struct ProfileView: View {
                         .lineLimit(1)
                         .layoutPriority(1)
 
-                    Picker("Country", selection: $selectedCountry) {
-                        ForEach(
-                            Self.sortedCountries,
-                            id: \.self
-                        ) { country in
-                            Text("\(country.emoji) \(country.localizedName)")
-                                .tag(country as Country?)
+                    // A Menu wrapping the Picker, so the label can show the flag and name (or a
+                    // "Country" prompt) even while nothing is selected yet.
+                    Menu {
+                        Picker("Country", selection: $selectedCountry) {
+                            ForEach(
+                                Self.sortedCountries,
+                                id: \.self
+                            ) { country in
+                                Text("\(country.emoji) \(country.localizedName)")
+                                    .tag(country as Country?)
+                            }
+                        }
+                    } label: {
+                        if let selectedCountry {
+                            Text("\(selectedCountry.emoji) \(selectedCountry.localizedName)")
+                        } else {
+                            Text("Country")
                         }
                     }
-                    .pickerStyle(MenuPickerStyle())
                     .onAppear {
                         loadSelectedCountry()} // load the selected country when the view appears
                     .onChange(of: selectedCountry) {
+                        guard let code = selectedCountry?.code else { return }
                         // update memory:
-                        authViewModel.userCountry = selectedCountry!.code
+                        authViewModel.userCountry = code
                         // update server storage:
-                        authViewModel.updateUserCountryInFirestore(country: selectedCountry!.code)
+                        authViewModel.updateUserCountryInFirestore(country: code)
                         // update local long-term storage:
-                        UserDefaults.standard.set(selectedCountry?.code, forKey: "country")
+                        UserDefaults.standard.set(code, forKey: "country")
                     }
                 }
                 

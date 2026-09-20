@@ -363,7 +363,7 @@ Notes:
 - [x] Fonts: same conversion in `LeaderboardView` (7 sites: 28→`.title`, 22→`.title2`, rank/Elo 18→`.headline`, name 18→`.body`+weight, flag emoji 20→`.title3`; the rank column is still a fixed 32pt wide, so it may need widening at large Dynamic Type sizes)
 - [x] Achievement stars: `@ScaledMetric` fixed-width star column (`ProfileView.achievementStarWidth`), `accessibilityLabel` ("Unlocked"/"Locked"), row `accessibilityElement(children: .combine)`, per-row `.padding(.vertical, 4)` replacing the description's `.padding(.bottom, 8)` (kept the existing `.yellow`)
 - [x] Achievements on wide layouts: `LazyVGrid` with an adaptive column (`@ScaledMetric achievementColumnMinWidth` = 320), so one column on phones and two or more on iPad/Mac
-- [ ] Country picker: show the selected flag + localized name (not a blank menu label while `selectedCountry == nil`); remove the `selectedCountry!` force-unwraps in `.onChange`
+- [x] Country picker: `Menu` wrapping the `Picker` so the label shows the selected flag + name (or the existing translated "Country" string when unset); `.onChange` now `guard let`s instead of force-unwrapping
 - [ ] Country picker on large screens: replace the 195-item `MenuPickerStyle` menu with a button that opens a searchable list sheet
 - [ ] Size-class bump for large screens if text now looks sparse (see the font-scaling feature's "known consequence" note)
 Notes:

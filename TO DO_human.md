@@ -114,4 +114,5 @@ Each `##` heading matches a feature in `TO DO.md`. Check a box when it's done an
 ## iPad/macOS/iPhone Duo UI refinement (country picker, fonts, achievement stars)
 - [ ] Tell the agent what "Duo" means here if it isn't the adaptive iPad/Mac vs. iPhone layout (the plan assumes that), and check the Profile screen text sizes on iPhone, iPad and Mac (text is now Dynamic Type-based, so it may look smaller on large screens).
 - [ ] Translate the new English-only VoiceOver labels "Unlocked" and "Locked" (achievement stars in the Profile screen) in `Chexx/Localizable.xcstrings`, and check the star column lines up on iPhone, iPad and Mac.
+- [ ] Check the country picker in the Profile screen on iPhone, iPad and Mac: the button should show the flag and country name ("Country" when none is chosen) and open the country list.
 - [ ] Check the Profile achievements list on iPad and Mac: it should now show two columns when wide and stay one column on iPhone (the 320pt minimum column width is a guess).
