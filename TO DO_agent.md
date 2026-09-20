@@ -362,7 +362,7 @@ Notes:
 - [x] Fonts: `ProfileView` fixed `.system(size:)` → text styles (8 sites: 20/19→`.title3`, 28→`.title`, 22→`.title2`, all `.serif` + `.medium`)
 - [x] Fonts: same conversion in `LeaderboardView` (7 sites: 28→`.title`, 22→`.title2`, rank/Elo 18→`.headline`, name 18→`.body`+weight, flag emoji 20→`.title3`; the rank column is still a fixed 32pt wide, so it may need widening at large Dynamic Type sizes)
 - [x] Achievement stars: `@ScaledMetric` fixed-width star column (`ProfileView.achievementStarWidth`), `accessibilityLabel` ("Unlocked"/"Locked"), row `accessibilityElement(children: .combine)`, per-row `.padding(.vertical, 4)` replacing the description's `.padding(.bottom, 8)` (kept the existing `.yellow`)
-- [ ] Achievements on wide layouts: on `.regular` horizontal size class lay the list out in a two-column `LazyVGrid` instead of one long column
+- [x] Achievements on wide layouts: `LazyVGrid` with an adaptive column (`@ScaledMetric achievementColumnMinWidth` = 320), so one column on phones and two or more on iPad/Mac
 - [ ] Country picker: show the selected flag + localized name (not a blank menu label while `selectedCountry == nil`); remove the `selectedCountry!` force-unwraps in `.onChange`
 - [ ] Country picker on large screens: replace the 195-item `MenuPickerStyle` menu with a button that opens a searchable list sheet
 - [ ] Size-class bump for large screens if text now looks sparse (see the font-scaling feature's "known consequence" note)
@@ -370,6 +370,7 @@ Notes:
 - "Duo" is not defined anywhere in the repo or the owner's notes. Read here as the adaptive two-up layout on iPad/Mac vs. iPhone; the concrete scope is the three items in parentheses. Owner check added to HUMAN.
 - Country list, `Country`, and the picker all live in `Chexx/User Interface/ProfileView.swift`; achievements list is the `ForEach(AchievementManager.shared.achievements)` in the same file.
 - Achievement stars: the "Unlocked"/"Locked" labels are not in `Localizable.xcstrings` (same English-fallback situation as "Play as"); translation filed as 👤.
+- Achievement grid uses `GridItem(.adaptive)` rather than `horizontalSizeClass`: that environment value is unavailable on native macOS, and width-based columns also cover iPad split view and iPhone landscape.
 - `LeaderboardView` also has serif fixed sizes and flag emoji; keep `design: .serif` + weight so the look is unchanged (same rule as the font-scaling feature).
 
 ## Check for newly added Unicode flags

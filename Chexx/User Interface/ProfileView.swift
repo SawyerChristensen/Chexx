@@ -44,6 +44,7 @@ struct ProfileView: View {
     @EnvironmentObject var authViewModel: AuthViewModel
     @Environment(\.dismiss) var dismiss
     @ScaledMetric private var achievementStarWidth: CGFloat = 32
+    @ScaledMetric private var achievementColumnMinWidth: CGFloat = 320
     @FocusState private var focus: FocusableField?
     
     @State private var gameCenterImage: PlatformImage?
@@ -519,7 +520,8 @@ struct ProfileView: View {
                         }
                         
                         ScrollView {
-                            VStack {
+                            // Adaptive columns: one on a phone, two or more once the width allows
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: achievementColumnMinWidth), spacing: 20)], spacing: 0) {
                                 ForEach(AchievementManager.shared.achievements) { achievement in
                                     HStack {
                                         VStack(alignment: .leading) {
