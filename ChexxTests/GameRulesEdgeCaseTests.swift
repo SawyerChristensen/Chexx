@@ -197,4 +197,80 @@ final class GameRulesEdgeCaseTests: XCTestCase {
             XCTAssertTrue(legalOpenings.contains("\(move.start)-\(move.destination)"), "unexpected opening \(move.start)-\(move.destination)")
         }
     }
+
+    // MARK: - Move notation
+
+    // A plain single-square pawn push has no piece letter and no capture mark.
+    func testMoveNotationForAPlainPawnPush() {
+        var state = GameState()
+        state.HexPgn = [0, state.positionStringToInt(position: "f5"), state.positionStringToInt(position: "f6")]
+
+        XCTAssertEqual(state.moveNotationHistory(), ["f6"])
+    }
+
+    // A piece move gets its letter and, when landing on an occupied square, an "x" — using a
+    // teleport-style move (moveNotationHistory/movePiece don't validate legality, same as
+    // HexPgnToGameState) so the test isn't tangled up with real rook geometry.
+    func testMoveNotationForAPieceCapture() {
+        var state = GameState()
+        state.HexPgn = [0, state.positionStringToInt(position: "c1"), state.positionStringToInt(position: "i7")]
+
+        XCTAssertEqual(state.moveNotationHistory(), ["Rxi7"], "c1 is a white rook, i7 holds a black pawn in the opening position")
+    }
+
+    // Promotion is encoded as the destination board index plus a fixed per-piece offset (91 for
+    // queen here) — see GameState.HexPgnToGameState's decode loop, which this mirrors.
+    func testMoveNotationForAPromotion() {
+        // f is the tallest file (11 rows), so its far edge — where a white pawn actually promotes
+        // — is f11, not some arbitrary square: the +91/+92 promotion-offset scheme only round-trips
+        // through GameState.getPromotionPiece's hardcoded per-file index arrays for the real
+        // promotion-rank square of each file. Uses a minimal custom board (not the real opening
+        // position, which already has a black bishop sitting on f11) so the promotion lands on an
+        // empty square instead of incidentally also being a capture.
+        var probe = emptyGameState(currentPlayer: "white")
+        let queenReachFromF11 = Set(validMovesForPiece(at: "f11", color: "white", type: "queen", in: &probe))
+        // Pick a king square the promoted queen provably doesn't attack, via real move generation
+        // rather than hand-deriving hex queen geometry, so this test doesn't also incidentally
+        // exercise the "+" check suffix.
+        let safeKingSquare = try! XCTUnwrap(["a1", "a2", "a3", "a4"].first { !queenReachFromF11.contains($0) })
+
+        var custom = emptyGameState(currentPlayer: "white")
+        custom.whiteKingPosition = safeKingSquare
+        custom.blackKingPosition = safeKingSquare
+        custom.setPiece(Piece(color: "white", type: "pawn"), at: "f5")
+
+        var state = GameState()
+        let promoteToQueenOffset: UInt8 = 91
+        state.HexPgn = [0, state.positionStringToInt(position: "f5"), state.positionStringToInt(position: "f11") + promoteToQueenOffset]
+
+        XCTAssertEqual(state.moveNotationHistory(from: custom), ["f11=Q"])
+    }
+
+    // A move that exposes the opposing king gets a "+" suffix. The checking square is derived from
+    // real knight move generation (same trick AchievementConditionTests.
+    // testCheckingPieceIdentifiesTheKnightGivingCheck uses) instead of hand-deriving hex knight
+    // offsets, then reused in reverse: a knight's move-to set from the king's square is exactly the
+    // set of squares a knight could check that king from.
+    func testMoveNotationAppendsPlusWhenTheMoveExposesTheOpposingKing() {
+        var probe = emptyGameState(currentPlayer: "white")
+        probe.setPiece(Piece(color: "black", type: "king"), at: "f6")
+        probe.blackKingPosition = "f6"
+        let checkSquare = try! XCTUnwrap(validMovesForPiece(at: "f6", color: "black", type: "knight", in: &probe).first)
+
+        var custom = emptyGameState(currentPlayer: "white")
+        custom.setPiece(Piece(color: "white", type: "king"), at: "a1")
+        custom.whiteKingPosition = "a1"
+        custom.setPiece(Piece(color: "black", type: "king"), at: "f6")
+        custom.blackKingPosition = "f6"
+        let origin = checkSquare == "b1" ? "c1" : "b1"
+        custom.setPiece(Piece(color: "white", type: "knight"), at: origin)
+
+        var state = GameState()
+        state.HexPgn = [0, state.positionStringToInt(position: origin), state.positionStringToInt(position: checkSquare)]
+
+        let notations = state.moveNotationHistory(from: custom)
+
+        XCTAssertEqual(notations.count, 1)
+        XCTAssertTrue(notations.first?.hasSuffix("+") == true, "expected a check suffix, got \(notations.first ?? "<nil>")")
+    }
 }

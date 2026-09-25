@@ -786,7 +786,102 @@ struct GameState: Codable {
         let columnLetter = columns[columnPos]
         return "\(columnLetter)\(rowPos)"
     }
-    
+
+    /// SAN-like notation (piece letter, `x` capture, `=Q` promotion, `+`/`#`) for each half-move
+    /// already recorded in `HexPgn`, in play order. Replays the moves on a private copy of
+    /// `initial` (the real Glinski's opening position by default) so it never touches `self`'s own
+    /// board — mirrors `HexPgnToGameState`'s decode loop, but also inspects what sat on the
+    /// destination square before each move lands, which that loop doesn't need.
+    func moveNotationHistory(from initial: GameState = GameState()) -> [String] {
+        guard HexPgn.count >= 1 else { return [] }
+
+        var replay = initial
+        var notations: [String] = []
+
+        for i in stride(from: 1, to: HexPgn.count, by: 2) {
+            guard i + 1 < HexPgn.count else { break }
+            let fromIndex = HexPgn[i]
+            let toIndex = HexPgn[i + 1]
+            let mover = (((i - 1) / 2) % 2 == 0) ? "white" : "black"
+            replay.currentPlayer = mover
+
+            var adjustedIndex = UInt8(0)
+            var promotionPiece: Piece?
+            if toIndex >= 91 { // pawn getting promoted (90 is the highest normal board index)
+                promotionPiece = replay.getPromotionPiece(for: mover == "white" ? toIndex + 1 : toIndex)
+                switch promotionPiece?.type {
+                case "queen": adjustedIndex = 91
+                case "rook": adjustedIndex = 92
+                case "bishop": adjustedIndex = 93
+                case "knight": adjustedIndex = 94
+                default: adjustedIndex = 0
+                }
+            }
+
+            let fromPosition = replay.positionIntToString(index: fromIndex)
+            let toPosition = replay.positionIntToString(index: toIndex - adjustedIndex)
+
+            let movingPiece = replay.pieceAt(fromPosition)
+            let capturedPiece = replay.pieceAt(toPosition)
+            // A pawn moving diagonally onto an empty square can only be an en passant capture.
+            let isEnPassantCapture = movingPiece?.type == "pawn" && capturedPiece == nil
+                && fromPosition.first != toPosition.first
+
+            replay.movePiece(from: fromPosition, to: toPosition, promotionPiece: promotionPiece)
+
+            let opponent = mover == "white" ? "black" : "white"
+            replay.currentPlayer = opponent
+            let (_, status) = replay.isGameOver()
+            let suffix: String
+            if status == "checkmate" {
+                suffix = "#"
+            } else if status.hasPrefix("check") {
+                suffix = "+"
+            } else {
+                suffix = ""
+            }
+
+            notations.append(GameState.sanString(
+                pieceType: movingPiece?.type ?? "pawn",
+                from: fromPosition,
+                to: toPosition,
+                isCapture: capturedPiece != nil || isEnPassantCapture,
+                promotion: promotionPiece?.type,
+                suffix: suffix
+            ))
+        }
+
+        return notations
+    }
+
+    // Piece-letter convention for notation only — Piece.type itself stays lowercase everywhere
+    // else in the codebase.
+    static let notationPieceLetters: [String: String] = [
+        "knight": "N", "bishop": "B", "rook": "R", "queen": "Q", "king": "K"
+    ]
+
+    // Internal rather than private so tests can exercise the check/checkmate suffix mapping
+    // directly, without needing to construct a full legal game to reach "#".
+    static func sanString(pieceType: String, from: String, to: String, isCapture: Bool, promotion: String?, suffix: String) -> String {
+        var result = ""
+        if pieceType == "pawn" {
+            if isCapture {
+                result += "\(from.prefix(1))x"
+            }
+            result += to
+        } else {
+            result += notationPieceLetters[pieceType] ?? ""
+            if isCapture { result += "x" }
+            result += to
+        }
+        if let promotion, let letter = notationPieceLetters[promotion] {
+            result += "=\(letter)"
+        }
+        result += suffix
+        return result
+    }
+
+
     mutating func HexPgnToGameState(pgn: [UInt8]) -> GameState { //this assumes its operating on an blank gameState/new board
         guard pgn.count >= 1 else {
             //print("Invalid HexPgn: Not enough data")
