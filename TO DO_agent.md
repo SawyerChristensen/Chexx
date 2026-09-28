@@ -241,7 +241,8 @@ Notes:
 
 ## Move history above the board in chess.com-style notation
 - [x] Core notation-generation logic: `GameState.moveNotationHistory(from:)` — SAN-like strings (piece letter, `x` capture, `=Q` promotion, `+`/`#`) for every half-move already in `HexPgn`, plus unit tests in `GameRulesEdgeCaseTests.swift`. Pure logic, no UI.
-- [ ] Move-history view component for the main app (`Chexx/User Interface/GameView.swift`), showing move pairs above the board, updating live as moves are made/undone/on rematch.
+- [x] Move-history view component for the main app: `MoveHistoryStrip` in `GameView.swift` (portrait only, horizontal "1. f5 f6" strip in the gap above the board, auto-scrolls to the latest move), fed by `GameScene.moveHistoryUpdater` via a `gameState` `didSet`.
+- [ ] Landscape (iPad/macOS/wide) placement of the move history — the board fills ~86% of the height there, so it needs its own spot (e.g. a side column) rather than the portrait strip.
 - [ ] iMessage extension placement (needs 👤: decide whether it appears there given `MGameView`'s limited vertical room, or main-app-only — see `TO DO_human.md`).
 - [ ] Cross-device layout pass once the view exists (needs 👤: visual check on iPhone/iPad/macOS — see `TO DO_human.md`).
 Notes:
@@ -250,6 +251,7 @@ Notes:
 - No disambiguation yet (SAN's file/rank suffix when two like pieces can reach the same square, e.g. `N1f3`) — every move is formatted as if it were unambiguous. Flagged, not fixed, since it needs enumerating every same-type/same-color piece's own move list before formatting each move, which is a meaningful chunk of work on its own; worth its own subtask if move history ships and ambiguous cases turn out to matter in practice.
 - No dedicated integration test for the `#` (checkmate) suffix — constructing a full legal mate sequence purely from encoded `HexPgn` bytes was disproportionate for this task. The mapping reuses `GameState.isGameOver()`'s already-tested checkmate branch (see `DrawRuleTests.swift`/`AchievementConditionTests.swift`) unchanged; only the `+` (check) suffix got its own integration test here, using the same knight-geometry-independent trick `AchievementConditionTests.testCheckingPieceIdentifiesTheKnightGivingCheck` already established (derive the checking square from real move generation instead of hand-deriving hex offsets).
 - `GameState.sanString(...)` and `GameState.notationPieceLetters` are internal (not `private`), specifically so tests can exercise the suffix-mapping branch directly without needing a full game replay.
+- The strip's height is derived from the same formula as `GameScene.hexagonSize` (0.045 × the short side; board height ≈ 11·√3·hexagonSize) so it sits between the status text and the board top in portrait. It's an approximation — it hasn't been seen on a device (see the HUMAN visual check). `GameScene.publishMoveHistoryIfChanged()` is keyed on `HexPgn.count`; the `gameState` `didSet` deliberately doesn't read `oldValue` (that would copy the state on every board mutation).
 - Placement "above the board" still needs a real layout pass across iPhone/iPad/macOS and the iMessage extension (its own `MGameScene`/`MGameView`, much less vertical room) once the view component exists — filed as the remaining tasks above.
 
 ## Whole-project folder reorganization (after both folders are blue)

@@ -63,7 +63,11 @@ class GameScene: SKScene {
     var onRematch: (() -> Void)?
     //var variant: String = "Glinkski's"
 
-    var gameState: GameState! //not sure if we need this, but we need to define it anyway, might as well define an init gamestate
+    var gameState: GameState! { //not sure if we need this, but we need to define it anyway, might as well define an init gamestate
+        didSet { publishMoveHistoryIfChanged() } // oldValue is deliberately unused: reading it would copy the whole state on every mutation
+    }
+    var moveHistoryUpdater: (([String]) -> Void)?
+    private var publishedMoveHistoryPgnCount = -1
     var gameCPU: GameCPU!
     var hexPgn: [UInt8] = [0] //pretty sure this isn't needed if hexPgn is used via gameState.hexPgn...
 
@@ -133,6 +137,16 @@ class GameScene: SKScene {
     var redStatusTextUpdater: ((String) -> Void)?
     var whiteStatusTextUpdater: ((String) -> Void)?
     var whiteStatusTextMiniUpdater: ((String) -> Void)?
+
+    // Pushes the SAN-style move list to GameView whenever a move lands or the game is replaced
+    // (rematch, reloaded save, online catch-up). HexPgn only ever grows within a game, so its
+    // length is enough to tell whether anything changed.
+    private func publishMoveHistoryIfChanged() {
+        guard let updater = moveHistoryUpdater, let state = gameState,
+              state.HexPgn.count != publishedMoveHistoryPgnCount else { return }
+        publishedMoveHistoryPgnCount = state.HexPgn.count
+        updater(state.moveNotationHistory())
+    }
 
     // Number of currently-running piece slides / wobble / highlight-pulse animations.
     // GameView observes this (via animationActivityUpdater) to raise SpriteView's frame rate

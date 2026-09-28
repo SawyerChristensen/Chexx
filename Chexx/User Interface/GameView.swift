@@ -64,6 +64,46 @@ struct AdaptiveSpriteView: NSViewRepresentable {
 }
 #endif
 
+// One "1. f5 f6" entry per full move, scrolling sideways and following the latest move.
+struct MoveHistoryStrip: View {
+    let moves: [String]
+
+    private var pairs: [(number: Int, white: String, black: String?)] {
+        stride(from: 0, to: moves.count, by: 2).map { i in
+            (i / 2 + 1, moves[i], i + 1 < moves.count ? moves[i + 1] : nil)
+        }
+    }
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 14) {
+                    ForEach(pairs, id: \.number) { pair in
+                        HStack(spacing: 5) {
+                            Text("\(pair.number).")
+                                .foregroundColor(.gray)
+                            Text(pair.white)
+                            if let black = pair.black {
+                                Text(black)
+                            }
+                        }
+                        .id(pair.number)
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+            .onChange(of: moves.count) {
+                if let last = pairs.last {
+                    withAnimation { proxy.scrollTo(last.number, anchor: .trailing) }
+                }
+            }
+        }
+        .font(.system(.callout, design: .serif).monospacedDigit())
+        .foregroundColor(.white)
+        .frame(height: 30)
+    }
+}
+
 struct GameView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var redStatusText: String = ""
@@ -74,6 +114,7 @@ struct GameView: View {
     @State var isVsCPU: Bool = false
     @State var isPassAndPlay: Bool = false
     @State var isOnlineMultiplayer: Bool = false
+    @State private var moveHistory: [String] = []
     @State private var scene: SKScene?
     @State private var preferredFramesPerSecond: Int = 10
     @AppStorage("hasEnteredOnlineGame") private var hasEnteredOnlineGame = false
@@ -121,6 +162,17 @@ struct GameView: View {
             //game text in portrait mode
             if geometry.size.height > geometry.size.width {
                 
+                //move history, in the gap between the status text and the top of the board
+                if !moveHistory.isEmpty {
+                    let boardHalfHeight = 11 * 3.0.squareRoot() * 0.045 * geometry.size.width / 2 // mirrors GameScene's hexagonSize
+                    VStack {
+                        Spacer(minLength: 0)
+                        MoveHistoryStrip(moves: moveHistory)
+                    }
+                    .frame(height: max(0, geometry.size.height / 2 - boardHalfHeight - 8))
+                    .frame(maxHeight: .infinity, alignment: .top)
+                }
+
                 if !isOnlineMultiplayer {
                     ZStack {
                         if !redStatusText.isEmpty {
@@ -256,6 +308,9 @@ struct GameView: View {
         }
         newScene.whiteStatusTextMiniUpdater = { text in
             self.whiteStatusTextMini = text // Update the mini white status text from the GameScene
+        }
+        newScene.moveHistoryUpdater = { moves in
+            self.moveHistory = moves
         }
         newScene.animationActivityUpdater = { activeCount in
             self.preferredFramesPerSecond = activeCount > 0 ? 120 : 10
