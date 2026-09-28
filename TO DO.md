@@ -21,7 +21,7 @@ Auto-dev works top to bottom. It never starts anything in 💡 Ideas; move an it
 - [x] Review prompt after 2nd CPU win
 - [x] Replace DispatchQueue with Swift concurrency (Tasks)
 - [~] Switch sound effects to PocketPoker's audio format — 👤 human
-- [~] Review StockFish and techniques it uses to run a normal chess engine. See if we can use them or if it makes sense to use them in Hexagonal Chess. — 👤 human
+- [~] Review StockFish and techniques it uses to run a normal chess engine. See if we can use them or if it makes sense to use them in Hexagonal Chess. — 🤖 agent · 👤 human
 
 ## Update 1.6 — CPU 🤖
 - [x] Default search depth 5
@@ -66,10 +66,10 @@ Auto-dev works top to bottom. It never starts anything in 💡 Ideas; move an it
 - [x] Board-derived state (Zobrist hash, material, slider counts) went stale during real play
 - [x] macOS: rules/tutorial diagrams missing entirely
 - [x] iMessage: opponent's move animating before the view settles
-- [~] iMessage: memory while resizing the window — 👤 human
+- [~] iMessage: memory while resizing the window — 🤖 agent · 👤 human
 - [~] iMessage: "Waiting for opponent" wraps badly in Spanish — 👤 human
 - [~] iMessage: start game button sizing hardcoded per screen and language — 👤 human
-- [~] Main app target folder is grey in Xcode while the iMessage extension is blue — 👤 human
+- [~] Main app target folder is grey in Xcode while the iMessage extension is blue — 🤖 agent · 👤 human
 - [x] GameSceneInteractionTests.testTappingFarOutsideTheBoardDeselectsWithoutMoving fails
 
 ## 🗺️ Planned
@@ -79,8 +79,8 @@ Auto-dev works top to bottom. It never starts anything in 💡 Ideas; move an it
 - [~] Option to play as Black against the CPU — 👤 human
 - [~] iPad/macOS/iPhone Duo UI refinement (country picker, fonts, achievement stars) — 👤 human
 - [~] Replace remaining width/height-scaled font sizes with standard text styles — 👤 human
-- [~] Check for newly added Unicode flags — 👤 human
-- [~] Update the project to the most recent frameworks — 👤 human
+- [~] Check for newly added Unicode flags — 🤖 agent · 👤 human
+- [~] Update the project to the most recent frameworks — 🤖 agent · 👤 human
 - [~] Move history above the board in chess.com-style notation — 🤖 agent · 👤 human
 - [~] Whole-project folder reorganization (after both folders are blue) — 👤 human
 
