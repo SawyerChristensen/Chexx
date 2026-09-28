@@ -64,9 +64,11 @@ struct AdaptiveSpriteView: NSViewRepresentable {
 }
 #endif
 
-// One "1. f5 f6" entry per full move, scrolling sideways and following the latest move.
+// One "1. f5 f6" entry per full move, following the latest move: scrolling sideways as a
+// strip above the board in portrait, or down a column beside the board in landscape.
 struct MoveHistoryStrip: View {
     let moves: [String]
+    var axis: Axis = .horizontal
 
     private var pairs: [(number: Int, white: String, black: String?)] {
         stride(from: 0, to: moves.count, by: 2).map { i in
@@ -74,33 +76,43 @@ struct MoveHistoryStrip: View {
         }
     }
 
+    private func row(_ pair: (number: Int, white: String, black: String?)) -> some View {
+        HStack(spacing: 5) {
+            Text("\(pair.number).")
+                .foregroundColor(.gray)
+            Text(pair.white)
+            if let black = pair.black {
+                Text(black)
+            }
+        }
+        .id(pair.number)
+    }
+
     var body: some View {
         ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 14) {
-                    ForEach(pairs, id: \.number) { pair in
-                        HStack(spacing: 5) {
-                            Text("\(pair.number).")
-                                .foregroundColor(.gray)
-                            Text(pair.white)
-                            if let black = pair.black {
-                                Text(black)
-                            }
-                        }
-                        .id(pair.number)
+            ScrollView(axis == .horizontal ? .horizontal : .vertical, showsIndicators: false) {
+                if axis == .horizontal {
+                    HStack(spacing: 14) {
+                        ForEach(pairs, id: \.number) { row($0) }
                     }
+                    .padding(.horizontal, 16)
+                } else {
+                    VStack(alignment: .leading, spacing: 6) {
+                        ForEach(pairs, id: \.number) { row($0) }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 8)
                 }
-                .padding(.horizontal, 16)
             }
             .onChange(of: moves.count) {
                 if let last = pairs.last {
-                    withAnimation { proxy.scrollTo(last.number, anchor: .trailing) }
+                    withAnimation { proxy.scrollTo(last.number, anchor: axis == .horizontal ? .trailing : .bottom) }
                 }
             }
         }
         .font(.system(.callout, design: .serif).monospacedDigit())
         .foregroundColor(.white)
-        .frame(height: 30)
+        .frame(height: axis == .horizontal ? 30 : nil)
     }
 }
 
@@ -159,6 +171,20 @@ struct GameView: View {
                 updateWaitingForOpponentAnimation(for: newValue)
             }
             
+            //move history in landscape, in the empty column to the right of the board
+            if geometry.size.width >= geometry.size.height && !moveHistory.isEmpty {
+                let columnWidth = geometry.size.width / 2 - 8.5 * 0.045 * geometry.size.height - 24 // mirrors GameScene's hexagonSize; the board is 17 hexagon radii wide
+                if columnWidth >= 90 {
+                    HStack {
+                        Spacer(minLength: 0)
+                        MoveHistoryStrip(moves: moveHistory, axis: .vertical)
+                            .frame(width: min(columnWidth, 160), height: geometry.size.height * 0.8)
+                            .padding(.trailing, 12)
+                    }
+                    .frame(maxHeight: .infinity, alignment: .center)
+                }
+            }
+
             //game text in portrait mode
             if geometry.size.height > geometry.size.width {
                 
