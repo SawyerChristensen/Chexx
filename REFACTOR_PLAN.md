@@ -3,6 +3,49 @@
 Audit of `auto-dev` @ `d13fb28`. ~14,200 lines of Swift across 4 targets
 (Chexx app, HexChessLite iMessage extension, ChexxWidgets, ChexxTests).
 
+## Where this left off
+
+Branch `app-rewrite`, four commits on top of `d13fb28`:
+
+```
+79ceeb7  Add a UI test target and an offline launch mode
+7c09a00  Add characterization tests for the board, notation and move generation
+f4149d0  Make ChexxTests a synchronized folder, add a test runner
+a53afd1  Add architecture audit and refactor plan
+```
+
+**Verification state — read before trusting the suite:**
+
+| Suite | State |
+| --- | --- |
+| Unit (94 tests) | verified green, 31s |
+| `MenuNavigationUITests` (9) | verified green |
+| `SettingsUITests` (5) | **not re-verified** |
+
+The settings UI tests last ran before the toggle fix. Four passed;
+`testAFlippedSettingSurvivesRelaunch` failed because `XCUIElement.tap()` on a SwiftUI
+`Toggle` hits its *label*, which does not flip it. The fix — `flip(_:)` in
+`ChexxUITestCase`, tapping the trailing edge where the switch sits — is committed but
+has not been run. **Run `./scripts/test.sh --ui` first thing.**
+
+Running the tests:
+
+```
+./scripts/test.sh          # unit
+./scripts/test.sh --ui     # UI
+./scripts/test.sh --all    # both
+```
+
+**Two cautions learned the hard way.** UI runs boot simulators, whose poster extensions
+can pin several cores; run `xcrun simctl shutdown all` afterwards. And killing a UI run
+mid-flight orphans `/usr/libexec/testmanagerd`, which is worth killing too.
+
+`Chexx/HCLiquidGlass.icon/icon.json` is left uncommitted on purpose — Icon Composer
+autosaved it (glass layers on, `lighting` individual, shadow `neutral` → `none`). That
+is an icon change, not a refactor change, so it is yours to commit or revert.
+
+Next up is Phase 2 (typed domain), which is the first phase that touches shipping code.
+
 ## Status
 
 Work is on the `app-rewrite` branch.
