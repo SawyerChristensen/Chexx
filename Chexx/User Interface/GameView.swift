@@ -113,6 +113,7 @@ struct MoveHistoryStrip: View {
         .font(.system(.callout, design: .serif).monospacedDigit())
         .foregroundColor(.white)
         .frame(height: axis == .horizontal ? 30 : nil)
+        .accessibilityIdentifier(A11y.Game.moveHistory)
     }
 }
 
@@ -143,6 +144,10 @@ struct GameView: View {
                 if let scene = scene { //the actual board
                     AdaptiveSpriteView(scene: scene, preferredFramesPerSecond: preferredFramesPerSecond)
                         .ignoresSafeArea()
+                        // Marks the board's presence for the UI tests. Individual hexagons are
+                        // SKNodes and are not reachable from XCUITest, so tile-level interaction
+                        // is covered by the unit tests against GameScene instead.
+                        .accessibilityIdentifier(A11y.Game.board)
                 }
             }
             .onAppear {
@@ -291,6 +296,7 @@ struct GameView: View {
                         .foregroundColor(.white)
                 }
                 .crossPlatformHoverEffect()
+                .accessibilityIdentifier(A11y.Game.back)
             }
         }
         .onDisappear {

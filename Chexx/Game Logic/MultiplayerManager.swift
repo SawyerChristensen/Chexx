@@ -47,7 +47,9 @@ extension PlatformImage {
 class MultiplayerManager: ObservableObject {
     static let shared = MultiplayerManager()
 
-    private let db = Firestore.firestore()
+    // Lazy so that touching this singleton does not require Firebase to have been configured;
+    // under UI test it never is, and no online code path runs.
+    private lazy var db = Firestore.firestore()
     private var gameListener: ListenerRegistration?
 
     var gameId: String?
@@ -66,6 +68,12 @@ class MultiplayerManager: ObservableObject {
     @Published var opponentIsRandomMatch: Bool = false
     
     private init() {
+        // Firebase is not configured under UI test, so Auth.auth() would trap. A random id is
+        // the same fallback the signed-out path already uses.
+        if AppEnvironment.isUITesting {
+            currentUserId = UUID().uuidString
+            return
+        }
         currentUserId = Auth.auth().currentUser?.uid ?? UUID().uuidString
     }
     

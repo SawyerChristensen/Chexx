@@ -1,0 +1,104 @@
+import XCTest
+
+/// The settings sheet, and whether what it changes survives a relaunch.
+///
+/// Settings are stored through `@AppStorage`, so these also cover the UserDefaults round trip that
+/// the refactor will move behind a typed `SettingsStore` — there are 19 raw keys spread across
+/// eight files today, and these tests pin the behavior of the three the sheet exposes first.
+final class SettingsUITests: ChexxUITestCase {
+
+    @MainActor
+    private func openSettings(resetState: Bool = true) -> XCUIApplication {
+        let app = launchApp(resetState: resetState)
+        require(app.buttons[A11y.Menu.settings], "the settings icon")
+        app.buttons[A11y.Menu.settings].tap()
+        return app
+    }
+
+    @MainActor
+    func testSettingsSheetOpensWithItsToggles() {
+        let app = openSettings()
+
+        require(app.switches[A11y.Settings.highlightToggle], "the Show Legal Moves toggle")
+        XCTAssertTrue(
+            app.switches[A11y.Settings.soundEffectsToggle].exists,
+            "expected the Sound Effects toggle"
+        )
+        XCTAssertTrue(
+            app.switches[A11y.Settings.backgroundMusicToggle].exists,
+            "expected the Background Music toggle"
+        )
+    }
+
+    @MainActor
+    func testTogglingShowLegalMovesChangesItsState() {
+        let app = openSettings()
+
+        let toggle = app.switches[A11y.Settings.highlightToggle]
+        require(toggle, "the Show Legal Moves toggle")
+
+        // Defaults to on, so this is the one setting whose starting value is known.
+        XCTAssertEqual(toggle.value as? String, "1", "Show Legal Moves should default to on")
+
+        flip(toggle)
+        waitForValueChange(of: toggle, from: "1")
+        XCTAssertEqual(toggle.value as? String, "0")
+    }
+
+    /// A flipped setting must still be flipped after the app restarts.
+    @MainActor
+    func testAFlippedSettingSurvivesRelaunch() {
+        let app = openSettings(resetState: true)
+
+        let toggle = app.switches[A11y.Settings.highlightToggle]
+        require(toggle, "the Show Legal Moves toggle")
+        let original = toggle.value as? String
+
+        flip(toggle)
+        waitForValueChange(of: toggle, from: original)
+
+        // Relaunch without resetting, so the stored setting carries over.
+        let relaunched = openSettings(resetState: false)
+        let reopened = relaunched.switches[A11y.Settings.highlightToggle]
+        require(reopened, "the Show Legal Moves toggle after relaunch")
+        XCTAssertNotEqual(
+            reopened.value as? String, original,
+            "the setting changed before relaunch did not persist"
+        )
+    }
+
+    @MainActor
+    func testTutorialSheetOpens() {
+        let app = launchApp()
+
+        require(app.buttons[A11y.Menu.tutorial], "the tutorial icon")
+        app.buttons[A11y.Menu.tutorial].tap()
+
+        // The tutorial is a long scrolling sheet; its scroll view appearing is enough to know it
+        // presented, without pinning any of its (localized) prose.
+        require(app.scrollViews.firstMatch, "the tutorial sheet's scroll view")
+    }
+
+    /// Signed out and offline, the profile screen should still present rather than hang waiting on
+    /// Firebase — which is exactly what `-uiTesting` is for.
+    @MainActor
+    func testProfileOpensWhileSignedOutAndOffline() {
+        let app = launchApp()
+
+        require(app.buttons[A11y.Menu.profile], "the profile icon")
+        app.buttons[A11y.Menu.profile].tap()
+
+        // Profile presents as a full-screen cover, so the menu behind it goes away. Waiting for
+        // that is a real signal; counting buttons would pass on the menu's own buttons.
+        let menuHidden = expectation(description: "the menu is covered by the profile screen")
+        let poll = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { timer in
+            if !app.buttons[A11y.Menu.singlePlayer].isHittable {
+                timer.invalidate()
+                menuHidden.fulfill()
+            }
+        }
+        let result = XCTWaiter.wait(for: [menuHidden], timeout: ChexxUITestCase.timeout)
+        poll.invalidate()
+        XCTAssertEqual(result, .completed, "the profile screen never covered the menu")
+    }
+}

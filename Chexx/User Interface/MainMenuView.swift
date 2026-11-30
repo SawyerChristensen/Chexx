@@ -261,9 +261,10 @@ struct MainMenuView: View {
                                     .pickerStyle(.segmented)
                                     .labelsHidden()
                                     .frame(width: 273)
+                                    .accessibilityIdentifier(A11y.Menu.playAsPicker)
                                 }
                                 .padding(8)
-                                
+
                                 NavigationLink(destination: GameView(isVsCPU: true, startNewGame: true, cpuColor: singlePlayerHumanColor == "black" ? "white" : "black").onAppear {
                                     audioManager.stopBackgroundMusic()
                                 }) {
@@ -277,7 +278,8 @@ struct MainMenuView: View {
                                 }
                                 .crossPlatformHoverEffect()
                                 .padding(8)
-                                
+                                .accessibilityIdentifier(A11y.Menu.newGame)
+
                                 if hasSavedSinglePlayerGame {
                                     NavigationLink(destination: GameView(isVsCPU: true).onAppear {
                                         audioManager.stopBackgroundMusic()
@@ -292,10 +294,11 @@ struct MainMenuView: View {
                                     }
                                     .crossPlatformHoverEffect()
                                     .padding(8)
+                                    .accessibilityIdentifier(A11y.Menu.resumeGame)
                                 }
                             }
                         }
-                            
+
                         else if passAndPlayOptions {
                             VStack {
                                 
@@ -355,8 +358,9 @@ struct MainMenuView: View {
                                 }
                                 .crossPlatformHoverEffect()
                                 .padding(8)
-                                
-                                
+                                .accessibilityIdentifier(A11y.Menu.singlePlayer)
+
+
                                 if hasSavedPassAndPlayGame {
                                     Button(action: {
                                         passAndPlayOptions = true
@@ -371,7 +375,8 @@ struct MainMenuView: View {
                                     }
                                     .crossPlatformHoverEffect()
                                     .padding(8)
-                                    
+                                    .accessibilityIdentifier(A11y.Menu.passAndPlay)
+
                                 } else {
                                     NavigationLink(destination: GameView(isPassAndPlay: true).onAppear {
                                         audioManager.stopBackgroundMusic()
@@ -386,9 +391,10 @@ struct MainMenuView: View {
                                     }
                                     .crossPlatformHoverEffect()
                                     .padding(8)
+                                    .accessibilityIdentifier(A11y.Menu.passAndPlay)
                                 }
-                                
-                                
+
+
                                 Button(action: {
                                     onlineOptions = true
                                     //if soundEffectsEnabled { audioManager.playSoundEffect(fileName: "piece_move", fileType: "mp3") }
@@ -403,6 +409,7 @@ struct MainMenuView: View {
                                 }
                                 .crossPlatformHoverEffect()
                                 .padding(8)
+                                .accessibilityIdentifier(A11y.Menu.online)
                             }
                             
                         }
@@ -455,6 +462,7 @@ struct MainMenuView: View {
                                 .padding(.leading, 28)
                         }
                         .crossPlatformHoverEffect()
+                        .accessibilityIdentifier(A11y.Menu.profile)
                         .crossPlatformFullScreenCover(isPresented: $isProfilePresented) {
                             VStack {
                                 
@@ -514,6 +522,7 @@ struct MainMenuView: View {
                                 .padding(.leading, 28)
                         }
                         .crossPlatformHoverEffect()
+                        .accessibilityIdentifier(A11y.Menu.leaderboard)
                         .crossPlatformFullScreenCover(isPresented: $isLeaderboardPresented) {
                             VStack {
                                 Spacer()
@@ -569,6 +578,7 @@ struct MainMenuView: View {
                                 .padding(.trailing, 28)
                         }
                         .crossPlatformHoverEffect()
+                        .accessibilityIdentifier(A11y.Menu.settings)
 
                         // Tutorial Icon
                         Button(action: {
@@ -583,6 +593,7 @@ struct MainMenuView: View {
                                 .padding(.trailing, 28)
                         }
                         .crossPlatformHoverEffect()
+                        .accessibilityIdentifier(A11y.Menu.tutorial)
                         .sheet(isPresented: $isTutorialPresented) {
                             TutorialSheet()
                                 .presentationDragIndicator(.visible)
@@ -740,6 +751,7 @@ private struct PulsingTitleText: View {
             .padding(.top, -5)
             .multilineTextAlignment(.center)
             .scaleEffect(scale)
+            .accessibilityIdentifier(A11y.Menu.title)
             .onAppear {
                 withAnimation(.easeInOut(duration: 2).repeatForever(autoreverses: true)) {
                     scale = 1.02

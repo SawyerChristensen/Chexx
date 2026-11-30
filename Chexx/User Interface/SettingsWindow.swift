@@ -32,20 +32,24 @@ struct SettingsWindow: View {
                 Text("Settings")
                     .font(.system(size: 39, weight: .semibold, design: .serif))
                     .padding()
+                    .accessibilityIdentifier(A11y.Sheet.settings)
 
                 Toggle("Show Legal Moves", isOn: $highlightEnabled) //note: toggle does not scale with font
+                    .accessibilityIdentifier(A11y.Settings.highlightToggle)
                     .frame(maxWidth: 355)
                     .font(.system(size: 24, weight: .medium, design: .serif))
                     .foregroundColor(colorScheme == .dark ? .white : .black)
                     //.padding(.bottom, 2)
 
                 Toggle("Background Music", isOn: $backgroundMusicEnabled)
+                    .accessibilityIdentifier(A11y.Settings.backgroundMusicToggle)
                     .frame(maxWidth: 355)
                     .font(.system(size: 24, weight: .medium, design: .serif))
                     .foregroundColor(colorScheme == .dark ? .white : .black)
                     //.padding(.bottom, 2)
 
                 Toggle("Sound Effects", isOn: $soundEffectsEnabled)
+                    .accessibilityIdentifier(A11y.Settings.soundEffectsToggle)
                     .frame(maxWidth: 355)
                     .font(.system(size: 24, weight: .medium, design: .serif))
                     .foregroundColor(colorScheme == .dark ? .white : .black)

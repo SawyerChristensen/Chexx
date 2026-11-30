@@ -1236,8 +1236,15 @@ private func removeGameFileNow(filename: String) {
 }
 
 func getDocumentsDirectory() -> URL {
-    let paths = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)
-    return paths[0]
+    let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+
+    // Under UI test, saved games live in a subfolder, so a test run can neither read nor
+    // overwrite a real player's saves. Unchanged on a normal launch, where this is nil.
+    guard let testFolder = AppEnvironment.saveDirectoryName else { return documents }
+
+    let isolated = documents.appendingPathComponent(testFolder, isDirectory: true)
+    try? FileManager.default.createDirectory(at: isolated, withIntermediateDirectories: true)
+    return isolated
 }
 
 extension String {

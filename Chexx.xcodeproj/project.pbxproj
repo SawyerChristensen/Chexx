@@ -13,15 +13,18 @@
 		18A9A53318994F0EB69BC9A0 /* QuickActionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC858F40FF344FDB0C1B202 /* QuickActionManager.swift */; };
 		29DFDBF56CFD872C53982F0F /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C7017F2C885574833D4FBA47 /* SwiftUI.framework */; };
 		308EE4D5FBCF3C2DBB2155BF /* ChexxWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FFC0E00B8CA0DCC2329C086D /* ChexxWidgets.appex */; platformFilters = (ipados, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		4767862A800F2709D00307C0 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1BAA4EA1613A082B80CB04 /* AppEnvironment.swift */; };
 		60F23E62C82642B3A374EBD7 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1BAD7814AF114864DBE58241 /* Foundation.framework */; };
 		68038A4466C44B85898CF764 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 1C4B1598D7EC5A5B3044B9A3 /* FirebaseMessaging */; };
 		794DCD94DC3AA22C66DE659C /* LiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 716F809085AE1230B7C914ED /* LiveActivityManager.swift */; };
 		79CF2D07EE8B41EBFFED7529 /* ReviewRequestManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10C013D65BF0A962A1E7BAE /* ReviewRequestManager.swift */; };
+		7DBFB07382580AE1AF2244B6 /* AccessibilityIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C25BF9192B7A3145FF44A3F /* AccessibilityIdentifiers.swift */; };
 		81100593DDC8F4D0949C2F5C /* GameLiveActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4FDADA1CFE1E5EA4CCA236D /* GameLiveActivityAttributes.swift */; };
 		8B67E85B125D40AD8C89A314 /* LeaderboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A53FFD06A579428CB01D5631 /* LeaderboardView.swift */; };
 		96E4CF6D3104AB6D981B7F27 /* RandomMatchSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 296165BFCC73A9EA54D07F56 /* RandomMatchSheet.swift */; };
 		9BA8343215BA4A44989AB253 /* PlatformColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43D3A121A2AD4653BF5690FA /* PlatformColor.swift */; };
 		A3C68ED76CD6528BAEF5884B /* UIApplication+ActiveScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A5F9A5AEC59560EE65D2353 /* UIApplication+ActiveScene.swift */; };
+		AEAD63AF15BEB9BFB7E76D6B /* AccessibilityIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C25BF9192B7A3145FF44A3F /* AccessibilityIdentifiers.swift */; };
 		BE091A452CC11FF800C1A3EC /* FirebaseAnalyticsWithoutAdIdSupport in Frameworks */ = {isa = PBXBuildFile; productRef = BE091A442CC11FF800C1A3EC /* FirebaseAnalyticsWithoutAdIdSupport */; };
 		BE091A472CC11FF800C1A3EC /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = BE091A462CC11FF800C1A3EC /* FirebaseAuth */; };
 		BE091A492CC11FF800C1A3EC /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = BE091A482CC11FF800C1A3EC /* FirebaseCrashlytics */; };
@@ -82,6 +85,8 @@
 		C5DA40C901162FCC43497E9A /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5CFEADDBCC440480DE9DC570 /* WidgetKit.framework */; };
 		D29611E727F7D266EB9DF3AA /* CachedAsyncImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D61D176FC32EEEEF2F823095 /* CachedAsyncImage.swift */; };
 		D619B801D7F938EB0D3CF838 /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 83FD982D63F19C77EB8F3F87 /* ActivityKit.framework */; };
+		F439D62688F8C656579D4FAC /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1BAD7814AF114864DBE58241 /* Foundation.framework */; };
+		F479F51CFA1823EE85061252 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1BAA4EA1613A082B80CB04 /* AppEnvironment.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -91,6 +96,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = BE7D04AE2E5A77D6000920FC;
 			remoteInfo = HexChessLite;
+		};
+		DAF8EC0041F9B0F42B215F1D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BE76A9A42C2A2602009113B4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BE76A9AB2C2A2602009113B4;
+			remoteInfo = Chexx;
 		};
 		E0A3DCA0332A1B7ABEEA2F28 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -124,6 +136,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0C25BF9192B7A3145FF44A3F /* AccessibilityIdentifiers.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AccessibilityIdentifiers.swift; sourceTree = "<group>"; };
 		1BAD7814AF114864DBE58241 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		296165BFCC73A9EA54D07F56 /* RandomMatchSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RandomMatchSheet.swift; sourceTree = "<group>"; };
 		29F55D15014FB291C4040ECD /* TO DO_agent.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "TO DO_agent.md"; sourceTree = "<group>"; };
@@ -136,6 +149,8 @@
 		8DE778F4F4E5437F3565E14C /* TO DO_human.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "TO DO_human.md"; sourceTree = "<group>"; };
 		9329BC5CCA5A47759AF5B2D0 /* LearnedEvalWeights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearnedEvalWeights.swift; sourceTree = "<group>"; };
 		A53FFD06A579428CB01D5631 /* LeaderboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderboardView.swift; sourceTree = "<group>"; };
+		A920AD77AA666F6C98A3BB3E /* ChexxUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ChexxUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA1BAA4EA1613A082B80CB04 /* AppEnvironment.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
 		B10C013D65BF0A962A1E7BAE /* ReviewRequestManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewRequestManager.swift; sourceTree = "<group>"; };
 		BE091A4E2CC124C500C1A3EC /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		BE091A562CC2888100C1A3EC /* AuthViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViewModel.swift; sourceTree = "<group>"; };
@@ -203,9 +218,18 @@
 		2E2DFAAB24181E38AB4EFA94 /* ChexxTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = ChexxTests; sourceTree = "<group>"; };
 		6ED7513729EA8D3CFDB64CD1 /* ChexxWidgets */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3FA44FEA36C9F4F7C1533B3F /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = ChexxWidgets; sourceTree = "<group>"; };
 		BE7D04B32E5A77D6000920FC /* HexChessLite */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (BE7D04C22E5A77D7000920FC /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = HexChessLite; sourceTree = "<group>"; };
+		CB1C826E4CAA8313E3108FFA /* ChexxUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = ChexxUITests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		4DF83744AF0463D27796B1B2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F439D62688F8C656579D4FAC /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		5127B0EC64DB6165A8725C65 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -271,6 +295,7 @@
 				BE76A9AD2C2A2602009113B4 /* Products */,
 				6ED7513729EA8D3CFDB64CD1 /* ChexxWidgets */,
 				2E2DFAAB24181E38AB4EFA94 /* ChexxTests */,
+				CB1C826E4CAA8313E3108FFA /* ChexxUITests */,
 			);
 			sourceTree = "<group>";
 		};
@@ -281,6 +306,7 @@
 				BE7D04AF2E5A77D6000920FC /* HexChessLite.appex */,
 				FFC0E00B8CA0DCC2329C086D /* ChexxWidgets.appex */,
 				87A1F346A31BA8F3345F46B2 /* ChexxTests.xctest */,
+				A920AD77AA666F6C98A3BB3E /* ChexxUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -307,6 +333,8 @@
 				C4FDADA1CFE1E5EA4CCA236D /* GameLiveActivityAttributes.swift */,
 				716F809085AE1230B7C914ED /* LiveActivityManager.swift */,
 				43D3A121A2AD4653BF5690FA /* PlatformColor.swift */,
+				AA1BAA4EA1613A082B80CB04 /* AppEnvironment.swift */,
+				0C25BF9192B7A3145FF44A3F /* AccessibilityIdentifiers.swift */,
 			);
 			path = Chexx;
 			sourceTree = "<group>";
@@ -451,6 +479,27 @@
 			productReference = BE7D04AF2E5A77D6000920FC /* HexChessLite.appex */;
 			productType = "com.apple.product-type.app-extension.messages";
 		};
+		E924FAB27609C03B4281FE56 /* ChexxUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F44B02ADE900E28AB5DA7E20 /* Build configuration list for PBXNativeTarget "ChexxUITests" */;
+			buildPhases = (
+				49AC0530F0F0F71A29F83763 /* Sources */,
+				4DF83744AF0463D27796B1B2 /* Frameworks */,
+				F3B6F4EE7F47A65D5FA24F32 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F3098D74A38D5C575D16687C /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				CB1C826E4CAA8313E3108FFA /* ChexxUITests */,
+			);
+			name = ChexxUITests;
+			productName = ChexxUITests;
+			productReference = A920AD77AA666F6C98A3BB3E /* ChexxUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		F49DA73CF7F3AA7239DD8C63 /* ChexxWidgets */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 4AEEBC44647C09DA47667539 /* Build configuration list for PBXNativeTarget "ChexxWidgets" */;
@@ -537,6 +586,7 @@
 				BE7D04AE2E5A77D6000920FC /* HexChessLite */,
 				F49DA73CF7F3AA7239DD8C63 /* ChexxWidgets */,
 				69C40A37B7F92F61213CFF6C /* ChexxTests */,
+				E924FAB27609C03B4281FE56 /* ChexxUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -592,6 +642,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F3B6F4EE7F47A65D5FA24F32 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -600,6 +657,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				06413BA9D084ACC2436044CD /* GameLiveActivityAttributes.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		49AC0530F0F0F71A29F83763 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7DBFB07382580AE1AF2244B6 /* AccessibilityIdentifiers.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -644,6 +709,8 @@
 				81100593DDC8F4D0949C2F5C /* GameLiveActivityAttributes.swift in Sources */,
 				794DCD94DC3AA22C66DE659C /* LiveActivityManager.swift in Sources */,
 				9BA8343215BA4A44989AB253 /* PlatformColor.swift in Sources */,
+				4767862A800F2709D00307C0 /* AppEnvironment.swift in Sources */,
+				AEAD63AF15BEB9BFB7E76D6B /* AccessibilityIdentifiers.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -658,6 +725,7 @@
 				BE75E1DB2F21505E004BD0BF /* HapticManager.swift in Sources */,
 				BE192FBD2FA27607008806D7 /* PieceNames.swift in Sources */,
 				132F687B1D3D4F2B8FBDC5CC /* PlatformColor.swift in Sources */,
+				F479F51CFA1823EE85061252 /* AppEnvironment.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -687,6 +755,12 @@
 			target = BE7D04AE2E5A77D6000920FC /* HexChessLite */;
 			targetProxy = BE7D04BC2E5A77D7000920FC /* PBXContainerItemProxy */;
 		};
+		F3098D74A38D5C575D16687C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = Chexx;
+			target = BE76A9AB2C2A2602009113B4 /* Chexx */;
+			targetProxy = DAF8EC0041F9B0F42B215F1D /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
@@ -709,6 +783,29 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		45E0542883B313353C1D959A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = SawyerChristensen.Chexx.ChexxUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Chexx;
+			};
+			name = Debug;
+		};
 		50CDAD1C980456A92347738E /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -731,6 +828,30 @@
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Chexx.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Chexx";
 			};
 			name = Debug;
+		};
+		880C3E9893AE04D5A465964D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = SawyerChristensen.Chexx.ChexxUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Chexx;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
 		};
 		AF5D583D073793C15AF94392 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -1108,6 +1229,15 @@
 			buildConfigurations = (
 				D34341A5A788D566314F0356 /* Release */,
 				50CDAD1C980456A92347738E /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F44B02ADE900E28AB5DA7E20 /* Build configuration list for PBXNativeTarget "ChexxUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				880C3E9893AE04D5A465964D /* Release */,
+				45E0542883B313353C1D959A /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

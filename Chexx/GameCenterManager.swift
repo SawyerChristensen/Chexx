@@ -39,6 +39,11 @@ class GameCenterManager: NSObject {
 
     /// - Parameter presentingViewController: The view controller used to present the Game Center login screen if needed.
     func authenticateLocalPlayer(presentingViewController: PresentingViewController?) {
+        // Offline mode: Game Center sign-in is a system handshake that can present its own UI
+        // and fail in its own time, neither of which a UI test can rely on. Everything else in
+        // this class already no-ops gracefully when the player isn't authenticated.
+        if AppEnvironment.isUITesting { return }
+
         localPlayer.authenticateHandler = { [weak self] gcAuthVC, error in
             guard let self = self else { return }
 

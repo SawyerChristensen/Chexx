@@ -37,9 +37,20 @@ class AuthViewModel: ObservableObject {
     
     private var currentNonce: String? //(for apple sign in)
     
-    let db = Firestore.firestore() //db for database (currently using firestore)
-    
+    // Lazy so that constructing this object does not itself require Firebase to have been
+    // configured. Under UI test it never is, and nothing here reaches Firestore.
+    lazy var db = Firestore.firestore() //db for database (currently using firestore)
+
     init() {
+        // Offline mode: stay signed out with empty local data, and make no Auth or Firestore
+        // call. Firebase is not configured at all in this process (see ChexxApp.init), so any
+        // call here would trap rather than fail.
+        if AppEnvironment.isUITesting {
+            self.isLoggedIn = false
+            self.isEmailVerified = true
+            return
+        }
+
         self.isLoggedIn = UserDefaults.standard.bool(forKey: "isLoggedIn")
         if self.isLoggedIn {
             fetchUserDataFromHardDrive() //get data from local hard drive first (faster) (also just in case theres no connection)

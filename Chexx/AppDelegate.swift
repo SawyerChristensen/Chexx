@@ -48,6 +48,12 @@ struct NotificationManager {
 #if canImport(UIKit)
 class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
+        // Offline mode: no Firebase Messaging (it isn't configured) and no push registration,
+        // which would otherwise raise a permission prompt the tests would have to dismiss.
+        if AppEnvironment.isUITesting {
+            return true
+        }
+
         Messaging.messaging().delegate = self
 
         // if the user already granted notification permission in a previous session,
@@ -120,6 +126,10 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate {
 // Google Sign-In URL callback) has a direct AppKit/NSApplicationDelegate equivalent.
 class AppDelegate: NSObject, NSApplicationDelegate, MessagingDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Offline mode, as on iOS: Messaging isn't configured and push registration would
+        // raise a prompt.
+        if AppEnvironment.isUITesting { return }
+
         Messaging.messaging().delegate = self
 
         // if the user already granted notification permission in a previous session,
@@ -172,7 +182,15 @@ struct ChexxApp: App {
         // SwiftUI can construct MainMenuView's @StateObject AuthViewModel (which
         // touches Firestore/Auth at init) before that callback fires — App.init()
         // is guaranteed to run first on every platform.
-        FirebaseApp.configure()
+        //
+        // Under UI test the app runs offline and Firebase is never configured, so
+        // nothing downstream may call Firestore/Auth either; the managers all check
+        // AppEnvironment.isUITesting for exactly that reason.
+        if AppEnvironment.isUITesting {
+            AppEnvironment.prepareForUITestingIfNeeded()
+        } else {
+            FirebaseApp.configure()
+        }
     }
 
     var body: some Scene {

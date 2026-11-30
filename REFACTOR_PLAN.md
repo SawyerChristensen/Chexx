@@ -3,6 +3,49 @@
 Audit of `auto-dev` @ `d13fb28`. ~14,200 lines of Swift across 4 targets
 (Chexx app, HexChessLite iMessage extension, ChexxWidgets, ChexxTests).
 
+## Status
+
+Work is on the `app-rewrite` branch.
+
+| Phase | State |
+| --- | --- |
+| 0 — Safety net | **done** — 29 characterization tests, 94 passing in total |
+| 1 — UI test target and test mode | **done** — `ChexxUITests`, offline launch mode, 14 UI tests |
+| 2 — Typed domain | not started |
+| 3 — Extract the engine from the scene | not started |
+| 4 — Services behind protocols | not started |
+| 5 — `HexChessKit` framework | not started |
+| 6 — Folder reorganization, all-blue | not started |
+| 7 — Swift 6 | not started |
+
+Phases 0 and 1 are additive: new test targets, new test files, and launch-argument
+guards that do nothing on a normal launch. Nothing in the shipping code paths has
+been restructured yet.
+
+One ordering change from the original plan below: `ChexxTests` was converted to a
+synchronized folder first, out of phase order, because test files then need no
+`project.pbxproj` edit — every test added since has been picked up from disk. The
+app's own `Chexx/` folder still cannot move until Phase 5 extracts the shared code.
+
+### Correction to the audit: the shared surface is 16 files, not 8
+
+The audit below counted only compile phases. Counting resources too, `Chexx/` holds
+**16** files built by more than one target — which is the exact contents of the future
+`HexChessKit`, and the exact reason `Chexx/` cannot become a synchronized folder yet:
+
+| File | Also built by |
+| --- | --- |
+| `GameState.swift`, `PieceRules.swift`, `PieceNames.swift` | HexChessLite |
+| `AudioManager.swift`, `HapticManager.swift`, `PlatformColor.swift`, `PromotionWindow.swift` | HexChessLite |
+| `Localizable.xcstrings` | HexChessLite |
+| `check.caf`, `piece_move.caf`, `piece_move_light.caf`, `game_win.mp3`, `game_loss.mp3` | HexChessLite |
+| `GameLiveActivityAttributes.swift` | ChexxWidgets |
+| `AppEnvironment.swift` *(added in Phase 1)* | HexChessLite |
+| `AccessibilityIdentifiers.swift` *(added in Phase 1)* | ChexxUITests |
+
+The five sounds and the string catalog matter: it means `HexChessKit` ships resources,
+not just code, so it needs `Bundle.kit` lookups exactly as `PocketPokerKit` does.
+
 ---
 
 ## Part 1 — How the app works today
@@ -53,6 +96,9 @@ animation. `HexagonNode`, `AdaptiveSpriteView`, `HexagonEdgeRectangleShape`,
 `ColorInvertIfDarkModeModifier`, `LiveActivityManager` and `AppDelegate` each exist
 twice. The copies have already drifted: `HexagonNode.createHexagonPath` uses
 `CGMutablePath` in the app and `UIBezierPath` in the extension.
+
+Separately from that duplication, 16 files in `Chexx/` are *shared* by target
+membership rather than copied — see the correction above.
 
 **4. Stringly-typed domain.**
 `Piece.color: String`, `Piece.type: String`; squares are either `"g10"` or `(Int, Int)`.
@@ -172,6 +218,19 @@ stopping point.
   - **Full-game replay** — `applyHexPgn` over fixtures, asserting final board,
     game status, Elo delta, and the exact set of achievements unlocked.
 - This is the regression harness that makes phases 2–5 verifiable rather than hopeful.
+
+### Known gap left open after Phase 1
+
+The offline mode only engages when `-uiTesting` is passed, which the UI tests do and the
+unit tests do not. Unit tests are hosted *in* the app, so running them still executes
+`ChexxApp.init()` → `FirebaseApp.configure()`, still authenticates Game Center (every
+unit run logs `GKError 2`), and `GameSceneInteractionTests` still activates a real
+`AVAudioSession` on the main thread, which the runtime warns about.
+
+None of that fails today, but it is real flakiness waiting to happen. The fix is to
+generalise the flag to cover any test host and set it on the Chexx scheme's test action
+too. Left alone deliberately: the unit suite is green, and widening a launch-mode flag
+to 65 existing tests deserves its own change rather than riding along here.
 
 ### Phase 1 — UI test target and a test mode
 - New `ChexxUITests` target + shared scheme.
