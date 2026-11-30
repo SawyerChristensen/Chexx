@@ -1,0 +1,245 @@
+# Hex Chess — Architecture Audit & Refactor Plan
+
+Audit of `auto-dev` @ `d13fb28`. ~14,200 lines of Swift across 4 targets
+(Chexx app, HexChessLite iMessage extension, ChexxWidgets, ChexxTests).
+
+---
+
+## Part 1 — How the app works today
+
+### The shape
+
+```
+ChexxApp (@main)  →  MainMenuView (NavigationStack)  →  GameView (SwiftUI shell)
+                                                            │
+                                                            ▼
+                                                    GameScene (SpriteKit)
+                                                            │
+                        ┌───────────────────────────────────┼────────────────────┐
+                        ▼                 ▼                 ▼                    ▼
+                  GameState/rules    GameCPU search   9 global singletons   Firebase / files
+```
+
+`GameView` is a thin shell: it owns five `@State` strings, builds a `GameScene`, and
+wires five closures back out of it (`redStatusTextUpdater`, `whiteStatusTextUpdater`,
+`whiteStatusTextMiniUpdater`, `moveHistoryUpdater`, `animationActivityUpdater`).
+Everything else happens inside the scene.
+
+### The nine findings
+
+**1. `GameScene.swift` (1,970 lines) *is* the application.**
+It owns board rendering, touch/mouse input, the authoritative `GameState`, CPU
+scheduling (a pondering actor + a serial executor), achievements (23
+`unlockAchievement` call sites), Elo writes, Firestore move sending, audio, haptics,
+Live Activity updates, save-file writes, and review prompts. `finalizeMove` is a
+single 535-line function taking 10 positional parameters, inside which board
+mutation, achievement checks, a network send, and a sound effect are interleaved
+line by line.
+
+**2. Two live `AuthViewModel` instances.**
+`MainMenuView.swift:21` creates `@StateObject var authViewModel = AuthViewModel()`,
+while `AuthViewModel.shared` also exists and is written by `GameScene` (Elo, 3 sites),
+`AppDelegate` (FCM/device tokens) and read by `MultiplayerManager`. `ProfileView`
+receives the `@StateObject` one through the single `.environmentObject` call at
+`MainMenuView.swift:464`. Both instances run `init()`, so both hit Firestore at launch
+and both write the same `UserDefaults` keys. The Elo shown in the profile agrees with
+the Elo just earned only because one instance happens to re-read `UserDefaults` that
+the other wrote.
+
+**3. ~1,000 duplicated lines between the app and the iMessage extension.**
+`GameScene` and `MGameScene` share **38 identically-named functions** — board
+generation, hit-testing, highlighting, promotion and game-over presentation, piece
+animation. `HexagonNode`, `AdaptiveSpriteView`, `HexagonEdgeRectangleShape`,
+`ColorInvertIfDarkModeModifier`, `LiveActivityManager` and `AppDelegate` each exist
+twice. The copies have already drifted: `HexagonNode.createHexagonPath` uses
+`CGMutablePath` in the app and `UIBezierPath` in the extension.
+
+**4. Stringly-typed domain.**
+`Piece.color: String`, `Piece.type: String`; squares are either `"g10"` or `(Int, Int)`.
+Rules live as 20+ free functions in the global namespace (`validMovesForRook`,
+`isKingInCheck`, `generateAllMoves`, …) taking `inout GameState`. Every dispatch is
+`case "pawn":` with a `default:` that silently returns no moves — a typo is a legal
+position with no legal moves rather than a compile error.
+
+**5. No injection seams.**
+`Firestore.firestore()` is a stored property on `AuthViewModel`. Persistence is free
+functions (`saveGameStateToFile`, `loadGameStateFromFile`, `deleteGameFile`) over a
+`GameFileStore.shared` queue, keyed by magic filenames (`"currentSinglePlayer"`,
+`"currentPassAndPlay"`). 19 raw `UserDefaults` / `@AppStorage` keys are spread across
+8 files. Nothing above the rules layer can be faked, so nothing above the rules layer
+is unit-testable.
+
+**6. Non-reactive reads of observable state.**
+`GameView.body` reads `MultiplayerManager.shared.opponentName`,
+`.opponentProfileImageURL`, `.opponentCountry` and friends directly, with no
+`@ObservedObject` on that singleton. Those reads don't establish a dependency, so
+opponent info redraws only as a side effect of an unrelated `@State` change.
+
+**7. Scattered cross-cutting logic.**
+The same Elo-update block appears three times in `GameScene` (lines 1081, 1266, 1373).
+Achievement unlocking is 23 inline call sites rather than one rule evaluated against a
+finished game.
+
+**8. Tests cover rules only.**
+65 test functions (XCTest) across 10 suites — **all 65 pass today** (~10s on an
+iPhone 17 simulator), concentrated on `GameState`, the rules, and achievement
+conditions. There is **no UI test target**. The unit tests use `TEST_HOST` = the app
+bundle, so running them boots the real app and configures Firebase; the five
+`GameSceneInteractionTests` additionally activate the real `AVAudioSession` on the
+main thread, which the runtime warns about on every run.
+
+Baseline command (the invocation matters — see Phase 0):
+
+```
+xcodebuild test -project Chexx.xcodeproj -scheme Chexx \
+  -destination 'id=<simulator-udid>' -resultBundlePath <fresh-path>
+```
+
+**9. Project hygiene.**
+`SWIFT_VERSION = 5.0` (deployment targets are iOS 17.0/17.5 and macOS 14.0, so
+`@Observable` is available but unused). Mixed grey `PBXGroup` (`Chexx`, `ChexxTests`)
+and blue synchronized folders (`HexChessLite`, `ChexxWidgets`). The ChexxWidgets
+scheme isn't shared.
+
+### What is already good — and stays
+
+- The rules core is pure, well-commented, and already has a tuple fast path so the
+  CPU search never round-trips through algebraic notation.
+- Zobrist hashing with `makeMove`/`unmakeMove`, incremental material tracking.
+- `GameFileStore`'s serialized write queue, and the `CPUSearchExecutor` actor.
+- The HexPgn byte encoding (2 bytes/move) and the recent move-history work.
+- The engine work from updates 1.6 (iterative deepening, null-move pruning, LMR,
+  opening book, pondering).
+
+---
+
+## Part 2 — Target architecture
+
+Matching the house style already used in PocketPoker and QuestLog:
+
+```
+HexChessKit/                    ← new embedded framework (mirrors PocketPokerKit)
+  Rules/        GameState, Piece, PieceColor, PieceType, Square, Move, MoveGenerator, Zobrist
+  Notation/     HexPgn, AlgebraicNotation, MoveNotation
+  Board/        HexBoardNode, HexagonNode, BoardGeometry, BoardInput
+  Audio/        AudioEngine
+  Assets.xcassets, Sounds        ← piece art + sounds, shipped once
+
+Chexx/
+  App/          ChexxApp, AppDelegate, AppRouter, RootView
+  Models/       Achievement, Country, CPUDifficulty
+  Features/
+    Menu/       MainMenuView …
+    Game/       GameView, GameSession, MoveHistoryStrip, PromotionWindow, GameOverWindow
+    Profile/    ProfileView, LeaderboardView, CountryPickerSheet
+    Online/     GameLinkSheet, RandomMatchSheet
+    Tutorial/   TutorialSheet
+    Settings/   SettingsWindow
+  Services/
+    Auth/       AuthService + FirebaseAuthService
+    Online/     OnlineGameService + FirestoreOnlineGameService
+    Engine/     GameCPU, CPUSearchExecutor, LearnedEvalWeights
+    Achievements/ AchievementService, GameCenterService
+    Persistence/  GameStore + FileGameStore, SettingsStore
+    LiveActivity/, Review/, Haptics/
+  Design/       Tokens.swift, Components/
+  Platform/     PlatformColor, PlatformModifiers, UIApplication+ActiveScene
+
+HexChessLite/   Messages-specific views only; board comes from HexChessKit
+ChexxTests/     unit + integration
+ChexxUITests/   new XCUITest target
+```
+
+Every folder becomes a synchronized (blue) root group — PocketPoker's project uses
+five of them and only three legacy groups.
+
+---
+
+## Part 3 — Phases
+
+Each phase ends with a green test run and its own commit. Any boundary is a safe
+stopping point.
+
+### Phase 0 — Safety net *(no behavior change)*
+- `scripts/test.sh` wrapping the correct `-destination` and a clean result bundle
+  (the obvious invocation silently exits 0 without running anything when the
+  device/OS pair doesn't exist).
+- Characterization tests that pin today's behavior before anything moves:
+  - **HexPgn round-trip** — encode → decode → encode over a corpus generated by
+    `SelfPlayGenerator`.
+  - **Move counts (perft-style)** at depths 1–3 from the opening and ~10 fixture
+    positions.
+  - **Full-game replay** — `applyHexPgn` over fixtures, asserting final board,
+    game status, Elo delta, and the exact set of achievements unlocked.
+- This is the regression harness that makes phases 2–5 verifiable rather than hopeful.
+
+### Phase 1 — UI test target and a test mode
+- New `ChexxUITests` target + shared scheme.
+- A `-uiTesting` launch argument that substitutes offline fakes for auth, online play
+  and Game Center, and points persistence at a temp directory. Without this, UI tests
+  on this app would hit Firebase and be flaky by construction.
+- Accessibility identifiers on board tiles, menu buttons and sheets.
+- Flows: launch → vs CPU → make a legal move → move history updates; pass-and-play
+  rotation; promotion sheet; game over → rematch; settings toggles persisting;
+  resuming a saved game; tutorial; menu navigation.
+
+### Phase 2 — Typed domain *(mechanical, compiler-guided)*
+- `enum PieceColor`, `enum PieceType`, `struct Square`, `struct Move`.
+- Replace the stringly API; `default:` branches become exhaustive switches.
+- Namespace the free functions onto `MoveGenerator` / `GameState`.
+
+### Phase 3 — Extract the engine from the scene
+- `GameSession` (`@Observable`, `@MainActor`): owns `GameState`; exposes
+  `apply(_:)`, `legalMoves(at:)`, `status`, `moveHistory`; returns `[GameEvent]`
+  (`.moved`, `.captured`, `.promoted`, `.check`, `.checkmate`, `.draw`, …).
+- `finalizeMove` splits: board mutation stays in `GameSession`; achievements, sound,
+  haptics, network send, Live Activity, persistence and Elo become event observers.
+  The three duplicated Elo blocks become one.
+- `GameScene` becomes a renderer and input source — no rules, no singletons, no
+  Firebase. The five closure callbacks collapse into observing `GameSession`.
+- Achievement conditions, Elo math and notation become unit-testable without SpriteKit.
+
+### Phase 4 — Services behind protocols
+- `AuthService`, `OnlineGameService`, `AchievementService`, `GameCenterService`,
+  `GameStore`, `SettingsStore` (one typed home for the 19 keys), `ReviewPrompting`.
+- One injected auth object: delete either `AuthViewModel.shared` or MainMenuView's
+  `@StateObject`, not both.
+- `@Observable` throughout, which also fixes the non-reactive singleton reads in
+  `GameView`.
+
+### Phase 5 — `HexChessKit` embedded framework
+- Move rules, notation, board geometry/rendering, audio and shared piece art into it,
+  mirroring `PocketPokerKit` (`Bundle.kit`, embedded in the app, linked by the
+  extension via `@executable_path/../../Frameworks`).
+- Delete `MGameScene`'s duplicated half; the extension keeps only its Messages views.
+- One copy of the shared code is also what makes the all-blue conversion safe.
+
+### Phase 6 — Folder reorganization, all-blue
+- Lay out `App/ Models/ Features/ Services/ Design/ Platform/` as above.
+- Convert every folder to a synchronized root group. With sharing now in
+  `HexChessKit`, no per-target membership-exception lists are needed.
+- Closes the TO DO items *"Main app target folder is grey in Xcode while the iMessage
+  extension is blue"* and *"Whole-project folder reorganization (after both folders
+  are blue)"*.
+- Share the ChexxWidgets scheme; add a `CLAUDE.md` recording the architecture and the
+  test command.
+
+### Phase 7 — Swift 6
+- `SWIFT_VERSION = 6.0` with strict concurrency, and resolve the actor-isolation
+  fallout (several comments in the code already anticipate this).
+
+---
+
+## Risks and limits
+
+- **Phases 3–5 rewrite the heart of the app.** Phase 0's characterization tests are
+  what keep that honest; they come first for exactly this reason.
+- **XCUITest cannot see SKNodes.** Board interaction will be addressable only as far
+  as the scene exposes accessibility elements for tiles. Where that gets impractical,
+  board coverage stays in integration tests against `GameSession` plus a headless
+  scene, and the UI tests cover the SwiftUI chrome. "Extensive UI tests" for a
+  SpriteKit board means mostly-integration coverage with a UI smoke layer on top.
+- **Online multiplayer and Elo are the least testable areas** and the easiest to
+  regress silently. Phase 4's protocols are what bring them under test.
+- Suggested review point: stop after Phase 1 and look at the harness before
+  committing to Phase 3 onward.
