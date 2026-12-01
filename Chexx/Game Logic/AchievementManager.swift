@@ -157,6 +157,16 @@ class AchievementManager: ObservableObject {
         }
     }
     
+    /// Unlocks an achievement locally and reports it to Game Center.
+    ///
+    /// Prefer this over `unlockAchievement(withID:)` + `GameCenterManager.reportAchievement`:
+    /// those were always called as a pair, with two string literals that had to agree, and
+    /// nothing checked that they did. See AchievementID.
+    func unlock(_ achievement: AchievementID) {
+        unlockAchievement(withID: achievement.rawValue)
+        GameCenterManager.shared.reportAchievement(identifier: achievement.gameCenterIdentifier)
+    }
+
     func unlockAchievement(withID id: String) {
         // Check if the achievement is already unlocked in UserDefaults
         let isAlreadyUnlockedLocally = UserDefaults.standard.bool(forKey: id)
@@ -234,13 +244,11 @@ class AchievementManager: ObservableObject {
         }
 
         if wins >= AchievementManager.hexathonWinTarget {
-            unlockAchievement(withID: "hexathon")
-            GameCenterManager.shared.reportAchievement(identifier: "Hexathon")
+            unlock(.hexathon)
         }
 
         if openings.count >= AchievementManager.hexperimenterOpeningTarget {
-            unlockAchievement(withID: "hexperimenter")
-            GameCenterManager.shared.reportAchievement(identifier: "Hexperimenter")
+            unlock(.hexperimenter)
         }
 
         syncProgressToFirestore(wins: wins, openings: openings)
@@ -264,14 +272,12 @@ class AchievementManager: ObservableObject {
     /// unlock; the `id != seasonedHexpertID` filter is what stops it from counting itself and
     /// deadlocking (it can never be the last one still locked).
     private func unlockSeasonedHexpertIfEarned() {
-        let seasonedHexpertID = "seasoned_hexpert"
         let everythingElseUnlocked = achievements
-            .filter { $0.id != seasonedHexpertID }
+            .filter { $0.id != AchievementID.seasonedHexpert.rawValue }
             .allSatisfy { $0.isUnlocked }
 
         guard everythingElseUnlocked else { return }
-        unlockAchievement(withID: seasonedHexpertID)
-        GameCenterManager.shared.reportAchievement(identifier: "SeasonedHexpert")
+        unlock(.seasonedHexpert)
     }
 
     func resetLocalAchievements() {

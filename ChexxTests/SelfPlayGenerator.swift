@@ -26,9 +26,14 @@ enum SelfPlayGenerator {
         var plies = 0
 
         while plies < maxPlies {
-            let (isOver, status) = gameState.isGameOver()
-            if isOver {
-                let result = status == "checkmate" ? gameState.currentPlayer.opponent.rawValue : "stalemate"
+            if let outcome = gameState.status().outcome(sideToMove: gameState.currentPlayer) {
+                // `result` stays a String: it unions the winning colour with "stalemate" and
+                // "incomplete", which is what the training-data extractor downstream reads.
+                let result: String
+                switch outcome {
+                case .checkmate(let winner): result = winner.rawValue
+                default:                     result = "stalemate"
+                }
                 return GameRecord(hexPgn: gameState.HexPgn, result: result, plyCount: plies)
             }
 

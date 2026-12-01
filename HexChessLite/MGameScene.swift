@@ -479,19 +479,19 @@ class MessagesGameScene: SKScene {
         }
     }
     
-    func highlightCheckStatus(for positions: [String]) {
-        if !positions.isEmpty && !areCheckHighlightsActive {
+    func highlightCheckStatus(for squares: [Square]) {
+        if !squares.isEmpty && !areCheckHighlightsActive {
             areCheckHighlightsActive = true
             beginAnimationActivity()
         }
 
-        for position in positions {
-            highlightCheckingPiece(at: position)
+        for square in squares {
+            highlightCheckingPiece(at: square)
         }
     }
-    
-    func highlightCheckingPiece(at position: String) {
-        if let hexagon = childNode(withName: position) as? HexagonNode {
+
+    func highlightCheckingPiece(at square: Square) {
+        if let hexagon = childNode(withName: square.algebraic) as? HexagonNode {
             let glowOverlay = SKShapeNode(path: hexagon.path!)
             glowOverlay.fillColor = UIColor.red.withAlphaComponent(0.3)
             glowOverlay.strokeColor = UIColor.red
@@ -729,68 +729,31 @@ class MessagesGameScene: SKScene {
         resetEnPassant(for: gameState.currentPlayer)
         
         // MARK: - Is the game over now?
-        let (theGameIsOver, gameStatus) = gameState.isGameOver()
-        
-        if theGameIsOver {
+        let status = gameState.status()
+
+        if let outcome = status.outcome(sideToMove: gameState.currentPlayer) {
             // A draw is not a win. (Note this still counts a *loss* as a win — pre-existing, and
             // left alone here rather than changed as a side effect of adding draw rules.)
-            let endedInADraw = gameStatus == "fiftyMoveRule" || gameStatus == "threefoldRepetition"
-            if !applyingUpdate && !endedInADraw { //you just won the game! (could also check this by comparing winnerColor & localPlayerColor)
+            if !applyingUpdate && !outcome.isDraw { //you just won the game! (could also check this by comparing winnerColor & localPlayerColor)
                 WinTracker.shared.incrementWins()
                 HapticManager.playNotification(type: .success)
             }
-            
-            let winnerColor = gameState.currentPlayer.opponent //opposite of current
-            
-            switch gameStatus {
-                
-                case "checkmate":
-                
-                    self.presentGameOverOptions(winner: winnerColor, method: "Checkmate") { action in
-                        switch action {
-                        case "viewBoard":
-                            print("user decided to view the board")
-                        case "rematch":
-                            self.gameDelegate?.requestRematch()
-                        default:
-                            break
-                        }
-                    }
-                    //redStatusTextUpdater?("Checkmate!")
-                
-                case "stalemate":
-                    self.presentGameOverOptions(winner: winnerColor, method: "Stalemate") { action in
-                        switch action {
-                        case "viewBoard":
-                            print("user decided to view the board")
-                        case "rematch":
-                            self.gameDelegate?.requestRematch()
-                        default:
-                            break
-                        }
-                    }
-                    //redStatusTextUpdater?("Stalemate!")
-                
-                case "fiftyMoveRule", "threefoldRepetition":
-                    self.presentGameOverOptions(
-                        winner: nil,
-                        method: gameStatus == "fiftyMoveRule" ? "Fifty-Move Rule" : "Threefold Repetition",
-                        isDraw: true
-                    ) { action in
-                        switch action {
-                        case "viewBoard":
-                            print("user decided to view the board")
-                        case "rematch":
-                            self.gameDelegate?.requestRematch()
-                        default:
-                            break
-                        }
-                    }
 
+            // One call for all four endings: the winner and the method name come off the outcome,
+            // where there used to be a three-case switch repeating the same sheet presentation.
+            self.presentGameOverOptions(winner: outcome.winner,
+                                        method: outcome.methodName,
+                                        isDraw: outcome.isDraw) { action in
+                switch action {
+                case "viewBoard":
+                    print("user decided to view the board")
+                case "rematch":
+                    self.gameDelegate?.requestRematch()
                 default:
-                    break //probably not needed
+                    break
                 }
-            
+            }
+
             isGameOver = true
         }
         
@@ -801,15 +764,14 @@ class MessagesGameScene: SKScene {
             gameDelegate?.autoSend(self, updatedHexPGN: gameState.HexPgn, currentTurn: gameState.currentPlayer, moveSummary: summary)
         }
         
-        updateGameStatusUI(gameStatus: gameStatus)
+        updateGameStatusUI(status)
     }
     
     func loadBoard(_ hexPgn: [UInt8]) -> Bool {
         // Exit early if hexPgn is unchanged or empty
         guard hexPgn != gameState.HexPgn, !hexPgn.isEmpty else {
             //print("Same hexPgn as stored, returning...")
-            let (_, gameStatus) = gameState.isGameOver() //can replace _ with isGameOver
-            updateGameStatusUI(gameStatus: gameStatus)
+            updateGameStatusUI(gameState.status())
             return false
         }
 
@@ -871,20 +833,16 @@ class MessagesGameScene: SKScene {
     }
 
     
-    func updateGameStatusUI(gameStatus: String) {
+    func updateGameStatusUI(_ status: GameStatus) {
         //print("updating game status")
         //update the iMessage UI depending on if its the local players color to move
         let isUsersTurn = (gameState.currentPlayer == localPlayerColor)
         turnStateUpdater?(isUsersTurn)
-        
-        if gameStatus.starts(with: "check") { //highlight any pieces in check
+
+        if case .check(let squares) = status { //highlight any pieces in check
             if soundEffectsEnabled {audioManager.playSoundEffect(fileName: "check", fileType: "caf")}
             HapticManager.playNotification(type: .warning)
-            // Extract positions after "check by " and highlight checking pieces
-            let checkPositionsString = gameStatus.replacingOccurrences(of: "check by ", with: "")
-            let checkPositions = checkPositionsString.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
-            
-            highlightCheckStatus(for: checkPositions)
+            highlightCheckStatus(for: squares)
         } else {
             clearCheckHighlights()
         }

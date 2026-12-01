@@ -29,15 +29,23 @@ which is worth killing too.
 seven-phase plan, and a "Where this left off" section with the verification state of each
 suite. Work lives on the `app-rewrite` branch.
 
-Phases 0, 1 and 2 are done (characterization tests, a UI test target with an offline
-launch mode, and the typed domain model). Phases 3–7 are not started. Do not redo
-finished work — check `git log` on `app-rewrite` first.
+Phases 0–3 are done (characterization tests, a UI test target with an offline launch
+mode, the typed domain model, and the engine extracted from the scene). Phases 4–7 are
+not started. Do not redo finished work — check `git log` on `app-rewrite` first.
 
 ## Things worth knowing before you edit
 
-- `GameScene.swift` (~1,970 lines) is effectively the application: rendering, input,
-  game state, CPU scheduling, achievements, Elo, Firestore, audio, persistence.
-  `finalizeMove` alone is ~535 lines with 10 positional parameters. Phase 3 splits it.
+- `GameSession` (`Chexx/Game Logic/GameSession.swift`) owns the position and is the only
+  thing that plays a move on it. `apply(_:)` returns `[GameEvent]`; the scene reacts.
+  Rules, outcome arithmetic and achievement conditions are testable without SpriteKit —
+  see `GameSessionTests`, `GameOutcomeTests`, `AchievementRulesTests`.
+- `GameScene.swift` is still large (rendering, input, CPU scheduling, Firestore, audio,
+  persistence, the game-over sheet), but `finalizeMove` is no longer 535 lines: it applies
+  the move and handles the events. It still replaces `session.state` wholesale in three
+  places through a `gameState` passthrough — Phase 4's to close.
+- Achievements are `AchievementID` cases, not string pairs. Use
+  `AchievementManager.shared.unlock(_:)`, which also reports to Game Center; don't call
+  `unlockAchievement(withID:)` and `reportAchievement(identifier:)` separately.
 - There are **two live `AuthViewModel` instances** — `MainMenuView`'s `@StateObject` and
   `AuthViewModel.shared`. They agree only via shared `UserDefaults` keys. Phase 4 fixes
   this; until then, know which one you are touching.
@@ -57,9 +65,11 @@ finished work — check `git log` on `app-rewrite` first.
 - **`Square.algebraic` is computed, not stored, on purpose.** The CPU search creates
   millions of squares per move; storing a `String` would put a heap allocation in each
   one. Notation belongs at the edges — save files, SpriteKit node names, the move list.
-- Still stringly: `GameState.gameStatus`, the `"checkmate"`/`"stalemate"`/`"check by …"`
-  status strings `isGameOver()` returns, and the 19 raw `UserDefaults` keys. Phases 3
-  and 4 own those.
+- `GameState.status()` returns a typed `GameStatus`; `isGameOver() -> (Bool, String)` is
+  gone. A terminal status becomes a `GameOutcome` via `outcome(sideToMove:)`, which also
+  owns the Elo score for the result and the game-over window's method name.
+- Still stringly: `GameState.gameStatus` ("ongoing"/"ended", effectively write-only) and
+  the 19 raw `UserDefaults` keys. Phase 4 owns those.
 - Editing `project.pbxproj` is scriptable with the `xcodeproj` ruby gem (installed), which
   is far safer than hand-editing. Xcode reloads the project when you do, so expect a
   reindex.

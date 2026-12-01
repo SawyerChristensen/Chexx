@@ -63,8 +63,27 @@ class GameScene: SKScene {
     var onRematch: (() -> Void)?
     //var variant: String = "Glinkski's"
 
-    var gameState: GameState! { //not sure if we need this, but we need to define it anyway, might as well define an init gamestate
-        didSet { publishMoveHistoryIfChanged() } // oldValue is deliberately unused: reading it would copy the whole state on every mutation
+    /// The engine. Owns the position and is the only thing that plays moves on it.
+    ///
+    /// Phase 3 of REFACTOR_PLAN.md: the scene is a renderer and an input source that reacts to
+    /// what this reports, rather than the place the rules live.
+    let session = GameSession()
+
+    /// The position, through the session.
+    ///
+    /// A passthrough so the scene's many reads keep working unchanged. Writes still go through it
+    /// where the scene replaces the position wholesale — a loaded save, a rematch, an opponent's
+    /// move rebuilt from HexPgn — and those call `session.refreshStatus()`. Played moves go
+    /// through `session.apply(_:)`, never through here. Phase 4 moves the three replacement paths
+    /// onto the session and closes this seam.
+    var gameState: GameState {
+        get { session.state }
+        set {
+            session.state = newValue
+            // Was a `didSet` on a stored `GameState!`. Moves no longer come through here, so
+            // finalizeMove publishes after `session.apply(_:)` as well.
+            publishMoveHistoryIfChanged()
+        }
     }
     var moveHistoryUpdater: (([String]) -> Void)?
     private var publishedMoveHistoryPgnCount = -1
@@ -142,10 +161,10 @@ class GameScene: SKScene {
     // (rematch, reloaded save, online catch-up). HexPgn only ever grows within a game, so its
     // length is enough to tell whether anything changed.
     private func publishMoveHistoryIfChanged() {
-        guard let updater = moveHistoryUpdater, let state = gameState,
-              state.HexPgn.count != publishedMoveHistoryPgnCount else { return }
-        publishedMoveHistoryPgnCount = state.HexPgn.count
-        updater(state.moveNotationHistory())
+        guard let updater = moveHistoryUpdater,
+              gameState.HexPgn.count != publishedMoveHistoryPgnCount else { return }
+        publishedMoveHistoryPgnCount = gameState.HexPgn.count
+        updater(session.moveHistory)
     }
 
     // Number of currently-running piece slides / wobble / highlight-pulse animations.
@@ -650,19 +669,19 @@ class GameScene: SKScene {
         }
     }
     
-    func highlightCheckStatus(for positions: [String]) {
-        for position in positions {
-            highlightCheckingPiece(at: position)
+    func highlightCheckStatus(for squares: [Square]) {
+        for square in squares {
+            highlightCheckingPiece(at: square)
         }
 
-        if !positions.isEmpty && !areCheckHighlightsActive {
+        if !squares.isEmpty && !areCheckHighlightsActive {
             areCheckHighlightsActive = true
             beginAnimationActivity()
         }
     }
     
-    func highlightCheckingPiece(at position: String) { //sdfsf
-        if let hexagon = hexagonsByName[position] {
+    func highlightCheckingPiece(at square: Square) { //sdfsf
+        if let hexagon = hexagonsByName[square.algebraic] {
             let glowOverlay = SKShapeNode(path: hexagon.path!)
             glowOverlay.fillColor = SKColor.red.withAlphaComponent(0.3)
             glowOverlay.strokeColor = SKColor.red
@@ -793,22 +812,6 @@ class GameScene: SKScene {
             }
             //fiftyMoveRule = 0
         }
-        //Capturing logic for En Passant
-        if color == .white && type == .pawn && rowIndex > 0 && gameState[colIndex, rowIndex - 1]?.isEnPassantTarget == true {
-            if let capturedPieceNode = findPieceNode(at: "\(columnLetter)\(rowIndex)") { //un-zero index it for addressing hexagons
-                capturedPieceNode.removeFromParent()
-                gameState[colIndex, rowIndex - 1] = nil
-                //fiftyMoveRule = 0
-            }
-        }
-        if color == .black && type == .pawn && rowIndex + 1 < gameState.rowCount(forCol: colIndex) && gameState[colIndex, rowIndex + 1]?.isEnPassantTarget == true {
-            if let capturedPieceNode = findPieceNode(at: "\(columnLetter)\(rowIndex + 2)") { //un-zero index it for addressing hexagons
-                capturedPieceNode.removeFromParent()
-                gameState[colIndex, rowIndex + 1] = nil
-                //fiftyMoveRule = 0
-            }
-        }
-        
         // ********** PROMOTION LOGIC **********
         // If promotionPiece was passed in (i.e., from applyHexPgn), skip user/CPU selection:
         if let promo = promotionPiece {
@@ -891,110 +894,76 @@ class GameScene: SKScene {
         }
     }
 
+    /// Plays the move the scene has just animated, then reacts to what the position reports.
+    ///
+    /// This was 535 lines with ten positional parameters, inside which board mutation,
+    /// achievement checks, a Firestore write, Elo arithmetic, a sound effect and a file save were
+    /// interleaved line by line. The position's own work moved to `GameSession.apply(_:)`; what is
+    /// left is the reacting, one `GameEvent` at a time.
     func finalizeMove(_ pieceNode: SKSpriteNode, _ color: PieceColor, _ type: PieceType, _ originalPosition: String, _ hexagonName: String, _ originalColIndex: Int, _ originalRowIndex: Int, _ colIndex: Int, _ rowIndex: Int, promotionOffsetInt: UInt8) {
-        
-        let columns = hexColumns
-        
-        //MARK: - Move the piece
-        // Read first: the capture is implicit in the assignment below, so once the destination is
-        // overwritten there is no way to tell whether anything was taken. (En passant leaves the
-        // destination empty, but it's a pawn move, which resets the clock regardless.)
-        let wasCapture = gameState[colIndex, rowIndex] != nil
+        let from = Square(col: originalColIndex, row: originalRowIndex)
+        let to = Square(col: colIndex, row: rowIndex)
+        // The caller has already resolved what a promoting pawn becomes; a non-zero offset is how
+        // it says so.
+        let promotion: PieceType? = promotionOffsetInt >= 91 ? type : nil
 
-        //maybe use gamestate.movepiece function? rn this works
-        gameState[originalColIndex, originalRowIndex] = nil
-        gameState[colIndex, rowIndex] = Piece(color: gameState.currentPlayer, type: type, hasMoved: true)
-        
-        // Captured before addMoveToHexPgn appends this move: HexPgn is a variant byte plus two
-        // bytes per move, so White is making its first move at count 1 and Black at count 3.
-        let isMoversFirstMove = (color == .white && gameState.HexPgn.count == 1)
-            || (color == .black && gameState.HexPgn.count == 3)
-
-        gameState.addMoveToHexPgn(from: Square(col: originalColIndex, row: originalRowIndex),
-                                  to: Square(col: colIndex, row: rowIndex),
-                                  promotionOffset: promotionOffsetInt)
-
-        gameState.visitedTileIndices.insert(GameState.boardIndex(col: colIndex, row: rowIndex))
-
-        if promotionOffsetInt >= 91 {
-            gameState.recordPromotion(for: color)
+        let events = session.apply(Move(from: from, to: to, promotion: promotion), promoteTo: promotion)
+        publishMoveHistoryIfChanged()
+        for event in events {
+            handle(event, movedNode: pieceNode, destinationName: hexagonName)
         }
 
-        if isLocalUser(color) {
-            // MARK: Hexpect the Unexpected Achievement (secret)
-            if isMoversFirstMove && type == .king {
-                AchievementManager.shared.unlockAchievement(withID: "hexpect_the_unexpected")
-                GameCenterManager.shared.reportAchievement(identifier: "HexpectTheUnexpected")
-            }
-
-            // MARK: Hexceptional Morale Achievement
-            if gameState.promotionCount(for: color) >= 3 {
-                AchievementManager.shared.unlockAchievement(withID: "hexceptional_morale")
-                GameCenterManager.shared.reportAchievement(identifier: "HexceptionalMorale")
-            }
-
-            // MARK: Hexplorer Achievement
-            // Every tile landed on at least once this game, by either player.
-            if gameState.visitedTileIndices.count == GameState.tileCount {
-                AchievementManager.shared.unlockAchievement(withID: "hexplorer")
-                GameCenterManager.shared.reportAchievement(identifier: "Hexplorer")
-            }
-
-            // MARK: Hexhausted Achievement (secret)
-            // "Turns" counted as each player's move, so 100 is 50 apiece.
-            if gameState.turnCount > 100 {
-                AchievementManager.shared.unlockAchievement(withID: "hexhausted")
-                GameCenterManager.shared.reportAchievement(identifier: "Hexhausted")
-            }
+        // A finished game stops here, exactly as the old `return` out of the game-over switch did:
+        // no status text, no CPU turn, no save.
+        let gameEnded = events.contains { if case .ended = $0 { return true } else { return false } }
+        if !gameEnded {
+            continuePlay(after: session.status)
         }
-        
+    }
+
+    // MARK: - Reacting to what the position reports
+
+    private func handle(_ event: GameEvent, movedNode: SKSpriteNode, destinationName: String) {
+        switch event {
+        case .moved(let context):
+            react(to: context, movedNode: movedNode, destinationName: destinationName)
+        case .check:
+            // Sound, haptic and highlighting all happen in updateGameStatusUI, which
+            // continuePlay() calls with the same status this event was derived from. The event
+            // exists so observers other than the scene can see a check without re-deriving it.
+            break
+        case .ended(let outcome):
+            react(to: outcome)
+        }
+    }
+
+    private func react(to context: MoveContext, movedNode: SKSpriteNode, destinationName: String) {
+        let mover = context.mover
+
+        // The engine emptied the square an en passant capture took from; remove its sprite too.
+        if let captured = context.enPassantCapture,
+           let capturedNode = findPieceNode(at: captured.algebraic) {
+            capturedNode.removeFromParent()
+        }
+
+        unlock(AchievementRules.afterMove(context,
+                                          in: gameState,
+                                          moverIsLocalUser: isLocalUser(mover),
+                                          moverIsCPU: isCPUControlled(mover)))
+
         if isOnlineMultiplayer { //send move to cloud if online multiplayer and is our turn/move to send
             MultiplayerManager.shared.sendMove(hexPgn: gameState.HexPgn, currentTurn: gameState.currentPlayer)
         }
-        
-        if type == .king {
-            //print("updating king position from", from, "to", to)
-            if color == .white {
-                gameState.whiteKingPosition = Square(col: colIndex, row: rowIndex)
-                if gameState.whiteKingPosition == "g10" && !isCPUControlled(color) { //achievement unlocked! (unlocks for both players, could maybe be more robust)
-                    AchievementManager.shared.unlockAchievement(withID: "hexpedition")
-                    GameCenterManager.shared.reportAchievement(identifier: "Hexpedition")
-                }
-            } else if color == .black {
-                gameState.blackKingPosition = Square(col: colIndex, row: rowIndex)
-                if gameState.blackKingPosition == "g1" && !isCPUControlled(color) { //at least this makes sure the cpu cant unlock it...
-                    AchievementManager.shared.unlockAchievement(withID: "hexpedition")
-                    GameCenterManager.shared.reportAchievement(identifier: "Hexpedition")
-                }
-            }
-        }
-        if soundEffectsEnabled {audioManager.playSoundEffect(fileName: "piece_move", fileType: "caf")}
-        
-        if type == .pawn && (abs(rowIndex - originalRowIndex) == 2) {
-            gameState[colIndex, rowIndex] = Piece(color: gameState.currentPlayer, type: type, hasMoved: true, isEnPassantTarget: true)
-            gameState.enPassantSquare = Square(col: colIndex, row: rowIndex)
-        }
-        
-        pieceNode.name = "\(hexagonName)_\(gameState.currentPlayer.rawValue)_\(type.rawValue)"//do we really need this??
-        pieceNode.removeFromParent()
-        
-        let newHexagonParent = hexagonsByName[hexagonName]
-        newHexagonParent?.addPieceImage(named: "\(gameState.currentPlayer.rawValue)_\(type.rawValue)", identifier: pieceNode.name!, isBoardRotated: boardIsRotated)
-        
-        // The move above was written straight through the board subscript, which maintains none of
-        // the state derived from the board. Resync before anything reads it — isGameOver's check
-        // detection consults the slider counts, and the CPU evaluates on the material totals.
-        gameState.refreshDerivedState()
 
-        let opponentColor = gameState.currentPlayer.opponent
-        
-        gameState.currentPlayer = opponentColor
-        resetEnPassant(for: gameState.currentPlayer)
+        if soundEffectsEnabled { audioManager.playSoundEffect(fileName: "piece_move", fileType: "caf") }
 
-        // After the side to move has flipped, so the recorded key describes whose turn it now is.
-        // Requires the refreshed zobristHash above.
-        gameState.recordPositionAfterMove(wasCapture: wasCapture, wasPawnMove: type == .pawn)
-        
+        // Move the sprite to its new parent hexagon.
+        movedNode.name = "\(destinationName)_\(mover.rawValue)_\(context.piece.type.rawValue)"
+        movedNode.removeFromParent()
+        hexagonsByName[destinationName]?.addPieceImage(named: "\(mover.rawValue)_\(context.piece.type.rawValue)",
+                                                       identifier: movedNode.name!,
+                                                       isBoardRotated: boardIsRotated)
+
         if isPassAndPlay {
             if lowMotionEnabled {
                 rotateBoardImmediately()
@@ -1005,412 +974,162 @@ class GameScene: SKScene {
             }
             saveGameStateToFile(hexPgn: gameState.HexPgn, to: "currentPassAndPlay")
         }
-        
-        // MARK: - Is the game over now?
-        let (isGameOver, gameStatus) = gameState.isGameOver()
+    }
 
-        // currentPlayer was flipped to the opponent above, so a non-terminal "check by ..." status
-        // means *they* were just put in check. Tallied per colour for The Great Hexcape.
-        if !isGameOver && gameStatus.starts(with: "check") {
-            gameState.recordPutInCheck(gameState.currentPlayer)
+    private func react(to outcome: GameOutcome) {
+        let localUserWon = outcome.winner.map(isLocalUser) ?? false
+
+        // Board-derived achievements, which are the same whatever the game mode.
+        unlock(AchievementRules.atGameEnd(outcome: outcome, in: &gameState, localUserWon: localUserWon))
+
+        // Then the ones that depend on who is playing rather than on the position.
+        unlock(modeSpecificAchievements(for: outcome, localUserWon: localUserWon))
+
+        // Recorded once per won game, here rather than at the several hexceptional_win sites, so a
+        // win can't be double-counted.
+        if localUserWon, let winner = outcome.winner {
+            AchievementManager.shared.recordWin(openingKey: gameState.openingKey(for: winner))
         }
-        
-        if isGameOver {
 
-            // currentPlayer was already flipped to the loser's color above, before isGameOver() was evaluated
-            let loserColor  = gameState.currentPlayer
-            let winnerColor = loserColor.opponent
+        playGameOverFeedback(for: outcome, localUserWon: localUserWon)
+        discardSaveFile(for: outcome)
 
-            let localUserWon = isLocalUser(winnerColor)
+        if isOnlineMultiplayer {
+            LiveActivityManager.end()
+            finishOnlineGame(outcome: outcome)
+            UserDefaults.standard.removeObject(forKey: "mostRecentGameId") //removes the "resume" button for online because the game has ended
+        } else {
+            presentGameOver(outcome: outcome, eloText: "")
+        }
 
-            switch gameStatus {
+        whiteStatusTextUpdater?("")
+    }
 
-            case "checkmate":
+    /// Achievements that turn on the game mode and the local player's identity rather than on the
+    /// final position — see AchievementRules for the ones that don't.
+    private func modeSpecificAchievements(for outcome: GameOutcome, localUserWon: Bool) -> [AchievementID] {
+        guard let winner = outcome.winner else { return [] }
+        var earned: [AchievementID] = []
 
-                // If online, do Elo updates + sound effects
-                if isOnlineMultiplayer {
-                    let localUserId    = MultiplayerManager.shared.currentUserId
-                    let opponentUserId = MultiplayerManager.shared.opponentId ?? ""
-                    let localUserIsWinner = (winnerColor == MultiplayerManager.shared.currentPlayerColor)
-                    
-                    if localUserIsWinner {
-                        if soundEffectsEnabled {audioManager.playSoundEffect(fileName: "game_win", fileType: "mp3")}
-                        HapticManager.playNotification(type: .success)
-                        AchievementManager.shared.unlockAchievement(withID: "hexceptional_win")
-                        GameCenterManager.shared.reportAchievement(identifier: "HexceptionalWin")
-                        ReviewRequestManager.shared.requestReviewIfAppropriate(in: reviewPresentationContext)
-                    } else {
-                        if soundEffectsEnabled {audioManager.playSoundEffect(fileName: "game_loss", fileType: "mp3")}
-                    }
+        if localUserWon {
+            earned.append(.hexceptionalWin)
+            // Only a checkmate counts: the stalemate branch awarded Hexceptional Win against the
+            // CPU but not Hex Machina.
+            if isVsCPU, winner == humanColor, case .checkmate = outcome {
+                earned.append(.hexMachina)
+            }
+        }
 
-                    LiveActivityManager.end()
+        // Won an online game: which achievement depends on whether we joined (White) or created
+        // it (Black).
+        if isOnlineMultiplayer, MultiplayerManager.shared.currentPlayerColor == winner {
+            earned.append(winner == .white ? .hexceededHexpectations : .friendlyHexchange)
+        }
 
-                    MultiplayerManager.shared.adjustElo(localUserId: localUserId, localUserScore: localUserIsWinner ? 1.0 : 0.0, opponentUserId: opponentUserId) { oldLocalElo, newLocalElo in
+        return earned
+    }
 
-                        let eloText: String
-                        if let oldLocalElo, let newLocalElo {
-                            let diff = newLocalElo - oldLocalElo
-                            let sign = diff >= 0 ? "+\(diff)" : "\(diff)" //need to add a plus sign if theres an increase
+    /// Win/loss sound, haptic and review prompt. A real draw plays the loss sound for both sides,
+    /// which is what it did before.
+    private func playGameOverFeedback(for outcome: GameOutcome, localUserWon: Bool) {
+        if localUserWon {
+            if soundEffectsEnabled { audioManager.playSoundEffect(fileName: "game_win", fileType: "mp3") }
+            HapticManager.playNotification(type: .success)
+            if isVsCPU {
+                ReviewRequestManager.shared.requestReviewAfterCPUWinIfAppropriate(in: reviewPresentationContext)
+            } else if isOnlineMultiplayer {
+                ReviewRequestManager.shared.requestReviewIfAppropriate(in: reviewPresentationContext)
+            }
+        } else {
+            if soundEffectsEnabled { audioManager.playSoundEffect(fileName: "game_loss", fileType: "mp3") }
+        }
+    }
 
-                            eloText = String(
-                                format: NSLocalizedString(
-                                    "Your ELO rating changed from %d to %d (%@)",
-                                    comment: "Your ELO rating changed from {oldElo} to {newElo} ({+/- difference})."
-                                ),
-                                oldLocalElo,
-                                newLocalElo,
-                                sign
-                            )
+    /// A finished game is no longer resumable.
+    private func discardSaveFile(for outcome: GameOutcome) {
+        if isVsCPU { deleteGameFile(filename: "currentSinglePlayer") }
+        if isPassAndPlay { deleteGameFile(filename: "currentPassAndPlay") }
+    }
 
-                            // Keep the cached local Elo in sync with the value we just wrote to
-                            // Firestore, so ProfileView can trust it without a redundant server fetch.
-                            AuthViewModel.shared.eloScore = newLocalElo
-                            AuthViewModel.shared.saveUserDataToDevice()
-                        } else {
-                            // Guest (anonymous) accounts have no persisted Elo to update.
-                            eloText = NSLocalizedString(
-                                "Sign in to track your ELO rating",
-                                comment: "Shown instead of an ELO change when the local player is signed in anonymously (guest)."
-                            )
-                        }
+    /// Writes the Elo change for a finished online game, then shows the game-over window with the
+    /// result.
+    ///
+    /// This block existed three times — once each in the checkmate, stalemate and draw branches —
+    /// differing only in the score passed to `adjustElo` and the method name shown. Both of those
+    /// now come from `GameOutcome`.
+    private func finishOnlineGame(outcome: GameOutcome) {
+        let localUserId = MultiplayerManager.shared.currentUserId
+        let opponentUserId = MultiplayerManager.shared.opponentId ?? ""
+        let localColor = MultiplayerManager.shared.currentPlayerColor ?? .white
 
-                        // Now present the game-over window with the eloText
-                        self.presentGameOverOptions(winner: winnerColor, method: "Checkmate", eloText: eloText
-                        ) { action in
-                            switch action {
-                            case "viewBoard":
-                                print("user decided to view the board") //need SOMETHING to execute after case
-                            case "rematch":
-                                self.onRematch?()
-                            default:
-                                break
-                            }
-                        }
-                        MultiplayerManager.shared.finalizeGame()
-                    }
-                    
-                    UserDefaults.standard.removeObject(forKey: "mostRecentGameId") //removes the "resume" button for online because the game has ended
-                    
-                } else { // its a single player game, so there is no elo adjustment
-                    
-                    if isPassAndPlay {
-                        if soundEffectsEnabled {audioManager.playSoundEffect(fileName: "game_win", fileType: "mp3")}
-                        HapticManager.playNotification(type: .success)
-                        AchievementManager.shared.unlockAchievement(withID: "hexceptional_win")
-                        GameCenterManager.shared.reportAchievement(identifier: "HexceptionalWin")
-                        deleteGameFile(filename: "currentPassAndPlay")
-                    }
-                    
-                    self.presentGameOverOptions(winner: winnerColor, method: "Checkmate", eloText: ""
-                    ) { action in
-                        switch action {
-                        case "viewBoard":
-                            print("user decided to view the board")
-                        case "rematch":
-                            self.onRematch?()
-                        default:
-                            break
-                        }
-                    }
-                }
-                
-                // MARK: Hexecutioner Achievement
-                let loserPieces = gameState.getPieces(for: loserColor)
-                let nonKingPieces = loserPieces.filter { $0.type != .king }
-                if nonKingPieces.isEmpty && loserPieces.count == 1 { //the loser only has their king left!
-                    AchievementManager.shared.unlockAchievement(withID: "hexecutioner")
-                    GameCenterManager.shared.reportAchievement(identifier: "Hexecutioner")
-                }
-                
-                // MARK: Hextreme Measures Achievement
-                let winningKingPosition = (loserColor == .white) ? gameState.blackKingPosition : gameState.whiteKingPosition
-                let losingKingPosition = (loserColor == .white) ? gameState.whiteKingPosition : gameState.blackKingPosition
-                
-                let loserKingWouldBeValidMoves = MoveGenerator.validMoves(for: loserColor, type: .king, at: losingKingPosition, in: &gameState, skipKingCheck: true)
-                let winnerKingWouldBeValidMoves = MoveGenerator.validMoves(for: winnerColor, type: .king, at: winningKingPosition, in: &gameState, skipKingCheck: true)
-                let loserKingMovesSet = Set(loserKingWouldBeValidMoves)
-                let winnerKingMovesSet = Set(winnerKingWouldBeValidMoves)
-                let overlappingMoves = loserKingMovesSet.intersection(winnerKingMovesSet)
+        MultiplayerManager.shared.adjustElo(localUserId: localUserId,
+                                           localUserScore: outcome.score(for: localColor),
+                                           opponentUserId: opponentUserId) { [weak self] oldLocalElo, newLocalElo in
+            guard let self else { return }
 
-                if !overlappingMoves.isEmpty {
-                    //print("Overlapping pseudo-legal moves: \(overlappingMoves)")
-                    AchievementManager.shared.unlockAchievement(withID: "hextreme_measures")
-                    GameCenterManager.shared.reportAchievement(identifier: "HextremeMeasures")
-                }
+            if let newLocalElo {
+                // Keep the cached local Elo in sync with the value we just wrote to Firestore, so
+                // ProfileView can trust it without a redundant server fetch.
+                AuthViewModel.shared.eloScore = newLocalElo
+                AuthViewModel.shared.saveUserDataToDevice()
+            }
 
-                // MARK: Cross-game progress (Hexathon, Hexperimenter)
-                // Recorded once per won game, here rather than at the several hexceptional_win
-                // call sites, so a win can't be double-counted.
-                if localUserWon {
-                    AchievementManager.shared.recordWin(openingKey: gameState.openingKey(for: winnerColor))
-                }
+            self.presentGameOver(outcome: outcome, eloText: Self.eloChangeText(from: oldLocalElo, to: newLocalElo))
+            MultiplayerManager.shared.finalizeGame()
+        }
+    }
 
-                // MARK: The Great Hexcape Achievement
-                // Won despite having been put in check at least three times along the way. The
-                // mating check isn't counted — the winner isn't in check at checkmate.
-                if localUserWon, gameState.timesPutInCheck(winnerColor) >= 3 {
-                    AchievementManager.shared.unlockAchievement(withID: "great_hexcape")
-                    GameCenterManager.shared.reportAchievement(identifier: "TheGreatHexcape")
-                }
+    /// The sentence the game-over window shows about the local player's rating.
+    static func eloChangeText(from oldElo: Int?, to newElo: Int?) -> String {
+        guard let oldElo, let newElo else {
+            // Guest (anonymous) accounts have no persisted Elo to update.
+            return NSLocalizedString(
+                "Sign in to track your ELO rating",
+                comment: "Shown instead of an ELO change when the local player is signed in anonymously (guest)."
+            )
+        }
 
-                // MARK: Tactical Hexcellence Achievement
-                // Checkmate without losing a single piece: the winner still has everything it
-                // started with.
-                if localUserWon,
-                   gameState.getPieces(for: winnerColor).count == GameState.startingPieceCountPerSide {
-                    AchievementManager.shared.unlockAchievement(withID: "tactical_hexcellence")
-                    GameCenterManager.shared.reportAchievement(identifier: "TacticalHexcellence")
-                }
+        let diff = newElo - oldElo
+        let sign = diff >= 0 ? "+\(diff)" : "\(diff)" //need to add a plus sign if theres an increase
 
-                // MARK: Hexclusion Zone Achievement
-                // Smothered mate: the mated king has no pseudo-legal destination at all, and the
-                // piece giving check is a knight. validMovesForKing already drops squares held by
-                // the king's own colour, so an empty list here means every neighbouring tile is
-                // occupied by a friendly piece — i.e. the king is smothered rather than merely
-                // hemmed in by attacked squares (loserKingWouldBeValidMoves is computed with
-                // skipKingCheck: true above, so attacked-but-empty squares would still appear).
-                if localUserWon,
-                   loserKingWouldBeValidMoves.isEmpty,
-                   MoveGenerator.checkingPiece(against: loserColor, in: gameState)?.type == .knight {
-                    AchievementManager.shared.unlockAchievement(withID: "hexclusion_zone")
-                    GameCenterManager.shared.reportAchievement(identifier: "HexclusionZone")
-                }
-        
-                // MARK: Hex Machina Achievement
-                if isVsCPU {
-                    if winnerColor == humanColor {
-                        if soundEffectsEnabled {audioManager.playSoundEffect(fileName: "game_win", fileType: "mp3")}
-                        HapticManager.playNotification(type: .success)
-                        AchievementManager.shared.unlockAchievement(withID: "hexceptional_win")
-                        AchievementManager.shared.unlockAchievement(withID: "hex_machina")
-                        GameCenterManager.shared.reportAchievement(identifier: "HexceptionalWin")
-                        GameCenterManager.shared.reportAchievement(identifier: "HexMachina")
-                        ReviewRequestManager.shared.requestReviewAfterCPUWinIfAppropriate(in: reviewPresentationContext)
-                    } else {
-                        if soundEffectsEnabled {audioManager.playSoundEffect(fileName: "game_loss", fileType: "mp3")}
-                    }
-                    deleteGameFile(filename: "currentSinglePlayer")
-                }
-                
-                // MARK: Multiplayer Achievements
-                if MultiplayerManager.shared.currentPlayerColor == winnerColor {
-                    if winnerColor == .white {
-                        AchievementManager.shared.unlockAchievement(withID: "hexceeded_hexpectations")
-                        GameCenterManager.shared.reportAchievement(identifier: "HexceededHexpectations")
-                        //print("user joined the game")
-                    } else { //the user is black, and created the game
-                        AchievementManager.shared.unlockAchievement(withID: "friendly_hexchange")
-                        GameCenterManager.shared.reportAchievement(identifier: "FriendlyHexchange")
-                        //print("user created the game")
-                    }
-                }
-                
-                whiteStatusTextUpdater?("")
-                //redStatusTextUpdater?("Checkmate!")
-                gameState.gameStatus = "ended"
-                return
-                
-            case "stalemate":
-                // If online, do Elo updates
-                if isOnlineMultiplayer {
-                    let localUserId    = MultiplayerManager.shared.currentUserId
-                    let opponentUserId = MultiplayerManager.shared.opponentId ?? ""
-                    let localUserIsWinner = (winnerColor == MultiplayerManager.shared.currentPlayerColor)
-                    
-                    if localUserIsWinner {
-                        if soundEffectsEnabled {audioManager.playSoundEffect(fileName: "game_win", fileType: "mp3")}
-                        HapticManager.playNotification(type: .success)
-                        AchievementManager.shared.unlockAchievement(withID: "hexceptional_win")
-                        GameCenterManager.shared.reportAchievement(identifier: "HexceptionalWin")
-                        ReviewRequestManager.shared.requestReviewIfAppropriate(in: reviewPresentationContext)
-                    } else {
-                        if soundEffectsEnabled {audioManager.playSoundEffect(fileName: "game_loss", fileType: "mp3")}
-                    }
+        return String(
+            format: NSLocalizedString(
+                "Your ELO rating changed from %d to %d (%@)",
+                comment: "Your ELO rating changed from {oldElo} to {newElo} ({+/- difference})."
+            ),
+            oldElo,
+            newElo,
+            sign
+        )
+    }
 
-                    LiveActivityManager.end()
-
-                    // Stalemate is not a draw: the player delivering stalemate scores 0.75, the stalemated player scores 0.25
-                    MultiplayerManager.shared.adjustElo(localUserId: localUserId, localUserScore: localUserIsWinner ? 0.75 : 0.25, opponentUserId: opponentUserId) { oldLocalElo, newLocalElo in
-
-                        let eloText: String
-                        if let oldLocalElo, let newLocalElo {
-                            let diff = newLocalElo - oldLocalElo
-                            let sign = diff >= 0 ? "+\(diff)" : "\(diff)" //need to add a plus sign if theres an increase
-
-                            eloText = String(
-                                format: NSLocalizedString(
-                                    "Your ELO rating changed from %d to %d (%@)",
-                                    comment: "Your ELO rating changed from {oldElo} to {newElo} ({+/- difference})."
-                                ),
-                                oldLocalElo,
-                                newLocalElo,
-                                sign
-                            )
-
-                            // Keep the cached local Elo in sync with the value we just wrote to
-                            // Firestore, so ProfileView can trust it without a redundant server fetch.
-                            AuthViewModel.shared.eloScore = newLocalElo
-                            AuthViewModel.shared.saveUserDataToDevice()
-                        } else {
-                            // Guest (anonymous) accounts have no persisted Elo to update.
-                            eloText = NSLocalizedString(
-                                "Sign in to track your ELO rating",
-                                comment: "Shown instead of an ELO change when the local player is signed in anonymously (guest)."
-                            )
-                        }
-
-                        // Now present the game-over window with the eloText
-                        self.presentGameOverOptions(winner: winnerColor, method: "Stalemate", eloText: eloText
-                        ) { action in
-                            switch action {
-                            case "viewBoard":
-                                print("user decided to view the board")
-                            case "rematch":
-                                self.onRematch?()
-                            default:
-                                break
-                            }
-                        }
-                        MultiplayerManager.shared.finalizeGame()
-                    }
-                    
-                    UserDefaults.standard.removeObject(forKey: "mostRecentGameId")
-                    
-                } else { //its a single player game
-                    if isVsCPU {
-                        if winnerColor == humanColor {
-                            if soundEffectsEnabled {audioManager.playSoundEffect(fileName: "game_win", fileType: "mp3")}
-                            HapticManager.playNotification(type: .success)
-                            AchievementManager.shared.unlockAchievement(withID: "hexceptional_win")
-                            GameCenterManager.shared.reportAchievement(identifier: "HexceptionalWin")
-                            ReviewRequestManager.shared.requestReviewAfterCPUWinIfAppropriate(in: reviewPresentationContext)
-                        } else {
-                            if soundEffectsEnabled {audioManager.playSoundEffect(fileName: "game_loss", fileType: "mp3")}
-                        }
-                        deleteGameFile(filename: "currentSinglePlayer")
-                    }
-                    
-                    if isPassAndPlay {
-                        if soundEffectsEnabled {audioManager.playSoundEffect(fileName: "game_win", fileType: "mp3")}
-                        HapticManager.playNotification(type: .success)
-                        AchievementManager.shared.unlockAchievement(withID: "hexceptional_win")
-                        GameCenterManager.shared.reportAchievement(identifier: "HexceptionalWin")
-                        deleteGameFile(filename: "currentPassAndPlay")
-                    }
-                    
-                    self.presentGameOverOptions(winner: winnerColor, method: "Stalemate", eloText: ""
-                    ) { action in
-                        switch action {
-                        case "viewBoard":
-                            print("user decided to view the board")
-                        case "rematch":
-                            self.onRematch?()
-                        default:
-                            break
-                        }
-                    }
-                }
-                
-                // MARK: Un-Hexciting Finish Achievement + cross-game progress
-                // Stalemate is a win in this game (0.75/0.25), so "deliver a stalemate" means
-                // being the winner of a stalemate-ended game, and it counts toward Hexathon too.
-                if localUserWon {
-                    AchievementManager.shared.unlockAchievement(withID: "un_hexciting_finish")
-                    GameCenterManager.shared.reportAchievement(identifier: "UnHexcitingFinish")
-                    AchievementManager.shared.recordWin(openingKey: gameState.openingKey(for: winnerColor))
-                }
-
-                whiteStatusTextUpdater?("")
-                //redStatusTextUpdater?("Stalemate!")
-                gameState.gameStatus = "ended"
-                return
-
-            case "fiftyMoveRule", "threefoldRepetition":
-
-                // A real draw, unlike stalemate — which this game scores 0.75/0.25 as a win for the
-                // player delivering it. Nobody won here, so both sides score 0.5 and no achievement
-                // or win is recorded.
-                let drawMethod = gameStatus == "fiftyMoveRule" ? "Fifty-Move Rule" : "Threefold Repetition"
-
-                if isOnlineMultiplayer {
-                    let localUserId    = MultiplayerManager.shared.currentUserId
-                    let opponentUserId = MultiplayerManager.shared.opponentId ?? ""
-
-                    if soundEffectsEnabled {audioManager.playSoundEffect(fileName: "game_loss", fileType: "mp3")}
-                    LiveActivityManager.end()
-
-                    MultiplayerManager.shared.adjustElo(localUserId: localUserId, localUserScore: 0.5, opponentUserId: opponentUserId) { oldLocalElo, newLocalElo in
-
-                        let eloText: String
-                        if let oldLocalElo, let newLocalElo {
-                            let diff = newLocalElo - oldLocalElo
-                            let sign = diff >= 0 ? "+\(diff)" : "\(diff)"
-
-                            eloText = String(
-                                format: NSLocalizedString(
-                                    "Your ELO rating changed from %d to %d (%@)",
-                                    comment: "Your ELO rating changed from {oldElo} to {newElo} ({+/- difference})."
-                                ),
-                                oldLocalElo,
-                                newLocalElo,
-                                sign
-                            )
-
-                            AuthViewModel.shared.eloScore = newLocalElo
-                            AuthViewModel.shared.saveUserDataToDevice()
-                        } else {
-                            eloText = NSLocalizedString(
-                                "Sign in to track your ELO rating",
-                                comment: "Shown instead of an ELO change when the local player is signed in anonymously (guest)."
-                            )
-                        }
-
-                        self.presentGameOverOptions(winner: nil, method: drawMethod, eloText: eloText, isDraw: true
-                        ) { action in
-                            switch action {
-                            case "viewBoard":
-                                print("user decided to view the board")
-                            case "rematch":
-                                self.onRematch?()
-                            default:
-                                break
-                            }
-                        }
-
-                        MultiplayerManager.shared.finalizeGame()
-                    }
-
-                    UserDefaults.standard.removeObject(forKey: "mostRecentGameId")
-
-                } else {
-                    if soundEffectsEnabled {audioManager.playSoundEffect(fileName: "game_loss", fileType: "mp3")}
-                    if isVsCPU { deleteGameFile(filename: "currentSinglePlayer") }
-                    if isPassAndPlay { deleteGameFile(filename: "currentPassAndPlay") }
-
-                    self.presentGameOverOptions(winner: nil, method: drawMethod, eloText: "", isDraw: true
-                    ) { action in
-                        switch action {
-                        case "viewBoard":
-                            print("user decided to view the board")
-                        case "rematch":
-                            self.onRematch?()
-                        default:
-                            break
-                        }
-                    }
-                }
-
-                whiteStatusTextUpdater?("")
-                gameState.gameStatus = "ended"
-                return
-
+    private func presentGameOver(outcome: GameOutcome, eloText: String) {
+        presentGameOverOptions(winner: outcome.winner,
+                               method: outcome.methodName,
+                               eloText: eloText,
+                               isDraw: outcome.isDraw) { [weak self] action in
+            switch action {
+            case "viewBoard":
+                print("user decided to view the board") //need SOMETHING to execute after case
+            case "rematch":
+                self?.onRematch?()
             default:
                 break
             }
         }
-        
-        updateGameStatusUI(gameStatus: gameStatus)
-        
+    }
+
+    private func unlock(_ achievements: [AchievementID]) {
+        for achievement in achievements {
+            AchievementManager.shared.unlock(achievement)
+        }
+    }
+
+    /// Whatever the position reports, the turn has to continue: status text, then whichever side
+    /// is now to move.
+    private func continuePlay(after status: GameStatus) {
+        updateGameStatusUI(status)
+
         if isVsCPU && gameState.currentPlayer == cpuColor {
             startCPUTurnIfNeeded()
         } else if isVsCPU && gameState.currentPlayer == humanColor {
@@ -1422,9 +1141,8 @@ class GameScene: SKScene {
         if isVsCPU {
             saveGameStateToFile(hexPgn: gameState.HexPgn, cpuColor: gameState.cpuColor, to: "currentSinglePlayer")
         }
-
     }
-    
+
     // Starts the CPU's search if it is the CPU's turn. Called after every move, and when a game
     // begins (or resumes) with the CPU to move, i.e. when it plays White.
     func startCPUTurnIfNeeded() {
@@ -1600,9 +1318,8 @@ class GameScene: SKScene {
             print("Error: Piece node not found at \(startPosition)")
         }
         
-        let (_, gameStatus) = gameState.isGameOver() //replace _ with isGameOver
-
-        updateGameStatusUI(gameStatus: gameStatus)
+        session.refreshStatus()
+        updateGameStatusUI(session.status)
     }
 
     // Builds the "[opponent] moved to/captured [tile/piece at tile]" text for the
@@ -1635,27 +1352,26 @@ class GameScene: SKScene {
     }
 
 
-    func updateGameStatusUI(gameStatus: String) { //should maybe seperate update game status with end of game achievement status
-        
+    func updateGameStatusUI(_ status: GameStatus) { //should maybe seperate update game status with end of game achievement status
+
         //MARK: display whose turn it is
         if isOnlineMultiplayer { //can maybe be refactored out to a different function
             if gameState.currentPlayer == MultiplayerManager.shared.currentPlayerColor {
                 whiteStatusTextMiniUpdater?(NSLocalizedString("Your turn", comment: ""))
-                
+
             } else {
                 whiteStatusTextMiniUpdater?(NSLocalizedString("Waiting for opponent", comment: "Waiting text in iMessage"))
             }
         }
-        
+
         //MARK: highlight any pieces in check
-        if gameStatus.starts(with: "check") {
+        // The attacking squares arrive as squares. This used to take the "check by g4, h5"
+        // sentence `isGameOver()` returned and recover them with a `replacingOccurrences` and a
+        // comma split.
+        if case .check(let squares) = status {
             if soundEffectsEnabled {audioManager.playSoundEffect(fileName: "check", fileType: "caf")}
             HapticManager.playNotification(type: .warning)
-            // Extract positions after "check by " and highlight checking pieces
-            let checkPositionsString = gameStatus.replacingOccurrences(of: "check by ", with: "")
-            let checkPositions = checkPositionsString.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
-            
-            highlightCheckStatus(for: checkPositions)
+            highlightCheckStatus(for: squares)
         } else {
             clearCheckHighlights()
         }
@@ -1825,13 +1541,6 @@ class GameScene: SKScene {
         }
     }
 
-    func resetEnPassant(for color: PieceColor) {
-        guard let square = gameState.enPassantSquare,
-              gameState[square]?.color == color else { return }
-        gameState[square]?.isEnPassantTarget = false
-        gameState.enPassantSquare = nil
-    }
-  
     func printGameState() { //just for debugging
         print("********** CURRENT GAME STATE: **********")
         let columns = hexColumns

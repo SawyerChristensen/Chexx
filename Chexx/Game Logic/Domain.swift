@@ -99,7 +99,7 @@ enum PieceType: String, Codable, Hashable, CaseIterable, Sendable {
     static let promotionChoices: [PieceType] = [.queen, .rook, .bishop, .knight]
 }
 
-struct Piece: Codable {
+struct Piece: Codable, Equatable {
     var color: PieceColor
     var type: PieceType
     var hasMoved: Bool = false // for pawns to check if they still have their opening two moves

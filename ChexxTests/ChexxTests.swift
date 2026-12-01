@@ -65,10 +65,10 @@ final class ChexxTests: XCTestCase {
         state.setPiece(Piece(color: .white, type: .rook), at: "b5")
         state.whiteSliderCount = 2
 
-        let result = state.isGameOver()
+        let status = state.status()
 
-        XCTAssertTrue(result.0)
-        XCTAssertEqual(result.1, "checkmate")
+        XCTAssertTrue(status.isGameOver)
+        XCTAssertEqual(status, .checkmate)
     }
 
     // Same checking rook as the checkmate above, but undefended: the black king can escape check
@@ -82,10 +82,11 @@ final class ChexxTests: XCTestCase {
         state.setPiece(Piece(color: .white, type: .rook), at: "b2")
         state.whiteSliderCount = 1
 
-        let result = state.isGameOver()
+        let status = state.status()
 
-        XCTAssertFalse(result.0)
-        XCTAssertTrue(result.1.hasPrefix("check by"))
+        XCTAssertFalse(status.isGameOver)
+        XCTAssertTrue(status.isCheck)
+        XCTAssertFalse(status.checkingSquares.isEmpty, "a check has to name the squares it comes from")
     }
 
     // Corner stalemate: a black king at a1 is NOT in check, but all 5 of its destination hexes are
@@ -104,9 +105,9 @@ final class ChexxTests: XCTestCase {
         state.setPiece(Piece(color: .white, type: .rook), at: "c5")
         state.whiteSliderCount = 3
 
-        let result = state.isGameOver()
+        let status = state.status()
 
-        XCTAssertTrue(result.0)
-        XCTAssertEqual(result.1, "stalemate")
+        XCTAssertTrue(status.isGameOver)
+        XCTAssertEqual(status, .stalemate)
     }
 }

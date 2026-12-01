@@ -5,17 +5,17 @@ Audit of `auto-dev` @ `d13fb28`. ~14,200 lines of Swift across 4 targets
 
 ## Where this left off
 
-Branch `app-rewrite`, through Phase 2.
+Branch `app-rewrite`, through Phase 3.
 
 **Verification state:**
 
 | Suite | State |
 | --- | --- |
-| Unit (94 tests) | verified green |
+| Unit (145 tests) | verified green |
 | `MenuNavigationUITests` (9) | verified green |
 | `SettingsUITests` (5) | verified green |
 
-All three suites were run at the end of Phase 2. `SettingsUITests` had never been run
+All three suites were run at the end of each of Phases 2 and 3. `SettingsUITests` had never been run
 since the toggle fix landed in Phase 1 — `XCUIElement.tap()` on a SwiftUI `Toggle` hits
 its *label*, which does not flip it, so `flip(_:)` in `ChexxUITestCase` taps the
 trailing edge where the switch actually sits. That fix works: all five pass, so Phase 1
@@ -37,8 +37,8 @@ mid-flight orphans `/usr/libexec/testmanagerd`, which is worth killing too.
 autosaved it (glass layers on, `lighting` individual, shadow `neutral` → `none`). That
 is an icon change, not a refactor change, so it is yours to commit or revert.
 
-Next up is Phase 3 (extract the engine from the scene), the first phase that moves
-behaviour rather than types.
+Next up is Phase 4 (services behind protocols), which is also where the two live
+`AuthViewModel` instances finally become one.
 
 ## Status
 
@@ -46,10 +46,10 @@ Work is on the `app-rewrite` branch.
 
 | Phase | State |
 | --- | --- |
-| 0 — Safety net | **done** — 29 characterization tests, 94 passing in total |
+| 0 — Safety net | **done** — 29 characterization tests; the suite is 145 tests as of Phase 3 |
 | 1 — UI test target and test mode | **done** — `ChexxUITests`, offline launch mode, 14 UI tests, suite verified green |
 | 2 — Typed domain | **done** — `PieceColor`/`PieceType`/`Square`/`Move`, `MoveGenerator` |
-| 3 — Extract the engine from the scene | not started |
+| 3 — Extract the engine from the scene | **done** — `GameSession`, `GameEvent`, `GameStatus`/`GameOutcome`, `AchievementRules` |
 | 4 — Services behind protocols | not started |
 | 5 — `HexChessKit` framework | not started |
 | 6 — Folder reorganization, all-blue | not started |
@@ -334,18 +334,65 @@ What landed, and why each piece:
 Found in passing, not fixed (behaviour-preserving phase): `GameScene.cpuMakeMove` builds
 a CPU promotion as `Piece(color: .black, …)` rather than the CPU's actual colour, so a
 promotion by a White CPU — possible since the player can choose to play Black — would
-produce a Black piece. Worth its own commit with a test.
+produce a Black piece. Worth its own commit with a test. Also `GameState.gameStatus`
+("ongoing"/"ended") is written in two places and read by one test assertion and nothing
+else; it is vestigial.
 
-### Phase 3 — Extract the engine from the scene
-- `GameSession` (`@Observable`, `@MainActor`): owns `GameState`; exposes
-  `apply(_:)`, `legalMoves(at:)`, `status`, `moveHistory`; returns `[GameEvent]`
-  (`.moved`, `.captured`, `.promoted`, `.check`, `.checkmate`, `.draw`, …).
-- `finalizeMove` splits: board mutation stays in `GameSession`; achievements, sound,
-  haptics, network send, Live Activity, persistence and Elo become event observers.
-  The three duplicated Elo blocks become one.
-- `GameScene` becomes a renderer and input source — no rules, no singletons, no
-  Firebase. The five closure callbacks collapse into observing `GameSession`.
-- Achievement conditions, Elo math and notation become unit-testable without SpriteKit.
+### Phase 3 — Extract the engine from the scene — **done**
+
+`finalizeMove` was 535 lines taking ten positional parameters. Inside it, board mutation,
+achievement checks, a Firestore write, Elo arithmetic, a sound effect, a Live Activity
+update and a file save were interleaved line by line, and because it was a method on an
+`SKScene`, none of it could be tested.
+
+What landed:
+
+- **`GameSession`** (`@MainActor`, `@Observable`) owns the position and is the only thing
+  that plays a move on it. `apply(_:)` returns `[GameEvent]`; `legalMoves(at:)`, `status`
+  and `moveHistory` are the read side. `status` is stored rather than computed, because
+  evaluating it means a full legal-move scan and `apply` already had to do one.
+- **`GameEvent`** is deliberately three cases — `.moved(MoveContext)`, `.check`,
+  `.ended(GameOutcome)`. Events say what happened on the board; they do not enumerate
+  achievements, which would just have moved the 23 `if`s behind an enum.
+- **`GameStatus` and `GameOutcome`** replace `isGameOver() -> (Bool, String)`. The Bool
+  was always derivable from the String, and the String was sometimes a *sentence* —
+  `"check by g4, h5"` — which `updateGameStatusUI` took back apart with a
+  `replacingOccurrences` and a comma split to recover the squares it needed. The squares
+  were right there before they were formatted into prose. `GameOutcome` also owns the
+  Elo score for a result (1/0, 0.75/0.25, 0.5/0.5) and the method name the game-over
+  window shows, both of which were literals at three call sites.
+- **The three duplicated Elo blocks are one** `finishOnlineGame(outcome:)`. They differed
+  only in the score and the method name, which now come off the outcome.
+- **`AchievementRules`** holds the conditions that are functions of the move and the
+  resulting position. The ones that turn on *who is playing* rather than on the board —
+  Hex Machina, Hexceeded Hexpectations, Friendly Hexchange, Hexceptional Win — stay with
+  the scene, which is what knows the game mode. Both paths were collapsed onto the
+  existing `isLocalUser(_:)`, which already encoded the per-mode logic three branches had
+  been re-deriving.
+- **`AchievementID`** replaces 23 pairs of string literals — a snake_case local id and an
+  UpperCamelCase Game Center identifier that had to agree, with nothing checking that they
+  did, and which are not mechanically related (`great_hexcape` reports as
+  `TheGreatHexcape`). `AchievementManager.unlock(_:)` does both halves.
+- **51 new tests**, which is the phase's point: the engine, the outcome arithmetic and the
+  achievement conditions all run without SpriteKit. `GameSessionTests` is 14 tests in
+  0.014 seconds.
+
+Two latent bugs fixed, because the fix *is* the extraction rather than a change made
+alongside it:
+
+- En passant capture now happens in the engine. It used to happen in
+  `GameScene.updateGameState`, *inside* an `if let capturedPieceNode = findPieceNode(...)`,
+  so clearing the board depended on finding a sprite; and its condition did not require
+  the capturing pawn to have moved diagonally onto an empty square, which
+  `GameState.makeMove` — the path the CPU search sees — always did. The two could
+  therefore disagree about the position. Now one of them does it and reports the square it
+  emptied, and the scene removes that sprite.
+- `PieceNames.localized` had already lost its untranslated-English fallback in Phase 2.
+
+Still on the scene, for Phase 4: the scene replaces `session.state` wholesale in three
+places (a loaded save, a rematch, an opponent's move rebuilt from HexPgn), reached through
+a `gameState` passthrough property. Those three paths want to be methods on the session.
+The five closure callbacks to `GameView` are also still closures rather than observation.
 
 ### Phase 4 — Services behind protocols
 - `AuthService`, `OnlineGameService`, `AchievementService`, `GameCenterService`,

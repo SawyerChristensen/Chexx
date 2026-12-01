@@ -757,14 +757,11 @@ struct GameState: Codable {
 
             let opponent = mover.opponent
             replay.currentPlayer = opponent
-            let (_, status) = replay.isGameOver()
             let suffix: String
-            if status == "checkmate" {
-                suffix = "#"
-            } else if status.hasPrefix("check") {
-                suffix = "+"
-            } else {
-                suffix = ""
+            switch replay.status() {
+            case .checkmate: suffix = "#"
+            case .check:     suffix = "+"
+            default:         suffix = ""
             }
 
             notations.append(GameState.sanString(
@@ -892,7 +889,7 @@ struct GameState: Codable {
     }
 
     
-    mutating func findCheckingPieces(kingSquare: Square, color: PieceColor) -> [Square] {
+    func findCheckingPieces(kingSquare: Square, color: PieceColor) -> [Square] {
         var checkingPieces: [Square] = []
         let opponentColor = color.opponent
         
@@ -960,7 +957,15 @@ struct GameState: Codable {
         return false
     }
     
-    mutating func isGameOver() -> (Bool, String) {
+    /// How the position stands for the side whose turn it is.
+    ///
+    /// Replaces `isGameOver() -> (Bool, String)`. The Bool was always derivable from the String,
+    /// and the String was sometimes a sentence ("check by g4, h5") that the caller took back apart
+    /// to find the attacking squares. `GameStatus` carries the squares.
+    ///
+    /// `mutating` because the legal-move search plays and unplays each candidate move on `self`;
+    /// the board is restored before this returns.
+    mutating func status() -> GameStatus {
         let kingSquare = currentPlayer == .white ? whiteKingPosition : blackKingPosition
 
         // 1) Check if the current player is in check
@@ -972,26 +977,25 @@ struct GameState: Codable {
 
         if inCheck {
             if !hasLegalMoves {
-                return (true, "checkmate")
+                return .checkmate
             }
-            let checkingPiecesText = checkingPieces.map(\.algebraic).joined(separator: ", ") //could also use an array but I dont want to return 3 seperate data types i mean come on
-            return (false, "check by \(checkingPiecesText)")
+            return .check(from: checkingPieces)
         } else if !hasLegalMoves {
-            return (true, "stalemate")
+            return .stalemate
         }
 
         // Checked only after checkmate and stalemate: a position that ends the game outright takes
         // precedence over a draw that happens to become available on the same move.
         if isThreefoldRepetition {
-            return (true, "threefoldRepetition")
+            return .threefoldRepetition
         }
         if isFiftyMoveDraw {
-            return (true, "fiftyMoveRule")
+            return .fiftyMoveRule
         }
 
-        return (false, "")  //the game can still be continued
+        return .ongoing  //the game can still be continued
     }
-    
+
     func printGameState() { //just for debugging
         print("********** CURRENT GAME STATE: **********")
 
