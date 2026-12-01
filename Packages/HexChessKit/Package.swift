@@ -6,12 +6,29 @@ import PackageDescription
 let package = Package(
     name: "HexChessKit",
     platforms: [.iOS(.v17), .macOS(.v14)],
+    products: [
+        .library(name: "HexChessCore", targets: ["HexChessCore"]),
+    ],
     targets: [
+        // Imports nothing, not even Foundation, so it builds anywhere Swift does.
+        .target(name: "HexChessCore"),
+
         // 1.x, frozen. For tests and engine matches only; nothing that ships may depend on it.
         .target(
             name: "HexChess1x",
             path: "Oracle/HexChess1x",
             swiftSettings: [.swiftLanguageMode(.v5)]
+        ),
+
+        // Fixtures, random games and made-up variants.
+        .target(
+            name: "HexChessTestSupport",
+            dependencies: ["HexChessCore"],
+            path: "Tests/Support"
+        ),
+        .testTarget(
+            name: "HexChessCoreTests",
+            dependencies: ["HexChessCore", "HexChess1x", "HexChessTestSupport"]
         ),
     ]
 )

@@ -87,6 +87,17 @@ in a scratch copy of `GameSession`, the app path gives **7,282,418**, matching t
    its side's pawn starting tiles may still double-step. 1.x does not allow it. See decision D3.
 7. **iMessage games never draw.** The 50-move and repetition rules are not recorded there.
 
+Found while building phases 0 and 2:
+
+8. **A king in check is never a draw.** 1.x reports "check" before looking at the draw rules, so
+   perpetual check goes on for ever. It also does not count the starting position as a visit.
+9. **The CPU picks at random among moves it has not fully compared.** Its search gives a bound, not a
+   score, for moves that are no better than the best so far. Some of those are blunders.
+10. **Promoting does not restart the 50-move count**, though it is a pawn move.
+
+2.0 fixes 8 to 10. Only `.extraHard` is ever used (`GameScene`), so every player will meet a stronger
+CPU. See the strength note in section 7.
+
 In those same 90,000 positions, the new generator and 1.x differed **only** on items 2 and 6.
 
 ### Variants as data costs nothing
@@ -261,6 +272,10 @@ static let glinski = Variant(
     promotion: .endOfFile(into: [.queen, .rook, .bishop, .knight]),
     castling: [], draws: .standard, scoring: .init(stalemateWinner: 0.75))
 ```
+
+As built, names differ slightly: `longPushes` is keyed by tile name, a piece's `id` is a small number
+the CPU can store in a byte, and its permanent `name` is what saved games use. `castling` is left out
+until a variant that castles is added, because nothing could test it.
 
 **Checked against real variants** (Wikipedia, *Hexagonal chess*):
 
@@ -448,3 +463,4 @@ D1 is decided. The rest use the default unless you say otherwise.
 | --- | --- |
 | 0 — Freeze 1.x | **done.** Tag `v1-final`; 1.x rules and CPU in `Packages/HexChessKit/Oracle/HexChess1x` (tests and matches only); 200 games, 4 save files and 210 Elo results in `Packages/HexChessKit/Tests/Fixtures`, all produced by 1.x code. |
 | 1 — Rename | **done.** `HexChess.xcodeproj`, `Apps/`, `Tests/`, `Backend/`. Bundle ids, including the test bundles', unchanged; Mac, iMessage and widget builds checked. 165 unit and 14 UI tests pass. `scripts/` kept its name. **Sawyer:** install a TestFlight build over 1.x and check that a saved game, the settings and the sign-in survive. |
+| 2 — HexChessCore | **done.** Perft 1–4 correct. The 200 saved 1.x games replay to the same board, move list, checks, promotions and result; random games differ from 1.x only by bugs 2 and 6. Playing in place and playing afresh agree in four variants, three of them invented for the tests. Run with `./scripts/test.sh --kit`. |

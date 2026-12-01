@@ -11,7 +11,8 @@
 # Examples:
 #   ./test.sh                                  # unit tests
 #   ./test.sh --ui                             # UI tests
-#   ./test.sh --all                            # both
+#   ./test.sh --kit                            # rules, formats and CPU; no simulator
+#   ./test.sh --all                            # everything
 #   ./test.sh --device "iPhone Air"            # pick the simulator model
 #   ./test.sh -only-testing:HexChessTests/DrawRuleTests
 #
@@ -26,17 +27,40 @@ UI_SCHEME="HexChessUITests"
 DEVICE="iPhone 17"
 RUN_UNIT=1
 RUN_UI=0
+RUN_KIT=0
 PASSTHROUGH=()
 
 while [ $# -gt 0 ]; do
     case "$1" in
         --ui)     RUN_UNIT=0; RUN_UI=1; shift ;;
-        --all)    RUN_UNIT=1; RUN_UI=1; shift ;;
+        --kit)    RUN_UNIT=0; RUN_KIT=1; shift ;;
+        --all)    RUN_UNIT=1; RUN_UI=1; RUN_KIT=1; shift ;;
         --device) DEVICE="$2"; shift 2 ;;
-        -h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *)        PASSTHROUGH+=("$1"); shift ;;
     esac
 done
+
+# Built for release because the deepest move count takes half a minute otherwise.
+# A source file over 400 lines is two subjects in one file.
+run_kit() {
+    echo "── HexChessKit ──────────────────────────────────────────"
+    local long
+    long="$(find Packages/*/Sources -name '*.swift' -exec wc -l {} + | awk '$2 != "total" && $1 > 400')"
+    if [ -n "$long" ]; then
+        echo "Over 400 lines:" >&2
+        echo "$long" >&2
+        return 1
+    fi
+    (cd Packages/HexChessKit && swift test -c release 2>&1) | tee /tmp/hexchess-kit.log \
+        | grep -E "error:|recorded an issue|Test run with" || true
+    grep -qE "Test run with [1-9][0-9]* tests? .*passed" /tmp/hexchess-kit.log
+}
+
+if [ "$RUN_KIT" = 1 ]; then
+    run_kit || { echo "HexChessKit failed." >&2; exit 1; }
+    [ "$RUN_UNIT$RUN_UI" = 00 ] && exit 0
+fi
 
 # Newest available runtime for the requested model. `simctl list --json` is the
 # only source that reports availability, model and runtime together.
