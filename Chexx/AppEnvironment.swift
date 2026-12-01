@@ -92,7 +92,7 @@ enum AppEnvironment {
     /// soon as it appears, which would race. A lone variant byte is a complete, valid save at the
     /// opening position — `HexPgnToGameState` treats it as a game with no moves played.
     private static func seedResumableSinglePlayerGame() {
-        let save = HexPgnSaveData(date: Date(), hexPgn: [0], cpuColor: "black")
+        let save = HexPgnSaveData(date: Date(), hexPgn: [0], cpuColor: .black)
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
 

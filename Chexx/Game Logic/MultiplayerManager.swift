@@ -55,7 +55,7 @@ class MultiplayerManager: ObservableObject {
     var gameId: String?
     var currentUserId: String
     var opponentId: String?
-    var currentPlayerColor: String = ""
+    var currentPlayerColor: PieceColor?
 
     @Published var opponentName: String = ""
     @Published var opponentProfileImageURL: URL?
@@ -108,12 +108,12 @@ class MultiplayerManager: ObservableObject {
                 let gameId = self.generateGameCode()
                 let gameRef = self.db.collection("games").document(gameId)
                 
-                self.currentPlayerColor = "black" // Creator of the game is black
+                self.currentPlayerColor = .black // Creator of the game is black
                 self.opponentIsRandomMatch = false // shared-code games are always with a known contact
 
                 let gameData: [String: Any] = [
                     "player1Id": self.currentUserId,
-                    "player1Color": self.currentPlayerColor,
+                    "player1Color": PieceColor.black.rawValue,
                     "player1Elo": playerOneElo,
                     "hexPgn": [], // Start with an empty HexPgn array
                     "status": "waiting",
@@ -158,7 +158,7 @@ class MultiplayerManager: ObservableObject {
     // is still empty — no point leaving an abandoned "waiting" doc on the server, so delete it
     // immediately instead of only cleaning it up the next time this player creates a new game.
     func deleteGameIfStillWaitingForOpponent() {
-        guard gameId != nil, currentPlayerColor == "black", opponentId == nil else { return }
+        guard gameId != nil, currentPlayerColor == .black, opponentId == nil else { return }
         deleteGame { success in
             if success {
                 self.gameId = nil
@@ -267,13 +267,13 @@ class MultiplayerManager: ObservableObject {
                 }
                 
                 Task { @MainActor in
-                    self.currentPlayerColor = "white" // Joiner of the game is white by default
+                    self.currentPlayerColor = .white // Joiner of the game is white by default
                     self.opponentIsRandomMatch = false // joining via a shared game code is always with a known contact
 
                     do {
                         try await gameRef.updateData([
                             "player2Id": self.currentUserId,
-                            "player2Color": self.currentPlayerColor,
+                            "player2Color": PieceColor.white.rawValue,
                             "player2Elo":   playerTwoElo,
                             "status": "in-progress",
                             "lastUpdated": FieldValue.serverTimestamp()
@@ -316,8 +316,8 @@ class MultiplayerManager: ObservableObject {
             
             let player1Id = data["player1Id"] as? String
             let player2Id = data["player2Id"] as? String
-            let player1Color = data["player1Color"] as? String ?? "black"
-            let player2Color = data["player2Color"] as? String ?? "white"
+            let player1Color = (data["player1Color"] as? String).flatMap(PieceColor.init(rawValue:)) ?? .black
+            let player2Color = (data["player2Color"] as? String).flatMap(PieceColor.init(rawValue:)) ?? .white
             let isRandomMatch = data["isRandomMatch"] as? Bool ?? false
 
             Task { @MainActor in
@@ -345,7 +345,7 @@ class MultiplayerManager: ObservableObject {
 
                 // Successfully resumed
                 self.gameId = savedGameId
-                print("Resumed game with ID: \(savedGameId). Current color: \(self.currentPlayerColor)")
+                print("Resumed game with ID: \(savedGameId). Current color: \(self.currentPlayerColor?.rawValue ?? "unassigned")")
                 completion(true)
             }
         }
@@ -423,7 +423,7 @@ class MultiplayerManager: ObservableObject {
     }
     
     // Send move by updating HexPgn
-    func sendMove(hexPgn: [UInt8], currentTurn: String, completion: ((Error?) -> Void)? = nil) {
+    func sendMove(hexPgn: [UInt8], currentTurn: PieceColor, completion: ((Error?) -> Void)? = nil) {
         // Only send if it's actually our move to send
         if currentTurn != currentPlayerColor {
             //print("Not your turn; ignoring sendMove.") //this usually happens when RECIEVING a move this used to rebound the move back up to the server

@@ -7,8 +7,8 @@ import XCTest
 final class ChexxTests: XCTestCase {
     func testInitialGameStateHasPiecesForBothSides() {
         let state = GameState()
-        let whitePieces = state.board.compactMap { $0 }.filter { $0.color == "white" }
-        let blackPieces = state.board.compactMap { $0 }.filter { $0.color == "black" }
+        let whitePieces = state.board.compactMap { $0 }.filter { $0.color == .white }
+        let blackPieces = state.board.compactMap { $0 }.filter { $0.color == .black }
 
         XCTAssertFalse(whitePieces.isEmpty)
         XCTAssertFalse(blackPieces.isEmpty)
@@ -17,7 +17,7 @@ final class ChexxTests: XCTestCase {
 
     // Board with no pieces at all and both slider counts zeroed, so tests can place only the
     // pieces a given position needs without stale counts/material from GameState()'s default setup.
-    private func emptyGameState(currentPlayer: String) -> GameState {
+    private func emptyGameState(currentPlayer: PieceColor) -> GameState {
         var state = GameState()
         state.board = Array(repeating: nil, count: GameState.tileCount)
         state.whiteSliderCount = 0
@@ -29,24 +29,24 @@ final class ChexxTests: XCTestCase {
     // A king on an open board (f6, the exact center hex) has all 12 of Glinski's king-move
     // directions available, since none of the 12 destination hexes fall off the board.
     func testKingInOpenCenterHasTwelveMoves() {
-        var state = emptyGameState(currentPlayer: "white")
-        state.setPiece(Piece(color: "white", type: "king"), at: "f6")
+        var state = emptyGameState(currentPlayer: .white)
+        state.setPiece(Piece(color: .white, type: .king), at: "f6")
         state.whiteKingPosition = "f6"
 
-        let moves = Set(validMovesForPiece(at: "f6", color: "white", type: "king", in: &state))
-        let expected: Set<String> = ["f7", "f5", "d5", "h5", "e6", "g6", "e5", "g5", "e7", "g7", "e4", "g4"]
+        let moves = Set(MoveGenerator.validMoves(for: .white, type: .king, at: "f6", in: &state))
+        let expected: Set<Square> = ["f7", "f5", "d5", "h5", "e6", "g6", "e5", "g5", "e7", "g7", "e4", "g4"]
 
         XCTAssertEqual(moves, expected)
     }
 
     // A king in the a1 corner only has 5 of the 12 directions land on the board: a2, b1, b2, b3, c2.
     func testKingInCornerHasFiveMoves() {
-        var state = emptyGameState(currentPlayer: "white")
-        state.setPiece(Piece(color: "white", type: "king"), at: "a1")
+        var state = emptyGameState(currentPlayer: .white)
+        state.setPiece(Piece(color: .white, type: .king), at: "a1")
         state.whiteKingPosition = "a1"
 
-        let moves = Set(validMovesForPiece(at: "a1", color: "white", type: "king", in: &state))
-        let expected: Set<String> = ["a2", "b1", "b2", "b3", "c2"]
+        let moves = Set(MoveGenerator.validMoves(for: .white, type: .king, at: "a1", in: &state))
+        let expected: Set<Square> = ["a2", "b1", "b2", "b3", "c2"]
 
         XCTAssertEqual(moves, expected)
     }
@@ -56,13 +56,13 @@ final class ChexxTests: XCTestCase {
     // by capture) and its rook rays alone also cover a2, b1, b3, and c2. A second white rook at b5
     // defends b2 along the same file, so capturing the checking rook still leaves the king in check.
     func testCornerCheckmateWithTwoRooks() {
-        var state = emptyGameState(currentPlayer: "black")
-        state.setPiece(Piece(color: "black", type: "king"), at: "a1")
+        var state = emptyGameState(currentPlayer: .black)
+        state.setPiece(Piece(color: .black, type: .king), at: "a1")
         state.blackKingPosition = "a1"
-        state.setPiece(Piece(color: "white", type: "king"), at: "l1")
+        state.setPiece(Piece(color: .white, type: .king), at: "l1")
         state.whiteKingPosition = "l1"
-        state.setPiece(Piece(color: "white", type: "rook"), at: "b2")
-        state.setPiece(Piece(color: "white", type: "rook"), at: "b5")
+        state.setPiece(Piece(color: .white, type: .rook), at: "b2")
+        state.setPiece(Piece(color: .white, type: .rook), at: "b5")
         state.whiteSliderCount = 2
 
         let result = state.isGameOver()
@@ -74,12 +74,12 @@ final class ChexxTests: XCTestCase {
     // Same checking rook as the checkmate above, but undefended: the black king can escape check
     // by capturing it, so the position is check, not checkmate.
     func testCornerCheckIsNotCheckmateWhenRookUndefended() {
-        var state = emptyGameState(currentPlayer: "black")
-        state.setPiece(Piece(color: "black", type: "king"), at: "a1")
+        var state = emptyGameState(currentPlayer: .black)
+        state.setPiece(Piece(color: .black, type: .king), at: "a1")
         state.blackKingPosition = "a1"
-        state.setPiece(Piece(color: "white", type: "king"), at: "l1")
+        state.setPiece(Piece(color: .white, type: .king), at: "l1")
         state.whiteKingPosition = "l1"
-        state.setPiece(Piece(color: "white", type: "rook"), at: "b2")
+        state.setPiece(Piece(color: .white, type: .rook), at: "b2")
         state.whiteSliderCount = 1
 
         let result = state.isGameOver()
@@ -94,14 +94,14 @@ final class ChexxTests: XCTestCase {
     // its file. None of the three white rooks has a1 on any of its rays, so the king is stalemated
     // rather than checkmated.
     func testCornerStalemate() {
-        var state = emptyGameState(currentPlayer: "black")
-        state.setPiece(Piece(color: "black", type: "king"), at: "a1")
+        var state = emptyGameState(currentPlayer: .black)
+        state.setPiece(Piece(color: .black, type: .king), at: "a1")
         state.blackKingPosition = "a1"
-        state.setPiece(Piece(color: "white", type: "king"), at: "l1")
+        state.setPiece(Piece(color: .white, type: .king), at: "l1")
         state.whiteKingPosition = "l1"
-        state.setPiece(Piece(color: "white", type: "rook"), at: "c2")
-        state.setPiece(Piece(color: "white", type: "rook"), at: "b5")
-        state.setPiece(Piece(color: "white", type: "rook"), at: "c5")
+        state.setPiece(Piece(color: .white, type: .rook), at: "c2")
+        state.setPiece(Piece(color: .white, type: .rook), at: "b5")
+        state.setPiece(Piece(color: .white, type: .rook), at: "c5")
         state.whiteSliderCount = 3
 
         let result = state.isGameOver()

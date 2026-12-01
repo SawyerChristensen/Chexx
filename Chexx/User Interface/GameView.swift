@@ -132,7 +132,7 @@ struct GameView: View {
     @State private var preferredFramesPerSecond: Int = 10
     @AppStorage("hasEnteredOnlineGame") private var hasEnteredOnlineGame = false
     var startNewGame: Bool = false
-    var cpuColor: String? = nil //the CPU's side for a new single-player game; a resumed save keeps its own
+    var cpuColor: PieceColor? = nil //the CPU's side for a new single-player game; a resumed save keeps its own
     //@State var variant: String
 
     var body: some View {

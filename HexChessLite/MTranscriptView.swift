@@ -13,8 +13,8 @@ import UIKit
 /// What a transcript bubble is showing, from the viewer's point of view.
 enum MessagesTranscriptState: Equatable {
     case invite(isFromMe: Bool)
-    case turn(nextColor: PlayerColor, isMyTurn: Bool)
-    case gameOver(winnerColor: PlayerColor, iWon: Bool)
+    case turn(nextColor: PieceColor, isMyTurn: Bool)
+    case gameOver(winnerColor: PieceColor, iWon: Bool)
 
     /// The template-layout asset that best shows this state.
     var imageName: String {

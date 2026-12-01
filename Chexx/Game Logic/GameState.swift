@@ -7,40 +7,20 @@
 
 import SpriteKit
 
-struct Piece: Codable {
-    var color: String // "white" or "black"
-    var type: String // "pawn" or "rook" etc
-    var hasMoved: Bool = false // for pawns to check if they still have their opening two moves
-    var isEnPassantTarget: Bool = false //if pawns have moved two, it opens them up for temporary en passant capture!!
-}
-
-// Assign values to pieces for material scoring (used by GameState's incremental tracking and GameCPU's evaluation)
-func pieceValue(_ type: String) -> Int {
-    switch type {
-    case "king":                return 1000
-    case "queen":               return 9
-    case "rook":                return 5
-    case "bishop", "knight":    return 3
-    case "pawn":                return 1
-    default: return 0
-    }
-}
-
 struct MoveUndoInfo { //for simulating moves in advance with makeMove/unmakeMove
-    let fromColIndex: Int
-    let fromRowIndex: Int
-    let toColIndex: Int
-    let toRowIndex: Int
+    let from: Square
+    let to: Square
     let movingPiece: Piece?
     let capturedPiece: Piece?
-    let enPassantCapturedPiece: Piece?
-    let enPassantCapturedCol: Int?
-    let enPassantCapturedRow: Int?
+    /// The pawn an en passant capture removed, and the square it stood on — both nil for every
+    /// other kind of move.
+    let enPassantCaptured: Piece?
+    let enPassantCapturedSquare: Square?
     let previousZobristHash: UInt64
 }
 
 struct GameState: Codable {
-    var currentPlayer: String // "white" or "black"
+    var currentPlayer: PieceColor
     var gameStatus: String // "ongoing" or "ended" //can probably change this into a bool "isOngoing" later
     var board: [Piece?] // flat array of 91 hex tiles (column-major), indexed via boardIndex(col:row:)
 
@@ -69,13 +49,21 @@ struct GameState: Codable {
         GameState.columnSizes[col]
     }
 
+    /// The raw (column, row) accessor. Kept alongside the `Square` subscript because the move
+    /// generators compute neighbouring coordinates arithmetically and would otherwise only wrap
+    /// and unwrap a `Square` to do it.
     subscript(col: Int, row: Int) -> Piece? {
         get { board[GameState.boardIndex(col: col, row: row)] }
         set { board[GameState.boardIndex(col: col, row: row)] = newValue }
     }
 
-    var whiteKingPosition: String
-    var blackKingPosition: String
+    subscript(square: Square) -> Piece? {
+        get { board[square.boardIndex] }
+        set { board[square.boardIndex] = newValue }
+    }
+
+    var whiteKingPosition: Square
+    var blackKingPosition: Square
     
     var variant: String = "Glinski's"
     var HexPgn: [UInt8] = []
@@ -107,10 +95,10 @@ struct GameState: Codable {
     /// positives while growing without bound.
     var positionHistory: [UInt64] = []
 
-    /// The colour the CPU plays in a single-player game ("black" unless the player chose to play
+    /// The colour the CPU plays in a single-player game (.black unless the player chose to play
     /// Black). Persisted with the save so a resumed game keeps the side it was started with; it is
     /// meaningless (and left at the default) in pass-and-play and online games.
-    var cpuColor: String = "black"
+    var cpuColor: PieceColor = .black
 
     // Running counts of sliding pieces (rook/bishop/queen), kept in sync by makeMove/unmakeMove so
     // check detection can cheaply skip ray scans for piece types an opponent no longer has
@@ -123,15 +111,14 @@ struct GameState: Codable {
 
     // Column/row of the single pawn currently flagged as an en passant target (if any), kept in
     // sync by finalizeMove/resetEnPassant so clearing the flag doesn't require scanning the whole board
-    var enPassantCol: Int? = nil
-    var enPassantRow: Int? = nil
+    var enPassantSquare: Square? = nil
 
     init() {
         // Initialize the board with nils (empty positions)
         board = Array(repeating: nil, count: GameState.tileCount)
 
         // Set initial game metadata
-        currentPlayer = "white"
+        currentPlayer = .white
         gameStatus = "ongoing"
         whiteKingPosition = "g1"
         blackKingPosition = "g10"
@@ -153,7 +140,7 @@ struct GameState: Codable {
         (whiteMaterial, blackMaterial) = GameState.computeMaterial(for: board)
         (whiteSliderCount, blackSliderCount) = GameState.computeSliderCounts(for: board)
         zobristHash = GameState.computeZobristHash(for: board)
-        (enPassantCol, enPassantRow) = (nil, nil)
+        enPassantSquare = nil
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -164,11 +151,11 @@ struct GameState: Codable {
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        currentPlayer = try container.decode(String.self, forKey: .currentPlayer)
+        currentPlayer = try container.decode(PieceColor.self, forKey: .currentPlayer)
         gameStatus = try container.decode(String.self, forKey: .gameStatus)
         board = try container.decode([Piece?].self, forKey: .board)
-        whiteKingPosition = try container.decode(String.self, forKey: .whiteKingPosition)
-        blackKingPosition = try container.decode(String.self, forKey: .blackKingPosition)
+        whiteKingPosition = try container.decode(Square.self, forKey: .whiteKingPosition)
+        blackKingPosition = try container.decode(Square.self, forKey: .blackKingPosition)
         variant = try container.decodeIfPresent(String.self, forKey: .variant) ?? "Glinski's"
         HexPgn = try container.decodeIfPresent([UInt8].self, forKey: .HexPgn) ?? []
 
@@ -180,45 +167,41 @@ struct GameState: Codable {
         visitedTileIndices = try container.decodeIfPresent(Set<Int>.self, forKey: .visitedTileIndices) ?? []
         halfmoveClock = try container.decodeIfPresent(Int.self, forKey: .halfmoveClock) ?? 0
         positionHistory = try container.decodeIfPresent([UInt64].self, forKey: .positionHistory) ?? []
-        cpuColor = try container.decodeIfPresent(String.self, forKey: .cpuColor) ?? "black"
+        cpuColor = try container.decodeIfPresent(PieceColor.self, forKey: .cpuColor) ?? .black
 
         // Recompute from the decoded board rather than trusting persisted totals, so saves from
         // before material tracking was added (or any drift) always resolve to a correct value
         (whiteMaterial, blackMaterial) = GameState.computeMaterial(for: board)
         (whiteSliderCount, blackSliderCount) = GameState.computeSliderCounts(for: board)
         zobristHash = GameState.computeZobristHash(for: board)
-        (enPassantCol, enPassantRow) = GameState.computeEnPassantTarget(for: board)
+        enPassantSquare = GameState.computeEnPassantTarget(for: board)
     }
 
     // A saved game can only ever have at most one pawn flagged as an en passant target at a time
     // (the flag is cleared after the opponent's single response turn), so recomputing it on load
     // is a one-time scan rather than an ongoing cost
-    private static func computeEnPassantTarget(for board: [Piece?]) -> (col: Int?, row: Int?) {
+    private static func computeEnPassantTarget(for board: [Piece?]) -> Square? {
         for col in 0..<columnSizes.count {
             for row in 0..<columnSizes[col] {
                 if board[boardIndex(col: col, row: row)]?.isEnPassantTarget == true {
-                    return (col, row)
+                    return Square(col: col, row: row)
                 }
             }
         }
-        return (nil, nil)
+        return nil
     }
 
     private static func computeMaterial(for board: [Piece?]) -> (white: Int, black: Int) {
         var white = 0
         var black = 0
         for case let piece? in board {
-            if piece.color == "white" {
-                white += pieceValue(piece.type)
+            if piece.color == .white {
+                white += piece.type.materialValue
             } else {
-                black += pieceValue(piece.type)
+                black += piece.type.materialValue
             }
         }
         return (white, black)
-    }
-
-    private static func isSlider(_ type: String) -> Bool {
-        return type == "rook" || type == "bishop" || type == "queen"
     }
 
     // One random bitstring per (column, row, color, piece type) combination, generated once per
@@ -242,18 +225,18 @@ struct GameState: Codable {
     private static func zobristPieceIndex(_ piece: Piece) -> Int {
         let typeOffset: Int
         switch piece.type {
-        case "pawn": typeOffset = 0
-        case "knight": typeOffset = 1
-        case "bishop": typeOffset = 2
-        case "rook": typeOffset = 3
-        case "queen": typeOffset = 4
-        default: typeOffset = 5 // king
+        case .pawn: typeOffset = 0
+        case .knight: typeOffset = 1
+        case .bishop: typeOffset = 2
+        case .rook: typeOffset = 3
+        case .queen: typeOffset = 4
+        case .king: typeOffset = 5
         }
-        return (piece.color == "white" ? 0 : zobristPieceTypeCount) + typeOffset
+        return (piece.color == .white ? 0 : zobristPieceTypeCount) + typeOffset
     }
 
-    private static func zobristValue(colIndex: Int, rowIndex: Int, piece: Piece) -> UInt64 {
-        return zobristTable[colIndex][rowIndex][zobristPieceIndex(piece)]
+    private static func zobristValue(at square: Square, piece: Piece) -> UInt64 {
+        return zobristTable[square.col][square.row][zobristPieceIndex(piece)]
     }
 
     private static func computeZobristHash(for board: [Piece?]) -> UInt64 {
@@ -261,7 +244,7 @@ struct GameState: Codable {
         for col in 0..<columnSizes.count {
             for row in 0..<columnSizes[col] {
                 if let piece = board[boardIndex(col: col, row: row)] {
-                    hash ^= zobristValue(colIndex: col, rowIndex: row, piece: piece)
+                    hash ^= zobristValue(at: Square(col: col, row: row), piece: piece)
                 }
             }
         }
@@ -271,8 +254,8 @@ struct GameState: Codable {
     private static func computeSliderCounts(for board: [Piece?]) -> (white: Int, black: Int) {
         var white = 0
         var black = 0
-        for case let piece? in board where isSlider(piece.type) {
-            if piece.color == "white" {
+        for case let piece? in board where piece.type.isSlider {
+            if piece.color == .white {
                 white += 1
             } else {
                 black += 1
@@ -281,24 +264,24 @@ struct GameState: Codable {
         return (white, black)
     }
 
-    private mutating func adjustMaterial(for color: String, by delta: Int) {
-        if color == "white" {
+    private mutating func adjustMaterial(for color: PieceColor, by delta: Int) {
+        if color == .white {
             whiteMaterial += delta
         } else {
             blackMaterial += delta
         }
     }
 
-    private mutating func adjustSliderCount(for color: String, by delta: Int) {
-        if color == "white" {
+    private mutating func adjustSliderCount(for color: PieceColor, by delta: Int) {
+        if color == .white {
             whiteSliderCount += delta
         } else {
             blackSliderCount += delta
         }
     }
 
-    func sliderCount(for color: String) -> Int {
-        return color == "white" ? whiteSliderCount : blackSliderCount
+    func sliderCount(for color: PieceColor) -> Int {
+        return color == .white ? whiteSliderCount : blackSliderCount
     }
 
     /// Recomputes the state derived from the board: the Zobrist hash, material totals and slider
@@ -317,20 +300,20 @@ struct GameState: Codable {
         zobristHash = GameState.computeZobristHash(for: board)
     }
 
-    mutating func recordPromotion(for color: String) {
-        if color == "white" { whitePromotionCount += 1 } else { blackPromotionCount += 1 }
+    mutating func recordPromotion(for color: PieceColor) {
+        if color == .white { whitePromotionCount += 1 } else { blackPromotionCount += 1 }
     }
 
-    func promotionCount(for color: String) -> Int {
-        return color == "white" ? whitePromotionCount : blackPromotionCount
+    func promotionCount(for color: PieceColor) -> Int {
+        return color == .white ? whitePromotionCount : blackPromotionCount
     }
 
-    mutating func recordPutInCheck(_ color: String) {
-        if color == "white" { whiteTimesPutInCheck += 1 } else { blackTimesPutInCheck += 1 }
+    mutating func recordPutInCheck(_ color: PieceColor) {
+        if color == .white { whiteTimesPutInCheck += 1 } else { blackTimesPutInCheck += 1 }
     }
 
-    func timesPutInCheck(_ color: String) -> Int {
-        return color == "white" ? whiteTimesPutInCheck : blackTimesPutInCheck
+    func timesPutInCheck(_ color: PieceColor) -> Int {
+        return color == .white ? whiteTimesPutInCheck : blackTimesPutInCheck
     }
 
     /// Turns taken so far, counting each player's move as one turn. HexPgn is a single variant
@@ -345,7 +328,7 @@ struct GameState: Codable {
     ///
     /// Only meaningful while `zobristHash` is current — see `refreshDerivedState()`.
     var repetitionKey: UInt64 {
-        return currentPlayer == "black" ? zobristHash ^ GameState.zobristBlackToMove : zobristHash
+        return currentPlayer == .black ? zobristHash ^ GameState.zobristBlackToMove : zobristHash
     }
 
     /// Records the position reached after a move. Call *after* the side to move has been flipped,
@@ -382,8 +365,8 @@ struct GameState: Codable {
     /// A stable key for `color`'s opening move, or nil if that side hasn't moved yet. Same HexPgn
     /// layout as `turnCount`: one variant byte, then two bytes per move, so White's first move sits
     /// at 1...2 and Black's at 3...4. Backs the Hexperimenter achievement.
-    func openingKey(for color: String) -> String? {
-        let offset = color == "white" ? 1 : 3
+    func openingKey(for color: PieceColor) -> String? {
+        let offset = color == .white ? 1 : 3
         guard HexPgn.count >= offset + 2 else { return nil }
         return "\(HexPgn[offset])-\(HexPgn[offset + 1])"
     }
@@ -394,67 +377,67 @@ struct GameState: Codable {
     static let startingPieceCountPerSide = 18
 
     mutating func setInitialPiecePositions() { //when enabling variants, this is private mutating func setGlinskisPiecePositions()
-        let initialPositions: [((Int, Int), Piece)] = [
-            ((1, 6), Piece(color: "black", type: "pawn")),
-            ((2, 6), Piece(color: "black", type: "pawn")),
-            ((3, 6), Piece(color: "black", type: "pawn")),
-            ((4, 6), Piece(color: "black", type: "pawn")),
-            ((5, 6), Piece(color: "black", type: "pawn")),
-            ((6, 6), Piece(color: "black", type: "pawn")),
-            ((7, 6), Piece(color: "black", type: "pawn")),
-            ((8, 6), Piece(color: "black", type: "pawn")),
-            ((9, 6), Piece(color: "black", type: "pawn")),
-            ((1, 0), Piece(color: "white", type: "pawn")),
-            ((2, 1), Piece(color: "white", type: "pawn")),
-            ((3, 2), Piece(color: "white", type: "pawn")),
-            ((4, 3), Piece(color: "white", type: "pawn")),
-            ((5, 4), Piece(color: "white", type: "pawn")),
-            ((6, 3), Piece(color: "white", type: "pawn")),
-            ((7, 2), Piece(color: "white", type: "pawn")),
-            ((8, 1), Piece(color: "white", type: "pawn")),
-            ((9, 0), Piece(color: "white", type: "pawn")),
-            ((2, 7), Piece(color: "black", type: "rook")),
-            ((8, 7), Piece(color: "black", type: "rook")),
-            ((3, 8), Piece(color: "black", type: "knight")),
-            ((4, 9), Piece(color: "black", type: "queen")),
-            ((5, 10), Piece(color: "black", type: "bishop")),
-            ((5, 9), Piece(color: "black", type: "bishop")),
-            ((5, 8), Piece(color: "black", type: "bishop")),
-            ((6, 9), Piece(color: "black", type: "king")),
-            ((7, 8), Piece(color: "black", type: "knight")),
-            ((2, 0), Piece(color: "white", type: "rook")),
-            ((3, 0), Piece(color: "white", type: "knight")),
-            ((4, 0), Piece(color: "white", type: "queen")),
-            ((5, 0), Piece(color: "white", type: "bishop")),
-            ((5, 1), Piece(color: "white", type: "bishop")),
-            ((5, 2), Piece(color: "white", type: "bishop")),
-            ((6, 0), Piece(color: "white", type: "king")),
-            ((7, 0), Piece(color: "white", type: "knight")),
-            ((8, 0), Piece(color: "white", type: "rook"))
+        let initialPositions: [(Square, Piece)] = [
+            ("b7", Piece(color: .black, type: .pawn)),
+            ("c7", Piece(color: .black, type: .pawn)),
+            ("d7", Piece(color: .black, type: .pawn)),
+            ("e7", Piece(color: .black, type: .pawn)),
+            ("f7", Piece(color: .black, type: .pawn)),
+            ("g7", Piece(color: .black, type: .pawn)),
+            ("h7", Piece(color: .black, type: .pawn)),
+            ("i7", Piece(color: .black, type: .pawn)),
+            ("k7", Piece(color: .black, type: .pawn)),
+            ("b1", Piece(color: .white, type: .pawn)),
+            ("c2", Piece(color: .white, type: .pawn)),
+            ("d3", Piece(color: .white, type: .pawn)),
+            ("e4", Piece(color: .white, type: .pawn)),
+            ("f5", Piece(color: .white, type: .pawn)),
+            ("g4", Piece(color: .white, type: .pawn)),
+            ("h3", Piece(color: .white, type: .pawn)),
+            ("i2", Piece(color: .white, type: .pawn)),
+            ("k1", Piece(color: .white, type: .pawn)),
+            ("c8", Piece(color: .black, type: .rook)),
+            ("i8", Piece(color: .black, type: .rook)),
+            ("d9", Piece(color: .black, type: .knight)),
+            ("e10", Piece(color: .black, type: .queen)),
+            ("f11", Piece(color: .black, type: .bishop)),
+            ("f10", Piece(color: .black, type: .bishop)),
+            ("f9", Piece(color: .black, type: .bishop)),
+            ("g10", Piece(color: .black, type: .king)),
+            ("h9", Piece(color: .black, type: .knight)),
+            ("c1", Piece(color: .white, type: .rook)),
+            ("d1", Piece(color: .white, type: .knight)),
+            ("e1", Piece(color: .white, type: .queen)),
+            ("f1", Piece(color: .white, type: .bishop)),
+            ("f2", Piece(color: .white, type: .bishop)),
+            ("f3", Piece(color: .white, type: .bishop)),
+            ("g1", Piece(color: .white, type: .king)),
+            ("h1", Piece(color: .white, type: .knight)),
+            ("i1", Piece(color: .white, type: .rook))
         ]
         
-        for ((col, row), piece) in initialPositions {
-            self[col, row] = piece
+        for (square, piece) in initialPositions {
+            self[square] = piece
         }
     }
 /*
     mutating func setInitialPiecePositions() { //for checkmate testing
         let initialPositions: [((Int, Int), Piece)] = [
-            ((1, 1), Piece(color: "white", type: "pawn")),
-            ((1, 4), Piece(color: "white", type: "pawn")),
-            ((2, 5), Piece(color: "white", type: "king")),
-            ((5, 8), Piece(color: "black", type: "king")),
-            ((4, 0), Piece(color: "white", type: "rook")),
-            //((5, 0), Piece(color: "white", type: "rook")),
-            ((6, 0), Piece(color: "white", type: "rook")),
-            ((7, 0), Piece(color: "white", type: "rook")),
-            ((8, 0), Piece(color: "white", type: "rook")),
-            //((9, 6), Piece(color: "white", type: "rook")),
-            //((6, 2), Piece(color: "white", type: "pawn")),
-            ((7, 0), Piece(color: "white", type: "knight")),
-            ((7, 5), Piece(color: "white", type: "rook")),
-            ((8, 4), Piece(color: "white", type: "rook")),
-            ((9, 2), Piece(color: "white", type: "rook")),
+            ((1, 1), Piece(color: .white, type: .pawn)),
+            ((1, 4), Piece(color: .white, type: .pawn)),
+            ((2, 5), Piece(color: .white, type: .king)),
+            ((5, 8), Piece(color: .black, type: .king)),
+            ((4, 0), Piece(color: .white, type: .rook)),
+            //((5, 0), Piece(color: .white, type: .rook)),
+            ((6, 0), Piece(color: .white, type: .rook)),
+            ((7, 0), Piece(color: .white, type: .rook)),
+            ((8, 0), Piece(color: .white, type: .rook)),
+            //((9, 6), Piece(color: .white, type: .rook)),
+            //((6, 2), Piece(color: .white, type: .pawn)),
+            ((7, 0), Piece(color: .white, type: .knight)),
+            ((7, 5), Piece(color: .white, type: .rook)),
+            ((8, 4), Piece(color: .white, type: .rook)),
+            ((9, 2), Piece(color: .white, type: .rook)),
         ]
         
         for ((col, row), piece) in initialPositions {
@@ -465,34 +448,34 @@ struct GameState: Codable {
     mutating func setInitialPiecePositions() { // for pawn promotion testing
         let initialPositions: [((Int, Int), Piece)] = [
             // White pawns ready to promote
-            ((0, 3), Piece(color: "white", type: "pawn")),
-            ((1, 4), Piece(color: "white", type: "pawn")),
-            ((2, 5), Piece(color: "white", type: "pawn")),
-            ((3, 6), Piece(color: "white", type: "pawn")),
-            ((4, 7), Piece(color: "white", type: "pawn")),
-            ((5, 8), Piece(color: "white", type: "pawn")),
-            ((6, 7), Piece(color: "white", type: "pawn")),
-            ((7, 6), Piece(color: "white", type: "pawn")),
-            ((8, 5), Piece(color: "white", type: "pawn")),
-            ((9, 4), Piece(color: "white", type: "pawn")),
-            ((10, 3), Piece(color: "white", type: "pawn")),
+            ((0, 3), Piece(color: .white, type: .pawn)),
+            ((1, 4), Piece(color: .white, type: .pawn)),
+            ((2, 5), Piece(color: .white, type: .pawn)),
+            ((3, 6), Piece(color: .white, type: .pawn)),
+            ((4, 7), Piece(color: .white, type: .pawn)),
+            ((5, 8), Piece(color: .white, type: .pawn)),
+            ((6, 7), Piece(color: .white, type: .pawn)),
+            ((7, 6), Piece(color: .white, type: .pawn)),
+            ((8, 5), Piece(color: .white, type: .pawn)),
+            ((9, 4), Piece(color: .white, type: .pawn)),
+            ((10, 3), Piece(color: .white, type: .pawn)),
             
             //the kings
-            ((1, 3), Piece(color: "white", type: "king")),
-            ((9, 3), Piece(color: "black", type: "king")),
+            ((1, 3), Piece(color: .white, type: .king)),
+            ((9, 3), Piece(color: .black, type: .king)),
             
             // Black pawns ready to promote
-            ((0, 2), Piece(color: "black", type: "pawn")),
-            ((1, 2), Piece(color: "black", type: "pawn")),
-            ((2, 2), Piece(color: "black", type: "pawn")),
-            ((3, 2), Piece(color: "black", type: "pawn")),
-            ((4, 2), Piece(color: "black", type: "pawn")),
-            ((5, 2), Piece(color: "black", type: "pawn")),
-            ((6, 2), Piece(color: "black", type: "pawn")),
-            ((7, 2), Piece(color: "black", type: "pawn")),
-            ((8, 2), Piece(color: "black", type: "pawn")),
-            ((9, 2), Piece(color: "black", type: "pawn")),
-            ((10, 2), Piece(color: "black", type: "pawn")),
+            ((0, 2), Piece(color: .black, type: .pawn)),
+            ((1, 2), Piece(color: .black, type: .pawn)),
+            ((2, 2), Piece(color: .black, type: .pawn)),
+            ((3, 2), Piece(color: .black, type: .pawn)),
+            ((4, 2), Piece(color: .black, type: .pawn)),
+            ((5, 2), Piece(color: .black, type: .pawn)),
+            ((6, 2), Piece(color: .black, type: .pawn)),
+            ((7, 2), Piece(color: .black, type: .pawn)),
+            ((8, 2), Piece(color: .black, type: .pawn)),
+            ((9, 2), Piece(color: .black, type: .pawn)),
+            ((10, 2), Piece(color: .black, type: .pawn)),
         ]
         
         for ((col, row), piece) in initialPositions {
@@ -500,152 +483,108 @@ struct GameState: Codable {
         }
     }*/
 
-    mutating func movePiece(from: String, to: String, promotionPiece: Piece?) {
-        let columns = hexColumns
-        
-        // Convert from and to positions to board indices
-        guard let fromChar = from.first,
-              let fromColumn = hexColumnIndex(for: fromChar),
-              let fromRow = Int(from.dropFirst()),
-              let toChar = to.first,
-              let toColumn = hexColumnIndex(for: toChar),
-              let toRow = Int(to.dropFirst()) else {
-            return
-        }
-
-        // Adjust for 0-based indexing
-        let fromColumnRow = (fromColumn, fromRow - 1)
-        let toColumnRow = (toColumn, toRow - 1)
-        
-        var pieceToMove = self[fromColumnRow.0, fromColumnRow.1]
+    /// Replays a decoded move onto the board: the one-way counterpart to `makeMove`, used when
+    /// rebuilding a position from a HexPgn byte stream (`HexPgnToGameState`, `moveNotationHistory`).
+    ///
+    /// Unlike `makeMove` it keeps no undo information and does not maintain the Zobrist hash,
+    /// material totals or slider counts — `refreshDerivedState()` recomputes those once the whole
+    /// stream has been replayed.
+    mutating func movePiece(from: Square, to: Square, promotionPiece: Piece?) {
+        var pieceToMove = self[from]
 
         if promotionPiece != nil {
             pieceToMove = promotionPiece
         }
-        
-        if pieceToMove?.type == "pawn" { // remove the opening bonus if it moved
+
+        if pieceToMove?.type == .pawn { // remove the opening bonus if it moved
             pieceToMove?.hasMoved = true //this modifies the actual pawn's metadata
-            
+
             //dont forget to remove enpassant!
-            if abs(fromColumnRow.0 - toColumnRow.0) == 1 { //if the pawn is moving to another row
-                if self[toColumnRow.0, toColumnRow.1] == nil { //and the destination is empty, then it must be capturing en passant
-                    if pieceToMove?.color == "white" {
-                        self[toColumnRow.0, toColumnRow.1 - 1] = nil //remove the en passanted pawn
-                    }
-                    if pieceToMove?.color == "black" {
-                        self[toColumnRow.0, toColumnRow.1 + 1] = nil //remove the en passanted pawn
-                    }
+            if abs(from.col - to.col) == 1 { //if the pawn is moving to another row
+                if self[to] == nil { //and the destination is empty, then it must be capturing en passant
+                    //remove the en passanted pawn, which sits one row behind the destination
+                    self[to.offset(col: 0, row: pieceToMove?.color == .white ? -1 : 1)] = nil
                 }
             }
         }
-        
-        self[fromColumnRow.0, fromColumnRow.1] = nil //[fromcolumn][fromrow] tbh we dont really need to redefine these
-        self[toColumnRow.0, toColumnRow.1] = pieceToMove
 
-        
+        self[from] = nil
+        self[to] = pieceToMove
+
         // Update king position if necessary
-        if pieceToMove?.type == "king" {
-            //print("updating king position from", from, "to", to)
-            if pieceToMove?.color == "white" {
-                whiteKingPosition = "\(columns[toColumn])\(toRow)"
-            } else if pieceToMove?.color == "black" {
-                blackKingPosition = "\(columns[toColumn])\(toRow)"
+        if pieceToMove?.type == .king, let color = pieceToMove?.color {
+            if color == .white {
+                whiteKingPosition = to
+            } else {
+                blackKingPosition = to
             }
         }
     }
-    
-    mutating func makeMove(_ from: String, to: String, promotionType: String = "queen") -> MoveUndoInfo { //able to undo this with the output info, not with movePiece()
-        let fromColLetter = String(from.prefix(1))
-        let fromRowString = String(from.dropFirst())
-        let toColLetter = String(to.prefix(1))
-        let toRowString = String(to.dropFirst())
 
-        guard let fromColIndex = hexColumnIndex(for: fromColLetter),
-              let toColIndex = hexColumnIndex(for: toColLetter),
-              let fromRowIndex = Int(fromRowString).map({ $0 - 1 }),
-              let toRowIndex = Int(toRowString).map({ $0 - 1 }) else {
-            fatalError("Invalid move coordinates")
-        }
-
-        return makeMove(fromCol: fromColIndex, fromRow: fromRowIndex, toCol: toColIndex, toRow: toRowIndex, promotionType: promotionType)
+    mutating func makeMove(_ move: Move) -> MoveUndoInfo {
+        makeMove(from: move.from, to: move.to, promotionType: move.promotion ?? .queen)
     }
 
-    // (col,row) fast path: skips the notation-string parse for callers (e.g. GameCPU's search
-    // loop) that already have board indices in hand.
-    mutating func makeMove(fromCol fromColIndex: Int, fromRow fromRowIndex: Int, toCol toColIndex: Int, toRow toRowIndex: Int, promotionType: String = "queen") -> MoveUndoInfo {
-        let columns = hexColumns
-        let movingPiece = self[fromColIndex, fromRowIndex]
-        let capturedPiece = self[toColIndex, toRowIndex]
+    mutating func makeMove(from: Square, to: Square, promotionType: PieceType = .queen) -> MoveUndoInfo {
+        let movingPiece = self[from]
+        let capturedPiece = self[to]
         let previousZobristHash = zobristHash
 
         // Update the board
-        self[toColIndex, toRowIndex] = movingPiece
-        self[fromColIndex, fromRowIndex] = nil
-        
-        var enPassantCapturedPiece: Piece? = nil
-        var enPassantCapturedCol: Int? = nil
-        var enPassantCapturedRow: Int? = nil
+        self[to] = movingPiece
+        self[from] = nil
 
-        if movingPiece?.type == "pawn" {
-            self[toColIndex, toRowIndex]?.hasMoved = true
-            if abs(fromRowIndex - toRowIndex) == 2 { //the pawn skipped a tile on its first turn
-                self[toColIndex, toRowIndex]?.isEnPassantTarget = true //make it a target of en-passant
+        var enPassantCaptured: Piece? = nil
+        var enPassantCapturedSquare: Square? = nil
+
+        if movingPiece?.type == .pawn {
+            self[to]?.hasMoved = true
+            if abs(from.row - to.row) == 2 { //the pawn skipped a tile on its first turn
+                self[to]?.isEnPassantTarget = true //make it a target of en-passant
             }
 
             // En passant capture: pawn moves diagonally to an empty square
-            if capturedPiece == nil && fromColIndex != toColIndex {
-                if movingPiece?.color == "white" {
-                    let epRow = toRowIndex - 1
-                    if epRow >= 0 && self[toColIndex, epRow]?.isEnPassantTarget == true {
-                        enPassantCapturedPiece = self[toColIndex, epRow]
-                        enPassantCapturedCol = toColIndex
-                        enPassantCapturedRow = epRow
-                        self[toColIndex, epRow] = nil
-                    }
-                } else {
-                    let epRow = toRowIndex + 1
-                    if epRow < rowCount(forCol: toColIndex) && self[toColIndex, epRow]?.isEnPassantTarget == true {
-                        enPassantCapturedPiece = self[toColIndex, epRow]
-                        enPassantCapturedCol = toColIndex
-                        enPassantCapturedRow = epRow
-                        self[toColIndex, epRow] = nil
-                    }
+            if capturedPiece == nil && from.col != to.col {
+                // The captured pawn sits one row behind the destination, from the mover's side.
+                let behind = to.offset(col: 0, row: movingPiece?.color == .white ? -1 : 1)
+                if behind.isOnBoard && self[behind]?.isEnPassantTarget == true {
+                    enPassantCaptured = self[behind]
+                    enPassantCapturedSquare = behind
+                    self[behind] = nil
                 }
             }
 
-            if movingPiece?.color == "white" {
-                if (toRowIndex == rowCount(forCol: toColIndex) - 1) { //it will be promoted!
-                    self[toColIndex, toRowIndex]?.type = promotionType}
-            } else { //...its black
-                if (toRowIndex == 0) { //it will be promoted!
-                    self[toColIndex, toRowIndex]?.type = promotionType}
+            // A pawn reaching the far edge of its column promotes.
+            let promotionRow = movingPiece?.color == .white ? rowCount(forCol: to.col) - 1 : 0
+            if to.row == promotionRow {
+                self[to]?.type = promotionType
             }
         }
 
         // Update king's position if necessary
-        if movingPiece?.type == "king" {
-            if movingPiece?.color == "white" {
-                whiteKingPosition = "\(columns[toColIndex])\(toRowIndex + 1)"
-            } else if movingPiece?.color == "black" {
-                blackKingPosition = "\(columns[toColIndex])\(toRowIndex + 1)"
+        if movingPiece?.type == .king, let color = movingPiece?.color {
+            if color == .white {
+                whiteKingPosition = to
+            } else {
+                blackKingPosition = to
             }
         }
 
         // Keep running material totals in sync with the board
         if let captured = capturedPiece {
-            adjustMaterial(for: captured.color, by: -pieceValue(captured.type))
-            if GameState.isSlider(captured.type) {
+            adjustMaterial(for: captured.color, by: -captured.type.materialValue)
+            if captured.type.isSlider {
                 adjustSliderCount(for: captured.color, by: -1)
             }
         }
-        if let epCaptured = enPassantCapturedPiece {
-            adjustMaterial(for: epCaptured.color, by: -pieceValue(epCaptured.type))
+        if let epCaptured = enPassantCaptured {
+            adjustMaterial(for: epCaptured.color, by: -epCaptured.type.materialValue)
             // en passant always captures a pawn, never a slider
         }
-        if let moving = movingPiece, moving.type == "pawn",
-           let promotedType = self[toColIndex, toRowIndex]?.type, promotedType != "pawn" {
-            adjustMaterial(for: moving.color, by: pieceValue(promotedType) - pieceValue("pawn"))
-            if GameState.isSlider(promotedType) {
+        if let moving = movingPiece, moving.type == .pawn,
+           let promotedType = self[to]?.type, promotedType != .pawn {
+            adjustMaterial(for: moving.color, by: promotedType.materialValue - PieceType.pawn.materialValue)
+            if promotedType.isSlider {
                 adjustSliderCount(for: moving.color, by: 1)
             }
         }
@@ -654,90 +593,83 @@ struct GameState: Codable {
         // origin, any captured piece (regular or en passant) leaves the board, and the moving
         // piece (possibly promoted) arrives at its destination
         if let moving = movingPiece {
-            zobristHash ^= GameState.zobristValue(colIndex: fromColIndex, rowIndex: fromRowIndex, piece: moving)
+            zobristHash ^= GameState.zobristValue(at: from, piece: moving)
         }
         if let captured = capturedPiece {
-            zobristHash ^= GameState.zobristValue(colIndex: toColIndex, rowIndex: toRowIndex, piece: captured)
+            zobristHash ^= GameState.zobristValue(at: to, piece: captured)
         }
-        if let epCaptured = enPassantCapturedPiece, let epCol = enPassantCapturedCol, let epRow = enPassantCapturedRow {
-            zobristHash ^= GameState.zobristValue(colIndex: epCol, rowIndex: epRow, piece: epCaptured)
+        if let epCaptured = enPassantCaptured, let epSquare = enPassantCapturedSquare {
+            zobristHash ^= GameState.zobristValue(at: epSquare, piece: epCaptured)
         }
-        if let finalPiece = self[toColIndex, toRowIndex] {
-            zobristHash ^= GameState.zobristValue(colIndex: toColIndex, rowIndex: toRowIndex, piece: finalPiece)
+        if let finalPiece = self[to] {
+            zobristHash ^= GameState.zobristValue(at: to, piece: finalPiece)
         }
 
-        // Store undo information
-        let undoInfo = MoveUndoInfo(
-            fromColIndex: fromColIndex,
-            fromRowIndex: fromRowIndex,
-            toColIndex: toColIndex,
-            toRowIndex: toRowIndex,
+        return MoveUndoInfo(
+            from: from,
+            to: to,
             movingPiece: movingPiece,
             capturedPiece: capturedPiece,
-            enPassantCapturedPiece: enPassantCapturedPiece,
-            enPassantCapturedCol: enPassantCapturedCol,
-            enPassantCapturedRow: enPassantCapturedRow,
+            enPassantCaptured: enPassantCaptured,
+            enPassantCapturedSquare: enPassantCapturedSquare,
             previousZobristHash: previousZobristHash
         )
-
-        return undoInfo
     }
 
-    mutating func unmakeMove(_ from: String, to: String, undoInfo: MoveUndoInfo) {
-        unmakeMove(undoInfo: undoInfo)
-    }
-
-    // (col,row) fast path: undoInfo already carries the board indices, so callers with no other
-    // use for notation strings (e.g. GameCPU's search loop) can skip passing from/to entirely.
+    /// Puts the board back exactly as `makeMove` found it.
+    ///
+    /// (There used to be an `unmakeMove(_:to:undoInfo:)` overload taking the notation strings
+    /// too. It ignored both and called straight through to this one.)
     mutating func unmakeMove(undoInfo: MoveUndoInfo) {
         // Reverse material/slider-count changes first, while the board still reflects any promotion that happened
-        if let moving = undoInfo.movingPiece, moving.type == "pawn",
-           let promotedType = self[undoInfo.toColIndex, undoInfo.toRowIndex]?.type, promotedType != "pawn" {
-            adjustMaterial(for: moving.color, by: pieceValue("pawn") - pieceValue(promotedType))
-            if GameState.isSlider(promotedType) {
+        if let moving = undoInfo.movingPiece, moving.type == .pawn,
+           let promotedType = self[undoInfo.to]?.type, promotedType != .pawn {
+            adjustMaterial(for: moving.color, by: PieceType.pawn.materialValue - promotedType.materialValue)
+            if promotedType.isSlider {
                 adjustSliderCount(for: moving.color, by: -1)
             }
         }
         if let captured = undoInfo.capturedPiece {
-            adjustMaterial(for: captured.color, by: pieceValue(captured.type))
-            if GameState.isSlider(captured.type) {
+            adjustMaterial(for: captured.color, by: captured.type.materialValue)
+            if captured.type.isSlider {
                 adjustSliderCount(for: captured.color, by: 1)
             }
         }
-        if let epCaptured = undoInfo.enPassantCapturedPiece {
-            adjustMaterial(for: epCaptured.color, by: pieceValue(epCaptured.type))
+        if let epCaptured = undoInfo.enPassantCaptured {
+            adjustMaterial(for: epCaptured.color, by: epCaptured.type.materialValue)
         }
 
         zobristHash = undoInfo.previousZobristHash
 
         // Restore the board
-        self[undoInfo.fromColIndex, undoInfo.fromRowIndex] = undoInfo.movingPiece
-        self[undoInfo.toColIndex, undoInfo.toRowIndex] = undoInfo.capturedPiece
+        self[undoInfo.from] = undoInfo.movingPiece
+        self[undoInfo.to] = undoInfo.capturedPiece
 
         // Restore en passant captured piece
-        if let epPiece = undoInfo.enPassantCapturedPiece,
-           let epCol = undoInfo.enPassantCapturedCol,
-           let epRow = undoInfo.enPassantCapturedRow {
-            self[epCol, epRow] = epPiece
+        if let epPiece = undoInfo.enPassantCaptured, let epSquare = undoInfo.enPassantCapturedSquare {
+            self[epSquare] = epPiece
         }
 
         // Restore the king's position if necessary
-        if let movingPiece = undoInfo.movingPiece, movingPiece.type == "king" {
-            let columns = hexColumns
-            if movingPiece.color == "white" {
-                whiteKingPosition = "\(columns[undoInfo.fromColIndex])\(undoInfo.fromRowIndex + 1)"
-            } else if movingPiece.color == "black" {
-                blackKingPosition = "\(columns[undoInfo.fromColIndex])\(undoInfo.fromRowIndex + 1)"
+        if let movingPiece = undoInfo.movingPiece, movingPiece.type == .king {
+            if movingPiece.color == .white {
+                whiteKingPosition = undoInfo.from
+            } else {
+                blackKingPosition = undoInfo.from
             }
         }
     }
     
-    mutating func addMoveToHexPgn(from: String, to: String, promotionOffset: UInt8) {
-        let originInt = positionStringToInt(position: from)
-        let destinationInt = positionStringToInt(position: to)
-        
-        HexPgn.append(UInt8(originInt))
-        HexPgn.append(UInt8(destinationInt + promotionOffset))
+    /// Appends a move to the HexPgn byte stream: one byte for where it came from, one for where
+    /// it went plus the promotion offset that says what a pawn became.
+    ///
+    /// `Square.boardIndex` is the same arithmetic `positionStringToInt` did — the column's
+    /// cumulative offset plus the 0-based row — so this no longer formats and reparses notation
+    /// to get there. (`positionStringToInt`/`positionIntToString` stay as the codec for *decoding*
+    /// a stream, where the bytes genuinely arrive as bytes.)
+    mutating func addMoveToHexPgn(from: Square, to: Square, promotionOffset: UInt8) {
+        HexPgn.append(UInt8(from.boardIndex))
+        HexPgn.append(UInt8(to.boardIndex) + promotionOffset)
         
         //print(HexPgn) //for testing
         /*
@@ -802,34 +734,28 @@ struct GameState: Codable {
             guard i + 1 < HexPgn.count else { break }
             let fromIndex = HexPgn[i]
             let toIndex = HexPgn[i + 1]
-            let mover = (((i - 1) / 2) % 2 == 0) ? "white" : "black"
+            let mover: PieceColor = (((i - 1) / 2) % 2 == 0) ? .white : .black
             replay.currentPlayer = mover
 
             var adjustedIndex = UInt8(0)
             var promotionPiece: Piece?
             if toIndex >= 91 { // pawn getting promoted (90 is the highest normal board index)
-                promotionPiece = replay.getPromotionPiece(for: mover == "white" ? toIndex + 1 : toIndex)
-                switch promotionPiece?.type {
-                case "queen": adjustedIndex = 91
-                case "rook": adjustedIndex = 92
-                case "bishop": adjustedIndex = 93
-                case "knight": adjustedIndex = 94
-                default: adjustedIndex = 0
-                }
+                promotionPiece = replay.getPromotionPiece(for: mover == .white ? toIndex + 1 : toIndex)
+                adjustedIndex = promotionPiece?.type.hexPgnPromotionOffset ?? 0
             }
 
-            let fromPosition = replay.positionIntToString(index: fromIndex)
-            let toPosition = replay.positionIntToString(index: toIndex - adjustedIndex)
+            guard let from = Square(algebraic: replay.positionIntToString(index: fromIndex)),
+                  let to = Square(algebraic: replay.positionIntToString(index: toIndex - adjustedIndex)) else { break }
 
-            let movingPiece = replay.pieceAt(fromPosition)
-            let capturedPiece = replay.pieceAt(toPosition)
+            let movingPiece = replay[from]
+            let capturedPiece = replay[to]
             // A pawn moving diagonally onto an empty square can only be an en passant capture.
-            let isEnPassantCapture = movingPiece?.type == "pawn" && capturedPiece == nil
-                && fromPosition.first != toPosition.first
+            let isEnPassantCapture = movingPiece?.type == .pawn && capturedPiece == nil
+                && from.col != to.col
 
-            replay.movePiece(from: fromPosition, to: toPosition, promotionPiece: promotionPiece)
+            replay.movePiece(from: from, to: to, promotionPiece: promotionPiece)
 
-            let opponent = mover == "white" ? "black" : "white"
+            let opponent = mover.opponent
             replay.currentPlayer = opponent
             let (_, status) = replay.isGameOver()
             let suffix: String
@@ -842,9 +768,9 @@ struct GameState: Codable {
             }
 
             notations.append(GameState.sanString(
-                pieceType: movingPiece?.type ?? "pawn",
-                from: fromPosition,
-                to: toPosition,
+                pieceType: movingPiece?.type ?? .pawn,
+                from: from,
+                to: to,
                 isCapture: capturedPiece != nil || isEnPassantCapture,
                 promotion: promotionPiece?.type,
                 suffix: suffix
@@ -856,23 +782,23 @@ struct GameState: Codable {
 
     // Piece-letter convention for notation only — Piece.type itself stays lowercase everywhere
     // else in the codebase.
-    static let notationPieceLetters: [String: String] = [
-        "knight": "N", "bishop": "B", "rook": "R", "queen": "Q", "king": "K"
+    static let notationPieceLetters: [PieceType: String] = [
+        .knight: "N", .bishop: "B", .rook: "R", .queen: "Q", .king: "K"
     ]
 
     // Internal rather than private so tests can exercise the check/checkmate suffix mapping
     // directly, without needing to construct a full legal game to reach "#".
-    static func sanString(pieceType: String, from: String, to: String, isCapture: Bool, promotion: String?, suffix: String) -> String {
+    static func sanString(pieceType: PieceType, from: Square, to: Square, isCapture: Bool, promotion: PieceType?, suffix: String) -> String {
         var result = ""
-        if pieceType == "pawn" {
+        if pieceType == .pawn {
             if isCapture {
-                result += "\(from.prefix(1))x"
+                result += "\(hexColumns[from.col])x"
             }
-            result += to
+            result += to.algebraic
         } else {
             result += notationPieceLetters[pieceType] ?? ""
             if isCapture { result += "x" }
-            result += to
+            result += to.algebraic
         }
         if let promotion, let letter = notationPieceLetters[promotion] {
             result += "=\(letter)"
@@ -901,38 +827,27 @@ struct GameState: Codable {
             var adjustedIndex = UInt8(0)
             var promotionPiece: Piece?
             
-            currentPlayer = (((i - 1) / 2) % 2 == 0) ? "white" : "black"
+            currentPlayer = (((i - 1) / 2) % 2 == 0) ? .white : .black
             
             if toIndex >= 91 { //pawn getting promoted! (90 is the highest normal index)
-                if currentPlayer == "white" {
+                if currentPlayer == .white {
                     promotionPiece = getPromotionPiece(for: toIndex + 1)
                 } else {
                     promotionPiece = getPromotionPiece(for: toIndex)
                 }
                 
-                switch promotionPiece?.type {
-                    case "queen":
-                        adjustedIndex = 91
-                    case "rook":
-                        adjustedIndex = 92
-                    case "bishop":
-                        adjustedIndex = 93
-                    case "knight":
-                        adjustedIndex = 94
-                    default:
-                        adjustedIndex = 0
-                    }
+                adjustedIndex = promotionPiece?.type.hexPgnPromotionOffset ?? 0
             }
 
-            let fromPosition = positionIntToString(index: fromIndex)
-            let toPosition = positionIntToString(index: toIndex - adjustedIndex)
+            guard let from = Square(algebraic: positionIntToString(index: fromIndex)),
+                  let to = Square(algebraic: positionIntToString(index: toIndex - adjustedIndex)) else { continue }
 
-            movePiece(from: fromPosition, to: toPosition, promotionPiece: promotionPiece)
+            movePiece(from: from, to: to, promotionPiece: promotionPiece)
         }
         
         // Determine the current player's turn based on the number of moves
         let moveCount = (pgn.count - 1) / 2
-        currentPlayer = (moveCount % 2 == 0) ? "white" : "black"
+        currentPlayer = (moveCount % 2 == 0) ? .white : .black
 
         //printGameState()
         
@@ -946,49 +861,27 @@ struct GameState: Codable {
         let knightPromotionIndexArray: [UInt8] = [94, 100, 107, 115, 124, 134, 145, 155, 164, 172, 179, 185]
         
         if queenPromotionIndexArray.contains(index) {
-            return Piece(color: currentPlayer, type: "queen")
+            return Piece(color: currentPlayer, type: .queen)
         } else if rookPromotionIndexArray.contains(index) {
-            return Piece(color: currentPlayer, type: "rook")
+            return Piece(color: currentPlayer, type: .rook)
         } else if bishopPromotionIndexArray.contains(index) {
-            return Piece(color: currentPlayer, type: "bishop")
+            return Piece(color: currentPlayer, type: .bishop)
         } else if knightPromotionIndexArray.contains(index) {
-            return Piece(color: currentPlayer, type: "knight")
+            return Piece(color: currentPlayer, type: .knight)
         }
         return nil
     }
 
     
-    // (col,row) fast path: skips the notation-string parse for callers (e.g. GameCPU's search
-    // loop) that already have board indices in hand.
-    func pieceAt(col: Int, row: Int) -> Piece? {
-        self[col, row]
+    func pieceAt(_ square: Square) -> Piece? {
+        self[square]
     }
 
-    func pieceAt(_ position: String) -> Piece? {
-        let colLetter = String(position.prefix(1))
-        let rowString = String(position.dropFirst())
-
-        guard let colIndex = hexColumnIndex(for: colLetter),
-              let rowIndex = Int(rowString).map({ $0 - 1 }) else {
-            return nil
-        }
-
-        return pieceAt(col: colIndex, row: rowIndex)
-    }
-
-    mutating func setPiece(_ piece: Piece?, at position: String) {
-        let colLetter = String(position.prefix(1))
-        let rowString = String(position.dropFirst())
-
-        guard let colIndex = hexColumnIndex(for: colLetter),
-              let rowIndex = Int(rowString).map({ $0 - 1 }) else {
-            return
-        }
-
-        self[colIndex, rowIndex] = piece
+    mutating func setPiece(_ piece: Piece?, at square: Square) {
+        self[square] = piece
     }
     
-    func getPieces(for color: String) -> [Piece] {
+    func getPieces(for color: PieceColor) -> [Piece] {
         var pieces = [Piece]()
 
         for case let piece? in board where piece.color == color {
@@ -999,59 +892,46 @@ struct GameState: Codable {
     }
 
     
-    /*
-    func findKingPosition(for color: String) -> String? {
-        let kingPosition: String
-        
-        if color == "white" {
-            kingPosition = self.whiteKingPosition
-        } else {
-            kingPosition = self.blackKingPosition
-        }
-        
-        return kingPosition
-    }*/
-    
-    mutating func findCheckingPieces(kingPosition: String, color: String) -> [String] {
-        var checkingPieces: [String] = []
-        let opponentColor = color == "white" ? "black" : "white"
+    mutating func findCheckingPieces(kingSquare: Square, color: PieceColor) -> [Square] {
+        var checkingPieces: [Square] = []
+        let opponentColor = color.opponent
         
         // Rook and Queen threats (straight-line moves)
-        let rookMoves = validMovesForRook(color, at: kingPosition, in: self)
-        for position in rookMoves {
-            if let piece = pieceAt(position),
+        let rookRays = MoveGenerator.rookMoves(color, at: kingSquare, in: self)
+        for position in rookRays {
+            if let piece = self[position],
                piece.color == opponentColor,
-               (piece.type == "rook" || piece.type == "queen") {
+               (piece.type == .rook || piece.type == .queen) {
                 checkingPieces.append(position)
             }
         }
 
         // Bishop and Queen threats (diagonal moves)
-        let bishopMoves = validMovesForBishop(color, at: kingPosition, in: self)
-        for position in bishopMoves {
-            if let piece = pieceAt(position),
+        let bishopRays = MoveGenerator.bishopMoves(color, at: kingSquare, in: self)
+        for position in bishopRays {
+            if let piece = self[position],
                piece.color == opponentColor,
-               (piece.type == "bishop" || piece.type == "queen") {
+               (piece.type == .bishop || piece.type == .queen) {
                 checkingPieces.append(position)
             }
         }
 
         // Knight threats (L-shaped moves)
-        let knightMoves = validMovesForKnight(color, at: kingPosition, in: self)
-        for position in knightMoves {
-            if let piece = pieceAt(position),
+        let knightHops = MoveGenerator.knightMoves(color, at: kingSquare, in: self)
+        for position in knightHops {
+            if let piece = self[position],
                piece.color == opponentColor,
-               piece.type == "knight" {
+               piece.type == .knight {
                 checkingPieces.append(position)
             }
         }
 
         // Pawn threats (single-step diagonal moves towards the king)
-        let pawnMoves = pawnPureCaptures(color, at: kingPosition, in: self)
-        for position in pawnMoves {
-            if let piece = pieceAt(position),
+        let pawnDiagonals = MoveGenerator.pawnCaptures(color, at: kingSquare, in: self)
+        for position in pawnDiagonals {
+            if let piece = self[position],
                piece.color == opponentColor,
-               piece.type == "pawn" {
+               piece.type == .pawn {
                 checkingPieces.append(position)
             }
         }
@@ -1060,19 +940,18 @@ struct GameState: Codable {
     }
 
     mutating func hasLegalMovesForCurrentPlayer() -> Bool {
-        let columns = hexColumns
         for colIndex in 0..<GameState.columnSizes.count {
             for rowIndex in 0..<GameState.columnSizes[colIndex] {
                 guard let piece = self[colIndex, rowIndex], piece.color == currentPlayer else { continue }
-                let currentPosition = "\(columns[colIndex])\(rowIndex + 1)"
+                let from = Square(col: colIndex, row: rowIndex)
                 // Generate pseudo-legal moves first, then test each one for a legal move,
                 // stopping as soon as we find one instead of filtering the whole list up front.
-                let pseudoMoves = validMovesForPiece(at: currentPosition, color: piece.color, type: piece.type, in: &self, skipKingCheck: true)
+                let pseudoMoves = MoveGenerator.validMoves(for: piece.color, type: piece.type, at: from, in: &self, skipKingCheck: true)
                 for move in pseudoMoves {
-                    let undoInfo = makeMove(currentPosition, to: move)
-                    let kingInCheck = isKingInCheckUsingKingSight(for: piece.color, in: &self)
-                    unmakeMove(currentPosition, to: move, undoInfo: undoInfo)
-                    if !kingInCheck.0 {
+                    let undoInfo = makeMove(from: from, to: move)
+                    let kingInCheck = MoveGenerator.isKingInCheck(for: piece.color, in: self)
+                    unmakeMove(undoInfo: undoInfo)
+                    if !kingInCheck {
                         return true
                     }
                 }
@@ -1082,10 +961,10 @@ struct GameState: Codable {
     }
     
     mutating func isGameOver() -> (Bool, String) {
-        let kingPosition = currentPlayer == "white" ? whiteKingPosition : blackKingPosition
+        let kingSquare = currentPlayer == .white ? whiteKingPosition : blackKingPosition
 
         // 1) Check if the current player is in check
-        let checkingPieces = findCheckingPieces(kingPosition: kingPosition, color: currentPlayer)
+        let checkingPieces = findCheckingPieces(kingSquare: kingSquare, color: currentPlayer)
         let inCheck = !checkingPieces.isEmpty
 
         // 2) Check if there are any valid moves for the current player
@@ -1095,7 +974,7 @@ struct GameState: Codable {
             if !hasLegalMoves {
                 return (true, "checkmate")
             }
-            let checkingPiecesText = checkingPieces.joined(separator: ", ") //could also use an array but I dont want to return 3 seperate data types i mean come on
+            let checkingPiecesText = checkingPieces.map(\.algebraic).joined(separator: ", ") //could also use an array but I dont want to return 3 seperate data types i mean come on
             return (false, "check by \(checkingPiecesText)")
         } else if !hasLegalMoves {
             return (true, "stalemate")
@@ -1115,14 +994,14 @@ struct GameState: Codable {
     
     func printGameState() { //just for debugging
         print("********** CURRENT GAME STATE: **********")
-        let columns = hexColumns
 
         for colIndex in 0..<GameState.columnSizes.count {
             for rowIndex in 0..<GameState.columnSizes[colIndex] {
-                if let piece = self[colIndex, rowIndex] {
-                    print("Piece at \(columns[colIndex])\(rowIndex + 1): \(piece.color) \(piece.type)")
+                let square = Square(col: colIndex, row: rowIndex)
+                if let piece = self[square] {
+                    print("Piece at \(square): \(piece.color.rawValue) \(piece.type.rawValue)")
                 } else {
-                    print("No piece at \(columns[colIndex])\(rowIndex + 1)")
+                    print("No piece at \(square)")
                 }
             }
         }
@@ -1177,7 +1056,7 @@ final class GameFileStore: @unchecked Sendable {
 
 // hexPgn is a [UInt8] value copy, so encoding/writing it off the main thread is safe —
 // no shared state with the live GameState is touched.
-func saveGameStateToFile(hexPgn: [UInt8], cpuColor: String? = nil, to filename: String) {
+func saveGameStateToFile(hexPgn: [UInt8], cpuColor: PieceColor? = nil, to filename: String) {
     GameFileStore.shared.enqueue {
         let saveData = HexPgnSaveData(date: Date(), hexPgn: hexPgn, cpuColor: cpuColor)
         let encoder = JSONEncoder()
@@ -1204,7 +1083,7 @@ func loadGameStateFromFile(from filename: String) -> GameState? {
         if let saveData = try? decoder.decode(HexPgnSaveData.self, from: data) {
             var gameState = GameState() // Initialize empty GameState
             gameState = gameState.HexPgnToGameState(pgn: saveData.hexPgn) // Rebuild from HexPgn
-            gameState.cpuColor = saveData.cpuColor ?? "black"
+            gameState.cpuColor = saveData.cpuColor ?? .black
             //print("Game state loaded from \(url.path)")
             return gameState
         }
@@ -1257,5 +1136,5 @@ extension String {
 struct HexPgnSaveData: Codable {
     let date: Date
     let hexPgn: [UInt8]
-    var cpuColor: String? = nil //single-player saves only; older saves lack it and were played against a Black CPU
+    var cpuColor: PieceColor? = nil //single-player saves only; older saves lack it and were played against a Black CPU
 }

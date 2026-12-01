@@ -24,14 +24,14 @@ import XCTest
 /// promoting pawns to the wrong piece.
 final class HexPgnCharacterizationTests: XCTestCase {
 
-    private static let promotionOffsets: [(type: String, offset: UInt8)] = [
-        ("queen", 91), ("rook", 92), ("bishop", 93), ("knight", 94),
+    private static let promotionOffsets: [(type: PieceType, offset: UInt8)] = [
+        (.queen, 91), (.rook, 92), (.bishop, 93), (.knight, 94),
     ]
 
     /// The tile index a pawn of each color promotes on, per column.
-    private func promotionIndex(color: String, column: Int) -> Int {
+    private func promotionIndex(color: PieceColor, column: Int) -> Int {
         let offset = GameState.columnOffsets[column]
-        return color == "white" ? offset + GameState.columnSizes[column] - 1 : offset
+        return color == .white ? offset + GameState.columnSizes[column] - 1 : offset
     }
 
     private var allSquares: [(col: Int, row: Int)] {
@@ -43,7 +43,7 @@ final class HexPgnCharacterizationTests: XCTestCase {
     private func boardDescription(of state: GameState) -> String {
         allSquares.map { square in
             guard let piece = state[square.col, square.row] else { return "-" }
-            return "\(piece.color.prefix(1))\(piece.type.prefix(2))"
+            return "\(piece.color.rawValue.prefix(1))\(piece.type.rawValue.prefix(2))"
         }.joined(separator: ",")
     }
 
@@ -73,8 +73,8 @@ final class HexPgnCharacterizationTests: XCTestCase {
     func testPromotionTablesSatisfyTheOffByOneIdentity() {
         for column in 0..<(GameState.columnSizes.count - 1) {
             XCTAssertEqual(
-                promotionIndex(color: "white", column: column) + 1,
-                promotionIndex(color: "black", column: column + 1),
+                promotionIndex(color: .white, column: column) + 1,
+                promotionIndex(color: .black, column: column + 1),
                 "White's promotion tile in column \(column) must be one below Black's in column \(column + 1) "
                 + "for getPromotionPiece's White +1 lookup to work"
             )
@@ -84,7 +84,7 @@ final class HexPgnCharacterizationTests: XCTestCase {
     func testEveryPromotionPieceDecodesForEveryColumnAndColor() {
         var state = GameState()
 
-        for color in ["white", "black"] {
+        for color in PieceColor.allCases {
             state.currentPlayer = color
             for column in 0..<GameState.columnSizes.count {
                 let destination = UInt8(promotionIndex(color: color, column: column))
@@ -92,13 +92,13 @@ final class HexPgnCharacterizationTests: XCTestCase {
                 for (type, offset) in Self.promotionOffsets {
                     let encoded = destination + offset
                     // HexPgnToGameState looks White's byte up one higher; see the type comment.
-                    let lookup = color == "white" ? encoded + 1 : encoded
+                    let lookup = color == .white ? encoded + 1 : encoded
 
                     let decoded = state.getPromotionPiece(for: lookup)
                     XCTAssertEqual(
                         decoded?.type, type,
                         "\(color) promoting to \(type) on column \(column) (byte \(encoded)) decoded as "
-                        + "\(decoded?.type ?? "nil")"
+                        + "\(decoded?.type.rawValue ?? "nil")"
                     )
                     XCTAssertEqual(decoded?.color, color)
                 }
@@ -134,22 +134,22 @@ final class HexPgnCharacterizationTests: XCTestCase {
 
             for (ply, pair) in stride(from: 1, to: game.hexPgn.count - 1, by: 2).enumerated() {
                 // The decoder derives the mover from the ply index rather than the board.
-                played.currentPlayer = ply.isMultiple(of: 2) ? "white" : "black"
+                played.currentPlayer = ply.isMultiple(of: 2) ? .white : .black
 
                 let rawDestination = game.hexPgn[pair + 1]
-                var promotionType = "queen"
+                var promotionType: PieceType = .queen
                 var adjustment: UInt8 = 0
 
                 if rawDestination >= 91 {
-                    let lookup = played.currentPlayer == "white" ? rawDestination + 1 : rawDestination
+                    let lookup = played.currentPlayer == .white ? rawDestination + 1 : rawDestination
                     let piece = played.getPromotionPiece(for: lookup)
-                    promotionType = piece?.type ?? "queen"
+                    promotionType = piece?.type ?? .queen
                     adjustment = Self.promotionOffsets.first { $0.type == piece?.type }?.offset ?? 0
                 }
 
-                let from = played.positionIntToString(index: game.hexPgn[pair])
-                let to = played.positionIntToString(index: rawDestination - adjustment)
-                _ = played.makeMove(from, to: to, promotionType: promotionType)
+                guard let from = Square(algebraic: played.positionIntToString(index: game.hexPgn[pair])),
+                      let to = Square(algebraic: played.positionIntToString(index: rawDestination - adjustment)) else { continue }
+                _ = played.makeMove(from: from, to: to, promotionType: promotionType)
             }
 
             // Decode path: rebuild from the bytes alone, via movePiece.
@@ -183,7 +183,7 @@ final class HexPgnCharacterizationTests: XCTestCase {
         var fromVariantByteOnly = GameState()
         fromVariantByteOnly = fromVariantByteOnly.HexPgnToGameState(pgn: [0])
         XCTAssertEqual(boardDescription(of: fromVariantByteOnly), opening)
-        XCTAssertEqual(fromVariantByteOnly.currentPlayer, "white")
+        XCTAssertEqual(fromVariantByteOnly.currentPlayer, .white)
         XCTAssertEqual(fromVariantByteOnly.turnCount, 0)
     }
 
@@ -201,8 +201,8 @@ final class HexPgnCharacterizationTests: XCTestCase {
         XCTAssertEqual(resumed.halfmoveClock, 0, "resume currently restarts the 50-move clock")
         XCTAssertTrue(resumed.positionHistory.isEmpty, "resume currently loses repetition history")
         XCTAssertTrue(resumed.visitedTileIndices.isEmpty, "resume currently loses Hexplorer progress")
-        XCTAssertEqual(resumed.promotionCount(for: "white"), 0)
-        XCTAssertEqual(resumed.promotionCount(for: "black"), 0)
+        XCTAssertEqual(resumed.promotionCount(for: .white), 0)
+        XCTAssertEqual(resumed.promotionCount(for: .black), 0)
     }
 
     /// Derived state is likewise not maintained by the decode path: `movePiece` writes through the

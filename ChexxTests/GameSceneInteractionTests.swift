@@ -80,8 +80,8 @@ final class GameSceneInteractionTests: XCTestCase {
         let view = SKView(frame: CGRect(x: 0, y: 0, width: 900, height: 900))
         view.presentScene(scene)
         presentingView = view
-        scene.gameState.cpuColor = "white"
-        XCTAssertEqual(scene.gameState.currentPlayer, "white")
+        scene.gameState.cpuColor = .white
+        XCTAssertEqual(scene.gameState.currentPlayer, .white)
 
         guard let fromHexagon = scene.hexagonsByName["f5"] else {
             return XCTFail("expected an f5 hexagon to exist on a freshly-generated board")
@@ -90,10 +90,10 @@ final class GameSceneInteractionTests: XCTestCase {
         XCTAssertNil(scene.selectedPiece, "White is the CPU's, so tapping its pieces must not select them")
 
         scene.startCPUTurnIfNeeded()
-        for _ in 0..<600 where scene.gameState.currentPlayer == "white" {
+        for _ in 0..<600 where scene.gameState.currentPlayer == .white {
             try await Task.sleep(for: .milliseconds(100))
         }
-        XCTAssertEqual(scene.gameState.currentPlayer, "black", "the CPU should have made White's opening move")
+        XCTAssertEqual(scene.gameState.currentPlayer, .black, "the CPU should have made White's opening move")
 
         await GameFileStore.shared.flush()
         deleteGameFile(filename: "currentSinglePlayer")
@@ -101,7 +101,7 @@ final class GameSceneInteractionTests: XCTestCase {
 
     func testSelectingAndMovingAPawnAdvancesTheTurn() {
         let scene = makeLoadedScene()
-        XCTAssertEqual(scene.gameState.currentPlayer, "white")
+        XCTAssertEqual(scene.gameState.currentPlayer, .white)
 
         guard let fromHexagon = scene.hexagonsByName["f5"], let toHexagon = scene.hexagonsByName["f6"] else {
             return XCTFail("expected f5/f6 hexagons to exist on a freshly-generated board")
@@ -114,9 +114,9 @@ final class GameSceneInteractionTests: XCTestCase {
         scene.touchUp(atPoint: toHexagon.position)
 
         XCTAssertNil(scene.selectedPiece, "the piece should be deselected once the move completes")
-        XCTAssertEqual(scene.gameState.currentPlayer, "black", "making a move should advance the turn")
-        XCTAssertEqual(scene.gameState[5, 5]?.color, "white", "f6 (col 5, row 5) should now hold the moved pawn")
-        XCTAssertEqual(scene.gameState[5, 5]?.type, "pawn")
+        XCTAssertEqual(scene.gameState.currentPlayer, .black, "making a move should advance the turn")
+        XCTAssertEqual(scene.gameState[5, 5]?.color, PieceColor.white, "f6 (col 5, row 5) should now hold the moved pawn")
+        XCTAssertEqual(scene.gameState[5, 5]?.type, PieceType.pawn)
         XCTAssertNil(scene.gameState[5, 4], "f5 should be empty after the pawn moved away")
     }
 
@@ -158,6 +158,6 @@ final class GameSceneInteractionTests: XCTestCase {
         scene.touchDown(atPoint: CGPoint(x: 10_000, y: 10_000))
 
         XCTAssertNil(scene.selectedPiece, "tapping far outside the board should deselect the current piece")
-        XCTAssertEqual(scene.gameState.currentPlayer, "white", "no move was made, so it should still be white's turn")
+        XCTAssertEqual(scene.gameState.currentPlayer, .white, "no move was made, so it should still be white's turn")
     }
 }

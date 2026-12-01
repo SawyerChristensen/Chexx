@@ -21,7 +21,7 @@ private struct TranspositionEntry {
     let depth: Int
     let value: Int
     let flag: TranspositionFlag
-    let bestMove: SearchMove?
+    let bestMove: Move?
 }
 
 private enum TranspositionFlag {
@@ -30,16 +30,10 @@ private enum TranspositionFlag {
     case upperBound // real value is <= `value` (this node failed low against alpha)
 }
 
-// A move expressed purely as (col,row) board indices, so the search hot path never parses or
-// formats algebraic-notation strings. Only the final chosen move is converted to a notation
-// string, at the GameCPU/GameScene boundary.
-private struct SearchMove: Equatable {
-    let fromCol: Int
-    let fromRow: Int
-    let toCol: Int
-    let toRow: Int
-    let promotion: String?
-}
+// The search's own move type used to be a private `Move` holding fromCol/fromRow/toCol/
+// toRow as four loose Ints, precisely so the hot path never touched an algebraic string. `Move`
+// is that struct, with `Square` doing the same job — so the search now shares one move type with
+// the rest of the app instead of converting at the GameCPU/GameScene boundary.
 
 class GameCPU {
     var difficulty: CPUDifficulty // Enum specifying CPU difficulty level
@@ -60,25 +54,26 @@ class GameCPU {
     // The transposition table key also folds in whose turn it is, since the same piece placement
     // is a different position depending on who's to move
     private func transpositionKey(for gameState: GameState) -> UInt64 {
-        gameState.currentPlayer == "black" ? gameState.zobristHash ^ GameState.zobristBlackToMove : gameState.zobristHash
+        gameState.currentPlayer == .black ? gameState.zobristHash ^ GameState.zobristBlackToMove : gameState.zobristHash
     }
 
-    private func generateAllFullMoves(for color: String, in gameState: inout GameState) -> [SearchMove] {
-        var allMoves: [SearchMove] = []
+    private func generateAllFullMoves(for color: PieceColor, in gameState: inout GameState) -> [Move] {
+        var allMoves: [Move] = []
 
         for colIndex in 0..<GameState.columnSizes.count {
             for rowIndex in 0..<GameState.columnSizes[colIndex] {
                 guard let piece = gameState[colIndex, rowIndex], piece.color == color else { continue }
-                let validMoves = validMovesForPiece(at: (colIndex, rowIndex), color: piece.color, type: piece.type, in: &gameState)
+                let from = Square(col: colIndex, row: rowIndex)
+                let destinations = MoveGenerator.validMoves(for: piece.color, type: piece.type, at: from, in: &gameState)
 
                 // For each valid destination, create a move that includes the start and destination
-                for (toCol, toRow) in validMoves {
-                    if piece.type == "pawn", isPromotionDestination(toCol, toRow, color: piece.color, in: gameState) {
-                        for promotionType in ["queen", "rook", "bishop", "knight"] {
-                            allMoves.append(SearchMove(fromCol: colIndex, fromRow: rowIndex, toCol: toCol, toRow: toRow, promotion: promotionType))
+                for to in destinations {
+                    if piece.type == .pawn, isPromotionDestination(to, color: piece.color, in: gameState) {
+                        for promotionType in PieceType.promotionChoices {
+                            allMoves.append(Move(from: from, to: to, promotion: promotionType))
                         }
                     } else {
-                        allMoves.append(SearchMove(fromCol: colIndex, fromRow: rowIndex, toCol: toCol, toRow: toRow, promotion: nil))
+                        allMoves.append(Move(from: from, to: to))
                     }
                 }
             }
@@ -88,8 +83,8 @@ class GameCPU {
     }
 
     // Whether a pawn moving to this destination would be promoting
-    private func isPromotionDestination(_ toCol: Int, _ toRow: Int, color: String, in gameState: GameState) -> Bool {
-        color == "white" ? toRow == gameState.rowCount(forCol: toCol) - 1 : toRow == 0
+    private func isPromotionDestination(_ to: Square, color: PieceColor, in gameState: GameState) -> Bool {
+        color == .white ? to.row == gameState.rowCount(forCol: to.col) - 1 : to.row == 0
     }
 
     // Runs a raw minimax search to a fixed depth with an effectively unbounded deadline, so
@@ -126,7 +121,7 @@ class GameCPU {
         guard let baseDepth = Self.baseSearchDepth[difficulty] else { return nil }
         guard difficulty != .easy else { return baseDepth }
 
-        let opponentColor = gameState.currentPlayer == "white" ? "black" : "white"
+        let opponentColor = gameState.currentPlayer.opponent
         let opponentPieceCount = gameState.getPieces(for: opponentColor).count
         return baseDepth + endgameDepthBonus(opponentPieceCount: opponentPieceCount)
     }
@@ -157,7 +152,7 @@ class GameCPU {
     }
 
     // Main function to decide and make a move
-    func findMove(gameState: inout GameState) -> (start: String, destination: String, promotion: String?)? { //this being conditional can maybe be changed, idk
+    func findMove(gameState: inout GameState) -> Move? { //this being conditional can maybe be changed, idk
         // Skip the search entirely on the CPU's very first move of the game if a hardcoded
         // opening reply applies (see openingBookMove) — running a full minimax at this stage buys
         // nothing since every reply is roughly equally sound this early
@@ -189,40 +184,37 @@ class GameCPU {
     // moves — a single or double pawn push — by mirroring it with Black's pawn in the same column;
     // as White it opens with a random central pawn push. Anything else (e.g. an opening knight or
     // queen move by the human) returns nil here and falls through to the normal search in findMove.
-    private func openingBookMove(for gameState: inout GameState) -> (start: String, destination: String, promotion: String?)? {
+    private func openingBookMove(for gameState: inout GameState) -> Move? {
         // HexPgn starts with one variant-tag byte, then 2 bytes per move — 1 byte means nothing has
         // been played and it's White's very first move; 3 bytes means exactly White's first move has
         // been played and it's now Black's very first move of the game
-        if gameState.HexPgn.count == 1, gameState.currentPlayer == "white" {
+        if gameState.HexPgn.count == 1, gameState.currentPlayer == .white {
             return whiteOpeningBookMove(for: &gameState)
         }
-        guard gameState.HexPgn.count == 3, gameState.currentPlayer == "black" else { return nil }
+        guard gameState.HexPgn.count == 3, gameState.currentPlayer == .black else { return nil }
 
         for (col, whiteStartRow) in Self.whitePawnStartRow {
-            guard gameState.pieceAt(col: col, row: whiteStartRow) == nil else { continue }
+            guard gameState[col, whiteStartRow] == nil else { continue }
 
             let pushedRows: Int
-            if let p = gameState.pieceAt(col: col, row: whiteStartRow + 1), p.color == "white", p.type == "pawn" {
+            if let p = gameState[col, whiteStartRow + 1], p.color == .white, p.type == .pawn {
                 pushedRows = 1
-            } else if let p = gameState.pieceAt(col: col, row: whiteStartRow + 2), p.color == "white", p.type == "pawn" {
+            } else if let p = gameState[col, whiteStartRow + 2], p.color == .white, p.type == .pawn {
                 pushedRows = 2
             } else {
                 continue
             }
 
-            let responseFromRow = Self.blackPawnStartRow
-            let responseToRow = Self.blackPawnStartRow - pushedRows
-            guard let piece = gameState.pieceAt(col: col, row: responseFromRow), piece.color == "black", piece.type == "pawn" else { continue }
+            let from = Square(col: col, row: Self.blackPawnStartRow)
+            let to = Square(col: col, row: Self.blackPawnStartRow - pushedRows)
+            guard let piece = gameState[from], piece.color == .black, piece.type == .pawn else { continue }
 
             // Safety net: only ever play this if it's genuinely a legal move in the exact current
             // position, so a hardcoded reply can never produce an illegal move
-            let legalMoves = validMovesForPiece(at: (col, responseFromRow), color: "black", type: "pawn", in: &gameState)
-            guard legalMoves.contains(where: { $0 == (col, responseToRow) }) else { continue }
+            let legalMoves = MoveGenerator.validMoves(for: .black, type: .pawn, at: from, in: &gameState)
+            guard legalMoves.contains(to) else { continue }
 
-            let columns = hexColumns
-            let start = "\(columns[col])\(responseFromRow + 1)"
-            let destination = "\(columns[col])\(responseToRow + 1)"
-            return (start, destination, nil)
+            return Move(from: from, to: to)
         }
 
         return nil
@@ -230,38 +222,28 @@ class GameCPU {
 
     // White's opening move: a single or double push of one of the three central pawns (e, f, g),
     // chosen at random so games against the CPU as White don't all start the same way.
-    private func whiteOpeningBookMove(for gameState: inout GameState) -> (start: String, destination: String, promotion: String?)? {
-        var candidates: [(col: Int, fromRow: Int, toRow: Int)] = []
+    private func whiteOpeningBookMove(for gameState: inout GameState) -> Move? {
+        var candidates: [Move] = []
         for col in 4...6 {
-            guard let fromRow = Self.whitePawnStartRow[col],
-                  let piece = gameState.pieceAt(col: col, row: fromRow), piece.color == "white", piece.type == "pawn" else { continue }
-            let legalMoves = validMovesForPiece(at: (col, fromRow), color: "white", type: "pawn", in: &gameState)
-            for pushedRows in 1...2 where legalMoves.contains(where: { $0 == (col, fromRow + pushedRows) }) {
-                candidates.append((col, fromRow, fromRow + pushedRows))
+            guard let fromRow = Self.whitePawnStartRow[col] else { continue }
+            let from = Square(col: col, row: fromRow)
+            guard let piece = gameState[from], piece.color == .white, piece.type == .pawn else { continue }
+            let legalMoves = MoveGenerator.validMoves(for: .white, type: .pawn, at: from, in: &gameState)
+            for pushedRows in 1...2 {
+                let to = from.offset(col: 0, row: pushedRows)
+                if legalMoves.contains(to) { candidates.append(Move(from: from, to: to)) }
             }
         }
-        guard let pick = candidates.randomElement() else { return nil }
-
-        let columns = hexColumns
-        return ("\(columns[pick.col])\(pick.fromRow + 1)", "\(columns[pick.col])\(pick.toRow + 1)", nil)
-    }
-
-    // Formats a (col,row) search move to algebraic notation. Only called once, at the boundary,
-    // for the final move the search/random selection settles on.
-    private func notation(for move: SearchMove) -> (start: String, destination: String, promotion: String?) {
-        let columns = hexColumns
-        let start = "\(columns[move.fromCol])\(move.fromRow + 1)"
-        let destination = "\(columns[move.toCol])\(move.toRow + 1)"
-        return (start, destination, move.promotion)
+        return candidates.randomElement()
     }
 
     // Randomly select a move
-    private func selectRandomMove(from moves: [SearchMove]) -> (start: String, destination: String, promotion: String?)? {
+    private func selectRandomMove(from moves: [Move]) -> Move? {
         guard let move = moves.randomElement() else { return nil }
-        return notation(for: move)
+        return move
     }
 
-    private func minimaxMove(gameState: inout GameState, depth: Int) -> (start: String, destination: String, promotion: String?)? {
+    private func minimaxMove(gameState: inout GameState, depth: Int) -> Move? {
         // The table is deliberately NOT cleared here: entries are keyed by Zobrist hash (+ side
         // to move), so a stale entry from an earlier position simply never gets looked up again —
         // it's not a correctness risk, just a few extra dictionary entries. Keeping it warm lets
@@ -276,7 +258,7 @@ class GameCPU {
         // at every depth instead of only benefiting from within-search TT hits. If a deeper
         // iteration gets cut off partway through by the deadline, the previous fully-searched
         // iteration's move is kept rather than an incomplete one.
-        var bestMove: SearchMove? = nil
+        var bestMove: Move? = nil
         for currentDepth in 1...depth {
             if Date() >= deadline { break }
             let result = minimax(gameState: &gameState, depth: currentDepth, alpha: Int.min, beta: Int.max, maximizingPlayer: true, originalPlayerColor: maximizingPlayerColor, deadline: deadline)
@@ -287,7 +269,7 @@ class GameCPU {
         }
 
         guard let move = bestMove else { return nil }
-        return notation(for: move)
+        return move
     }
 
     // How long each ponder() search slice runs before checking for cancellation. Short enough
@@ -310,7 +292,7 @@ class GameCPU {
     // (and thus deepened, and cached in the transposition table) before other root moves within
     // each time slice, rather than in whatever order generateAllFullMoves/orderMoves happened to
     // produce.
-    func ponder(gameState: GameState, shouldCancel: @escaping () -> Bool, priorityFromSquare: (col: Int, row: Int)? = nil) {
+    func ponder(gameState: GameState, shouldCancel: @escaping () -> Bool, priorityFromSquare: Square? = nil) {
         var searchState = gameState
         let maximizingPlayerColor = searchState.currentPlayer
 
@@ -338,11 +320,11 @@ class GameCPU {
     // see orderMoves), later quiet moves are unlikely to be best. Search them at a shallower depth
     // first, only paying for a full-depth re-search if that reduced search suggests they might
     // actually beat the current bound. minDepth keeps the reduced search from going below depth 1,
-    // and fullSearchMoveCount is how many of a node's earliest moves are always searched at full
+    // and fullMoveCount is how many of a node's earliest moves are always searched at full
     // depth, unreduced.
     private static let lmrReduction = 1
     private static let lmrMinDepth = 3
-    private static let lmrFullSearchMoveCount = 3
+    private static let lmrFullMoveCount = 3
 
     // Null-move pruning assumes having the move is always at least as good as not having it, which
     // is false in zugzwang-prone positions — most commonly king-and-pawn-only endgames, where being
@@ -350,11 +332,11 @@ class GameCPU {
     // move is already in check (passing would leave an illegal, still-in-check "position").
     private func canApplyNullMove(gameState: inout GameState) -> Bool {
         let sideToMove = gameState.currentPlayer
-        guard !isKingInCheckUsingKingSight(for: sideToMove, in: &gameState).0 else { return false }
-        return gameState.getPieces(for: sideToMove).contains { $0.type != "pawn" && $0.type != "king" }
+        guard !MoveGenerator.isKingInCheck(for: sideToMove, in: gameState) else { return false }
+        return gameState.getPieces(for: sideToMove).contains { $0.type != .pawn && $0.type != .king }
     }
 
-    private func minimax(gameState: inout GameState, depth: Int, alpha: Int, beta: Int, maximizingPlayer: Bool, originalPlayerColor: String, deadline: Date, isRoot: Bool = true, priorityFromSquare: (col: Int, row: Int)? = nil) -> (value: Int, move: SearchMove?) {
+    private func minimax(gameState: inout GameState, depth: Int, alpha: Int, beta: Int, maximizingPlayer: Bool, originalPlayerColor: PieceColor, deadline: Date, isRoot: Bool = true, priorityFromSquare: Square? = nil) -> (value: Int, move: Move?) {
         if depth == 0 {
             let value = evaluateGameState(gameState, for: originalPlayerColor)
             return (value, nil)
@@ -370,7 +352,7 @@ class GameCPU {
         // at the root, since minimaxMove needs an actual move back from that call.
         if !isRoot, depth >= Self.nullMoveMinDepth, Date() < deadline, canApplyNullMove(gameState: &gameState) {
             let sideToMove = gameState.currentPlayer
-            gameState.currentPlayer = sideToMove == "white" ? "black" : "white"
+            gameState.currentPlayer = sideToMove.opponent
             let nullMoveResult = minimax(
                 gameState: &gameState,
                 depth: depth - 1 - Self.nullMoveReduction,
@@ -395,7 +377,7 @@ class GameCPU {
         // otherwise conclusive — only non-root nodes, which only need to hand a value back up to
         // their parent, may return early on a TT hit.
         let ttKey = transpositionKey(for: gameState)
-        var ttBestMove: SearchMove? = nil
+        var ttBestMove: Move? = nil
         if let entry = transpositionTable[ttKey], entry.depth >= depth {
             if !isRoot {
                 switch entry.flag {
@@ -417,7 +399,7 @@ class GameCPU {
         var alpha = alpha
         var beta = beta
         var bestValue = maximizingPlayer ? Int.min : Int.max
-        var bestMoves: [SearchMove] = [] // List of moves with the best score
+        var bestMoves: [Move] = [] // List of moves with the best score
 
         // Generate and order moves for better alpha/beta pruning. An empty result means the side
         // to move has no legal moves (checkmate/stalemate) — this replaces a separate isGameOver()
@@ -433,7 +415,7 @@ class GameCPU {
         // it — search those root moves (and thus deepen/cache them) ahead of the rest so pondering
         // spends its limited time on the branches most likely to actually be played.
         if isRoot, let priority = priorityFromSquare {
-            orderedMoves = prioritizeMoves(orderedMoves, fromCol: priority.col, fromRow: priority.row)
+            orderedMoves = prioritizeMoves(orderedMoves, from: priority)
         }
 
         // Try the transposition table's previously-best move first; it's the move most likely to
@@ -446,7 +428,7 @@ class GameCPU {
         // Side to move is constant across this whole loop (it only flips once a move is actually
         // made below), so whether it's in check is computed once rather than per candidate move.
         let sideToMoveInCheck = !isRoot && depth >= Self.lmrMinDepth
-            ? isKingInCheckUsingKingSight(for: gameState.currentPlayer, in: &gameState).0
+            ? MoveGenerator.isKingInCheck(for: gameState.currentPlayer, in: gameState)
             : false
 
         for (moveIndex, move) in orderedMoves.enumerated() {
@@ -458,15 +440,15 @@ class GameCPU {
             // and the pre-move side to move (already captured above).
             let isLMRCandidate = !isRoot
                 && depth >= Self.lmrMinDepth
-                && moveIndex >= Self.lmrFullSearchMoveCount
+                && moveIndex >= Self.lmrFullMoveCount
                 && move.promotion == nil
                 && !sideToMoveInCheck
-                && gameState.pieceAt(col: move.toCol, row: move.toRow) == nil
+                && gameState[move.to] == nil
 
-            let undoInfo = gameState.makeMove(fromCol: move.fromCol, fromRow: move.fromRow, toCol: move.toCol, toRow: move.toRow, promotionType: move.promotion ?? "queen")
-            gameState.currentPlayer = gameState.currentPlayer == "white" ? "black" : "white"
+            let undoInfo = gameState.makeMove(move)
+            gameState.currentPlayer = gameState.currentPlayer.opponent
 
-            var result: (value: Int, move: SearchMove?)
+            var result: (value: Int, move: Move?)
             if isLMRCandidate {
                 // Search at reduced depth first. If it still looks good enough to potentially
                 // improve this node's bound, it wasn't safe to dismiss at reduced depth — re-search
@@ -507,7 +489,7 @@ class GameCPU {
             }
 
             gameState.unmakeMove(undoInfo: undoInfo)
-            gameState.currentPlayer = gameState.currentPlayer == "white" ? "black" : "white"
+            gameState.currentPlayer = gameState.currentPlayer.opponent
 
             // Update best value and moves based on maximizing/minimizing
             if maximizingPlayer {
@@ -557,22 +539,22 @@ class GameCPU {
     // Evaluate the game state to assign a score. Defaults to GameState's incrementally-tracked
     // material totals; when useLearnedEvaluation is on, uses LearnedEvalWeights' trained
     // piece-square table instead (see the "Add AI components to CPU?" section of TO DO.md).
-    private func evaluateGameState(_ gameState: GameState, for player: String) -> Int {
+    private func evaluateGameState(_ gameState: GameState, for player: PieceColor) -> Int {
         if useLearnedEvaluation {
-            let whiteScore = LearnedEvalWeights.score(for: "white", gameState: gameState)
-            let blackScore = LearnedEvalWeights.score(for: "black", gameState: gameState)
-            return player == "white" ? whiteScore - blackScore : blackScore - whiteScore
+            let whiteScore = LearnedEvalWeights.score(for: .white, gameState: gameState)
+            let blackScore = LearnedEvalWeights.score(for: .black, gameState: gameState)
+            return player == .white ? whiteScore - blackScore : blackScore - whiteScore
         }
 
-        let playerScore = player == "white" ? gameState.whiteMaterial : gameState.blackMaterial
-        let opponentScore = player == "white" ? gameState.blackMaterial : gameState.whiteMaterial
+        let playerScore = player == .white ? gameState.whiteMaterial : gameState.blackMaterial
+        let opponentScore = player == .white ? gameState.blackMaterial : gameState.whiteMaterial
 
         // Return the material difference
         return playerScore - opponentScore
     }
     
     // Order moves to improve alpha-beta pruning efficiency
-    private func orderMoves(_ moves: [SearchMove], gameState: GameState) -> [SearchMove] {
+    private func orderMoves(_ moves: [Move], gameState: GameState) -> [Move] {
         // Compute each move's score once up front instead of re-deriving it on every
         // comparison the sort performs (sorted's comparator is called O(n log n) times)
         let scoredMoves = moves.map { (move: $0, score: evaluateMove($0, in: gameState)) }
@@ -580,11 +562,11 @@ class GameCPU {
     }
 
     // Simple heuristic to prioritize moves
-    private func evaluateMove(_ move: SearchMove, in gameState: GameState) -> Int {
-        if let fromPiece = gameState.pieceAt(col: move.fromCol, row: move.fromRow),
-           let toPiece = gameState.pieceAt(col: move.toCol, row: move.toRow) {
+    private func evaluateMove(_ move: Move, in gameState: GameState) -> Int {
+        if let fromPiece = gameState[move.from],
+           let toPiece = gameState[move.to] {
             // Capture move
-            return pieceValue(toPiece.type) - pieceValue(fromPiece.type)
+            return toPiece.type.materialValue - fromPiece.type.materialValue
         } else {
             // Non-capture move
             return 0
@@ -595,10 +577,10 @@ class GameCPU {
     // the existing relative order within both that group and the remainder. Used to bias pondering
     // toward the piece the human currently has selected without disturbing capture-based ordering
     // otherwise.
-    private func prioritizeMoves(_ moves: [SearchMove], fromCol: Int, fromRow: Int) -> [SearchMove] {
-        let priorityMoves = moves.filter { $0.fromCol == fromCol && $0.fromRow == fromRow }
+    private func prioritizeMoves(_ moves: [Move], from square: Square) -> [Move] {
+        let priorityMoves = moves.filter { $0.from == square }
         guard !priorityMoves.isEmpty else { return moves }
-        let remainingMoves = moves.filter { !($0.fromCol == fromCol && $0.fromRow == fromRow) }
+        let remainingMoves = moves.filter { $0.from != square }
         return priorityMoves + remainingMoves
     }
 }

@@ -5,28 +5,21 @@ Audit of `auto-dev` @ `d13fb28`. ~14,200 lines of Swift across 4 targets
 
 ## Where this left off
 
-Branch `app-rewrite`, four commits on top of `d13fb28`:
+Branch `app-rewrite`, through Phase 2.
 
-```
-79ceeb7  Add a UI test target and an offline launch mode
-7c09a00  Add characterization tests for the board, notation and move generation
-f4149d0  Make ChexxTests a synchronized folder, add a test runner
-a53afd1  Add architecture audit and refactor plan
-```
-
-**Verification state — read before trusting the suite:**
+**Verification state:**
 
 | Suite | State |
 | --- | --- |
-| Unit (94 tests) | verified green, 31s |
+| Unit (94 tests) | verified green |
 | `MenuNavigationUITests` (9) | verified green |
-| `SettingsUITests` (5) | **not re-verified** |
+| `SettingsUITests` (5) | verified green |
 
-The settings UI tests last ran before the toggle fix. Four passed;
-`testAFlippedSettingSurvivesRelaunch` failed because `XCUIElement.tap()` on a SwiftUI
-`Toggle` hits its *label*, which does not flip it. The fix — `flip(_:)` in
-`ChexxUITestCase`, tapping the trailing edge where the switch sits — is committed but
-has not been run. **Run `./scripts/test.sh --ui` first thing.**
+All three suites were run at the end of Phase 2. `SettingsUITests` had never been run
+since the toggle fix landed in Phase 1 — `XCUIElement.tap()` on a SwiftUI `Toggle` hits
+its *label*, which does not flip it, so `flip(_:)` in `ChexxUITestCase` taps the
+trailing edge where the switch actually sits. That fix works: all five pass, so Phase 1
+is genuinely done rather than merely committed.
 
 Running the tests:
 
@@ -44,7 +37,8 @@ mid-flight orphans `/usr/libexec/testmanagerd`, which is worth killing too.
 autosaved it (glass layers on, `lighting` individual, shadow `neutral` → `none`). That
 is an icon change, not a refactor change, so it is yours to commit or revert.
 
-Next up is Phase 2 (typed domain), which is the first phase that touches shipping code.
+Next up is Phase 3 (extract the engine from the scene), the first phase that moves
+behaviour rather than types.
 
 ## Status
 
@@ -53,8 +47,8 @@ Work is on the `app-rewrite` branch.
 | Phase | State |
 | --- | --- |
 | 0 — Safety net | **done** — 29 characterization tests, 94 passing in total |
-| 1 — UI test target and test mode | **done** — `ChexxUITests`, offline launch mode, 14 UI tests |
-| 2 — Typed domain | not started |
+| 1 — UI test target and test mode | **done** — `ChexxUITests`, offline launch mode, 14 UI tests, suite verified green |
+| 2 — Typed domain | **done** — `PieceColor`/`PieceType`/`Square`/`Move`, `MoveGenerator` |
 | 3 — Extract the engine from the scene | not started |
 | 4 — Services behind protocols | not started |
 | 5 — `HexChessKit` framework | not started |
@@ -62,8 +56,10 @@ Work is on the `app-rewrite` branch.
 | 7 — Swift 6 | not started |
 
 Phases 0 and 1 are additive: new test targets, new test files, and launch-argument
-guards that do nothing on a normal launch. Nothing in the shipping code paths has
-been restructured yet.
+guards that do nothing on a normal launch. Phase 2 is the first phase to touch shipping
+code, and it is type-level only — no behaviour was meant to change, and none did: the
+perft baselines still read 51 at depth 1 and 2586 at depth 2, and every characterization
+test passes untouched (including the two that pin *wrong* behaviour on purpose).
 
 One ordering change from the original plan below: `ChexxTests` was converted to a
 synchronized folder first, out of phase order, because test files then need no
@@ -289,6 +285,56 @@ to 65 existing tests deserves its own change rather than riding along here.
 - `enum PieceColor`, `enum PieceType`, `struct Square`, `struct Move`.
 - Replace the stringly API; `default:` branches become exhaustive switches.
 - Namespace the free functions onto `MoveGenerator` / `GameState`.
+
+### Phase 2 — Typed domain — **done**
+
+What landed, and why each piece:
+
+- **`Domain.swift`** (new, built into the app *and* the extension): `PieceColor`,
+  `PieceType`, `Square`, `Move`, and `Piece` itself, which moved out of `GameState.swift`.
+- **Raw values are the old strings.** `PieceColor.white.rawValue == "white"`, and `Square`
+  encodes as its algebraic text. So every `Codable` payload already on disk still decodes
+  — a saved `GameState`'s `whiteKingPosition` is still `"g1"`, a save file's `cpuColor` is
+  still `"black"`. The persistence characterization tests pass unchanged, which is the
+  proof.
+- **`Square` carries column/row; `algebraic` is computed, never stored.** This is the
+  performance property the old design protected by hand: every generator existed twice,
+  once on `(Int, Int)` and once on `String`, so the CPU search never round-tripped through
+  notation. `Square` is two `Int`s — the same size and triviality as the tuple — so the
+  fast path stopped being a separate path and became the only one. Measured on
+  `MoveGenerationBaselineTests` in isolation: **3.79s before, 2.4s after**. It got faster,
+  because check detection used to re-parse the king's `String` position on every call.
+- **`MoveGenerator`** replaces `PieceRules.swift`'s twenty-odd global free functions.
+  The file is renamed, not just edited; read the new file rather than the diff.
+- **The dispatch switches are exhaustive.** This was the point. Every
+  `case "pawn": … default: return []` is now a `switch` over `PieceType` with no
+  `default:`, so a misspelling is a compile error instead of a legal position in which a
+  piece has no legal moves. `PieceNames.localized` lost its `default: type.capitalized`
+  fallback too, which would have shown an untranslated English word to every non-English
+  player.
+- **Deleted:** the commented-out `isKingInCheck` and `generateAllMoves` at the end of
+  `PieceRules.swift` (the latter had not compiled since the board became a flat array);
+  `boardToHex`, `parsePosition` and `isValidPosition` (now `Square`'s own members); the
+  seven `String` wrapper generators; the `unmakeMove(_:to:undoInfo:)` overload that
+  ignored both of those arguments; `GameCPU`'s private `SearchMove` (it *was* `Move`);
+  the `(Bool, String)` king-sight overload whose description string no caller read; and
+  `MessagesViewController`'s `enum PlayerColor`, a second enum for `PieceColor`'s job.
+- **Five hand-written promotion-offset `switch`es** (two in `GameState`, two in
+  `GameScene`, one in `MGameScene`, plus copies in two test helpers) became
+  `PieceType.hexPgnPromotionOffset`.
+- **`""` for "no winner"** on a draw became `PieceColor?`, matching what
+  `GameOverWindow` already documented.
+- **Deliberately left alone:** `GameState.gameStatus` and the `"checkmate"` /
+  `"stalemate"` / `"check by …"` status strings (Phase 3 turns those into `GameEvent`s);
+  `positionStringToInt`/`positionIntToString`, the HexPgn codec, because the off-by-one
+  promotion identity the tests pin lives there; `finalizeMove`'s ten positional
+  parameters, which Phase 3 owns; and `@AppStorage("singlePlayerHumanColor")`, one of the
+  19 raw settings keys Phase 4 gives a typed home.
+
+Found in passing, not fixed (behaviour-preserving phase): `GameScene.cpuMakeMove` builds
+a CPU promotion as `Piece(color: .black, …)` rather than the CPU's actual colour, so a
+promotion by a White CPU — possible since the player can choose to play Black — would
+produce a Black piece. Worth its own commit with a test.
 
 ### Phase 3 — Extract the engine from the scene
 - `GameSession` (`@Observable`, `@MainActor`): owns `GameState`; exposes

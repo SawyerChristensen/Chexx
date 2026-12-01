@@ -10,7 +10,7 @@ import UIKit //this and extensionUIColor could maybe be put in another file late
 import SwiftUI
 
 protocol GameSceneDelegate: AnyObject {
-    func autoSend(_ scene: MessagesGameScene, updatedHexPGN hexPgn: [UInt8], currentTurn: String, moveSummary: String)
+    func autoSend(_ scene: MessagesGameScene, updatedHexPGN hexPgn: [UInt8], currentTurn: PieceColor, moveSummary: String)
     func requestRematch()
 }
 
@@ -33,7 +33,7 @@ class MessagesGameScene: SKScene {
     var selectedPiece: SKSpriteNode?
     var originalPosition: CGPoint?
     var originalHexagonName: String?
-    var validMoves: [String] = []
+    var validMoves: [Square] = []
     //var fiftyMoveRule = 0 // Still need to implement
     
     var redStatusTextUpdater: ((String) -> Void)?
@@ -309,9 +309,9 @@ class MessagesGameScene: SKScene {
             if let pieceNode = node as? SKSpriteNode,
                let pieceDetails = pieceNode.name?.split(separator: "_"),
                pieceDetails.count > 1, // Ensure there is a color component
-               let pieceColor = String(pieceDetails[1]) as String? {
+               let pieceColor = PieceColor(rawValue: String(pieceDetails[1])) {
 
-                if (pieceColor == gameState.currentPlayer) && pieceColor == localPlayerColor!.rawValue && !isGameOver {
+                if (pieceColor == gameState.currentPlayer) && pieceColor == localPlayerColor && !isGameOver {
                     if selectedPiece == pieceNode { // Tapped on the already selected piece, deselect it
                         deselectCurrentPiece()
                     } else { // Tapped on a different piece
@@ -331,7 +331,7 @@ class MessagesGameScene: SKScene {
         guard let selectedPiece = selectedPiece else { return }
 
         if let parent = selectedPiece.parent, let nearestHexagon = findNearestHexagon(to: pos) {
-            if validMoves.contains(nearestHexagon.name!) { // Valid destination
+            if let destination = nearestHexagon.name.flatMap(Square.init(algebraic:)), validMoves.contains(destination) { // Valid destination
                 updateGameState(with: selectedPiece, at: nearestHexagon.name)
                 selectedPiece.position = parent.convert(nearestHexagon.position, from: self)
                 HapticManager.playImpact(style: .medium)
@@ -369,11 +369,11 @@ class MessagesGameScene: SKScene {
 
         // Extract piece details from the node's name
         if let pieceDetails = pieceNode.name?.split(separator: "_"), pieceDetails.count == 3 {
-            let position = String(pieceDetails[0])
-            let color = String(pieceDetails[1])
-            let type = String(pieceDetails[2])
-            
-            validMoves = validMovesForPiece(at: position, color: color, type: type, in: &gameState)
+            guard let square = Square(algebraic: String(pieceDetails[0])),
+                  let color = PieceColor(rawValue: String(pieceDetails[1])),
+                  let type = PieceType(rawValue: String(pieceDetails[2])) else { return }
+
+            validMoves = MoveGenerator.validMoves(for: color, type: type, at: square, in: &gameState)
         } else {
             validMoves = []
         }
@@ -451,7 +451,7 @@ class MessagesGameScene: SKScene {
         }
     }
     
-    func highlightValidMoves(_ validMoves: [String]) {
+    func highlightValidMoves(_ validMoves: [Square]) {
         guard highlightEnabled else { return }
 
         if !validMoves.isEmpty && !areValidMoveHighlightsActive {
@@ -459,8 +459,8 @@ class MessagesGameScene: SKScene {
             beginAnimationActivity()
         }
 
-        for hexTiles in validMoves {
-            if let hexagon = childNode(withName: hexTiles) as? HexagonNode {
+        for square in validMoves {
+            if let hexagon = childNode(withName: square.algebraic) as? HexagonNode {
                 let glowOverlay = SKShapeNode(path: hexagon.path!)
                 glowOverlay.fillColor = UIColor.yellow.withAlphaComponent(0.3)
                 glowOverlay.strokeColor = UIColor.yellow
@@ -590,8 +590,11 @@ class MessagesGameScene: SKScene {
         originalRowIndex = originalRowIndex - 1 //originalRowIndex is originally not 0 indexed, have to - 1)
         
         // Get piece details from identifier
-        let color = String(pieceDetails[1])
-        var type = String(pieceDetails[2]) // would be let, but is var just in case of pawn promotion. that is the *only* time type should change
+        guard let color = PieceColor(rawValue: String(pieceDetails[1])),
+              var type = PieceType(rawValue: String(pieceDetails[2])) else {
+            print("Invalid piece identifier")
+            return
+        } // type would be let, but is var just in case of pawn promotion. that is the *only* time type should change
         
         
         // Ensure the move is made by the current player (touchDown should catch this first!)
@@ -602,7 +605,7 @@ class MessagesGameScene: SKScene {
         
         //print("Moving \(color) \(type) from \(originalPosition) to \(hexagonName)")
 /*
-        if type == "pawn" {
+        if type == .pawn {
             fiftyMoveRule = 0
         }
 */
@@ -616,14 +619,14 @@ class MessagesGameScene: SKScene {
             //fiftyMoveRule = 0
         }
             //Capturing logic for En Passant
-            if color == "white" && type == "pawn" && gameState[colIndex, rowIndex - 1]?.isEnPassantTarget == true {
+            if color == .white && type == .pawn && gameState[colIndex, rowIndex - 1]?.isEnPassantTarget == true {
                 if let capturedPieceNode = findPieceNode(at: "\(columnLetter)\(rowIndex)") { //un-zero index it for addressing hexagons
                     capturedPieceNode.removeFromParent()
                     gameState[colIndex, rowIndex - 1] = nil
                     //fiftyMoveRule = 0
                 }
             }
-            if color == "black" && type == "pawn" && gameState[colIndex, rowIndex + 1]?.isEnPassantTarget == true {
+            if color == .black && type == .pawn && gameState[colIndex, rowIndex + 1]?.isEnPassantTarget == true {
                 if let capturedPieceNode = findPieceNode(at: "\(columnLetter)\(rowIndex + 2)") { //un-zero index it for addressing hexagons
                     capturedPieceNode.removeFromParent()
                     gameState[colIndex, rowIndex + 1] = nil
@@ -639,10 +642,10 @@ class MessagesGameScene: SKScene {
             // Figure out offset for hexPgn
             let promotionOffsetInt: UInt8 = {
                 switch type {
-                case "queen":  return 91
-                case "rook":   return 92
-                case "bishop": return 93
-                case "knight": return 94
+                case .queen:  return 91
+                case .rook:   return 92
+                case .bishop: return 93
+                case .knight: return 94
                 default:       return 0
                 }
             }()
@@ -655,16 +658,16 @@ class MessagesGameScene: SKScene {
         }
         else {
             // ********** EXISTING PROMOTION LOGIC (HUMAN/CPU) **********
-            if (color == "white" && type == "pawn" && rowIndex == gameState.rowCount(forCol: colIndex) - 1)
-                || (color == "black" && type == "pawn" && rowIndex == 0) {
+            if (color == .white && type == .pawn && rowIndex == gameState.rowCount(forCol: colIndex) - 1)
+                || (color == .black && type == .pawn && rowIndex == 0) {
                 // Show user promotion options
                 presentPromotionOptions { newType in
                     var promotionOffsetInt: UInt8 = 0
                     switch newType {
-                    case "queen":  promotionOffsetInt = 91
-                    case "rook":   promotionOffsetInt = 92
-                    case "bishop": promotionOffsetInt = 93
-                    case "knight": promotionOffsetInt = 94
+                    case .queen:  promotionOffsetInt = 91
+                    case .rook:   promotionOffsetInt = 92
+                    case .bishop: promotionOffsetInt = 93
+                    case .knight: promotionOffsetInt = 94
                     default:       break
                     }
                     // Then finalize move with user’s chosen promotion
@@ -683,7 +686,7 @@ class MessagesGameScene: SKScene {
                      promotionOffsetInt: 0, applyingUpdate: applyingUpdate)
     }
 
-    func finalizeMove(_ pieceNode: SKSpriteNode, _ color: String, _ type: String, _ originalPosition: String, _ hexagonName: String, _ originalColIndex: Int, _ originalRowIndex: Int, _ colIndex: Int, _ rowIndex: Int, promotionOffsetInt: UInt8, applyingUpdate: Bool) {
+    func finalizeMove(_ pieceNode: SKSpriteNode, _ color: PieceColor, _ type: PieceType, _ originalPosition: String, _ hexagonName: String, _ originalColIndex: Int, _ originalRowIndex: Int, _ colIndex: Int, _ rowIndex: Int, promotionOffsetInt: UInt8, applyingUpdate: Bool) {
         
         let columns = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "k", "l"] //jesus christ columns is defined in like every single function
         
@@ -692,32 +695,33 @@ class MessagesGameScene: SKScene {
         gameState[originalColIndex, originalRowIndex] = nil
         gameState[colIndex, rowIndex] = Piece(color: gameState.currentPlayer, type: type, hasMoved: true)
         
-        gameState.addMoveToHexPgn(from: originalPosition, to: hexagonName, promotionOffset: promotionOffsetInt)
+        gameState.addMoveToHexPgn(from: Square(col: originalColIndex, row: originalRowIndex),
+                                  to: Square(col: colIndex, row: rowIndex),
+                                  promotionOffset: promotionOffsetInt)
         //print("updated hexpgn:", gameState.HexPgn)
         
-        if type == "king" {
+        if type == .king {
             //print("updating king position from", from, "to", to)
-            if color == "white" {
-                gameState.whiteKingPosition = "\(columns[colIndex])\(rowIndex + 1)"
-            } else if color == "black" {
-                gameState.blackKingPosition = "\(columns[colIndex])\(rowIndex + 1)"
+            if color == .white {
+                gameState.whiteKingPosition = Square(col: colIndex, row: rowIndex)
+            } else if color == .black {
+                gameState.blackKingPosition = Square(col: colIndex, row: rowIndex)
             }
         }
         if soundEffectsEnabled {audioManager.playSoundEffect(fileName: "piece_move", fileType: "caf")}
         
-        if type == "pawn" && (abs(rowIndex - originalRowIndex) == 2) {
+        if type == .pawn && (abs(rowIndex - originalRowIndex) == 2) {
             gameState[colIndex, rowIndex] = Piece(color: gameState.currentPlayer, type: type, hasMoved: true, isEnPassantTarget: true)
-            gameState.enPassantCol = colIndex
-            gameState.enPassantRow = rowIndex
+            gameState.enPassantSquare = Square(col: colIndex, row: rowIndex)
         }
         
-        pieceNode.name = "\(hexagonName)_\(gameState.currentPlayer)_\(type)"//do we really need this??
+        pieceNode.name = "\(hexagonName)_\(gameState.currentPlayer.rawValue)_\(type.rawValue)"//do we really need this??
         pieceNode.removeFromParent()
         
         let newHexagonParent = childNode(withName: hexagonName) as? HexagonNode
-        newHexagonParent?.addPieceImage(named: "\(gameState.currentPlayer)_\(type)", identifier: pieceNode.name!, isBoardRotated: boardIsRotated)
+        newHexagonParent?.addPieceImage(named: "\(gameState.currentPlayer.rawValue)_\(type.rawValue)", identifier: pieceNode.name!, isBoardRotated: boardIsRotated)
         
-        let opponentColor = gameState.currentPlayer == "white" ? "black" : "white"
+        let opponentColor = gameState.currentPlayer.opponent
         
         //fiftyMoveRule += 1 //still need to implement. should probably be apart of gamestate
         
@@ -736,7 +740,7 @@ class MessagesGameScene: SKScene {
                 HapticManager.playNotification(type: .success)
             }
             
-            let winnerColor = gameState.currentPlayer == "white" ? "black" : "white" //opposite of current
+            let winnerColor = gameState.currentPlayer.opponent //opposite of current
             
             switch gameStatus {
                 
@@ -769,7 +773,7 @@ class MessagesGameScene: SKScene {
                 
                 case "fiftyMoveRule", "threefoldRepetition":
                     self.presentGameOverOptions(
-                        winner: "",
+                        winner: nil,
                         method: gameStatus == "fiftyMoveRule" ? "Fifty-Move Rule" : "Threefold Repetition",
                         isDraw: true
                     ) { action in
@@ -839,13 +843,7 @@ class MessagesGameScene: SKScene {
             
             promotionPiece = gameState.getPromotionPiece(for: isWhiteTurn ? (destinationIndex + 1) : destinationIndex)
             
-            switch promotionPiece?.type {
-                case "queen":  adjustedIndex = 91
-                case "rook":   adjustedIndex = 92
-                case "bishop": adjustedIndex = 93
-                case "knight": adjustedIndex = 94
-                default:       adjustedIndex = 0
-            }
+            adjustedIndex = promotionPiece?.type.hexPgnPromotionOffset ?? 0
         }
 
         let startPosition = gameState.positionIntToString(index: startIndex)
@@ -876,7 +874,7 @@ class MessagesGameScene: SKScene {
     func updateGameStatusUI(gameStatus: String) {
         //print("updating game status")
         //update the iMessage UI depending on if its the local players color to move
-        let isUsersTurn = (gameState.currentPlayer == localPlayerColor!.rawValue)
+        let isUsersTurn = (gameState.currentPlayer == localPlayerColor)
         turnStateUpdater?(isUsersTurn)
         
         if gameStatus.starts(with: "check") { //highlight any pieces in check
@@ -917,7 +915,7 @@ class MessagesGameScene: SKScene {
         }
     }
     
-    func presentPromotionOptions(completion: @escaping (String) -> Void) {
+    func presentPromotionOptions(completion: @escaping (PieceType) -> Void) {
         if let viewController = self.view?.window?.rootViewController {
             let promotionViewController = UIHostingController(rootView: PromotionWindow(completion: completion))
             promotionViewController.modalPresentationStyle = .overCurrentContext
@@ -926,11 +924,11 @@ class MessagesGameScene: SKScene {
         }
     }
     
-    func presentGameOverOptions(winner: String, method: String, isDraw: Bool = false, completion: @escaping (String) -> Void) {
+    func presentGameOverOptions(winner: PieceColor?, method: String, isDraw: Bool = false, completion: @escaping (String) -> Void) {
         if let viewController = self.view?.window?.rootViewController {
             let presentBlock = {
                 let gameOverViewController = UIHostingController(
-                    rootView: MessagesGameOverWindow(winner: winner, method: method, isDraw: isDraw, completion: completion))
+                    rootView: MessagesGameOverWindow(winner: winner?.rawValue ?? "", method: method, isDraw: isDraw, completion: completion))
                 gameOverViewController.modalPresentationStyle = .overCurrentContext
                 gameOverViewController.view.backgroundColor = .clear
                 viewController.present(gameOverViewController, animated: true, completion: nil)
@@ -971,12 +969,11 @@ class MessagesGameScene: SKScene {
         }
     }
 
-    func resetEnPassant(for color: String) {
-        guard let col = gameState.enPassantCol, let row = gameState.enPassantRow,
-              gameState[col, row]?.color == color else { return }
-        gameState[col, row]?.isEnPassantTarget = false
-        gameState.enPassantCol = nil
-        gameState.enPassantRow = nil
+    func resetEnPassant(for color: PieceColor) {
+        guard let square = gameState.enPassantSquare,
+              gameState[square]?.color == color else { return }
+        gameState[square]?.isEnPassantTarget = false
+        gameState.enPassantSquare = nil
     }
   
     /*func printGameState() { //just for debugging

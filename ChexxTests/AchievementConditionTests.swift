@@ -9,7 +9,7 @@ final class AchievementConditionTests: XCTestCase {
 
     // Same empty-board helper the other suites use: no pieces, zeroed slider counts, so a test
     // places only what its position needs.
-    private func emptyGameState(currentPlayer: String) -> GameState {
+    private func emptyGameState(currentPlayer: PieceColor) -> GameState {
         var state = GameState()
         state.board = Array(repeating: nil, count: GameState.tileCount)
         state.whiteSliderCount = 0
@@ -26,8 +26,8 @@ final class AchievementConditionTests: XCTestCase {
     // achievement silently stops being winnable — this test is what catches that.
     func testStartingPieceCountConstantMatchesTheInitialBoard() {
         let state = GameState()
-        let white = state.getPieces(for: "white").count
-        let black = state.getPieces(for: "black").count
+        let white = state.getPieces(for: .white).count
+        let black = state.getPieces(for: .black).count
 
         XCTAssertEqual(white, GameState.startingPieceCountPerSide)
         XCTAssertEqual(black, GameState.startingPieceCountPerSide)
@@ -39,15 +39,15 @@ final class AchievementConditionTests: XCTestCase {
     // stand-in for "every neighbour is a friendly piece" because king move generation drops
     // own-colour squares. Pin that: a king boxed in by its own pieces has nowhere to go.
     func testKingSurroundedByFriendlyPiecesHasNoPseudoLegalMoves() {
-        var state = emptyGameState(currentPlayer: "white")
-        state.setPiece(Piece(color: "white", type: "king"), at: "a1")
+        var state = emptyGameState(currentPlayer: .white)
+        state.setPiece(Piece(color: .white, type: .king), at: "a1")
         state.whiteKingPosition = "a1"
         // a1's five on-board neighbours, per testKingInCornerHasFiveMoves.
-        for square in ["a2", "b1", "b2", "b3", "c2"] {
-            state.setPiece(Piece(color: "white", type: "pawn"), at: square)
+        for square: Square in ["a2", "b1", "b2", "b3", "c2"] {
+            state.setPiece(Piece(color: .white, type: .pawn), at: square)
         }
 
-        let moves = validMovesForPiece(at: "a1", color: "white", type: "king", in: &state, skipKingCheck: true)
+        let moves = MoveGenerator.validMoves(for: .white, type: .king, at: "a1", in: &state, skipKingCheck: true)
 
         XCTAssertTrue(moves.isEmpty, "a king walled in by its own pieces should have no destinations")
     }
@@ -56,60 +56,60 @@ final class AchievementConditionTests: XCTestCase {
     // it still counts as a destination. This is what keeps the achievement from firing on a king
     // that's merely surrounded — it has to be surrounded by its *own* pieces.
     func testKingWithAnAdjacentEnemyPieceStillHasAMove() {
-        var state = emptyGameState(currentPlayer: "white")
-        state.setPiece(Piece(color: "white", type: "king"), at: "a1")
+        var state = emptyGameState(currentPlayer: .white)
+        state.setPiece(Piece(color: .white, type: .king), at: "a1")
         state.whiteKingPosition = "a1"
-        for square in ["a2", "b1", "b2", "b3"] {
-            state.setPiece(Piece(color: "white", type: "pawn"), at: square)
+        for square: Square in ["a2", "b1", "b2", "b3"] {
+            state.setPiece(Piece(color: .white, type: .pawn), at: square)
         }
-        state.setPiece(Piece(color: "black", type: "pawn"), at: "c2")
+        state.setPiece(Piece(color: .black, type: .pawn), at: "c2")
 
-        let moves = validMovesForPiece(at: "a1", color: "white", type: "king", in: &state, skipKingCheck: true)
+        let moves = MoveGenerator.validMoves(for: .white, type: .king, at: "a1", in: &state, skipKingCheck: true)
 
         XCTAssertEqual(moves, ["c2"], "the one enemy-held neighbour should remain available as a capture")
     }
 
-    // checkingPiece(against:in:) is the new hook Hexclusion Zone uses to require that the mate was
+    // MoveGenerator.checkingPiece(against:in:) is the new hook Hexclusion Zone uses to require that the mate was
     // delivered by a knight. Placing the knight on a square it could itself move to from the king's
     // tile keeps this independent of Glinski's knight geometry.
     func testCheckingPieceIdentifiesTheKnightGivingCheck() {
-        var state = emptyGameState(currentPlayer: "white")
-        state.setPiece(Piece(color: "white", type: "king"), at: "f6")
+        var state = emptyGameState(currentPlayer: .white)
+        state.setPiece(Piece(color: .white, type: .king), at: "f6")
         state.whiteKingPosition = "f6"
 
-        let knightAttackSquares = validMovesForPiece(at: "f6", color: "white", type: "knight", in: &state)
+        let knightAttackSquares = MoveGenerator.validMoves(for: .white, type: .knight, at: "f6", in: &state)
         let attackSquare = try! XCTUnwrap(knightAttackSquares.first)
-        state.setPiece(Piece(color: "black", type: "knight"), at: attackSquare)
+        state.setPiece(Piece(color: .black, type: .knight), at: attackSquare)
 
-        let checker = checkingPiece(against: "white", in: state)
+        let checker = MoveGenerator.checkingPiece(against: .white, in: state)
 
-        XCTAssertEqual(checker?.type, "knight")
-        XCTAssertEqual(checker?.color, "black")
+        XCTAssertEqual(checker?.type, PieceType.knight)
+        XCTAssertEqual(checker?.color, PieceColor.black)
     }
 
     // A queen check must not satisfy the knight requirement — otherwise any mate with the king
     // boxed in by its own pieces would count as smothered.
     func testCheckingPieceReportsANonKnightCheckerAsItself() {
-        var state = emptyGameState(currentPlayer: "white")
-        state.setPiece(Piece(color: "white", type: "king"), at: "f6")
+        var state = emptyGameState(currentPlayer: .white)
+        state.setPiece(Piece(color: .white, type: .king), at: "f6")
         state.whiteKingPosition = "f6"
-        state.setPiece(Piece(color: "black", type: "queen"), at: "f7")
+        state.setPiece(Piece(color: .black, type: .queen), at: "f7")
         state.blackSliderCount = 1
 
-        let checker = checkingPiece(against: "white", in: state)
+        let checker = MoveGenerator.checkingPiece(against: .white, in: state)
 
-        XCTAssertEqual(checker?.type, "queen")
-        XCTAssertNotEqual(checker?.type, "knight")
+        XCTAssertEqual(checker?.type, PieceType.queen)
+        XCTAssertNotEqual(checker?.type, PieceType.knight)
     }
 
     func testCheckingPieceIsNilWhenTheKingIsNotInCheck() {
-        var state = emptyGameState(currentPlayer: "white")
-        state.setPiece(Piece(color: "white", type: "king"), at: "f6")
+        var state = emptyGameState(currentPlayer: .white)
+        state.setPiece(Piece(color: .white, type: .king), at: "f6")
         state.whiteKingPosition = "f6"
-        state.setPiece(Piece(color: "black", type: "king"), at: "a1")
+        state.setPiece(Piece(color: .black, type: .king), at: "a1")
         state.blackKingPosition = "a1"
 
-        XCTAssertNil(checkingPiece(against: "white", in: state))
+        XCTAssertNil(MoveGenerator.checkingPiece(against: .white, in: state))
     }
 
     // MARK: - Group B per-game counters
@@ -142,9 +142,9 @@ final class AchievementConditionTests: XCTestCase {
     // unlike material/zobrist they genuinely have to round-trip.
     func testAchievementCountersSurviveASaveAndReload() throws {
         var state = GameState()
-        state.recordPromotion(for: "white")
-        state.recordPromotion(for: "white")
-        state.recordPutInCheck("black")
+        state.recordPromotion(for: .white)
+        state.recordPromotion(for: .white)
+        state.recordPutInCheck(.black)
         state.visitedTileIndices.insert(GameState.boardIndex(col: 3, row: 2))
 
         let decoded = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(state))
@@ -158,13 +158,13 @@ final class AchievementConditionTests: XCTestCase {
 
     func testPerColourCountersDoNotLeakIntoEachOther() {
         var state = GameState()
-        state.recordPromotion(for: "black")
-        state.recordPutInCheck("white")
+        state.recordPromotion(for: .black)
+        state.recordPutInCheck(.white)
 
-        XCTAssertEqual(state.promotionCount(for: "black"), 1)
-        XCTAssertEqual(state.promotionCount(for: "white"), 0)
-        XCTAssertEqual(state.timesPutInCheck("white"), 1)
-        XCTAssertEqual(state.timesPutInCheck("black"), 0)
+        XCTAssertEqual(state.promotionCount(for: .black), 1)
+        XCTAssertEqual(state.promotionCount(for: .white), 0)
+        XCTAssertEqual(state.timesPutInCheck(.white), 1)
+        XCTAssertEqual(state.timesPutInCheck(.black), 0)
     }
 
     // turnCount backs Hexhausted and is derived from HexPgn's layout (one variant byte, then two
@@ -220,24 +220,24 @@ final class AchievementConditionTests: XCTestCase {
         var sameAsA = GameState()
         sameAsA.HexPgn.append(contentsOf: [10, 20])
 
-        XCTAssertNotNil(a.openingKey(for: "white"))
-        XCTAssertNotEqual(a.openingKey(for: "white"), b.openingKey(for: "white"))
-        XCTAssertEqual(a.openingKey(for: "white"), sameAsA.openingKey(for: "white"))
+        XCTAssertNotNil(a.openingKey(for: .white))
+        XCTAssertNotEqual(a.openingKey(for: .white), b.openingKey(for: .white))
+        XCTAssertEqual(a.openingKey(for: .white), sameAsA.openingKey(for: .white))
     }
 
     // White's opening sits at HexPgn[1...2] and Black's at [3...4], so Black has no key until it
     // has actually moved — otherwise every Black win would record the same nil-ish opening.
     func testOpeningKeyIsNilUntilThatColourHasMoved() {
         var state = GameState()
-        XCTAssertNil(state.openingKey(for: "white"), "no moves yet")
-        XCTAssertNil(state.openingKey(for: "black"))
+        XCTAssertNil(state.openingKey(for: .white), "no moves yet")
+        XCTAssertNil(state.openingKey(for: .black))
 
         state.HexPgn.append(contentsOf: [10, 20])
-        XCTAssertNotNil(state.openingKey(for: "white"))
-        XCTAssertNil(state.openingKey(for: "black"), "Black still hasn't moved")
+        XCTAssertNotNil(state.openingKey(for: .white))
+        XCTAssertNil(state.openingKey(for: .black), "Black still hasn't moved")
 
         state.HexPgn.append(contentsOf: [30, 40])
-        XCTAssertNotNil(state.openingKey(for: "black"))
+        XCTAssertNotNil(state.openingKey(for: .black))
     }
 
     // The two colours read different byte pairs; a bug swapping the offsets would make both
@@ -247,7 +247,7 @@ final class AchievementConditionTests: XCTestCase {
         state.HexPgn.append(contentsOf: [10, 20])
         state.HexPgn.append(contentsOf: [30, 40])
 
-        XCTAssertNotEqual(state.openingKey(for: "white"), state.openingKey(for: "black"))
+        XCTAssertNotEqual(state.openingKey(for: .white), state.openingKey(for: .black))
     }
 
     // Hexplorer compares visited tiles against the full board, so the two must agree on size.

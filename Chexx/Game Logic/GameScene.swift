@@ -93,7 +93,7 @@ class GameScene: SKScene {
     //
     // `priorityFromSquare`, if set, is passed straight through to GameCPU.ponder so root moves
     // starting from the human's currently-selected piece are searched (and deepened) first.
-    private func startPondering(priorityFromSquare: (col: Int, row: Int)? = nil) {
+    private func startPondering(priorityFromSquare: Square? = nil) {
         guard isVsCPU, gameCPU != nil else { return }
         let token = PonderCancellationToken()
         ponderToken = token
@@ -115,10 +115,10 @@ class GameScene: SKScene {
     // the human's turn (selectNewPiece is only reachable for the current player's own piece, and
     // touchDown only allows selecting a piece in a vs-CPU game when it's white/the human's turn),
     // so this never races the real CPU search.
-    private func restartPonderingPrioritizing(col: Int, row: Int) {
+    private func restartPonderingPrioritizing(_ square: Square) {
         guard isVsCPU else { return }
         stopPondering()
-        startPondering(priorityFromSquare: (col: col, row: row))
+        startPondering(priorityFromSquare: square)
     }
     
     var hexagonSize: CGFloat = 50 //reset later when screen size is found
@@ -130,7 +130,7 @@ class GameScene: SKScene {
     var selectedPiece: SKSpriteNode?
     var originalPosition: CGPoint?
     var originalHexagonName: String?
-    var validMoves: [String] = []
+    var validMoves: [Square] = []
     var hexagonsByName: [String: HexagonNode] = [:] // populated once in generateHexTiles, avoids scanning the node graph on every lookup
     //var fiftyMoveRule = 0 // Still need to implement
     
@@ -166,9 +166,9 @@ class GameScene: SKScene {
         animationActivityCount = max(0, animationActivityCount - 1)
     }
 
-    private let newGameCPUColor: String? //applied only when there is no saved single-player game to resume
+    private let newGameCPUColor: PieceColor? //applied only when there is no saved single-player game to resume
 
-    init(size: CGSize, isVsCPU: Bool, isPassAndPlay: Bool, isOnlineMultiplayer: Bool, newGameCPUColor: String? = nil) {
+    init(size: CGSize, isVsCPU: Bool, isPassAndPlay: Bool, isOnlineMultiplayer: Bool, newGameCPUColor: PieceColor? = nil) {
         self.newGameCPUColor = newGameCPUColor
         self.isVsCPU = isVsCPU
         self.isPassAndPlay = isPassAndPlay
@@ -221,7 +221,7 @@ class GameScene: SKScene {
             self.placePieces(scene: self, gameState: self.gameState) //place all pieces in original positions
             
             //Pass & Play returns to White at the bottom; against the CPU the human's side stays at the bottom
-            self.setBoardRotatedImmediately(self.isVsCPU && self.humanColor == "black")
+            self.setBoardRotatedImmediately(self.isVsCPU && self.humanColor == .black)
             
             self.startCPUTurnIfNeeded() //when the CPU plays White it opens the new game
         }
@@ -230,7 +230,7 @@ class GameScene: SKScene {
     override func didMove(to view: SKView) {
         super.didMove(to: view)
         
-        if (isPassAndPlay && gameState.currentPlayer == "black") || (isOnlineMultiplayer && MultiplayerManager.shared.currentPlayerColor == "black") || (isVsCPU && humanColor == "black") {
+        if (isPassAndPlay && gameState.currentPlayer == .black) || (isOnlineMultiplayer && MultiplayerManager.shared.currentPlayerColor == .black) || (isVsCPU && humanColor == .black) {
             setBoardRotatedImmediately(true)
         }
         
@@ -458,7 +458,7 @@ class GameScene: SKScene {
             if let pieceNode = node as? SKSpriteNode,
                let pieceDetails = pieceNode.name?.split(separator: "_"),
                pieceDetails.count > 1, // Ensure there is a color component (is this needed???)
-               let pieceColor = String(pieceDetails[1]) as String? {
+               let pieceColor = PieceColor(rawValue: String(pieceDetails[1])) {
 
                 if (pieceColor == gameState.currentPlayer &&
                     (!isVsCPU || gameState.currentPlayer == humanColor) &&
@@ -482,7 +482,7 @@ class GameScene: SKScene {
         guard let selectedPiece = selectedPiece else { return }
 
         if let parent = selectedPiece.parent, let nearestHexagon = findNearestHexagon(to: pos) {
-            if validMoves.contains(nearestHexagon.name ?? "") { // Valid tile destination!
+            if let destination = nearestHexagon.name.flatMap(Square.init(algebraic:)), validMoves.contains(destination) { // Valid tile destination!
                 updateGameState(with: selectedPiece, at: nearestHexagon.name)
                 selectedPiece.position = parent.convert(nearestHexagon.position, from: self)
                 HapticManager.playImpact(style: .medium)
@@ -520,18 +520,15 @@ class GameScene: SKScene {
 
         // Extract piece details from the node's name
         if let pieceDetails = pieceNode.name?.split(separator: "_"), pieceDetails.count == 3 {
-            let position = String(pieceDetails[0])
-            let color = String(pieceDetails[1])
-            let type = String(pieceDetails[2])
+            guard let square = Square(algebraic: String(pieceDetails[0])),
+                  let color = PieceColor(rawValue: String(pieceDetails[1])),
+                  let type = PieceType(rawValue: String(pieceDetails[2])) else { return }
 
-            validMoves = validMovesForPiece(at: position, color: color, type: type, in: &gameState)
+            validMoves = MoveGenerator.validMoves(for: color, type: type, at: square, in: &gameState)
 
             // The human just tapped this piece and is most likely about to move it — bias
             // background pondering toward branches starting from this square.
-            if let columnLetter = position.first, let colIndex = hexColumnIndex(for: columnLetter),
-               let rowNumber = Int(position.dropFirst()) {
-                restartPonderingPrioritizing(col: colIndex, row: rowNumber - 1)
-            }
+            restartPonderingPrioritizing(square)
         } else {
             validMoves = []
         }
@@ -625,7 +622,7 @@ class GameScene: SKScene {
     }
     #endif
     
-    func highlightValidMoves(_ validMoves: [String]) {
+    func highlightValidMoves(_ validMoves: [Square]) {
         guard highlightEnabled else { return }
 
         if !validMoves.isEmpty && !areValidMoveHighlightsActive {
@@ -633,8 +630,8 @@ class GameScene: SKScene {
             beginAnimationActivity()
         }
 
-        for hexTiles in validMoves {
-            if let hexagon = hexagonsByName[hexTiles] {
+        for square in validMoves {
+            if let hexagon = hexagonsByName[square.algebraic] {
                 let glowOverlay = SKShapeNode(path: hexagon.path!)
                 glowOverlay.fillColor = SKColor.yellow.withAlphaComponent(0.3)
                 glowOverlay.strokeColor = SKColor.yellow
@@ -767,8 +764,11 @@ class GameScene: SKScene {
         originalRowIndex = originalRowIndex - 1 //originalRowIndex is originally not 0 indexed, have to - 1)
         
         // Get piece details from identifier
-        let color = String(pieceDetails[1])
-        var type = String(pieceDetails[2]) // would be let, but is var just in case of pawn promotion. that is the *only* time type should change
+        guard let color = PieceColor(rawValue: String(pieceDetails[1])),
+              var type = PieceType(rawValue: String(pieceDetails[2])) else {
+            print("Invalid piece identifier")
+            return
+        } // type would be let, but is var just in case of pawn promotion. that is the *only* time type should change
         
         
         // Ensure the move is made by the current player (touchDown should catch this first!)
@@ -779,7 +779,7 @@ class GameScene: SKScene {
         
         //print("Moving \(color) \(type) from \(originalPosition) to \(hexagonName)")
 /*
-        if type == "pawn" {
+        if type == .pawn {
             fiftyMoveRule = 0
         }
 */
@@ -794,14 +794,14 @@ class GameScene: SKScene {
             //fiftyMoveRule = 0
         }
         //Capturing logic for En Passant
-        if color == "white" && type == "pawn" && rowIndex > 0 && gameState[colIndex, rowIndex - 1]?.isEnPassantTarget == true {
+        if color == .white && type == .pawn && rowIndex > 0 && gameState[colIndex, rowIndex - 1]?.isEnPassantTarget == true {
             if let capturedPieceNode = findPieceNode(at: "\(columnLetter)\(rowIndex)") { //un-zero index it for addressing hexagons
                 capturedPieceNode.removeFromParent()
                 gameState[colIndex, rowIndex - 1] = nil
                 //fiftyMoveRule = 0
             }
         }
-        if color == "black" && type == "pawn" && rowIndex + 1 < gameState.rowCount(forCol: colIndex) && gameState[colIndex, rowIndex + 1]?.isEnPassantTarget == true {
+        if color == .black && type == .pawn && rowIndex + 1 < gameState.rowCount(forCol: colIndex) && gameState[colIndex, rowIndex + 1]?.isEnPassantTarget == true {
             if let capturedPieceNode = findPieceNode(at: "\(columnLetter)\(rowIndex + 2)") { //un-zero index it for addressing hexagons
                 capturedPieceNode.removeFromParent()
                 gameState[colIndex, rowIndex + 1] = nil
@@ -815,15 +815,7 @@ class GameScene: SKScene {
             type = promo.type
             
             // Figure out offset for hexPgn
-            let promotionOffsetInt: UInt8 = {
-                switch type {
-                case "queen":  return 91
-                case "rook":   return 92
-                case "bishop": return 93
-                case "knight": return 94
-                default:       return 0
-                }
-            }()
+            let promotionOffsetInt = type.hexPgnPromotionOffset
             
             // Finalize the move directly
             finalizeMove(pieceNode, color, type, originalPosition, hexagonName,
@@ -833,11 +825,11 @@ class GameScene: SKScene {
         }
         else {
             // ********** EXISTING PROMOTION LOGIC (HUMAN/CPU) **********
-            if (color == "white" && type == "pawn" && rowIndex == gameState.rowCount(forCol: colIndex) - 1)
-                || (color == "black" && type == "pawn" && rowIndex == 0) {
+            if (color == .white && type == .pawn && rowIndex == gameState.rowCount(forCol: colIndex) - 1)
+                || (color == .black && type == .pawn && rowIndex == 0) {
                 // CPU auto-queen
                 if isCPUControlled(color) {
-                    type = "queen"
+                    type = .queen
                     finalizeMove(pieceNode, color, type, originalPosition, hexagonName,
                                  originalColIndex, originalRowIndex, colIndex, rowIndex,
                                  promotionOffsetInt: 91)
@@ -845,17 +837,10 @@ class GameScene: SKScene {
                 else {
                     // Show user promotion options
                     presentPromotionOptions { newType in
-                        var promotionOffsetInt: UInt8 = 0
-                        switch newType {
-                        case "queen":  promotionOffsetInt = 91
-                        case "rook":   promotionOffsetInt = 92
-                        case "bishop": promotionOffsetInt = 93
-                        case "knight": promotionOffsetInt = 94
-                        default:       break
-                        }
+                        let promotionOffsetInt = newType.hexPgnPromotionOffset
                         AchievementManager.shared.unlockAchievement(withID: "hextra_power")
                         GameCenterManager.shared.reportAchievement(identifier: "HextraPower")
-                        if newType == "knight" {
+                        if newType == .knight {
                             AchievementManager.shared.unlockAchievement(withID: "hexcalibur")
                             GameCenterManager.shared.reportAchievement(identifier: "Hexcalibur")
                         }
@@ -880,15 +865,15 @@ class GameScene: SKScene {
     /// The colour the CPU plays in a single-player game.
     ///
     /// Lives on `GameState` so it is persisted with the single-player save; the scene reads it
-    /// through here rather than spelling out `"black"` at each site that needs it — the CPU turn
+    /// through here rather than spelling out `.black` at each site that needs it — the CPU turn
     /// trigger, auto-queen promotion, achievement gating.
-    var cpuColor: String { gameState.cpuColor }
+    var cpuColor: PieceColor { gameState.cpuColor }
 
     /// The colour the human plays in a single-player game.
-    var humanColor: String { cpuColor == "white" ? "black" : "white" }
+    var humanColor: PieceColor { cpuColor.opponent }
 
     /// True when `color` is played by the CPU rather than a person.
-    func isCPUControlled(_ color: String) -> Bool {
+    func isCPUControlled(_ color: PieceColor) -> Bool {
         return isVsCPU && color == cpuColor
     }
 
@@ -896,7 +881,7 @@ class GameScene: SKScene {
     /// them, never to the CPU or a remote opponent. Online: our assigned colour. vs CPU: the human
     /// is always White (see "Option to play as Black against the CPU" in TO DO.md — revisit when
     /// that ships). Pass-and-play: the human plays both sides, so either colour is theirs.
-    func isLocalUser(_ color: String) -> Bool {
+    func isLocalUser(_ color: PieceColor) -> Bool {
         if isOnlineMultiplayer {
             return color == MultiplayerManager.shared.currentPlayerColor
         } else if isVsCPU {
@@ -906,7 +891,7 @@ class GameScene: SKScene {
         }
     }
 
-    func finalizeMove(_ pieceNode: SKSpriteNode, _ color: String, _ type: String, _ originalPosition: String, _ hexagonName: String, _ originalColIndex: Int, _ originalRowIndex: Int, _ colIndex: Int, _ rowIndex: Int, promotionOffsetInt: UInt8) {
+    func finalizeMove(_ pieceNode: SKSpriteNode, _ color: PieceColor, _ type: PieceType, _ originalPosition: String, _ hexagonName: String, _ originalColIndex: Int, _ originalRowIndex: Int, _ colIndex: Int, _ rowIndex: Int, promotionOffsetInt: UInt8) {
         
         let columns = hexColumns
         
@@ -922,10 +907,12 @@ class GameScene: SKScene {
         
         // Captured before addMoveToHexPgn appends this move: HexPgn is a variant byte plus two
         // bytes per move, so White is making its first move at count 1 and Black at count 3.
-        let isMoversFirstMove = (color == "white" && gameState.HexPgn.count == 1)
-            || (color == "black" && gameState.HexPgn.count == 3)
+        let isMoversFirstMove = (color == .white && gameState.HexPgn.count == 1)
+            || (color == .black && gameState.HexPgn.count == 3)
 
-        gameState.addMoveToHexPgn(from: originalPosition, to: hexagonName, promotionOffset: promotionOffsetInt)
+        gameState.addMoveToHexPgn(from: Square(col: originalColIndex, row: originalRowIndex),
+                                  to: Square(col: colIndex, row: rowIndex),
+                                  promotionOffset: promotionOffsetInt)
 
         gameState.visitedTileIndices.insert(GameState.boardIndex(col: colIndex, row: rowIndex))
 
@@ -935,7 +922,7 @@ class GameScene: SKScene {
 
         if isLocalUser(color) {
             // MARK: Hexpect the Unexpected Achievement (secret)
-            if isMoversFirstMove && type == "king" {
+            if isMoversFirstMove && type == .king {
                 AchievementManager.shared.unlockAchievement(withID: "hexpect_the_unexpected")
                 GameCenterManager.shared.reportAchievement(identifier: "HexpectTheUnexpected")
             }
@@ -965,16 +952,16 @@ class GameScene: SKScene {
             MultiplayerManager.shared.sendMove(hexPgn: gameState.HexPgn, currentTurn: gameState.currentPlayer)
         }
         
-        if type == "king" {
+        if type == .king {
             //print("updating king position from", from, "to", to)
-            if color == "white" {
-                gameState.whiteKingPosition = "\(columns[colIndex])\(rowIndex + 1)"
+            if color == .white {
+                gameState.whiteKingPosition = Square(col: colIndex, row: rowIndex)
                 if gameState.whiteKingPosition == "g10" && !isCPUControlled(color) { //achievement unlocked! (unlocks for both players, could maybe be more robust)
                     AchievementManager.shared.unlockAchievement(withID: "hexpedition")
                     GameCenterManager.shared.reportAchievement(identifier: "Hexpedition")
                 }
-            } else if color == "black" {
-                gameState.blackKingPosition = "\(columns[colIndex])\(rowIndex + 1)"
+            } else if color == .black {
+                gameState.blackKingPosition = Square(col: colIndex, row: rowIndex)
                 if gameState.blackKingPosition == "g1" && !isCPUControlled(color) { //at least this makes sure the cpu cant unlock it...
                     AchievementManager.shared.unlockAchievement(withID: "hexpedition")
                     GameCenterManager.shared.reportAchievement(identifier: "Hexpedition")
@@ -983,31 +970,30 @@ class GameScene: SKScene {
         }
         if soundEffectsEnabled {audioManager.playSoundEffect(fileName: "piece_move", fileType: "caf")}
         
-        if type == "pawn" && (abs(rowIndex - originalRowIndex) == 2) {
+        if type == .pawn && (abs(rowIndex - originalRowIndex) == 2) {
             gameState[colIndex, rowIndex] = Piece(color: gameState.currentPlayer, type: type, hasMoved: true, isEnPassantTarget: true)
-            gameState.enPassantCol = colIndex
-            gameState.enPassantRow = rowIndex
+            gameState.enPassantSquare = Square(col: colIndex, row: rowIndex)
         }
         
-        pieceNode.name = "\(hexagonName)_\(gameState.currentPlayer)_\(type)"//do we really need this??
+        pieceNode.name = "\(hexagonName)_\(gameState.currentPlayer.rawValue)_\(type.rawValue)"//do we really need this??
         pieceNode.removeFromParent()
         
         let newHexagonParent = hexagonsByName[hexagonName]
-        newHexagonParent?.addPieceImage(named: "\(gameState.currentPlayer)_\(type)", identifier: pieceNode.name!, isBoardRotated: boardIsRotated)
+        newHexagonParent?.addPieceImage(named: "\(gameState.currentPlayer.rawValue)_\(type.rawValue)", identifier: pieceNode.name!, isBoardRotated: boardIsRotated)
         
         // The move above was written straight through the board subscript, which maintains none of
         // the state derived from the board. Resync before anything reads it — isGameOver's check
         // detection consults the slider counts, and the CPU evaluates on the material totals.
         gameState.refreshDerivedState()
 
-        let opponentColor = gameState.currentPlayer == "white" ? "black" : "white"
+        let opponentColor = gameState.currentPlayer.opponent
         
         gameState.currentPlayer = opponentColor
         resetEnPassant(for: gameState.currentPlayer)
 
         // After the side to move has flipped, so the recorded key describes whose turn it now is.
         // Requires the refreshed zobristHash above.
-        gameState.recordPositionAfterMove(wasCapture: wasCapture, wasPawnMove: type == "pawn")
+        gameState.recordPositionAfterMove(wasCapture: wasCapture, wasPawnMove: type == .pawn)
         
         if isPassAndPlay {
             if lowMotionEnabled {
@@ -1033,7 +1019,7 @@ class GameScene: SKScene {
 
             // currentPlayer was already flipped to the loser's color above, before isGameOver() was evaluated
             let loserColor  = gameState.currentPlayer
-            let winnerColor = (loserColor == "white") ? "black" : "white"
+            let winnerColor = loserColor.opponent
 
             let localUserWon = isLocalUser(winnerColor)
 
@@ -1130,18 +1116,18 @@ class GameScene: SKScene {
                 
                 // MARK: Hexecutioner Achievement
                 let loserPieces = gameState.getPieces(for: loserColor)
-                let nonKingPieces = loserPieces.filter { $0.type != "king" }
+                let nonKingPieces = loserPieces.filter { $0.type != .king }
                 if nonKingPieces.isEmpty && loserPieces.count == 1 { //the loser only has their king left!
                     AchievementManager.shared.unlockAchievement(withID: "hexecutioner")
                     GameCenterManager.shared.reportAchievement(identifier: "Hexecutioner")
                 }
                 
                 // MARK: Hextreme Measures Achievement
-                let winningKingPosition = (loserColor == "white") ? gameState.blackKingPosition : gameState.whiteKingPosition
-                let losingKingPosition = (loserColor == "white") ? gameState.whiteKingPosition : gameState.blackKingPosition
+                let winningKingPosition = (loserColor == .white) ? gameState.blackKingPosition : gameState.whiteKingPosition
+                let losingKingPosition = (loserColor == .white) ? gameState.whiteKingPosition : gameState.blackKingPosition
                 
-                let loserKingWouldBeValidMoves = validMovesForPiece(at: losingKingPosition, color: loserColor, type: "king", in: &gameState, skipKingCheck: true)
-                let winnerKingWouldBeValidMoves = validMovesForPiece(at: winningKingPosition, color: winnerColor, type: "king", in: &gameState, skipKingCheck: true)
+                let loserKingWouldBeValidMoves = MoveGenerator.validMoves(for: loserColor, type: .king, at: losingKingPosition, in: &gameState, skipKingCheck: true)
+                let winnerKingWouldBeValidMoves = MoveGenerator.validMoves(for: winnerColor, type: .king, at: winningKingPosition, in: &gameState, skipKingCheck: true)
                 let loserKingMovesSet = Set(loserKingWouldBeValidMoves)
                 let winnerKingMovesSet = Set(winnerKingWouldBeValidMoves)
                 let overlappingMoves = loserKingMovesSet.intersection(winnerKingMovesSet)
@@ -1185,7 +1171,7 @@ class GameScene: SKScene {
                 // skipKingCheck: true above, so attacked-but-empty squares would still appear).
                 if localUserWon,
                    loserKingWouldBeValidMoves.isEmpty,
-                   checkingPiece(against: loserColor, in: gameState)?.type == "knight" {
+                   MoveGenerator.checkingPiece(against: loserColor, in: gameState)?.type == .knight {
                     AchievementManager.shared.unlockAchievement(withID: "hexclusion_zone")
                     GameCenterManager.shared.reportAchievement(identifier: "HexclusionZone")
                 }
@@ -1208,7 +1194,7 @@ class GameScene: SKScene {
                 
                 // MARK: Multiplayer Achievements
                 if MultiplayerManager.shared.currentPlayerColor == winnerColor {
-                    if winnerColor == "white" {
+                    if winnerColor == .white {
                         AchievementManager.shared.unlockAchievement(withID: "hexceeded_hexpectations")
                         GameCenterManager.shared.reportAchievement(identifier: "HexceededHexpectations")
                         //print("user joined the game")
@@ -1379,7 +1365,7 @@ class GameScene: SKScene {
                             )
                         }
 
-                        self.presentGameOverOptions(winner: "", method: drawMethod, eloText: eloText, isDraw: true
+                        self.presentGameOverOptions(winner: nil, method: drawMethod, eloText: eloText, isDraw: true
                         ) { action in
                             switch action {
                             case "viewBoard":
@@ -1401,7 +1387,7 @@ class GameScene: SKScene {
                     if isVsCPU { deleteGameFile(filename: "currentSinglePlayer") }
                     if isPassAndPlay { deleteGameFile(filename: "currentPassAndPlay") }
 
-                    self.presentGameOverOptions(winner: "", method: drawMethod, eloText: "", isDraw: true
+                    self.presentGameOverOptions(winner: nil, method: drawMethod, eloText: "", isDraw: true
                     ) { action in
                         switch action {
                         case "viewBoard":
@@ -1506,8 +1492,8 @@ class GameScene: SKScene {
                 self.gameState.gameStatus = "ended"
                 return
             }
-            if let cpuPieceNode = self.findPieceNode(at: move.start) {
-                if let destinationHexagon = self.hexagonsByName[move.destination] {
+            if let cpuPieceNode = self.findPieceNode(at: move.from.algebraic) {
+                if let destinationHexagon = self.hexagonsByName[move.to.algebraic] {
                     if let parent = cpuPieceNode.parent {
                         let destinationPosition = parent.convert(destinationHexagon.position, from: self)
                         let slideAction = SKAction.move(to: destinationPosition, duration: 0.33)
@@ -1526,15 +1512,15 @@ class GameScene: SKScene {
                         // in the same frame.
                         Task { @MainActor [weak self] in
                             guard let self = self else { return }
-                            let promotionPiece = move.promotion.map { Piece(color: "black", type: $0) }
-                            self.updateGameState(with: cpuPieceNode, at: move.destination, promotionPiece: promotionPiece)
+                            let promotionPiece = move.promotion.map { Piece(color: .black, type: $0) }
+                            self.updateGameState(with: cpuPieceNode, at: move.to.algebraic, promotionPiece: promotionPiece)
                         }
                     }
                 } else {
-                    print("Error: Destination hexagon not found for \(move.destination)")
+                    print("Error: Destination hexagon not found for \(move.to)")
                 }
             } else {
-                print("Error: CPU's piece node not found at \(move.start)")
+                print("Error: CPU's piece node not found at \(move.from)")
             }
         }
     }
@@ -1574,18 +1560,7 @@ class GameScene: SKScene {
                 promotionPiece = gameState.getPromotionPiece(for: destinationIndex)
             }
 
-            switch promotionPiece?.type {
-            case "queen":
-                adjustedIndex = 91
-            case "rook":
-                adjustedIndex = 92
-            case "bishop":
-                adjustedIndex = 93
-            case "knight":
-                adjustedIndex = 94
-            default:
-                adjustedIndex = 0
-            }
+            adjustedIndex = promotionPiece?.type.hexPgnPromotionOffset ?? 0
             
         }
 
@@ -1636,7 +1611,7 @@ class GameScene: SKScene {
         let destColumnLetter = destinationPosition.prefix(1)
         let destRowIndexString = destinationPosition.dropFirst()
 
-        var capturedPieceType: String? = nil
+        var capturedPieceType: PieceType? = nil
         if let destColIndex = hexColumnIndex(for: destColumnLetter),
            let destRowIndex = Int(destRowIndexString) {
             capturedPieceType = gameState[destColIndex, destRowIndex - 1]?.type
@@ -1767,7 +1742,7 @@ class GameScene: SKScene {
         }
     }
     
-    func presentPromotionOptions(completion: @escaping (String) -> Void) {
+    func presentPromotionOptions(completion: @escaping (PieceType) -> Void) {
         #if canImport(UIKit)
         if let viewController = self.view?.window?.rootViewController {
             let promotionViewController = UIHostingController(rootView: PromotionWindow(completion: completion))
@@ -1786,12 +1761,12 @@ class GameScene: SKScene {
         #endif
     }
 
-    func presentGameOverOptions(winner: String, method: String, eloText: String, isDraw: Bool = false, completion: @escaping (String) -> Void) {
+    func presentGameOverOptions(winner: PieceColor?, method: String, eloText: String, isDraw: Bool = false, completion: @escaping (String) -> Void) {
         #if canImport(UIKit)
         if let viewController = self.view?.window?.rootViewController {
             let presentBlock = {
                 let gameOverViewController = UIHostingController(
-                    rootView: GameOverWindow(winner: winner, method: method, isDraw: isDraw, isOnlineMultiplayer: self.isOnlineMultiplayer, eloText: eloText, completion: completion)
+                    rootView: GameOverWindow(winner: winner?.rawValue ?? "", method: method, isDraw: isDraw, isOnlineMultiplayer: self.isOnlineMultiplayer, eloText: eloText, completion: completion)
                 )
                 gameOverViewController.modalPresentationStyle = .overCurrentContext
                 gameOverViewController.view.backgroundColor = .clear
@@ -1808,7 +1783,7 @@ class GameScene: SKScene {
         if let hostViewController = self.view?.window?.contentViewController {
             let presentBlock = {
                 let gameOverViewController = NSHostingController(
-                    rootView: GameOverWindow(winner: winner, method: method, isDraw: isDraw, isOnlineMultiplayer: self.isOnlineMultiplayer, eloText: eloText, completion: completion)
+                    rootView: GameOverWindow(winner: winner?.rawValue ?? "", method: method, isDraw: isDraw, isOnlineMultiplayer: self.isOnlineMultiplayer, eloText: eloText, completion: completion)
                 )
                 hostViewController.presentAsSheet(gameOverViewController)
             }
@@ -1850,12 +1825,11 @@ class GameScene: SKScene {
         }
     }
 
-    func resetEnPassant(for color: String) {
-        guard let col = gameState.enPassantCol, let row = gameState.enPassantRow,
-              gameState[col, row]?.color == color else { return }
-        gameState[col, row]?.isEnPassantTarget = false
-        gameState.enPassantCol = nil
-        gameState.enPassantRow = nil
+    func resetEnPassant(for color: PieceColor) {
+        guard let square = gameState.enPassantSquare,
+              gameState[square]?.color == color else { return }
+        gameState[square]?.isEnPassantTarget = false
+        gameState.enPassantSquare = nil
     }
   
     func printGameState() { //just for debugging
@@ -1865,7 +1839,7 @@ class GameScene: SKScene {
         for colIndex in 0..<GameState.columnSizes.count {
             for rowIndex in 0..<GameState.columnSizes[colIndex] {
                 if let piece = gameState[colIndex, rowIndex] {
-                    print("Piece at \(columns[colIndex])\(rowIndex + 1): \(piece.color) \(piece.type)")
+                    print("Piece at \(columns[colIndex])\(rowIndex + 1): \(piece.color.rawValue) \(piece.type.rawValue)")
                 } else {
                     print("No piece at \(columns[colIndex])\(rowIndex + 1)")
                 }

@@ -16,9 +16,9 @@ import SpriteKit
 //project-wide variables:
 weak var currentGameScene: MessagesGameScene?
 
-enum PlayerColor: String {
-    case white, black }
-var localPlayerColor: PlayerColor?
+// Was a local `enum PlayerColor: String { case white, black }` — the same idea as the shared
+// PieceColor, which Phase 2 made available to this target. One enum for one concept.
+var localPlayerColor: PieceColor?
 var blackPlayerID: String?
 
 var isGameOver: Bool = false //not used yet
@@ -193,9 +193,9 @@ class MessagesViewController: MSMessagesAppViewController {
         if pgn.isEmpty { return .invite(isFromMe: isFromMe) }
 
         let movesMade = max(0, (pgn.count - 1) / 2) //same layout as GameState.turnCount
-        let nextColor: PlayerColor = movesMade % 2 == 0 ? .white : .black
+        let nextColor: PieceColor = movesMade % 2 == 0 ? .white : .black
         if items.contains(where: { $0.name == "over" }) {
-            return .gameOver(winnerColor: nextColor == .white ? .black : .white, iWon: isFromMe) //the sender made the game-ending move
+            return .gameOver(winnerColor: nextColor.opponent, iWon: isFromMe) //the sender made the game-ending move
         }
         return .turn(nextColor: nextColor, isMyTurn: !isFromMe)
     }
@@ -297,7 +297,7 @@ class MessagesViewController: MSMessagesAppViewController {
 }
 
 extension MessagesViewController: GameSceneDelegate {
-    func autoSend(_ scene: MessagesGameScene, updatedHexPGN hexPgn: [UInt8],currentTurn: String, moveSummary: String) {
+    func autoSend(_ scene: MessagesGameScene, updatedHexPGN hexPgn: [UInt8],currentTurn: PieceColor, moveSummary: String) {
         //print("autoSend move")
         let message = encodeMoves(hexPgn: hexPgn, currentTurn: currentTurn, moveSummary: moveSummary)
 
@@ -308,13 +308,13 @@ extension MessagesViewController: GameSceneDelegate {
         })
     }
     
-    private func encodeMoves(hexPgn: [UInt8], currentTurn: String, moveSummary: String) -> MSMessage {//we could also make it so that currentTurn does not have to be passed in, and we instead read who the current player is by their IDs, but this works as well
+    private func encodeMoves(hexPgn: [UInt8], currentTurn: PieceColor, moveSummary: String) -> MSMessage {//we could also make it so that currentTurn does not have to be passed in, and we instead read who the current player is by their IDs, but this works as well
         let session = activeConversation?.selectedMessage?.session ?? MSSession()
         let message = MSMessage(session: session)
         let layout = MSMessageTemplateLayout()
         
         if !isGameOver { //game is not over. it is somebody's turn
-            if currentTurn == "white" {
+            if currentTurn == .white {
                 layout.image = UIImage(named: "whiteToMove")
                 layout.caption = NSLocalizedString("Hex Chess – white's turn!", comment: "iMessage caption")
             } else { //black to move
@@ -322,7 +322,7 @@ extension MessagesViewController: GameSceneDelegate {
                 layout.caption = NSLocalizedString("Hex Chess – black's turn!", comment: "iMessage caption")
             }
         } else { //game over! somebody won!
-            if currentTurn == "white" { //because black won last turn
+            if currentTurn == .white { //because black won last turn
                 layout.image = UIImage(named: "blackWon")
             } else {
                 layout.image = UIImage(named: "whiteWon")

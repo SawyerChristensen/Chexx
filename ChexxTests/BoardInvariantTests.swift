@@ -29,17 +29,13 @@ final class BoardInvariantTests: XCTestCase {
     /// Written out here because `generateAllMoves` in PieceRules.swift is commented out, and the
     /// commented version still iterates the board as if it were nested arrays rather than the flat
     /// array it became.
-    private func legalMoves(in state: inout GameState) -> [(from: (col: Int, row: Int), to: (Int, Int))] {
-        var moves: [(from: (col: Int, row: Int), to: (Int, Int))] = []
+    private func legalMoves(in state: inout GameState) -> [Move] {
+        var moves: [Move] = []
         for square in allSquares {
-            guard let piece = state[square.col, square.row], piece.color == state.currentPlayer else { continue }
-            let destinations = validMovesForPiece(
-                at: (square.col, square.row),
-                color: piece.color,
-                type: piece.type,
-                in: &state
-            )
-            moves.append(contentsOf: destinations.map { (from: square, to: $0) })
+            let from = Square(col: square.col, row: square.row)
+            guard let piece = state[from], piece.color == state.currentPlayer else { continue }
+            let destinations = MoveGenerator.validMoves(for: piece.color, type: piece.type, at: from, in: &state)
+            moves.append(contentsOf: destinations.map { Move(from: from, to: $0) })
         }
         return moves
     }
@@ -59,19 +55,18 @@ final class BoardInvariantTests: XCTestCase {
     private func fullSnapshot(of state: GameState) -> String {
         let board = allSquares.map { square -> String in
             guard let piece = state[square.col, square.row] else { return "-" }
-            return "\(piece.color.prefix(1))\(piece.type)\(piece.hasMoved ? "m" : "")\(piece.isEnPassantTarget ? "e" : "")"
+            return "\(piece.color.rawValue.prefix(1))\(piece.type.rawValue)\(piece.hasMoved ? "m" : "")\(piece.isEnPassantTarget ? "e" : "")"
         }.joined(separator: ",")
 
         return [
             board,
-            state.currentPlayer,
-            state.whiteKingPosition,
-            state.blackKingPosition,
+            state.currentPlayer.rawValue,
+            state.whiteKingPosition.algebraic,
+            state.blackKingPosition.algebraic,
             String(state.whiteMaterial), String(state.blackMaterial),
             String(state.whiteSliderCount), String(state.blackSliderCount),
             String(state.zobristHash),
-            state.enPassantCol.map(String.init) ?? "nil",
-            state.enPassantRow.map(String.init) ?? "nil",
+            state.enPassantSquare?.algebraic ?? "nil",
         ].joined(separator: "|")
     }
 
@@ -123,8 +118,8 @@ final class BoardInvariantTests: XCTestCase {
         var blackCount = 0
         for square in allSquares {
             switch state[square.col, square.row]?.color {
-            case "white": whiteCount += 1
-            case "black": blackCount += 1
+            case .white: whiteCount += 1
+            case .black: blackCount += 1
             default: break
             }
         }
@@ -133,7 +128,7 @@ final class BoardInvariantTests: XCTestCase {
         XCTAssertEqual(blackCount, GameState.startingPieceCountPerSide)
         XCTAssertEqual(state.whiteMaterial, state.blackMaterial, "the opening position should be material-equal")
         XCTAssertEqual(state.whiteSliderCount, state.blackSliderCount)
-        XCTAssertEqual(state.currentPlayer, "white")
+        XCTAssertEqual(state.currentPlayer, .white)
         XCTAssertEqual(state.gameStatus, "ongoing")
         XCTAssertEqual(state.turnCount, 0)
     }
@@ -154,10 +149,7 @@ final class BoardInvariantTests: XCTestCase {
         XCTAssertFalse(moves.isEmpty, "the opening position should have legal moves")
 
         for move in moves {
-            let undo = state.makeMove(
-                fromCol: move.from.col, fromRow: move.from.row,
-                toCol: move.to.0, toRow: move.to.1
-            )
+            let undo = state.makeMove(from: move.from, to: move.to)
             state.unmakeMove(undoInfo: undo)
 
             XCTAssertEqual(
@@ -181,10 +173,7 @@ final class BoardInvariantTests: XCTestCase {
             let moves = legalMoves(in: &state)
 
             for move in moves {
-                let undo = state.makeMove(
-                    fromCol: move.from.col, fromRow: move.from.row,
-                    toCol: move.to.0, toRow: move.to.1
-                )
+                let undo = state.makeMove(from: move.from, to: move.to)
                 state.unmakeMove(undoInfo: undo)
                 XCTAssertEqual(
                     fullSnapshot(of: state), before,
@@ -210,14 +199,14 @@ final class BoardInvariantTests: XCTestCase {
 
         // HexPgn is a variant byte followed by two bytes per move.
         for pair in stride(from: 1, to: hexPgn.count - 1, by: 2) {
-            let from = state.positionIntToString(index: hexPgn[pair])
+            guard let from = Square(algebraic: state.positionIntToString(index: hexPgn[pair])) else { continue }
             let rawDestination = hexPgn[pair + 1]
             let promotionOffset = rawDestination >= 91 ? rawDestination - 90 : 0
-            let to = state.positionIntToString(index: rawDestination >= 91 ? rawDestination - 91 : rawDestination)
-            let promotionType = ["queen", "rook", "bishop", "knight"][max(0, Int(promotionOffset) - 1)]
+            guard let to = Square(algebraic: state.positionIntToString(index: rawDestination >= 91 ? rawDestination - 91 : rawDestination)) else { continue }
+            let promotionType = PieceType.promotionChoices[max(0, Int(promotionOffset) - 1)]
 
-            _ = state.makeMove(from, to: to, promotionType: promotionType)
-            state.currentPlayer = state.currentPlayer == "white" ? "black" : "white"
+            _ = state.makeMove(from: from, to: to, promotionType: promotionType)
+            state.currentPlayer = state.currentPlayer.opponent
             ply += 1
 
             var recomputed = state
@@ -243,7 +232,7 @@ final class BoardInvariantTests: XCTestCase {
         var black = 0
         for square in allSquares {
             guard let piece = state[square.col, square.row] else { continue }
-            if piece.color == "white" { white += pieceValue(piece.type) } else { black += pieceValue(piece.type) }
+            if piece.color == .white { white += piece.type.materialValue } else { black += piece.type.materialValue }
         }
 
         XCTAssertEqual(state.whiteMaterial, white)

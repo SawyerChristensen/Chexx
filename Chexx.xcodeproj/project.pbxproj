@@ -8,11 +8,13 @@
 
 /* Begin PBXBuildFile section */
 		06413BA9D084ACC2436044CD /* GameLiveActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4FDADA1CFE1E5EA4CCA236D /* GameLiveActivityAttributes.swift */; };
+		08C0AA8617B933191CB06FB5 /* MoveGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1975D905742121175D47728B /* MoveGenerator.swift */; };
 		132F687B1D3D4F2B8FBDC5CC /* PlatformColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43D3A121A2AD4653BF5690FA /* PlatformColor.swift */; };
 		1536DC5AE19A40E89215345F /* LearnedEvalWeights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9329BC5CCA5A47759AF5B2D0 /* LearnedEvalWeights.swift */; };
 		18A9A53318994F0EB69BC9A0 /* QuickActionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC858F40FF344FDB0C1B202 /* QuickActionManager.swift */; };
 		29DFDBF56CFD872C53982F0F /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C7017F2C885574833D4FBA47 /* SwiftUI.framework */; };
 		308EE4D5FBCF3C2DBB2155BF /* ChexxWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FFC0E00B8CA0DCC2329C086D /* ChexxWidgets.appex */; platformFilters = (ipados, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		3F3C098A4CC61114C27894E7 /* Domain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C495A3F5F906FB9C3851725 /* Domain.swift */; };
 		4767862A800F2709D00307C0 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1BAA4EA1613A082B80CB04 /* AppEnvironment.swift */; };
 		60F23E62C82642B3A374EBD7 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1BAD7814AF114864DBE58241 /* Foundation.framework */; };
 		68038A4466C44B85898CF764 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 1C4B1598D7EC5A5B3044B9A3 /* FirebaseMessaging */; };
@@ -21,9 +23,11 @@
 		7DBFB07382580AE1AF2244B6 /* AccessibilityIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C25BF9192B7A3145FF44A3F /* AccessibilityIdentifiers.swift */; };
 		81100593DDC8F4D0949C2F5C /* GameLiveActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4FDADA1CFE1E5EA4CCA236D /* GameLiveActivityAttributes.swift */; };
 		8B67E85B125D40AD8C89A314 /* LeaderboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A53FFD06A579428CB01D5631 /* LeaderboardView.swift */; };
+		92C656D49D22D96E346D2F5A /* Domain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C495A3F5F906FB9C3851725 /* Domain.swift */; };
 		96E4CF6D3104AB6D981B7F27 /* RandomMatchSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 296165BFCC73A9EA54D07F56 /* RandomMatchSheet.swift */; };
 		9BA8343215BA4A44989AB253 /* PlatformColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43D3A121A2AD4653BF5690FA /* PlatformColor.swift */; };
 		A3C68ED76CD6528BAEF5884B /* UIApplication+ActiveScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A5F9A5AEC59560EE65D2353 /* UIApplication+ActiveScene.swift */; };
+		A82417A2A746577FD64FB82E /* MoveGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1975D905742121175D47728B /* MoveGenerator.swift */; };
 		AEAD63AF15BEB9BFB7E76D6B /* AccessibilityIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C25BF9192B7A3145FF44A3F /* AccessibilityIdentifiers.swift */; };
 		BE091A452CC11FF800C1A3EC /* FirebaseAnalyticsWithoutAdIdSupport in Frameworks */ = {isa = PBXBuildFile; productRef = BE091A442CC11FF800C1A3EC /* FirebaseAnalyticsWithoutAdIdSupport */; };
 		BE091A472CC11FF800C1A3EC /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = BE091A462CC11FF800C1A3EC /* FirebaseAuth */; };
@@ -54,14 +58,12 @@
 		BE76A9C02C2A2603009113B4 /* Base in Resources */ = {isa = PBXBuildFile; fileRef = BE76A9BF2C2A2603009113B4 /* Base */; platformFilters = (ios, ipados, ); };
 		BE76A9FD2C2A3EDA009113B4 /* carmen-habanera.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = BE76A9E22C2A3EDA009113B4 /* carmen-habanera.mp3 */; };
 		BE76AA3E2C30DF82009113B4 /* GameState.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE76AA3D2C30DF82009113B4 /* GameState.swift */; };
-		BE76AA402C3720EE009113B4 /* PieceRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE76AA3F2C3720EE009113B4 /* PieceRules.swift */; };
 		BE76AA482C3F07F1009113B4 /* MainMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE76AA472C3F07F1009113B4 /* MainMenuView.swift */; };
 		BE76AA4E2C4620F9009113B4 /* SettingsWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE76AA4D2C4620F9009113B4 /* SettingsWindow.swift */; };
 		BE76AA502C4622DE009113B4 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE76AA4F2C4622DE009113B4 /* ProfileView.swift */; };
 		BE7D04B22E5A77D6000920FC /* Messages.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BE7D04B12E5A77D6000920FC /* Messages.framework */; };
 		BE7D04BE2E5A77D7000920FC /* HexChessLite.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BE7D04AF2E5A77D6000920FC /* HexChessLite.appex */; platformFilters = (ipados, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		BE7D04EE2E625C3F000920FC /* GameState.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE76AA3D2C30DF82009113B4 /* GameState.swift */; };
-		BE7D04EF2E625E1C000920FC /* PieceRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE76AA3F2C3720EE009113B4 /* PieceRules.swift */; };
 		BE8B84BD3006D41C00A55F49 /* TO DO.md in Resources */ = {isa = PBXBuildFile; fileRef = BE8B84BC3006D41C00A55F49 /* TO DO.md */; };
 		BE8B84BE3006D41C00A55F49 /* TO DO.md in Resources */ = {isa = PBXBuildFile; fileRef = BE8B84BC3006D41C00A55F49 /* TO DO.md */; };
 		BE9522612D2324BD00836D0F /* TutorialSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE9522602D2324B400836D0F /* TutorialSheet.swift */; };
@@ -137,6 +139,7 @@
 
 /* Begin PBXFileReference section */
 		0C25BF9192B7A3145FF44A3F /* AccessibilityIdentifiers.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AccessibilityIdentifiers.swift; sourceTree = "<group>"; };
+		1975D905742121175D47728B /* MoveGenerator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MoveGenerator.swift; sourceTree = "<group>"; };
 		1BAD7814AF114864DBE58241 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		296165BFCC73A9EA54D07F56 /* RandomMatchSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RandomMatchSheet.swift; sourceTree = "<group>"; };
 		29F55D15014FB291C4040ECD /* TO DO_agent.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "TO DO_agent.md"; sourceTree = "<group>"; };
@@ -148,6 +151,7 @@
 		87A1F346A31BA8F3345F46B2 /* ChexxTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ChexxTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		8DE778F4F4E5437F3565E14C /* TO DO_human.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "TO DO_human.md"; sourceTree = "<group>"; };
 		9329BC5CCA5A47759AF5B2D0 /* LearnedEvalWeights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearnedEvalWeights.swift; sourceTree = "<group>"; };
+		9C495A3F5F906FB9C3851725 /* Domain.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Domain.swift; sourceTree = "<group>"; };
 		A53FFD06A579428CB01D5631 /* LeaderboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderboardView.swift; sourceTree = "<group>"; };
 		A920AD77AA666F6C98A3BB3E /* ChexxUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ChexxUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA1BAA4EA1613A082B80CB04 /* AppEnvironment.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
@@ -173,7 +177,6 @@
 		BE76A9BF2C2A2603009113B4 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		BE76A9E22C2A3EDA009113B4 /* carmen-habanera.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "carmen-habanera.mp3"; sourceTree = "<group>"; };
 		BE76AA3D2C30DF82009113B4 /* GameState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameState.swift; sourceTree = "<group>"; };
-		BE76AA3F2C3720EE009113B4 /* PieceRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PieceRules.swift; sourceTree = "<group>"; };
 		BE76AA472C3F07F1009113B4 /* MainMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainMenuView.swift; sourceTree = "<group>"; };
 		BE76AA4D2C4620F9009113B4 /* SettingsWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindow.swift; sourceTree = "<group>"; };
 		BE76AA4F2C4622DE009113B4 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
@@ -198,14 +201,14 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		3FA44FEA36C9F4F7C1533B3F /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		3FA44FEA36C9F4F7C1533B3F /* Exceptions for "ChexxWidgets" folder in "ChexxWidgets" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
 			target = F49DA73CF7F3AA7239DD8C63 /* ChexxWidgets */;
 		};
-		BE7D04C22E5A77D7000920FC /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		BE7D04C22E5A77D7000920FC /* Exceptions for "HexChessLite" folder in "HexChessLite" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
@@ -215,10 +218,52 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		2E2DFAAB24181E38AB4EFA94 /* ChexxTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = ChexxTests; sourceTree = "<group>"; };
-		6ED7513729EA8D3CFDB64CD1 /* ChexxWidgets */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3FA44FEA36C9F4F7C1533B3F /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = ChexxWidgets; sourceTree = "<group>"; };
-		BE7D04B32E5A77D6000920FC /* HexChessLite */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (BE7D04C22E5A77D7000920FC /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = HexChessLite; sourceTree = "<group>"; };
-		CB1C826E4CAA8313E3108FFA /* ChexxUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = ChexxUITests; sourceTree = "<group>"; };
+		2E2DFAAB24181E38AB4EFA94 /* ChexxTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = ChexxTests;
+			sourceTree = "<group>";
+		};
+		6ED7513729EA8D3CFDB64CD1 /* ChexxWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				3FA44FEA36C9F4F7C1533B3F /* Exceptions for "ChexxWidgets" folder in "ChexxWidgets" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = ChexxWidgets;
+			sourceTree = "<group>";
+		};
+		BE7D04B32E5A77D6000920FC /* HexChessLite */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				BE7D04C22E5A77D7000920FC /* Exceptions for "HexChessLite" folder in "HexChessLite" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = HexChessLite;
+			sourceTree = "<group>";
+		};
+		CB1C826E4CAA8313E3108FFA /* ChexxUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = ChexxUITests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -365,7 +410,6 @@
 			isa = PBXGroup;
 			children = (
 				BE76AA3D2C30DF82009113B4 /* GameState.swift */,
-				BE76AA3F2C3720EE009113B4 /* PieceRules.swift */,
 				BE76A9B52C2A2602009113B4 /* GameScene.swift */,
 				BE091A662CCBBFB900C1A3EC /* GameCPU.swift */,
 				9329BC5CCA5A47759AF5B2D0 /* LearnedEvalWeights.swift */,
@@ -373,6 +417,8 @@
 				BE64F0942D27333100F7B8C5 /* AchievementManager.swift */,
 				BE192FBB2FA2756E008806D7 /* PieceNames.swift */,
 				B10C013D65BF0A962A1E7BAE /* ReviewRequestManager.swift */,
+				9C495A3F5F906FB9C3851725 /* Domain.swift */,
+				1975D905742121175D47728B /* MoveGenerator.swift */,
 			);
 			path = "Game Logic";
 			sourceTree = "<group>";
@@ -691,7 +737,6 @@
 				BE9EA2522D977848006D9FAC /* GameCenterManager.swift in Sources */,
 				BE9522612D2324BD00836D0F /* TutorialSheet.swift in Sources */,
 				BEB501AE2D396C7500143193 /* GameOverWindow.swift in Sources */,
-				BE76AA402C3720EE009113B4 /* PieceRules.swift in Sources */,
 				BE64F0952D27333900F7B8C5 /* AchievementManager.swift in Sources */,
 				79CF2D07EE8B41EBFFED7529 /* ReviewRequestManager.swift in Sources */,
 				BE75E1DA2F214A5F004BD0BF /* HapticManager.swift in Sources */,
@@ -711,6 +756,8 @@
 				9BA8343215BA4A44989AB253 /* PlatformColor.swift in Sources */,
 				4767862A800F2709D00307C0 /* AppEnvironment.swift in Sources */,
 				AEAD63AF15BEB9BFB7E76D6B /* AccessibilityIdentifiers.swift in Sources */,
+				92C656D49D22D96E346D2F5A /* Domain.swift in Sources */,
+				A82417A2A746577FD64FB82E /* MoveGenerator.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -720,12 +767,13 @@
 			files = (
 				BECCB4A62E628CC100742EAF /* PromotionWindow.swift in Sources */,
 				BECCB4A12E62853D00742EAF /* AudioManager.swift in Sources */,
-				BE7D04EF2E625E1C000920FC /* PieceRules.swift in Sources */,
 				BE7D04EE2E625C3F000920FC /* GameState.swift in Sources */,
 				BE75E1DB2F21505E004BD0BF /* HapticManager.swift in Sources */,
 				BE192FBD2FA27607008806D7 /* PieceNames.swift in Sources */,
 				132F687B1D3D4F2B8FBDC5CC /* PlatformColor.swift in Sources */,
 				F479F51CFA1823EE85061252 /* AppEnvironment.swift in Sources */,
+				3F3C098A4CC61114C27894E7 /* Domain.swift in Sources */,
+				08C0AA8617B933191CB06FB5 /* MoveGenerator.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

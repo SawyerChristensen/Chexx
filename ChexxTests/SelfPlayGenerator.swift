@@ -28,16 +28,16 @@ enum SelfPlayGenerator {
         while plies < maxPlies {
             let (isOver, status) = gameState.isGameOver()
             if isOver {
-                let result = status == "checkmate" ? (gameState.currentPlayer == "white" ? "black" : "white") : "stalemate"
+                let result = status == "checkmate" ? gameState.currentPlayer.opponent.rawValue : "stalemate"
                 return GameRecord(hexPgn: gameState.HexPgn, result: result, plyCount: plies)
             }
 
             guard let move = cpu.findMove(gameState: &gameState) else { break }
 
-            _ = gameState.makeMove(move.start, to: move.destination, promotionType: move.promotion ?? "queen")
-            gameState.addMoveToHexPgn(from: move.start, to: move.destination, promotionOffset: promotionOffset(for: move.promotion))
+            _ = gameState.makeMove(move)
+            gameState.addMoveToHexPgn(from: move.from, to: move.to, promotionOffset: move.promotion?.hexPgnPromotionOffset ?? 0)
 
-            let opponentColor = gameState.currentPlayer == "white" ? "black" : "white"
+            let opponentColor = gameState.currentPlayer.opponent
             gameState.currentPlayer = opponentColor
             resetEnPassant(for: opponentColor, in: &gameState)
             plies += 1
@@ -46,24 +46,13 @@ enum SelfPlayGenerator {
         return GameRecord(hexPgn: gameState.HexPgn, result: "incomplete", plyCount: plies)
     }
 
-    private static func promotionOffset(for promotion: String?) -> UInt8 {
-        switch promotion {
-        case "queen": return 91
-        case "rook": return 92
-        case "bishop": return 93
-        case "knight": return 94
-        default: return 0
-        }
-    }
-
     // Mirrors GameScene.resetEnPassant: clears the en passant target flag once the window during
     // which it could've been captured (the mover's opponent's very next move) has passed.
-    private static func resetEnPassant(for color: String, in gameState: inout GameState) {
-        guard let col = gameState.enPassantCol, let row = gameState.enPassantRow,
-              gameState[col, row]?.color == color else { return }
-        gameState[col, row]?.isEnPassantTarget = false
-        gameState.enPassantCol = nil
-        gameState.enPassantRow = nil
+    private static func resetEnPassant(for color: PieceColor, in gameState: inout GameState) {
+        guard let square = gameState.enPassantSquare,
+              gameState[square]?.color == color else { return }
+        gameState[square]?.isEnPassantTarget = false
+        gameState.enPassantSquare = nil
     }
 }
 

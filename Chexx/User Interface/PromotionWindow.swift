@@ -8,9 +8,9 @@
 import SwiftUI
 
 struct PromotionWindow: View {
-    var completion: (String) -> Void
+    var completion: (PieceType) -> Void
     @Environment(\.presentationMode) var presentationMode // to dismiss the view
-    let promotionOptions = ["queen", "rook", "bishop", "knight"]
+    let promotionOptions = PieceType.promotionChoices
 
     var body: some View {
         VStack {

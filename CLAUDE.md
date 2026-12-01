@@ -29,15 +29,15 @@ which is worth killing too.
 seven-phase plan, and a "Where this left off" section with the verification state of each
 suite. Work lives on the `app-rewrite` branch.
 
-Phases 0 and 1 are done (characterization tests, a UI test target, an offline launch
-mode). Phases 2–7 are not started. Do not redo phase 0 or 1 work — check `git log` on
-`app-rewrite` first.
+Phases 0, 1 and 2 are done (characterization tests, a UI test target with an offline
+launch mode, and the typed domain model). Phases 3–7 are not started. Do not redo
+finished work — check `git log` on `app-rewrite` first.
 
 ## Things worth knowing before you edit
 
 - `GameScene.swift` (~1,970 lines) is effectively the application: rendering, input,
   game state, CPU scheduling, achievements, Elo, Firestore, audio, persistence.
-  `finalizeMove` alone is ~535 lines with 10 positional parameters.
+  `finalizeMove` alone is ~535 lines with 10 positional parameters. Phase 3 splits it.
 - There are **two live `AuthViewModel` instances** — `MainMenuView`'s `@StateObject` and
   `AuthViewModel.shared`. They agree only via shared `UserDefaults` keys. Phase 4 fixes
   this; until then, know which one you are touching.
@@ -47,11 +47,19 @@ mode). Phases 2–7 are not started. Do not redo phase 0 or 1 work — check `gi
   folder belongs to one target, so the shared code has to move to a framework first
   (Phase 5). `ChexxTests/` and `ChexxUITests/` are already synchronized, so test files
   need no `project.pbxproj` edit.
-- The domain is stringly typed: `Piece.color`/`type` are `String`, squares are `"g10"`
-  or `(Int, Int)`. Rules are free functions taking `inout GameState`.
-- `isKingInCheck` and `generateAllMoves` in `PieceRules.swift` are commented out, and
-  `generateAllMoves` no longer compiles. The live check detector is
-  `isKingInCheckUsingKingSight`.
+- The domain is typed, as of Phase 2: `PieceColor`, `PieceType`, `Square` and `Move` live
+  in `Chexx/Game Logic/Domain.swift`, and the rules are `static` members of
+  `MoveGenerator` (`Chexx/Game Logic/MoveGenerator.swift`, formerly `PieceRules.swift`).
+  The live check detector is `MoveGenerator.isKingInCheck`.
+- **Their raw values are load-bearing.** `PieceColor`/`PieceType` raw values are the old
+  strings, and `Square` encodes as its algebraic text, so saves written by shipped
+  versions still decode. Don't rename a case without a migration.
+- **`Square.algebraic` is computed, not stored, on purpose.** The CPU search creates
+  millions of squares per move; storing a `String` would put a heap allocation in each
+  one. Notation belongs at the edges — save files, SpriteKit node names, the move list.
+- Still stringly: `GameState.gameStatus`, the `"checkmate"`/`"stalemate"`/`"check by …"`
+  status strings `isGameOver()` returns, and the 19 raw `UserDefaults` keys. Phases 3
+  and 4 own those.
 - Editing `project.pbxproj` is scriptable with the `xcodeproj` ruby gem (installed), which
   is far safer than hand-editing. Xcode reloads the project when you do, so expect a
   reindex.
@@ -68,7 +76,11 @@ mode). Phases 2–7 are not started. Do not redo phase 0 or 1 work — check `gi
   needs no board tap is starting a game as Black, which makes the CPU open.
 - `./scripts/test.sh` perft baselines pin move generation: depth 1 = 51 (matches the
   published Glinski figure), depth 2 = 2586 (measured). A change to either means move
-  generation changed.
+  generation changed — treat it as a bug in your change, not a baseline to update.
+- Two characterization tests pin behaviour that is **wrong on purpose**: resuming a saved
+  game resets the 50-move clock and repetition history, and the decoder leaves derived
+  state stale. Don't "fix" them while refactoring; that's a separate change with its own
+  test update.
 
 ## Project conventions
 

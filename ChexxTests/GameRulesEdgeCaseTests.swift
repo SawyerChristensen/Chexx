@@ -7,7 +7,7 @@ import XCTest
 final class GameRulesEdgeCaseTests: XCTestCase {
     // Board with no pieces at all and both slider counts zeroed, so tests can place only the
     // pieces a given position needs without stale counts/material from GameState()'s default setup.
-    private func emptyGameState(currentPlayer: String) -> GameState {
+    private func emptyGameState(currentPlayer: PieceColor) -> GameState {
         var state = GameState()
         state.board = Array(repeating: nil, count: GameState.tileCount)
         state.whiteSliderCount = 0
@@ -22,43 +22,43 @@ final class GameRulesEdgeCaseTests: XCTestCase {
     // diagonally adjacent to that target and should be able to capture en passant by moving to f5,
     // removing the f6 pawn even though f5 itself was empty.
     func testEnPassantCaptureRemovesTheDoubleSteppedPawn() {
-        var state = emptyGameState(currentPlayer: "white")
-        state.setPiece(Piece(color: "white", type: "king"), at: "a1")
+        var state = emptyGameState(currentPlayer: .white)
+        state.setPiece(Piece(color: .white, type: .king), at: "a1")
         state.whiteKingPosition = "a1"
-        state.setPiece(Piece(color: "black", type: "king"), at: "l1")
+        state.setPiece(Piece(color: .black, type: .king), at: "l1")
         state.blackKingPosition = "l1"
-        state.setPiece(Piece(color: "white", type: "pawn"), at: "f4") // (5,3)
-        state.setPiece(Piece(color: "black", type: "pawn", hasMoved: true), at: "e5") // (4,4)
+        state.setPiece(Piece(color: .white, type: .pawn), at: "f4") // (5,3)
+        state.setPiece(Piece(color: .black, type: .pawn, hasMoved: true), at: "e5") // (4,4)
 
-        _ = state.makeMove(fromCol: 5, fromRow: 3, toCol: 5, toRow: 5) // f4-f6 double step
+        _ = state.makeMove(from: Square(col: 5, row: 3), to: Square(col: 5, row: 5)) // f4-f6 double step
         XCTAssertEqual(state[5, 5]?.isEnPassantTarget, true)
 
-        let blackMoves = Set(validMovesForPawn("black", at: (4, 4), in: state).map { "\($0.0),\($0.1)" })
-        XCTAssertTrue(blackMoves.contains("5,4"), "black e5 pawn should be able to capture en passant onto f5")
+        let blackMoves = Set(MoveGenerator.pawnMoves(.black, at: Square(col: 4, row: 4), in: state).map(\.algebraic))
+        XCTAssertTrue(blackMoves.contains("f5"), "black e5 pawn should be able to capture en passant onto f5")
 
-        _ = state.makeMove(fromCol: 4, fromRow: 4, toCol: 5, toRow: 4) // e5xf5 en passant
+        _ = state.makeMove(from: Square(col: 4, row: 4), to: Square(col: 5, row: 4)) // e5xf5 en passant
 
         XCTAssertNil(state[5, 5], "the double-stepped white pawn should be removed by the en passant capture")
-        XCTAssertEqual(state[5, 4]?.color, "black")
-        XCTAssertEqual(state[5, 4]?.type, "pawn")
+        XCTAssertEqual(state[5, 4]?.color, PieceColor.black)
+        XCTAssertEqual(state[5, 4]?.type, PieceType.pawn)
     }
 
     // A single-step pawn move never sets the en passant flag, so a pawn that could otherwise be
     // captured en passant one tile over must NOT offer that capture.
     func testNoEnPassantCaptureAvailableAfterSingleStep() {
-        var state = emptyGameState(currentPlayer: "white")
-        state.setPiece(Piece(color: "white", type: "king"), at: "a1")
+        var state = emptyGameState(currentPlayer: .white)
+        state.setPiece(Piece(color: .white, type: .king), at: "a1")
         state.whiteKingPosition = "a1"
-        state.setPiece(Piece(color: "black", type: "king"), at: "l1")
+        state.setPiece(Piece(color: .black, type: .king), at: "l1")
         state.blackKingPosition = "l1"
-        state.setPiece(Piece(color: "white", type: "pawn"), at: "f5") // (5,4)
-        state.setPiece(Piece(color: "black", type: "pawn", hasMoved: true), at: "e5") // (4,4)
+        state.setPiece(Piece(color: .white, type: .pawn), at: "f5") // (5,4)
+        state.setPiece(Piece(color: .black, type: .pawn, hasMoved: true), at: "e5") // (4,4)
 
-        _ = state.makeMove(fromCol: 5, fromRow: 4, toCol: 5, toRow: 5) // f5-f6 single step
+        _ = state.makeMove(from: Square(col: 5, row: 4), to: Square(col: 5, row: 5)) // f5-f6 single step
         XCTAssertEqual(state[5, 5]?.isEnPassantTarget, false)
 
-        let blackMoves = Set(validMovesForPawn("black", at: (4, 4), in: state).map { "\($0.0),\($0.1)" })
-        XCTAssertFalse(blackMoves.contains("5,4"), "no en passant capture should exist after a single-step pawn move")
+        let blackMoves = Set(MoveGenerator.pawnMoves(.black, at: Square(col: 4, row: 4), in: state).map(\.algebraic))
+        XCTAssertFalse(blackMoves.contains("f5"), "no en passant capture should exist after a single-step pawn move")
     }
 
     // MARK: - Promotion choices
@@ -66,48 +66,48 @@ final class GameRulesEdgeCaseTests: XCTestCase {
     // makeMove's promotionType parameter should be honored exactly, so the CPU's choice of
     // underpromotion (e.g. to a knight) actually lands rather than always becoming a queen.
     func testPawnPromotionRespectsRequestedPieceType() {
-        var state = emptyGameState(currentPlayer: "white")
-        state.setPiece(Piece(color: "white", type: "king"), at: "a1")
+        var state = emptyGameState(currentPlayer: .white)
+        state.setPiece(Piece(color: .white, type: .king), at: "a1")
         state.whiteKingPosition = "a1"
-        state.setPiece(Piece(color: "black", type: "king"), at: "l1")
+        state.setPiece(Piece(color: .black, type: .king), at: "l1")
         state.blackKingPosition = "l1"
-        state.setPiece(Piece(color: "white", type: "pawn", hasMoved: true), at: "f10") // (5,9)
+        state.setPiece(Piece(color: .white, type: .pawn, hasMoved: true), at: "f10") // (5,9)
 
-        _ = state.makeMove(fromCol: 5, fromRow: 9, toCol: 5, toRow: 10, promotionType: "knight")
+        _ = state.makeMove(from: Square(col: 5, row: 9), to: Square(col: 5, row: 10), promotionType: .knight)
 
-        XCTAssertEqual(state[5, 10]?.type, "knight")
-        XCTAssertEqual(state[5, 10]?.color, "white")
+        XCTAssertEqual(state[5, 10]?.type, PieceType.knight)
+        XCTAssertEqual(state[5, 10]?.color, PieceColor.white)
     }
 
     // Omitting promotionType should still default to queen, matching makeMove's default parameter.
     func testPawnPromotionDefaultsToQueenWhenUnspecified() {
-        var state = emptyGameState(currentPlayer: "white")
-        state.setPiece(Piece(color: "white", type: "king"), at: "a1")
+        var state = emptyGameState(currentPlayer: .white)
+        state.setPiece(Piece(color: .white, type: .king), at: "a1")
         state.whiteKingPosition = "a1"
-        state.setPiece(Piece(color: "black", type: "king"), at: "l1")
+        state.setPiece(Piece(color: .black, type: .king), at: "l1")
         state.blackKingPosition = "l1"
-        state.setPiece(Piece(color: "white", type: "pawn", hasMoved: true), at: "f10") // (5,9)
+        state.setPiece(Piece(color: .white, type: .pawn, hasMoved: true), at: "f10") // (5,9)
 
-        _ = state.makeMove(fromCol: 5, fromRow: 9, toCol: 5, toRow: 10)
+        _ = state.makeMove(from: Square(col: 5, row: 9), to: Square(col: 5, row: 10))
 
-        XCTAssertEqual(state[5, 10]?.type, "queen")
+        XCTAssertEqual(state[5, 10]?.type, PieceType.queen)
     }
 
     // Regression guard for the "gameCPU will not see knight's moves upon promotion, only queen"
     // bug: once a pawn underpromotes to a knight, its legal moves must follow knight movement
     // (short jumps), not carry over queen-style sliding moves.
     func testPromotedKnightMovesLikeAKnightNotAQueen() {
-        var state = emptyGameState(currentPlayer: "white")
-        state.setPiece(Piece(color: "white", type: "king"), at: "a1")
+        var state = emptyGameState(currentPlayer: .white)
+        state.setPiece(Piece(color: .white, type: .king), at: "a1")
         state.whiteKingPosition = "a1"
-        state.setPiece(Piece(color: "black", type: "king"), at: "l1")
+        state.setPiece(Piece(color: .black, type: .king), at: "l1")
         state.blackKingPosition = "l1"
-        state.setPiece(Piece(color: "white", type: "pawn", hasMoved: true), at: "f10") // (5,9)
+        state.setPiece(Piece(color: .white, type: .pawn, hasMoved: true), at: "f10") // (5,9)
 
-        _ = state.makeMove(fromCol: 5, fromRow: 9, toCol: 5, toRow: 10, promotionType: "knight")
+        _ = state.makeMove(from: Square(col: 5, row: 9), to: Square(col: 5, row: 10), promotionType: .knight)
 
-        let expectedKnightMoves = Set(validMovesForKnight("white", at: (5, 10), in: state).map { "\($0.0),\($0.1)" })
-        let actualMoves = Set(validMovesForPiece(at: (5, 10), color: "white", type: "knight", in: &state).map { "\($0.0),\($0.1)" })
+        let expectedKnightMoves = Set(MoveGenerator.knightMoves(.white, at: Square(col: 5, row: 10), in: state).map(\.algebraic))
+        let actualMoves = Set(MoveGenerator.validMoves(for: .white, type: .knight, at: Square(col: 5, row: 10), in: &state).map(\.algebraic))
 
         XCTAssertFalse(expectedKnightMoves.isEmpty)
         XCTAssertEqual(actualMoves, expectedKnightMoves)
@@ -119,19 +119,19 @@ final class GameRulesEdgeCaseTests: XCTestCase {
     // same file, is pinned: removing it would expose the king to the rook's ray. Since a knight
     // can't move without leaving that file, every one of its pseudo-legal moves must be filtered out.
     func testPinnedKnightHasNoLegalMoves() {
-        var state = emptyGameState(currentPlayer: "white")
-        state.setPiece(Piece(color: "white", type: "king"), at: "a1")
+        var state = emptyGameState(currentPlayer: .white)
+        state.setPiece(Piece(color: .white, type: .king), at: "a1")
         state.whiteKingPosition = "a1"
-        state.setPiece(Piece(color: "black", type: "king"), at: "l1")
+        state.setPiece(Piece(color: .black, type: .king), at: "l1")
         state.blackKingPosition = "l1"
-        state.setPiece(Piece(color: "white", type: "knight"), at: "a3") // (0,2)
-        state.setPiece(Piece(color: "black", type: "rook"), at: "a5") // (0,4)
+        state.setPiece(Piece(color: .white, type: .knight), at: "a3") // (0,2)
+        state.setPiece(Piece(color: .black, type: .rook), at: "a5") // (0,4)
         state.blackSliderCount = 1
 
-        let pseudoLegalMoves = validMovesForKnight("white", at: (0, 2), in: state)
+        let pseudoLegalMoves = MoveGenerator.knightMoves(.white, at: Square(col: 0, row: 2), in: state)
         XCTAssertFalse(pseudoLegalMoves.isEmpty, "sanity check: the knight should have pseudo-legal moves before pin filtering")
 
-        let legalMoves = validMovesForPiece(at: (0, 2), color: "white", type: "knight", in: &state)
+        let legalMoves = MoveGenerator.validMoves(for: .white, type: .knight, at: Square(col: 0, row: 2), in: &state)
         XCTAssertTrue(legalMoves.isEmpty, "a pinned knight has no legal moves since it can't stay on the pin line")
     }
 
@@ -139,20 +139,20 @@ final class GameRulesEdgeCaseTests: XCTestCase {
     // a rook) can still legally move as long as it stays on the pin line, including capturing the
     // pinning rook outright, since none of those moves expose the king.
     func testPinnedRookCanStillMoveAlongThePinLine() {
-        var state = emptyGameState(currentPlayer: "white")
-        state.setPiece(Piece(color: "white", type: "king"), at: "a1")
+        var state = emptyGameState(currentPlayer: .white)
+        state.setPiece(Piece(color: .white, type: .king), at: "a1")
         state.whiteKingPosition = "a1"
-        state.setPiece(Piece(color: "black", type: "king"), at: "l1")
+        state.setPiece(Piece(color: .black, type: .king), at: "l1")
         state.blackKingPosition = "l1"
-        state.setPiece(Piece(color: "white", type: "rook"), at: "a3") // (0,2)
-        state.setPiece(Piece(color: "black", type: "rook"), at: "a5") // (0,4)
+        state.setPiece(Piece(color: .white, type: .rook), at: "a3") // (0,2)
+        state.setPiece(Piece(color: .black, type: .rook), at: "a5") // (0,4)
         state.whiteSliderCount = 1
         state.blackSliderCount = 1
 
-        let legalMoves = Set(validMovesForPiece(at: (0, 2), color: "white", type: "rook", in: &state).map { "\($0.0),\($0.1)" })
+        let legalMoves = Set(MoveGenerator.validMoves(for: .white, type: .rook, at: Square(col: 0, row: 2), in: &state).map(\.algebraic))
 
         // a2 (staying between king and pin), a4 (still blocking), a5 (capturing the pinning rook)
-        XCTAssertEqual(legalMoves, ["0,1", "0,3", "0,4"])
+        XCTAssertEqual(legalMoves, ["a2", "a4", "a5"])
     }
 
     // MARK: - Opening book
@@ -162,28 +162,28 @@ final class GameRulesEdgeCaseTests: XCTestCase {
     // itself a single or double pawn push. See GameCPU.openingBookMove.
     func testOpeningBookMirrorsASingleStepPawnPush() {
         var state = GameState()
-        _ = state.makeMove(fromCol: 9, fromRow: 0, toCol: 9, toRow: 1) // k1-k2
+        _ = state.makeMove(from: Square(col: 9, row: 0), to: Square(col: 9, row: 1)) // k1-k2
         state.addMoveToHexPgn(from: "k1", to: "k2", promotionOffset: 0)
-        state.currentPlayer = "black"
+        state.currentPlayer = .black
         XCTAssertEqual(state.HexPgn.count, 3, "sanity check: exactly White's first move has been recorded")
 
         let cpu = GameCPU(difficulty: .extraHard)
         let move = cpu.findMove(gameState: &state)
-        XCTAssertEqual(move?.start, "k7")
-        XCTAssertEqual(move?.destination, "k6")
+        XCTAssertEqual(move?.from, "k7")
+        XCTAssertEqual(move?.to, "k6")
     }
 
     func testOpeningBookMirrorsADoubleStepPawnPush() {
         var state = GameState()
-        _ = state.makeMove(fromCol: 9, fromRow: 0, toCol: 9, toRow: 2) // k1-k3
+        _ = state.makeMove(from: Square(col: 9, row: 0), to: Square(col: 9, row: 2)) // k1-k3
         state.addMoveToHexPgn(from: "k1", to: "k3", promotionOffset: 0)
-        state.currentPlayer = "black"
+        state.currentPlayer = .black
         XCTAssertEqual(state.HexPgn.count, 3, "sanity check: exactly White's first move has been recorded")
 
         let cpu = GameCPU(difficulty: .extraHard)
         let move = cpu.findMove(gameState: &state)
-        XCTAssertEqual(move?.start, "k7")
-        XCTAssertEqual(move?.destination, "k5")
+        XCTAssertEqual(move?.from, "k7")
+        XCTAssertEqual(move?.to, "k5")
     }
 
     func testOpeningBookOpensWithACentralPawnPushWhenCPUPlaysWhite() {
@@ -194,7 +194,7 @@ final class GameRulesEdgeCaseTests: XCTestCase {
 
             let cpu = GameCPU(difficulty: .extraHard)
             guard let move = cpu.findMove(gameState: &state) else { return XCTFail("expected a book move") }
-            XCTAssertTrue(legalOpenings.contains("\(move.start)-\(move.destination)"), "unexpected opening \(move.start)-\(move.destination)")
+            XCTAssertTrue(legalOpenings.contains("\(move.from)-\(move.to)"), "unexpected opening \(move.from)-\(move.to)")
         }
     }
 
@@ -227,17 +227,17 @@ final class GameRulesEdgeCaseTests: XCTestCase {
         // promotion-rank square of each file. Uses a minimal custom board (not the real opening
         // position, which already has a black bishop sitting on f11) so the promotion lands on an
         // empty square instead of incidentally also being a capture.
-        var probe = emptyGameState(currentPlayer: "white")
-        let queenReachFromF11 = Set(validMovesForPiece(at: "f11", color: "white", type: "queen", in: &probe))
+        var probe = emptyGameState(currentPlayer: .white)
+        let queenReachFromF11 = Set(MoveGenerator.validMoves(for: .white, type: .queen, at: "f11", in: &probe))
         // Pick a king square the promoted queen provably doesn't attack, via real move generation
         // rather than hand-deriving hex queen geometry, so this test doesn't also incidentally
         // exercise the "+" check suffix.
         let safeKingSquare = try! XCTUnwrap(["a1", "a2", "a3", "a4"].first { !queenReachFromF11.contains($0) })
 
-        var custom = emptyGameState(currentPlayer: "white")
+        var custom = emptyGameState(currentPlayer: .white)
         custom.whiteKingPosition = safeKingSquare
         custom.blackKingPosition = safeKingSquare
-        custom.setPiece(Piece(color: "white", type: "pawn"), at: "f5")
+        custom.setPiece(Piece(color: .white, type: .pawn), at: "f5")
 
         var state = GameState()
         let promoteToQueenOffset: UInt8 = 91
@@ -252,21 +252,21 @@ final class GameRulesEdgeCaseTests: XCTestCase {
     // offsets, then reused in reverse: a knight's move-to set from the king's square is exactly the
     // set of squares a knight could check that king from.
     func testMoveNotationAppendsPlusWhenTheMoveExposesTheOpposingKing() {
-        var probe = emptyGameState(currentPlayer: "white")
-        probe.setPiece(Piece(color: "black", type: "king"), at: "f6")
+        var probe = emptyGameState(currentPlayer: .white)
+        probe.setPiece(Piece(color: .black, type: .king), at: "f6")
         probe.blackKingPosition = "f6"
-        let checkSquare = try! XCTUnwrap(validMovesForPiece(at: "f6", color: "black", type: "knight", in: &probe).first)
+        let checkSquare = try! XCTUnwrap(MoveGenerator.validMoves(for: .black, type: .knight, at: "f6", in: &probe).first)
 
-        var custom = emptyGameState(currentPlayer: "white")
-        custom.setPiece(Piece(color: "white", type: "king"), at: "a1")
+        var custom = emptyGameState(currentPlayer: .white)
+        custom.setPiece(Piece(color: .white, type: .king), at: "a1")
         custom.whiteKingPosition = "a1"
-        custom.setPiece(Piece(color: "black", type: "king"), at: "f6")
+        custom.setPiece(Piece(color: .black, type: .king), at: "f6")
         custom.blackKingPosition = "f6"
-        let origin = checkSquare == "b1" ? "c1" : "b1"
-        custom.setPiece(Piece(color: "white", type: "knight"), at: origin)
+        let origin: Square = checkSquare == "b1" ? "c1" : "b1"
+        custom.setPiece(Piece(color: .white, type: .knight), at: origin)
 
         var state = GameState()
-        state.HexPgn = [0, state.positionStringToInt(position: origin), state.positionStringToInt(position: checkSquare)]
+        state.HexPgn = [0, UInt8(origin.boardIndex), UInt8(checkSquare.boardIndex)]
 
         let notations = state.moveNotationHistory(from: custom)
 

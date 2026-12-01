@@ -265,7 +265,7 @@ struct MainMenuView: View {
                                 }
                                 .padding(8)
 
-                                NavigationLink(destination: GameView(isVsCPU: true, startNewGame: true, cpuColor: singlePlayerHumanColor == "black" ? "white" : "black").onAppear {
+                                NavigationLink(destination: GameView(isVsCPU: true, startNewGame: true, cpuColor: (PieceColor(rawValue: singlePlayerHumanColor) ?? .white).opponent).onAppear {
                                     audioManager.stopBackgroundMusic()
                                 }) {
                                     Text("New Game")

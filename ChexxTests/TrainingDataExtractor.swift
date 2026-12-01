@@ -60,27 +60,21 @@ enum TrainingDataExtractor {
             let toIndex = hexPgn[i + 1]
             let plyIndex = (i - 1) / 2
 
-            gameState.currentPlayer = plyIndex % 2 == 0 ? "white" : "black"
+            gameState.currentPlayer = plyIndex % 2 == 0 ? .white : .black
 
             var adjustedIndex: UInt8 = 0
             var promotionPiece: Piece?
             if toIndex >= 91 {
-                promotionPiece = gameState.currentPlayer == "white"
+                promotionPiece = gameState.currentPlayer == .white
                     ? gameState.getPromotionPiece(for: toIndex + 1)
                     : gameState.getPromotionPiece(for: toIndex)
 
-                switch promotionPiece?.type {
-                case "queen": adjustedIndex = 91
-                case "rook": adjustedIndex = 92
-                case "bishop": adjustedIndex = 93
-                case "knight": adjustedIndex = 94
-                default: adjustedIndex = 0
-                }
+                adjustedIndex = promotionPiece?.type.hexPgnPromotionOffset ?? 0
             }
 
-            let fromPosition = gameState.positionIntToString(index: fromIndex)
-            let toPosition = gameState.positionIntToString(index: toIndex - adjustedIndex)
-            gameState.movePiece(from: fromPosition, to: toPosition, promotionPiece: promotionPiece)
+            guard let from = Square(algebraic: gameState.positionIntToString(index: fromIndex)),
+                  let to = Square(algebraic: gameState.positionIntToString(index: toIndex - adjustedIndex)) else { continue }
+            gameState.movePiece(from: from, to: to, promotionPiece: promotionPiece)
 
             let ply = plyIndex + 1
             let sideToMove = ply % 2 == 0 ? "white" : "black"
@@ -93,7 +87,7 @@ enum TrainingDataExtractor {
     private static func boardSnapshot(_ gameState: GameState) -> [String] {
         gameState.board.map { piece in
             guard let piece else { return "" }
-            return "\(piece.color)_\(piece.type)"
+            return "\(piece.color.rawValue)_\(piece.type.rawValue)"
         }
     }
 

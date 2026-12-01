@@ -61,7 +61,7 @@ final class DrawRuleTests: XCTestCase {
     func testRepetitionKeyDependsOnWhoseTurnItIs() {
         var state = GameState()
         let whiteToMove = state.repetitionKey
-        state.currentPlayer = "black"
+        state.currentPlayer = .black
 
         XCTAssertNotEqual(whiteToMove, state.repetitionKey)
     }
@@ -128,14 +128,14 @@ final class DrawRuleTests: XCTestCase {
         state.board = Array(repeating: nil, count: GameState.tileCount)
         state.whiteSliderCount = 0
         state.blackSliderCount = 0
-        state.currentPlayer = "black"
-        state.setPiece(Piece(color: "black", type: "king"), at: "a1")
+        state.currentPlayer = .black
+        state.setPiece(Piece(color: .black, type: .king), at: "a1")
         state.blackKingPosition = "a1"
-        state.setPiece(Piece(color: "white", type: "king"), at: "l1")
+        state.setPiece(Piece(color: .white, type: .king), at: "l1")
         state.whiteKingPosition = "l1"
-        state.setPiece(Piece(color: "white", type: "rook"), at: "c2")
-        state.setPiece(Piece(color: "white", type: "rook"), at: "b5")
-        state.setPiece(Piece(color: "white", type: "rook"), at: "c5")
+        state.setPiece(Piece(color: .white, type: .rook), at: "c2")
+        state.setPiece(Piece(color: .white, type: .rook), at: "b5")
+        state.setPiece(Piece(color: .white, type: .rook), at: "c5")
         state.whiteSliderCount = 3
 
         // Both draws are simultaneously claimable.
@@ -179,13 +179,13 @@ final class DrawRuleTests: XCTestCase {
     // MARK: - CPU colour persistence
 
     func testCPUColorDefaultsToBlackAndSurvivesASaveAndReload() throws {
-        XCTAssertEqual(GameState().cpuColor, "black")
+        XCTAssertEqual(GameState().cpuColor, .black)
 
         var state = GameState()
-        state.cpuColor = "white"
+        state.cpuColor = .white
         let decoded = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(state))
 
-        XCTAssertEqual(decoded.cpuColor, "white")
+        XCTAssertEqual(decoded.cpuColor, .white)
     }
 
     func testGameStateDecodesSavesWrittenBeforeTheCPUColorExisted() throws {
@@ -196,18 +196,18 @@ final class DrawRuleTests: XCTestCase {
 
         let decoded = try JSONDecoder().decode(GameState.self, from: JSONSerialization.data(withJSONObject: json))
 
-        XCTAssertEqual(decoded.cpuColor, "black", "every existing single-player save was played as White against a Black CPU")
+        XCTAssertEqual(decoded.cpuColor, .black, "every existing single-player save was played as White against a Black CPU")
     }
 
     func testTheSinglePlayerSaveFileKeepsTheCPUColor() async throws {
         let filename = "cpuColorRoundTripTest"
-        saveGameStateToFile(hexPgn: GameState().HexPgn, cpuColor: "white", to: filename)
+        saveGameStateToFile(hexPgn: GameState().HexPgn, cpuColor: .white, to: filename)
         await GameFileStore.shared.flush()
-        XCTAssertEqual(loadGameStateFromFile(from: filename)?.cpuColor, "white")
+        XCTAssertEqual(loadGameStateFromFile(from: filename)?.cpuColor, .white)
 
         saveGameStateToFile(hexPgn: GameState().HexPgn, to: filename) //a save without the field, like every older one
         await GameFileStore.shared.flush()
-        XCTAssertEqual(loadGameStateFromFile(from: filename)?.cpuColor, "black")
+        XCTAssertEqual(loadGameStateFromFile(from: filename)?.cpuColor, .black)
 
         deleteGameFile(filename: filename)
         await GameFileStore.shared.flush()

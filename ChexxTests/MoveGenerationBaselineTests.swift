@@ -21,18 +21,14 @@ final class MoveGenerationBaselineTests: XCTestCase {
         }
     }()
 
-    /// Legal moves for the side to play, as board indices.
-    private func legalMoves(in state: inout GameState) -> [(from: (Int, Int), to: (Int, Int))] {
-        var moves: [(from: (Int, Int), to: (Int, Int))] = []
+    /// Legal moves for the side to play.
+    private func legalMoves(in state: inout GameState) -> [Move] {
+        var moves: [Move] = []
         for square in Self.allSquares {
-            guard let piece = state[square.col, square.row], piece.color == state.currentPlayer else { continue }
-            for destination in validMovesForPiece(
-                at: (square.col, square.row),
-                color: piece.color,
-                type: piece.type,
-                in: &state
-            ) {
-                moves.append((from: (square.col, square.row), to: destination))
+            let from = Square(col: square.col, row: square.row)
+            guard let piece = state[from], piece.color == state.currentPlayer else { continue }
+            for destination in MoveGenerator.validMoves(for: piece.color, type: piece.type, at: from, in: &state) {
+                moves.append(Move(from: from, to: destination))
             }
         }
         return moves
@@ -51,11 +47,8 @@ final class MoveGenerationBaselineTests: XCTestCase {
         let mover = state.currentPlayer
         var total = 0
         for move in moves {
-            let undo = state.makeMove(
-                fromCol: move.from.0, fromRow: move.from.1,
-                toCol: move.to.0, toRow: move.to.1
-            )
-            state.currentPlayer = mover == "white" ? "black" : "white"
+            let undo = state.makeMove(from: move.from, to: move.to)
+            state.currentPlayer = mover == .white ? .black : .white
             total += perft(depth: depth - 1, in: &state)
             state.currentPlayer = mover
             state.unmakeMove(undoInfo: undo)
@@ -84,7 +77,7 @@ final class MoveGenerationBaselineTests: XCTestCase {
         // White once it is Black's turn with the board untouched.
         var state = GameState()
         let white = perft(depth: 1, in: &state)
-        state.currentPlayer = "black"
+        state.currentPlayer = .black
         XCTAssertEqual(perft(depth: 1, in: &state), white)
     }
 
@@ -94,7 +87,7 @@ final class MoveGenerationBaselineTests: XCTestCase {
         var state = GameState()
         for move in legalMoves(in: &state) {
             XCTAssertTrue(
-                isValidPosition(columnToCheck: move.to.0, rowToCheck: move.to.1, in: state),
+                move.to.isOnBoard,
                 "generated an off-board destination \(move.to)"
             )
         }
@@ -108,7 +101,7 @@ final class MoveGenerationBaselineTests: XCTestCase {
             state.refreshDerivedState()
 
             for move in legalMoves(in: &state) {
-                if let target = state[move.to.0, move.to.1] {
+                if let target = state[move.to] {
                     XCTAssertNotEqual(
                         target.color, state.currentPlayer,
                         "generated a move onto an own piece at \(move.to)"
@@ -127,15 +120,11 @@ final class MoveGenerationBaselineTests: XCTestCase {
 
             let mover = state.currentPlayer
             for move in legalMoves(in: &state) {
-                let undo = state.makeMove(
-                    fromCol: move.from.0, fromRow: move.from.1,
-                    toCol: move.to.0, toRow: move.to.1
-                )
-                // isKingInCheckUsingKingSight is the live check detector; the plainer
-                // isKingInCheck in PieceRules.swift is commented out, along with the
-                // generateAllMoves it depends on (which no longer compiles against the
-                // flat board array anyway).
-                let inCheck = isKingInCheckUsingKingSight(for: mover, in: &state).0
+                let undo = state.makeMove(from: move.from, to: move.to)
+                // MoveGenerator.isKingInCheck is the live check detector. Phase 2 deleted the
+                // plainer commented-out isKingInCheck and the generateAllMoves it depended on,
+                // which had stopped compiling when the board became a flat array.
+                let inCheck = MoveGenerator.isKingInCheck(for: mover, in: state)
                 state.unmakeMove(undoInfo: undo)
 
                 XCTAssertFalse(inCheck, "legal move \(move.from) -> \(move.to) left \(mover)'s king in check")
@@ -146,7 +135,7 @@ final class MoveGenerationBaselineTests: XCTestCase {
     func testPerftDepthOneMatchesTheCountOfDistinctMoves() {
         var state = GameState()
         let moves = legalMoves(in: &state)
-        let distinct = Set(moves.map { "\($0.from.0),\($0.from.1)->\($0.to.0),\($0.to.1)" })
+        let distinct = Set(moves)
         XCTAssertEqual(distinct.count, moves.count, "move generation produced duplicate moves")
     }
 }
