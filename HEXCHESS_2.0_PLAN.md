@@ -446,3 +446,4 @@ D1 is decided. The rest use the default unless you say otherwise.
 
 | Phase | State |
 | --- | --- |
+| 0 — Freeze 1.x | **done.** Tag `v1-final`; 1.x rules and CPU in `Packages/HexChessKit/Oracle/HexChess1x` (tests and matches only); 200 games, 4 save files and 210 Elo results in `Packages/HexChessKit/Tests/Fixtures`, all produced by 1.x code. |

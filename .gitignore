@@ -1,0 +1,8 @@
+.build/
+.swiftpm/
+DerivedData/
+.DS_Store
+xcuserdata/
+*.xcuserstate
+node_modules/
+scripts/.venv/
