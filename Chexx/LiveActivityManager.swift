@@ -14,14 +14,31 @@ import Foundation
 // macOS, so start/update/end are no-ops there — callers don't need their own
 // platform checks.
 #if os(iOS)
-import ActivityKit
+// `@preconcurrency` because ActivityKit is not annotated for strict concurrency in this SDK:
+// `Activity` is not `Sendable`, yet `update` and `end` are nonisolated `async` methods on it, so
+// calling them is "sending" the activity out of whatever region holds it — from the main actor, or
+// from inside the actor below, or from anywhere else. There is no annotation on our side that
+// resolves that; it is the import that needs to say the module predates the checking.
+@preconcurrency import ActivityKit
 
-enum LiveActivityManager {
-    private static var currentActivity: Activity<GameLiveActivityAttributes>?
+/// An actor owns the activity handle.
+///
+/// Phase 7 of REFACTOR_PLAN.md put the app target in the Swift 6 language mode with
+/// `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, and this one place was genuinely caught between
+/// two errors. A `static var` holding the current activity is nonisolated global mutable state;
+/// isolating it to the main actor instead makes `await activity.update(...)` send a non-`Sendable`
+/// `Activity` into ActivityKit's own nonisolated async methods. Neither annotation is a fix.
+///
+/// So the handle never leaves one isolation domain: this actor requests it, updates it and ends
+/// it, and the only things crossing the boundary are strings.
+private actor LiveActivityStore {
+    static let shared = LiveActivityStore()
 
-    static func start(gameId: String, opponentName: String) {
+    private var current: Activity<GameLiveActivityAttributes>?
+
+    func start(gameId: String, opponentName: String) async {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
-        end()
+        await end()
 
         let attributes = GameLiveActivityAttributes(gameId: gameId)
         let initialState = GameLiveActivityAttributes.ContentState(
@@ -31,7 +48,7 @@ enum LiveActivityManager {
         )
 
         do {
-            currentActivity = try Activity.request(
+            current = try Activity.request(
                 attributes: attributes,
                 content: .init(state: initialState, staleDate: nil)
             )
@@ -40,24 +57,34 @@ enum LiveActivityManager {
         }
     }
 
-    static func update(moveDescription: String) {
-        guard let activity = currentActivity else { return }
+    func update(moveDescription: String) async {
+        guard let activity = current else { return }
         let state = GameLiveActivityAttributes.ContentState(
             opponentName: activity.content.state.opponentName,
             moveDescription: moveDescription,
             lastUpdated: Date()
         )
-        Task {
-            await activity.update(.init(state: state, staleDate: nil))
-        }
+        await activity.update(.init(state: state, staleDate: nil))
+    }
+
+    func end() async {
+        guard let activity = current else { return }
+        current = nil
+        await activity.end(nil, dismissalPolicy: .immediate)
+    }
+}
+
+enum LiveActivityManager {
+    static func start(gameId: String, opponentName: String) {
+        Task { await LiveActivityStore.shared.start(gameId: gameId, opponentName: opponentName) }
+    }
+
+    static func update(moveDescription: String) {
+        Task { await LiveActivityStore.shared.update(moveDescription: moveDescription) }
     }
 
     static func end() {
-        guard let activity = currentActivity else { return }
-        currentActivity = nil
-        Task {
-            await activity.end(nil, dismissalPolicy: .immediate)
-        }
+        Task { await LiveActivityStore.shared.end() }
     }
 }
 #else

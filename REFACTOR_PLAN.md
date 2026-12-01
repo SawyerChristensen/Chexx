@@ -5,7 +5,7 @@ Audit of `auto-dev` @ `d13fb28`. ~14,200 lines of Swift across 4 targets
 
 ## Where this left off
 
-Branch `app-rewrite`, through Phase 5 (Phases 4 and 5 both partly).
+Branch `app-rewrite`: Phases 0–3 done, Phases 4, 5 and 7 partly done, Phase 6 blocked.
 
 **Verification state:**
 
@@ -38,8 +38,9 @@ mid-flight orphans `/usr/libexec/testmanagerd`, which is worth killing too.
 autosaved it (glass layers on, `lighting` individual, shadow `neutral` → `none`). That
 is an icon change, not a refactor change, so it is yours to commit or revert.
 
-Next up is Phase 7 (Swift 6), then the rest of Phases 4 and 5 listed below. Phase 6 is
-blocked on Phase 5 finishing — see its section.
+What to pick up next, in the order I'd do it: finish Phase 5's string-catalog split (it is
+what unblocks Phase 6), then the app's Swift 6 migration, then Phase 4's `OnlineGameService`.
+Each section below says what the work actually is.
 
 ## Status
 
@@ -54,7 +55,7 @@ Work is on the `app-rewrite` branch.
 | 4 — Services behind protocols | **partly done** — see below for what is left |
 | 5 — `HexChessKit` framework | **partly done** — the framework exists and holds the rules core |
 | 6 — Folder reorganization, all-blue | not started |
-| 7 — Swift 6 | not started |
+| 7 — Swift 6 | **partly done** — `HexChessKit` is in the Swift 6 language mode; the app is not |
 
 Phases 0 and 1 are additive: new test targets, new test files, and launch-argument
 guards that do nothing on a normal launch. Phase 2 is the first phase to touch shipping
@@ -501,9 +502,59 @@ archive build.
 - Share the ChexxWidgets scheme; add a `CLAUDE.md` recording the architecture and the
   test command.
 
-### Phase 7 — Swift 6
-- `SWIFT_VERSION = 6.0` with strict concurrency, and resolve the actor-isolation
-  fallout (several comments in the code already anticipate this).
+### Phase 7 — Swift 6 — **partly done**
+
+`HexChessKit` builds in the **Swift 6 language mode**, with no suppressions and no
+`@unchecked`. It needed no changes at all: Phases 2 and 3 had already made the domain
+value types with explicit `Sendable` conformances, which is most of what strict concurrency
+asks for. This is also the module that matters most, because it is the code the CPU search
+actually computes on, on a background executor, against its own copy of the position.
+
+The app target is **still Swift 5**, deliberately. I took it to Swift 6 with
+`SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` and `SWIFT_APPROACHABLE_CONCURRENCY = YES` —
+which is the right shape for this app, since nearly all of it is main-thread — and that got
+the whole target down to about ten errors in three families. Then I reverted it, because
+one of those families is a real redesign and the other two are on the code paths this
+environment cannot verify. What is left, concretely:
+
+1. **ActivityKit is not annotated for strict concurrency in this SDK.** `Activity` is not
+   `Sendable`, yet `update` and `end` are nonisolated `async` methods on it, so calling them
+   is "sending" the activity out of whatever region holds it — from the main actor, from
+   inside an actor, from anywhere. No annotation on our side fixes that; the import has to
+   say the module predates the checking. **This one is already done and kept:**
+   `LiveActivityManager` now holds the activity in an actor rather than a `static var`
+   (which was nonisolated global mutable state), and imports ActivityKit
+   `@preconcurrency`. Both are improvements under Swift 5 too, which is why they stayed.
+
+2. **Firebase callbacks** — six `sending 'completion'` errors in `MultiplayerManager`, where
+   a main-actor-isolated closure is handed to a Firestore API that is not annotated. Almost
+   certainly `@preconcurrency import FirebaseFirestore`/`FirebaseAuth`, but it is on the Elo
+   and matchmaking paths, and **there is no Firebase in the test environment**, so a green
+   build proves nothing about them.
+
+3. **The CPU search hand-off** — three errors, and the only real design work.
+   `GameScene.cpuMakeMove(searchState:)` is already structured correctly: it runs the search
+   synchronously on `CPUSearchExecutor`'s thread against a private copy of the position, then
+   hops to `@MainActor` to animate and apply. Under default-MainActor isolation it becomes
+   main-actor-isolated, which would run the search *on the main thread* — a real performance
+   regression, not a compile error. Making it honest means:
+   - `cpuMakeMove` becomes `nonisolated`, and takes the `GameCPU` as a parameter rather than
+     reading the isolated `self.gameCPU`;
+   - `GameCPU` gets `@unchecked Sendable`, with the invariant written down: all access is
+     serialized by `CPUSearchExecutor`, which is exactly what that actor already exists for.
+     That is a legitimate `@unchecked`, but it is a claim about the whole search path, so it
+     wants reading before it is made;
+   - `PonderCancellationToken` likewise (it is already lock-protected and documented
+     thread-safe);
+   - `CPUSearchExecutor.enqueue`'s closure parameter becomes `@Sendable`, and the capture
+     lists get audited.
+   - Separately, `GameScene.deinit` reads `isOnlineMultiplayer`, which a nonisolated `deinit`
+     may not do. `isVsCPU`/`isPassAndPlay`/`isOnlineMultiplayer` are set in `init` and never
+     change, so they want to be `nonisolated let`.
+
+   The CPU opponent *is* covered — `GameSceneInteractionTests` and the UI test
+   `testPlayingAsBlackLetsTheCPUOpenAndRecordsItsMove` both exercise it — so this is
+   verifiable work. It is just work, not annotation.
 
 ---
 

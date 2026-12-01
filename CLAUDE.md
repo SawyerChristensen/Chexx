@@ -31,10 +31,9 @@ seven-phase plan, and a "Where this left off" section with the verification stat
 suite. Work lives on the `app-rewrite` branch.
 
 Phases 0–3 are done (characterization tests, a UI test target with an offline launch
-mode, the typed domain model, and the engine extracted from the scene). Phases 4 and 5 are
-partly done — read their sections for what is left and why. Phase 6 is blocked on Phase 5
-finishing. Phase 7 is not started. Do not redo finished work — check `git log` on
-`app-rewrite` first.
+mode, the typed domain model, and the engine extracted from the scene). Phases 4, 5 and 7
+are partly done and Phase 6 is blocked on 5 — each section says what is left and why. Do
+not redo finished work — check `git log` on `app-rewrite` first.
 
 ## Things worth knowing before you edit
 
@@ -86,6 +85,14 @@ finishing. Phase 7 is not started. Do not redo finished work — check `git log`
 - Editing `project.pbxproj` is scriptable with the `xcodeproj` ruby gem (installed), which
   is far safer than hand-editing. Xcode reloads the project when you do, so expect a
   reindex.
+
+## Language modes differ per target
+
+`HexChessKit` builds in the **Swift 6 language mode**; everything else is still Swift 5.
+That is deliberate and is fine — a language mode is per module. Keep the framework strictly
+concurrency-clean (it has no suppressions and no `@unchecked` today), and don't "fix" a
+Swift 6 error there by weakening it. Phase 7 in `REFACTOR_PLAN.md` lists exactly what the
+app target needs before it can follow.
 
 ## Test conventions
 
