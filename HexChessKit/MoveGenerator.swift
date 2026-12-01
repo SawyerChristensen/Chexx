@@ -1,6 +1,6 @@
 //
 //  MoveGenerator.swift
-//  Chexx
+//  HexChess
 //
 //  Created by Sawyer Christensen on 7/4/24.
 //
@@ -10,7 +10,7 @@
 //  pairing onto `Square` (see Domain.swift for why the notation string is computed, not stored)
 //  and gathered what was left under this one namespace.
 //
-//  Built into both the app and the HexChessLite iMessage extension.
+//  Built into both the app and the HexChessMessages iMessage extension.
 //
 
 import Foundation

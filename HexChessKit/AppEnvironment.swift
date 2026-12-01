@@ -1,6 +1,6 @@
 //
 //  AppEnvironment.swift
-//  Chexx
+//  HexChess
 //
 //  How the running process was launched.
 //

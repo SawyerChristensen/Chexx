@@ -1,12 +1,12 @@
 //
 //  Domain.swift
-//  Chexx
+//  HexChess
 //
 //  The typed domain model: who a piece belongs to, what it is, and (as of the second half of
 //  Phase 2) where it sits. Introduced by Phase 2 of REFACTOR_PLAN.md, replacing the `String`
 //  colours and types and the `(Int, Int)`/`"g10"` square pairing that preceded them.
 //
-//  Built into both the app and the HexChessLite iMessage extension, like GameState.swift and
+//  Built into both the app and the HexChessMessages iMessage extension, like GameState.swift and
 //  PieceRules.swift beside it.
 //
 

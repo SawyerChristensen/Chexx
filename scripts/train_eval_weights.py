@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Trains a small linear piece-square-table (PST) evaluation function for GameCPU offline,
-using the self-play dataset produced by ChexxTests/SelfPlayGenerator.swift +
+using the self-play dataset produced by HexChessTests/SelfPlayGenerator.swift +
 TrainingDataExtractor.swift (see ~/HexChessCollection/ChexxSelfPlayDataset.md).
 
 No external ML framework — plain gradient descent over a table of
@@ -140,7 +140,7 @@ def main():
     output = {
         "meta": {
             "description": "Learned piece-square-table weights for GameCPU.evaluateGameState, "
-                            "trained offline on Chexx self-play data. See "
+                            "trained offline on HexChess self-play data. See "
                             "~/HexChessCollection/ChexxSelfPlayDataset.md and TO DO.md's "
                             "\"Add AI components to CPU?\" section for context.",
             "squareOrder": "GameState.boardIndex(col:row:) flat index, 0..90",

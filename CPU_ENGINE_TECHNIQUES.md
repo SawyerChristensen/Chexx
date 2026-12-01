@@ -1,7 +1,7 @@
 # Chess Engine Techniques vs. Hex Chess
 
 A survey of the techniques Stockfish and other strong engines use, checked against what
-`Chexx/Game Logic/GameCPU.swift` already does, and against whether the idea even transfers to an
+`Apps/HexChess/Game Logic/GameCPU.swift` already does, and against whether the idea even transfers to an
 11-file, 91-tile Glinski's board.
 
 **Nothing here has been implemented from this document.** It exists to be reviewed and prioritised
@@ -92,7 +92,7 @@ leaf evaluator can't fix a position the search shouldn't have stopped at.
   side on three separate colour complexes, and "pawn structure" concepts like doubled/isolated pawns
   don't map cleanly onto a board with variable-height columns. Any term borrowed from an 8×8 engine
   should be measured on this board, not assumed. The existing self-play harness and
-  `~/HexChessCollection/ChexxCPUBenchmarkHistory.md` are the right tools for that.
+  `~/HexChessCollection/HexChessCPUBenchmarkHistory.md` are the right tools for that.
 
 ## Where the board shape gets in the way
 

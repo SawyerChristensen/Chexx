@@ -1,6 +1,6 @@
 //
 //  GameState.swift
-//  Chexx
+//  HexChess
 //
 //  Created by Sawyer Christensen on 6/29/24.
 //

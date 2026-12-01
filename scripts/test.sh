@@ -13,16 +13,16 @@
 #   ./test.sh --ui                             # UI tests
 #   ./test.sh --all                            # both
 #   ./test.sh --device "iPhone Air"            # pick the simulator model
-#   ./test.sh -only-testing:ChexxTests/DrawRuleTests
+#   ./test.sh -only-testing:HexChessTests/DrawRuleTests
 #
 # Any unrecognized argument is forwarded to xcodebuild, so -only-testing and
 # friends work as usual.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-PROJECT="Chexx.xcodeproj"
-SCHEME="Chexx"
-UI_SCHEME="ChexxUITests"
+PROJECT="HexChess.xcodeproj"
+SCHEME="HexChess"
+UI_SCHEME="HexChessUITests"
 DEVICE="iPhone 17"
 RUN_UNIT=1
 RUN_UI=0
@@ -71,7 +71,7 @@ if [ -z "$UDID" ]; then
 fi
 echo "Simulator: $DEVICE ($UDID)"
 
-RESULTS="${TMPDIR:-/tmp}/chexx-tests-$$"
+RESULTS="${TMPDIR:-/tmp}/hexchess-tests-$$"
 mkdir -p "$RESULTS"
 trap 'rm -rf "$RESULTS"' EXIT
 

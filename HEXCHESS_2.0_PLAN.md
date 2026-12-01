@@ -380,7 +380,7 @@ kit and the extension. 2.0 uses **HexChess** for all of it.
 | `ChexxTests`, `ChexxUITests`, `ChexxUITestCase` | `HexChessTests`, `HexChessUITests`, `HexChessUITestCase` |
 | `com.chexx.quickaction.*` | `com.hexchess.quickaction.*` (the plist and `QuickActionManager` together) |
 | `Main.storyboard` | Deleted. It points at a `GameViewController` that no longer exists. |
-| Dataset and weights filenames in `~/HexChessCollection` | Renamed with the scripts that read them |
+| Dataset and weights filenames in `~/HexChessCollection` | Unchanged: they are outside the repository and scripts read them by name |
 
 **Stays "Chexx" forever, invisibly:** the bundle ids in section 3. Changing them would make this a new
 app with no players, Game Center scores or message history. The App Store name is already
@@ -447,3 +447,4 @@ D1 is decided. The rest use the default unless you say otherwise.
 | Phase | State |
 | --- | --- |
 | 0 — Freeze 1.x | **done.** Tag `v1-final`; 1.x rules and CPU in `Packages/HexChessKit/Oracle/HexChess1x` (tests and matches only); 200 games, 4 save files and 210 Elo results in `Packages/HexChessKit/Tests/Fixtures`, all produced by 1.x code. |
+| 1 — Rename | **done.** `HexChess.xcodeproj`, `Apps/`, `Tests/`, `Backend/`. Bundle ids, including the test bundles', unchanged; Mac, iMessage and widget builds checked. 165 unit and 14 UI tests pass. `scripts/` kept its name. **Sawyer:** install a TestFlight build over 1.x and check that a saved game, the settings and the sign-in survive. |

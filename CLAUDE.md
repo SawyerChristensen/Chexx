@@ -1,11 +1,11 @@
-# Hex Chess (Chexx)
+# HexChess
 
 Glinski's hexagonal chess for iOS and macOS. SwiftUI shell, SpriteKit board, Firebase
 for accounts and online play, Game Center for achievements and the leaderboard.
 
-Targets: `Chexx` (app), `HexChessKit` (framework: the rules core, shared with the
-extension), `HexChessLite` (iMessage extension), `ChexxWidgets` (Live Activity),
-`ChexxTests` (unit), `ChexxUITests` (XCUITest).
+Targets: `HexChess` (app), `HexChessKit` (framework: the rules core, shared with the
+extension), `HexChessMessages` (iMessage extension), `HexChessWidgets` (Live Activity),
+`HexChessTests` (unit), `HexChessUITests` (XCUITest).
 
 ## Running the tests
 
@@ -24,20 +24,22 @@ After a UI run: `xcrun simctl shutdown all`. Simulator poster extensions otherwi
 several cores. If you kill a UI run mid-flight it orphans `/usr/libexec/testmanagerd`,
 which is worth killing too.
 
-## In-flight work: the architecture refactor
+## In-flight work: HexChess 2.0
 
-**Read `REFACTOR_PLAN.md` before changing anything structural.** It holds the audit, the
-seven-phase plan, and a "Where this left off" section with the verification state of each
-suite. Work lives on the `app-rewrite` branch.
+**Read `HEXCHESS_2.0_PLAN.md` first.** It has the design, the phases, what must not break, and a
+progress log in section 11. Work lives on the `app-rewrite` branch. `REFACTOR_PLAN.md` is history:
+it explains how 1.x works, and its unfinished phases are superseded.
 
-Phases 0–3 are done (characterization tests, a UI test target with an offline launch
-mode, the typed domain model, and the engine extracted from the scene). Phases 4, 5 and 7
-are partly done and Phase 6 is blocked on 5 — each section says what is left and why. Do
-not redo finished work — check `git log` on `app-rewrite` first.
+- New rules, CPU and save formats: `Packages/HexChessKit`. `swift test` there, no simulator.
+- `HexChessKit/` at the top level is the 1.x framework. It goes away as the app moves over; don't
+  add to it.
+- **The project was called Chexx.** The bundle ids (`SawyerChristensen.Chexx…`), the GitHub repo and
+  the folder still are. Never change the bundle ids: they are the app's identity on the App Store, in
+  Game Center, Firebase and Messages.
 
 ## Things worth knowing before you edit
 
-- `GameSession` (`Chexx/Game Logic/GameSession.swift`) owns the position and is the only
+- `GameSession` (`Apps/HexChess/Game Logic/GameSession.swift`) owns the position and is the only
   thing that plays a move on it. `apply(_:)` returns `[GameEvent]`; the scene reacts.
   Rules, outcome arithmetic and achievement conditions are testable without SpriteKit —
   see `GameSessionTests`, `GameOutcomeTests`, `AchievementRulesTests`.
@@ -62,7 +64,7 @@ not redo finished work — check `git log` on `app-rewrite` first.
 - `HexChessKit` ships **no resources and no localized strings**, on purpose. A framework
   must not reach for `Bundle.main` — under the extension that is the extension. Use
   `Bundle.kit`. Moving anything that localizes needs the string catalog split first, which
-  is why `PieceNames` and `PromotionWindow` live in `Shared/` (built into both the app and
+  is why `PieceNames` and `PromotionWindow` live in `Apps/Shared/` (built into both the app and
   the extension) rather than in the framework.
 - **Every folder is a synchronized folder, so no source file needs a `project.pbxproj`
   edit** — add it to the right folder on disk and it builds. Which folder depends on which
@@ -71,16 +73,16 @@ not redo finished work — check `git log` on `app-rewrite` first.
 
   | Put it in | if it is built by |
   | --- | --- |
-  | `Chexx/` | the app alone |
-  | `Shared/` | the app **and** the iMessage extension |
-  | `LiveActivity/` | the app **and** the widget |
-  | `TestSupport/` | the app **and** the UI tests |
+  | `Apps/HexChess/` | the app alone |
+  | `Apps/Shared/` | the app **and** the iMessage extension |
+  | `Apps/LiveActivity/` | the app **and** the widget |
+  | `Tests/TestSupport/` | the app **and** the UI tests |
   | `HexChessKit/` | the framework (then it must be `public`) |
 
-  Adding a shared file to `Chexx/` instead of `Shared/` will not fail the build — the
+  Adding a shared file to `Apps/HexChess/` instead of `Apps/Shared/` will not fail the build — the
   extension will just quietly stop seeing it. Exception lists exist only for files a build
   setting points at and that must not ship as resources: each target's `Info.plist`, plus
-  `Chexx.entitlements`.
+  `HexChess.entitlements`.
 - **`MainMenuView.body` sits right at the Swift type-checker's limit.** Adding four inline
   modifier chains to it was enough to produce *"the compiler is unable to type-check this
   expression in reasonable time"*, pointing at a line nowhere near the change. If you hit
@@ -90,16 +92,16 @@ not redo finished work — check `git log` on `app-rewrite` first.
 - **Always build for macOS before trusting a project change.** A synchronized folder builds
   everything in it for every platform the target supports, and this app supports Mac. The
   two storyboards are iOS-only and are kept out of the Mac build by
-  `EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*] = *.storyboard` on the Chexx target — delete that
+  `EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*] = *.storyboard` on the HexChess target — delete that
   and the Mac build fails with `iOS storyboards do not support target device type "mac"`
   while every iOS build and both test suites stay green. `./scripts/test.sh` does **not**
-  cover this; `xcodebuild build -scheme Chexx -destination 'platform=macOS,arch=arm64'` does.
+  cover this; `xcodebuild build -scheme HexChess -destination 'platform=macOS,arch=arm64'` does.
 - `GameScene` and `MGameScene` still share **38 identically-named functions**. That is
   source duplication, not shared target membership, and deleting it needs a real device:
   there are no tests for the iMessage extension at all.
 - The domain is typed, as of Phase 2: `PieceColor`, `PieceType`, `Square` and `Move` live
   in `HexChessKit/Domain.swift`, and the rules are `static` members of `MoveGenerator`
-  (`HexChessKit/MoveGenerator.swift`, formerly `Chexx/Game Logic/PieceRules.swift`).
+  (`HexChessKit/MoveGenerator.swift`, formerly `Apps/HexChess/Game Logic/PieceRules.swift`).
   The live check detector is `MoveGenerator.isKingInCheck`.
 - **Their raw values are load-bearing.** `PieceColor`/`PieceType` raw values are the old
   strings, and `Square` encodes as its algebraic text, so saves written by shipped
@@ -160,7 +162,7 @@ So, when touching anything on that path:
 
 To check concurrency work without flipping the language mode, set
 `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` **and** `SWIFT_STRICT_CONCURRENCY = complete` on the
-Chexx target only — Swift 5 reports them as warnings. `complete` on its own reports nothing
+HexChess target only — Swift 5 reports them as warnings. `complete` on its own reports nothing
 whatsoever, so it is not a useful check and is deliberately not enabled in the project. Set it
 per-target, not on the xcodebuild command line: project-wide it breaks the Firebase SDK's own
 sources before it reaches ours.

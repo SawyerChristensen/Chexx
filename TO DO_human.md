@@ -38,12 +38,12 @@ Each `##` heading matches a feature in `TO DO.md`. Check a box when it's done an
 - [ ] **Deploy `firestore.rules` (`firebase deploy --only firestore:rules`).** The new cross-game progress (Hexathon's win count, Hexperimenter's openings) writes an `achievementProgress` field that the rules must whitelist. **Fails quietly if skipped:** achievements still unlock locally, so testing looks fine — only surviving a reinstall breaks.
 - [ ] Create App Store Connect achievement entries for all 11 new IDs: `TacticalHexcellence`, `HexclusionZone`, `UnHexcitingFinish`, `HexceptionalMorale`, `TheGreatHexcape`, `Hexplorer`, `HexpectTheUnexpected`, `Hexhausted`, `Hexathon`, `Hexperimenter`, `SeasonedHexpert`. Mark the last four in that list plus `UnHexcitingFinish` as **secret**. Until these exist, the code reports them and Game Center silently ignores it — nothing breaks, they just don't show up.
 - [ ] Run `scripts/upload_metadata.py` once the new achievement strings are in `metadata.json`.
-- [ ] **Translate the 22 new achievement strings into the other 24 locales.** They're in `Chexx/Localizable.xcstrings` with English only — the titles are puns on "hex" (Hexclusion Zone, Hexpect the Unexpected, The Great Hexcape), and inventing 24 versions of a pun would have meant shipping guesses into a live listing. Xcode's string catalog lists them as untranslated. Note the existing precedent in that file: pun titles like "Hexcalibur" are kept as-is in the Latin-script locales and only genuinely translated for ar/bn/he/hi/hy/ja/ko/ru/zh — so most of the title work is bulk copy. The descriptions ("Win 26 games") do need real translation everywhere.
+- [ ] **Translate the 22 new achievement strings into the other 24 locales.** They're in `Apps/HexChess/Localizable.xcstrings` with English only — the titles are puns on "hex" (Hexclusion Zone, Hexpect the Unexpected, The Great Hexcape), and inventing 24 versions of a pun would have meant shipping guesses into a live listing. Xcode's string catalog lists them as untranslated. Note the existing precedent in that file: pun titles like "Hexcalibur" are kept as-is in the Latin-script locales and only genuinely translated for ar/bn/he/hi/hy/ja/ko/ru/zh — so most of the title work is bulk copy. The descriptions ("Win 26 games") do need real translation everywhere.
 - [ ] **Decide: does Hexplorer count a tile as visited when *either* player moves onto it, or only you?** Implemented as either-player, with starting squares not counting until something moves onto them. Say if you want it stricter — it's a one-line change.
 - [ ] **Decide: should the older achievements be fixed to match?** Hexecutioner and Hextreme Measures currently unlock when *either* side wins by that method — so the CPU delivering a smothered-king mate can award you the achievement. Every new achievement is gated on you being the winner. Left alone rather than silently changing long-standing behaviour.
 
 ## 50-move no-capture draw rule
-- [ ] Translate three new strings in `Chexx/Localizable.xcstrings`: `Draw by %@!`, `Fifty-Move Rule`, `Threefold Repetition`. English only for now.
+- [ ] Translate three new strings in `Apps/HexChess/Localizable.xcstrings`: `Draw by %@!`, `Fifty-Move Rule`, `Threefold Repetition`. English only for now.
 - [ ] Decide whether a draw should have its own sound. It currently plays the loss stinger, because there is no neutral one — which may read as "you lost" for what is actually a draw.
 
 ## Threefold repetition draw rule
@@ -63,7 +63,7 @@ Each `##` heading matches a feature in `TO DO.md`. Check a box when it's done an
 
 ## iMessage: per-player animated captions live transcript layouts like in deckedout/pocketpoker
 - [ ] On two real devices (or two Simulators), send an invite and a few moves in Messages. Check each bubble reads correctly for **both** players (sender sees "Waiting for opponent", receiver sees "Your turn in Hex Chess!"), that the bubble height fits, and that tapping it opens the game. Also finish a game and check the "I won" / "You won" wording, that the "Waiting for opponent" dots animate without the text shifting sideways, and that the game-over bubble's gold spring-in plays. Note anything wrong here.
-- [ ] Have a native speaker skim the machine-drafted translations of `Your turn in Hex Chess!` and `You won in Hex Chess!` in `Chexx/Localizable.xcstrings` (all 24 locales; each reuses that locale's existing game name).
+- [ ] Have a native speaker skim the machine-drafted translations of `Your turn in Hex Chess!` and `You won in Hex Chess!` in `Apps/HexChess/Localizable.xcstrings` (all 24 locales; each reuses that locale's existing game name).
 
 ## Update the project to the most recent frameworks
 - [ ] Decide whether to raise the iOS/macOS deployment targets. That drops older devices, so it's a product call, not a cleanup.
@@ -79,15 +79,15 @@ Each `##` heading matches a feature in `TO DO.md`. Check a box when it's done an
 
 ## Whole-project folder reorganization (after both folders are blue)
 - [ ] **Decide: shared folder, or a local Swift package?** You picked a folder, which is fine. Worth revisiting only because of the tvOS/visionOS idea: a folder can't stop someone adding `import UIKit` to shared code, and you'd find out when the new target fails to build. A package makes that a compile error. The folder converts to a package later without moving files twice, so there's no cost to starting with it.
-- [ ] Confirm the proposed layout (`App/`, `Models/`, `Game/`, `Services/`, `Views/`, `Support/`, `Resources/`, `Shared/`) before any files move.
+- [ ] Confirm the proposed layout (`App/`, `Models/`, `Game/`, `Services/`, `Views/`, `Support/`, `Resources/`, `Apps/Shared/`) before any files move.
 
 ## Main app target folder is grey in Xcode while the iMessage extension is blue
-- [ ] **Do the grey→blue conversion in Xcode yourself** (right-click `Chexx` and `ChexxTests` → convert to a synchronized folder). It is a one-click action there, and Xcode writes the cross-target exception sets correctly. Doing it by hand in `project.pbxproj` means guessing undocumented semantics, and a wrong guess drops the iMessage extension's resources — which fails at runtime, not at build time.
-- [ ] After converting, confirm these still belong to the extension targets. `Chexx/` is shared, so the conversion has to carry them across:
-  - HexChessLite: `AudioManager.swift`, `GameState.swift`, `HapticManager.swift`, `PieceNames.swift`, `PieceRules.swift`, `PlatformColor.swift`, `PromotionWindow.swift`, plus `Localizable.xcstrings` and the sound files.
-  - ChexxWidgets: `GameLiveActivityAttributes.swift`.
+- [ ] **Do the grey→blue conversion in Xcode yourself** (right-click `HexChess` and `HexChessTests` → convert to a synchronized folder). It is a one-click action there, and Xcode writes the cross-target exception sets correctly. Doing it by hand in `project.pbxproj` means guessing undocumented semantics, and a wrong guess drops the iMessage extension's resources — which fails at runtime, not at build time.
+- [ ] After converting, confirm these still belong to the extension targets. `Apps/HexChess/` is shared, so the conversion has to carry them across:
+  - HexChessMessages: `AudioManager.swift`, `GameState.swift`, `HapticManager.swift`, `PieceNames.swift`, `PieceRules.swift`, `PlatformColor.swift`, `PromotionWindow.swift`, plus `Localizable.xcstrings` and the sound files.
+  - HexChessWidgets: `GameLiveActivityAttributes.swift`.
 - Good news: nothing new gets pulled into the build — all 40 compilable files under those folders are already members, so synchronizing adds no sources.
-- [ ] **Check an uncommitted change that was already in your working tree.** `project.pbxproj` had `platformFilters` on the "Embed Foundation Extensions" entries for both `HexChessLite.appex` and `ChexxWidgets.appex` changed from `(ios, ipados)` to `(ipados)`. Read literally that stops embedding the iMessage extension and widgets on iPhone while keeping them on iPad. It rode along in commit `a1b01fb` because it couldn't be separated from an unrelated edit to the same file. Confirm it was deliberate, or say the word and I'll revert just that hunk.
+- [ ] **Check an uncommitted change that was already in your working tree.** `project.pbxproj` had `platformFilters` on the "Embed Foundation Extensions" entries for both `HexChessMessages.appex` and `HexChessWidgets.appex` changed from `(ios, ipados)` to `(ipados)`. Read literally that stops embedding the iMessage extension and widgets on iPhone while keeping them on iPad. It rode along in commit `a1b01fb` because it couldn't be separated from an unrelated edit to the same file. Confirm it was deliberate, or say the word and I'll revert just that hunk.
 
 ## Switch sound effects to PocketPoker's audio format
 - [ ] Listen on a real device. The 2-voice round-robin pool for `piece_move`/`check` is a structural fix that couldn't be confirmed by ear in the run that made it — check that rapid moves and back-to-back checks don't clip each other.
@@ -118,6 +118,6 @@ Each `##` heading matches a feature in `TO DO.md`. Check a box when it's done an
 
 ## iPad/macOS/iPhone Duo UI refinement (country picker, fonts, achievement stars)
 - [ ] Tell the agent what "Duo" means here if it isn't the adaptive iPad/Mac vs. iPhone layout (the plan assumes that), and check the Profile and Leaderboard text sizes on iPhone, iPad and Mac (text is Dynamic Type-based and bumped one size up on iPad/Mac; say if it's still too small or now too big).
-- [ ] Translate the new English-only VoiceOver labels "Unlocked" and "Locked" (achievement stars in the Profile screen) in `Chexx/Localizable.xcstrings`, and check the star column lines up on iPhone, iPad and Mac.
+- [ ] Translate the new English-only VoiceOver labels "Unlocked" and "Locked" (achievement stars in the Profile screen) in `Apps/HexChess/Localizable.xcstrings`, and check the star column lines up on iPhone, iPad and Mac.
 - [ ] Check the country picker in the Profile screen on iPhone, iPad and Mac: the button should show the flag and country name ("Country" when none is chosen) and open a searchable list sheet (type to filter, tap a row to pick and close, Cancel to dismiss).
 - [ ] Check the Profile achievements list on iPad and Mac: it should now show two columns when wide and stay one column on iPhone (the 320pt minimum column width is a guess).

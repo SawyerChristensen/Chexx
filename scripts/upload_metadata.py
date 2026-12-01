@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Upload App Store Connect and Game Center localizations for Chexx (Hex Chess).
+"""Upload App Store Connect and Game Center localizations for Hex Chess.
 
 Reads scripts/metadata.json and pushes every filled locale to App Store Connect.
 Locales set to null are skipped — fill them in first (ask Claude Code, or pass
@@ -65,7 +65,7 @@ def load_config() -> None:
                 os.environ[key] = value
 
 # Xcode locale → App Store Connect locale. Game Center uses the same codes.
-# Chexx also ships Bengali (bn), Armenian (hy), and Icelandic (is) in-app, but
+# HexChess also ships Bengali (bn), Armenian (hy), and Icelandic (is) in-app, but
 # App Store Connect doesn't support those as metadata/Game Center locales, so
 # they're intentionally left out of this map and out of metadata.json.
 LOCALE_MAP: dict[str, str] = {
@@ -176,7 +176,7 @@ def translate_field(client, english: str, tone: str, max_chars: int,
         f"- Match the source tone, register, and formatting (line breaks, bullet "
         f"points, punctuation).\n"
         f"- Tone guidance: {tone}\n"
-        "- Preserve the app name ('Chexx') unless the locale has a culturally "
+        "- Preserve the app name ('Hex Chess') unless the locale has a culturally "
         "established translation, and use standard chess terminology (checkmate, "
         "promotion, en passant, etc.) for the target language.\n"
         "- For keywords (comma-separated), translate each term and keep it comma-"

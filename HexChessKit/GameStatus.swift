@@ -1,6 +1,6 @@
 //
 //  GameStatus.swift
-//  Chexx
+//  HexChess
 //
 //  Introduced by Phase 3 of REFACTOR_PLAN.md. `GameState.isGameOver()` used to return
 //  `(Bool, String)`, where the String was one of "checkmate", "stalemate", "fiftyMoveRule",
@@ -9,7 +9,7 @@
 //  out which squares to highlight. The attacking squares were right there before they were
 //  formatted into prose; now they stay as squares.
 //
-//  Built into both the app and the HexChessLite iMessage extension.
+//  Built into both the app and the HexChessMessages iMessage extension.
 //
 
 import Foundation

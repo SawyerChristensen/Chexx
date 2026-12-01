@@ -4,9 +4,9 @@
 //
 //  Phase 5 of REFACTOR_PLAN.md.
 //
-//  The rules of Glinski's hexagonal chess, in a framework both the app and the HexChessLite
+//  The rules of Glinski's hexagonal chess, in a framework both the app and the HexChessMessages
 //  iMessage extension link against, rather than a set of files whose target membership happened to
-//  list both. That membership is why `Chexx/` could not become a synchronized folder: a
+//  list both. That membership is why `HexChess/` could not become a synchronized folder: a
 //  synchronized folder belongs to one target.
 //
 //  What is in here is the part with no resources and no localized strings: the domain types, the

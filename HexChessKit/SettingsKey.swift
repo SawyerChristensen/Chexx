@@ -1,6 +1,6 @@
 //
 //  SettingsKey.swift
-//  Chexx
+//  HexChess
 //
 //  Introduced by Phase 4 of REFACTOR_PLAN.md.
 //

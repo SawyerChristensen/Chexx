@@ -1,0 +1,1333 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 70;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		04632FA62CE085F18FEF238D /* HexChessKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A436258502BA30CBB3B1BB8 /* HexChessKit.framework */; };
+		29DFDBF56CFD872C53982F0F /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C7017F2C885574833D4FBA47 /* SwiftUI.framework */; };
+		308EE4D5FBCF3C2DBB2155BF /* HexChessWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FFC0E00B8CA0DCC2329C086D /* HexChessWidgets.appex */; platformFilters = (ipados, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		4867F886FB6ACD1344203A0A /* HexChessKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A436258502BA30CBB3B1BB8 /* HexChessKit.framework */; };
+		60F23E62C82642B3A374EBD7 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1BAD7814AF114864DBE58241 /* Foundation.framework */; };
+		68038A4466C44B85898CF764 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 1C4B1598D7EC5A5B3044B9A3 /* FirebaseMessaging */; };
+		7FAD4433D0F6BD95FD218448 /* HexChessKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 1A436258502BA30CBB3B1BB8 /* HexChessKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		BE091A452CC11FF800C1A3EC /* FirebaseAnalyticsWithoutAdIdSupport in Frameworks */ = {isa = PBXBuildFile; productRef = BE091A442CC11FF800C1A3EC /* FirebaseAnalyticsWithoutAdIdSupport */; };
+		BE091A472CC11FF800C1A3EC /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = BE091A462CC11FF800C1A3EC /* FirebaseAuth */; };
+		BE091A492CC11FF800C1A3EC /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = BE091A482CC11FF800C1A3EC /* FirebaseCrashlytics */; };
+		BE091A4B2CC11FF800C1A3EC /* FirebaseDynamicLinks in Frameworks */ = {isa = PBXBuildFile; productRef = BE091A4A2CC11FF800C1A3EC /* FirebaseDynamicLinks */; };
+		BE091A4D2CC11FF800C1A3EC /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = BE091A4C2CC11FF800C1A3EC /* FirebaseFirestore */; };
+		BE091A522CC12A1800C1A3EC /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = BE091A512CC12A1800C1A3EC /* GoogleSignIn */; };
+		BE091A542CC12A1800C1A3EC /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = BE091A532CC12A1800C1A3EC /* GoogleSignInSwift */; };
+		BE76A9BD2C2A2603009113B4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BE76A9BC2C2A2603009113B4 /* Assets.xcassets */; };
+		BE7D04B22E5A77D6000920FC /* Messages.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BE7D04B12E5A77D6000920FC /* Messages.framework */; };
+		BE7D04BE2E5A77D7000920FC /* HexChessMessages.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BE7D04AF2E5A77D6000920FC /* HexChessMessages.appex */; platformFilters = (ipados, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		BE8B84BD3006D41C00A55F49 /* TO DO.md in Resources */ = {isa = PBXBuildFile; fileRef = BE8B84BC3006D41C00A55F49 /* TO DO.md */; };
+		BE8B84BE3006D41C00A55F49 /* TO DO.md in Resources */ = {isa = PBXBuildFile; fileRef = BE8B84BC3006D41C00A55F49 /* TO DO.md */; };
+		BECCB4E42E6A05FA00742EAF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BE76A9BC2C2A2603009113B4 /* Assets.xcassets */; };
+		C5DA40C901162FCC43497E9A /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5CFEADDBCC440480DE9DC570 /* WidgetKit.framework */; };
+		D619B801D7F938EB0D3CF838 /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 83FD982D63F19C77EB8F3F87 /* ActivityKit.framework */; };
+		E5090ED1531D50E480997F33 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1BAD7814AF114864DBE58241 /* Foundation.framework */; };
+		F439D62688F8C656579D4FAC /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1BAD7814AF114864DBE58241 /* Foundation.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		5B58E2E5D0539034003B6E25 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BE76A9A42C2A2602009113B4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EEF466D22CF2142879671EE2;
+			remoteInfo = HexChessKit;
+		};
+		BE7D04BC2E5A77D7000920FC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BE76A9A42C2A2602009113B4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BE7D04AE2E5A77D6000920FC;
+			remoteInfo = HexChessMessages;
+		};
+		DAF8EC0041F9B0F42B215F1D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BE76A9A42C2A2602009113B4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BE76A9AB2C2A2602009113B4;
+			remoteInfo = HexChess;
+		};
+		DF8048A549DB992210BAD47A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BE76A9A42C2A2602009113B4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EEF466D22CF2142879671EE2;
+			remoteInfo = HexChessKit;
+		};
+		E0A3DCA0332A1B7ABEEA2F28 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BE76A9A42C2A2602009113B4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BE76A9AB2C2A2602009113B4;
+			remoteInfo = HexChess;
+		};
+		EBE3AB62BC4C25092C657D27 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BE76A9A42C2A2602009113B4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F49DA73CF7F3AA7239DD8C63;
+			remoteInfo = HexChessWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		645EB0B3602DB3E77A104DF0 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				7FAD4433D0F6BD95FD218448 /* HexChessKit.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE7D04BF2E5A77D7000920FC /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				BE7D04BE2E5A77D7000920FC /* HexChessMessages.appex in Embed Foundation Extensions */,
+				308EE4D5FBCF3C2DBB2155BF /* HexChessWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		1A436258502BA30CBB3B1BB8 /* HexChessKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = HexChessKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		1BAD7814AF114864DBE58241 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		29F55D15014FB291C4040ECD /* TO DO_agent.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "TO DO_agent.md"; sourceTree = "<group>"; };
+		5CFEADDBCC440480DE9DC570 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		83FD982D63F19C77EB8F3F87 /* ActivityKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ActivityKit.framework; path = System/Library/Frameworks/ActivityKit.framework; sourceTree = SDKROOT; };
+		87A1F346A31BA8F3345F46B2 /* HexChessTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HexChessTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8DE778F4F4E5437F3565E14C /* TO DO_human.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "TO DO_human.md"; sourceTree = "<group>"; };
+		A920AD77AA666F6C98A3BB3E /* HexChessUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HexChessUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BE76A9AC2C2A2602009113B4 /* HexChess.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HexChess.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BE76A9BC2C2A2603009113B4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		BE7D04AF2E5A77D6000920FC /* HexChessMessages.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HexChessMessages.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		BE7D04B12E5A77D6000920FC /* Messages.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Messages.framework; path = System/Library/Frameworks/Messages.framework; sourceTree = SDKROOT; };
+		BE8B84BC3006D41C00A55F49 /* TO DO.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "TO DO.md"; sourceTree = "<group>"; };
+		C7017F2C885574833D4FBA47 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		FFC0E00B8CA0DCC2329C086D /* HexChessWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HexChessWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		3FA44FEA36C9F4F7C1533B3F /* Exceptions for "HexChessWidgets" folder in "HexChessWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = F49DA73CF7F3AA7239DD8C63 /* HexChessWidgets */;
+		};
+		BE7D04C22E5A77D7000920FC /* Exceptions for "HexChessMessages" folder in "HexChessMessages" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = BE7D04AE2E5A77D6000920FC /* HexChessMessages */;
+		};
+		CEDB27AF0000FD1F1129C22F /* Exceptions for "HexChess" folder in "HexChess" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+				HexChess.entitlements,
+			);
+			target = BE76A9AB2C2A2602009113B4 /* HexChess */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		0FB6E3CA32289F6C37045439 /* HexChessKit */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = HexChessKit;
+			sourceTree = "<group>";
+		};
+		2E2DFAAB24181E38AB4EFA94 /* HexChessTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Tests/HexChessTests;
+			sourceTree = "<group>";
+		};
+		4538FBC37236D7F9B6E5D13C /* TestSupport */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Tests/TestSupport;
+			sourceTree = "<group>";
+		};
+		4620F4E7DD95A3A487303E54 /* LiveActivity */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Apps/LiveActivity;
+			sourceTree = "<group>";
+		};
+		4E4F99FC22DEB03B2BA52EC4 /* HexChess */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				CEDB27AF0000FD1F1129C22F /* Exceptions for "HexChess" folder in "HexChess" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Apps/HexChess;
+			sourceTree = "<group>";
+		};
+		6ED7513729EA8D3CFDB64CD1 /* HexChessWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				3FA44FEA36C9F4F7C1533B3F /* Exceptions for "HexChessWidgets" folder in "HexChessWidgets" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Apps/HexChessWidgets;
+			sourceTree = "<group>";
+		};
+		B01EBFE1B4DAD32264496178 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Apps/Shared;
+			sourceTree = "<group>";
+		};
+		BE7D04B32E5A77D6000920FC /* HexChessMessages */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				BE7D04C22E5A77D7000920FC /* Exceptions for "HexChessMessages" folder in "HexChessMessages" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Apps/HexChessMessages;
+			sourceTree = "<group>";
+		};
+		CB1C826E4CAA8313E3108FFA /* HexChessUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Tests/HexChessUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4DF83744AF0463D27796B1B2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F439D62688F8C656579D4FAC /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5127B0EC64DB6165A8725C65 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C5DA40C901162FCC43497E9A /* WidgetKit.framework in Frameworks */,
+				29DFDBF56CFD872C53982F0F /* SwiftUI.framework in Frameworks */,
+				D619B801D7F938EB0D3CF838 /* ActivityKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		585919958ADEEF8D039BEB1C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E5090ED1531D50E480997F33 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A6F8E6802D1E1E9F01BEDFD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				60F23E62C82642B3A374EBD7 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE76A9A92C2A2602009113B4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BE091A492CC11FF800C1A3EC /* FirebaseCrashlytics in Frameworks */,
+				BE091A452CC11FF800C1A3EC /* FirebaseAnalyticsWithoutAdIdSupport in Frameworks */,
+				BE091A542CC12A1800C1A3EC /* GoogleSignInSwift in Frameworks */,
+				BE091A472CC11FF800C1A3EC /* FirebaseAuth in Frameworks */,
+				BE091A4D2CC11FF800C1A3EC /* FirebaseFirestore in Frameworks */,
+				BE091A4B2CC11FF800C1A3EC /* FirebaseDynamicLinks in Frameworks */,
+				BE091A522CC12A1800C1A3EC /* GoogleSignIn in Frameworks */,
+				68038A4466C44B85898CF764 /* FirebaseMessaging in Frameworks */,
+				4867F886FB6ACD1344203A0A /* HexChessKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE7D04AC2E5A77D6000920FC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BE7D04B22E5A77D6000920FC /* Messages.framework in Frameworks */,
+				04632FA62CE085F18FEF238D /* HexChessKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		824311AC8ED7317862906AFB /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				1BAD7814AF114864DBE58241 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		BE76A9A32C2A2602009113B4 = {
+			isa = PBXGroup;
+			children = (
+				BE8B84BC3006D41C00A55F49 /* TO DO.md */,
+				29F55D15014FB291C4040ECD /* TO DO_agent.md */,
+				8DE778F4F4E5437F3565E14C /* TO DO_human.md */,
+				BE76A9BC2C2A2603009113B4 /* Assets.xcassets */,
+				4E4F99FC22DEB03B2BA52EC4 /* HexChess */,
+				4538FBC37236D7F9B6E5D13C /* TestSupport */,
+				4620F4E7DD95A3A487303E54 /* LiveActivity */,
+				B01EBFE1B4DAD32264496178 /* Shared */,
+				BE7D04B32E5A77D6000920FC /* HexChessMessages */,
+				BE7D04B02E5A77D6000920FC /* Frameworks */,
+				BE76A9AD2C2A2602009113B4 /* Products */,
+				6ED7513729EA8D3CFDB64CD1 /* HexChessWidgets */,
+				2E2DFAAB24181E38AB4EFA94 /* HexChessTests */,
+				CB1C826E4CAA8313E3108FFA /* HexChessUITests */,
+				0FB6E3CA32289F6C37045439 /* HexChessKit */,
+			);
+			sourceTree = "<group>";
+		};
+		BE76A9AD2C2A2602009113B4 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BE76A9AC2C2A2602009113B4 /* HexChess.app */,
+				BE7D04AF2E5A77D6000920FC /* HexChessMessages.appex */,
+				FFC0E00B8CA0DCC2329C086D /* HexChessWidgets.appex */,
+				87A1F346A31BA8F3345F46B2 /* HexChessTests.xctest */,
+				A920AD77AA666F6C98A3BB3E /* HexChessUITests.xctest */,
+				1A436258502BA30CBB3B1BB8 /* HexChessKit.framework */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BE7D04B02E5A77D6000920FC /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				BE7D04B12E5A77D6000920FC /* Messages.framework */,
+				824311AC8ED7317862906AFB /* iOS */,
+				5CFEADDBCC440480DE9DC570 /* WidgetKit.framework */,
+				C7017F2C885574833D4FBA47 /* SwiftUI.framework */,
+				83FD982D63F19C77EB8F3F87 /* ActivityKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXHeadersBuildPhase section */
+		6889420413A172FBA57463C3 /* Headers */ = {
+			isa = PBXHeadersBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXHeadersBuildPhase section */
+
+/* Begin PBXNativeTarget section */
+		69C40A37B7F92F61213CFF6C /* HexChessTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C1481B6E65EE9CCF6D6278A1 /* Build configuration list for PBXNativeTarget "HexChessTests" */;
+			buildPhases = (
+				59159E267F71DC5E76E0A67E /* Sources */,
+				5A6F8E6802D1E1E9F01BEDFD /* Frameworks */,
+				B6A25CF9A6ADBB39C1EEFA9C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5C396B12D8C27F9A1512C74F /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				2E2DFAAB24181E38AB4EFA94 /* HexChessTests */,
+			);
+			name = HexChessTests;
+			productName = HexChessTests;
+			productReference = 87A1F346A31BA8F3345F46B2 /* HexChessTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		BE76A9AB2C2A2602009113B4 /* HexChess */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BE76A9C32C2A2603009113B4 /* Build configuration list for PBXNativeTarget "HexChess" */;
+			buildPhases = (
+				BE76A9A82C2A2602009113B4 /* Sources */,
+				BE76A9A92C2A2602009113B4 /* Frameworks */,
+				BE76A9AA2C2A2602009113B4 /* Resources */,
+				BE7D04BF2E5A77D7000920FC /* Embed Foundation Extensions */,
+				645EB0B3602DB3E77A104DF0 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BE7D04BD2E5A77D7000920FC /* PBXTargetDependency */,
+				2B36F163E861FA5934E00453 /* PBXTargetDependency */,
+				BC560D29E55E9337DEECCB8A /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B01EBFE1B4DAD32264496178 /* Shared */,
+				4620F4E7DD95A3A487303E54 /* LiveActivity */,
+				4538FBC37236D7F9B6E5D13C /* TestSupport */,
+				4E4F99FC22DEB03B2BA52EC4 /* HexChess */,
+			);
+			name = HexChess;
+			productName = HexChess;
+			productReference = BE76A9AC2C2A2602009113B4 /* HexChess.app */;
+			productType = "com.apple.product-type.application";
+		};
+		BE7D04AE2E5A77D6000920FC /* HexChessMessages */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BE7D04C32E5A77D7000920FC /* Build configuration list for PBXNativeTarget "HexChessMessages" */;
+			buildPhases = (
+				BE7D04AB2E5A77D6000920FC /* Sources */,
+				BE7D04AC2E5A77D6000920FC /* Frameworks */,
+				BE7D04AD2E5A77D6000920FC /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2F5C661D848A7E5BA1EABCD8 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				BE7D04B32E5A77D6000920FC /* HexChessMessages */,
+				B01EBFE1B4DAD32264496178 /* Shared */,
+			);
+			name = HexChessMessages;
+			productName = HexChessMessages;
+			productReference = BE7D04AF2E5A77D6000920FC /* HexChessMessages.appex */;
+			productType = "com.apple.product-type.app-extension.messages";
+		};
+		E924FAB27609C03B4281FE56 /* HexChessUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F44B02ADE900E28AB5DA7E20 /* Build configuration list for PBXNativeTarget "HexChessUITests" */;
+			buildPhases = (
+				49AC0530F0F0F71A29F83763 /* Sources */,
+				4DF83744AF0463D27796B1B2 /* Frameworks */,
+				F3B6F4EE7F47A65D5FA24F32 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F3098D74A38D5C575D16687C /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				CB1C826E4CAA8313E3108FFA /* HexChessUITests */,
+				4538FBC37236D7F9B6E5D13C /* TestSupport */,
+			);
+			name = HexChessUITests;
+			productName = HexChessUITests;
+			productReference = A920AD77AA666F6C98A3BB3E /* HexChessUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		EEF466D22CF2142879671EE2 /* HexChessKit */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D3BAEEB46BB6329C8D6B3321 /* Build configuration list for PBXNativeTarget "HexChessKit" */;
+			buildPhases = (
+				6889420413A172FBA57463C3 /* Headers */,
+				03736E28D061EC8073E8C025 /* Sources */,
+				585919958ADEEF8D039BEB1C /* Frameworks */,
+				503A4390F49E808F02196307 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				0FB6E3CA32289F6C37045439 /* HexChessKit */,
+			);
+			name = HexChessKit;
+			productName = HexChessKit;
+			productReference = 1A436258502BA30CBB3B1BB8 /* HexChessKit.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		F49DA73CF7F3AA7239DD8C63 /* HexChessWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4AEEBC44647C09DA47667539 /* Build configuration list for PBXNativeTarget "HexChessWidgets" */;
+			buildPhases = (
+				1F8E3DE8A322B8315762580A /* Sources */,
+				5127B0EC64DB6165A8725C65 /* Frameworks */,
+				3B72D6A60A75CDACFD719AC2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				6ED7513729EA8D3CFDB64CD1 /* HexChessWidgets */,
+				4620F4E7DD95A3A487303E54 /* LiveActivity */,
+			);
+			name = HexChessWidgets;
+			productName = HexChessWidgets;
+			productReference = FFC0E00B8CA0DCC2329C086D /* HexChessWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		BE76A9A42C2A2602009113B4 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1640;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					BE76A9AB2C2A2602009113B4 = {
+						CreatedOnToolsVersion = 15.4;
+					};
+					BE7D04AE2E5A77D6000920FC = {
+						CreatedOnToolsVersion = 16.4;
+					};
+					F49DA73CF7F3AA7239DD8C63 = {
+						CreatedOnToolsVersion = 16.4;
+					};
+				};
+			};
+			buildConfigurationList = BE76A9A72C2A2602009113B4 /* Build configuration list for PBXProject "HexChess" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				de,
+				fr,
+				es,
+				ru,
+				pl,
+				hi,
+				"zh-Hans",
+				it,
+				pt,
+				ja,
+				ko,
+				ar,
+				bn,
+				nl,
+				"zh-Hant",
+				hy,
+				da,
+				fi,
+				he,
+				is,
+				id,
+				nb,
+				sv,
+				tr,
+			);
+			mainGroup = BE76A9A32C2A2602009113B4;
+			packageReferences = (
+				BE091A432CC11FF800C1A3EC /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				BE091A502CC12A1800C1A3EC /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+			);
+			productRefGroup = BE76A9AD2C2A2602009113B4 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BE76A9AB2C2A2602009113B4 /* HexChess */,
+				BE7D04AE2E5A77D6000920FC /* HexChessMessages */,
+				F49DA73CF7F3AA7239DD8C63 /* HexChessWidgets */,
+				69C40A37B7F92F61213CFF6C /* HexChessTests */,
+				E924FAB27609C03B4281FE56 /* HexChessUITests */,
+				EEF466D22CF2142879671EE2 /* HexChessKit */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3B72D6A60A75CDACFD719AC2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		503A4390F49E808F02196307 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B6A25CF9A6ADBB39C1EEFA9C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE76A9AA2C2A2602009113B4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BE8B84BD3006D41C00A55F49 /* TO DO.md in Resources */,
+				BE76A9BD2C2A2603009113B4 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE7D04AD2E5A77D6000920FC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BE8B84BE3006D41C00A55F49 /* TO DO.md in Resources */,
+				BECCB4E42E6A05FA00742EAF /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F3B6F4EE7F47A65D5FA24F32 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		03736E28D061EC8073E8C025 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1F8E3DE8A322B8315762580A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		49AC0530F0F0F71A29F83763 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		59159E267F71DC5E76E0A67E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE76A9A82C2A2602009113B4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE7D04AB2E5A77D6000920FC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2B36F163E861FA5934E00453 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = HexChessWidgets;
+			platformFilters = (
+				ipados,
+			);
+			target = F49DA73CF7F3AA7239DD8C63 /* HexChessWidgets */;
+			targetProxy = EBE3AB62BC4C25092C657D27 /* PBXContainerItemProxy */;
+		};
+		2F5C661D848A7E5BA1EABCD8 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = HexChessKit;
+			target = EEF466D22CF2142879671EE2 /* HexChessKit */;
+			targetProxy = 5B58E2E5D0539034003B6E25 /* PBXContainerItemProxy */;
+		};
+		5C396B12D8C27F9A1512C74F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = HexChess;
+			target = BE76A9AB2C2A2602009113B4 /* HexChess */;
+			targetProxy = E0A3DCA0332A1B7ABEEA2F28 /* PBXContainerItemProxy */;
+		};
+		BC560D29E55E9337DEECCB8A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = HexChessKit;
+			target = EEF466D22CF2142879671EE2 /* HexChessKit */;
+			targetProxy = DF8048A549DB992210BAD47A /* PBXContainerItemProxy */;
+		};
+		BE7D04BD2E5A77D7000920FC /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilters = (
+				ipados,
+			);
+			target = BE7D04AE2E5A77D6000920FC /* HexChessMessages */;
+			targetProxy = BE7D04BC2E5A77D7000920FC /* PBXContainerItemProxy */;
+		};
+		F3098D74A38D5C575D16687C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = HexChess;
+			target = BE76A9AB2C2A2602009113B4 /* HexChess */;
+			targetProxy = DAF8EC0041F9B0F42B215F1D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2216B8BCC9048AD1EC09D972 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = SawyerChristensen.HexChessKit;
+				PRODUCT_NAME = HexChessKit;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+				VERSIONING_SYSTEM = "apple-generic";
+				VERSION_INFO_PREFIX = "";
+			};
+			name = Release;
+		};
+		45E0542883B313353C1D959A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = SawyerChristensen.Chexx.ChexxUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = HexChess;
+			};
+			name = Debug;
+		};
+		50CDAD1C980456A92347738E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = SawyerChristensen.Chexx.ChexxTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HexChess.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/HexChess";
+			};
+			name = Debug;
+		};
+		880C3E9893AE04D5A465964D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = SawyerChristensen.Chexx.ChexxUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = HexChess;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		AF5D583D073793C15AF94392 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Apps/HexChessWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Hex Chess";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.5.0;
+				PRODUCT_BUNDLE_IDENTIFIER = SawyerChristensen.Chexx.ChexxWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BE76A9C12C2A2603009113B4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 4X76DT8A23;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.5;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		BE76A9C22C2A2603009113B4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 4X76DT8A23;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.5;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		BE76A9C42C2A2603009113B4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = HCLiquidGlass;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
+				CODE_SIGN_ENTITLEMENTS = Apps/HexChess/HexChess.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				"EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*]" = "*.storyboard";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Apps/HexChess/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Hex Chess";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.board-games";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				"INFOPLIST_KEY_UILaunchStoryboardName[sdk=macosx*]" = "";
+				INFOPLIST_KEY_UIMainStoryboardFile = "";
+				"INFOPLIST_KEY_UIMainStoryboardFile[sdk=macosx*]" = "";
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.5.0;
+				PRODUCT_BUNDLE_IDENTIFIER = SawyerChristensen.Chexx;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BE76A9C52C2A2603009113B4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = HCLiquidGlass;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
+				CODE_SIGN_ENTITLEMENTS = Apps/HexChess/HexChess.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				"EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*]" = "*.storyboard";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Apps/HexChess/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Hex Chess";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.board-games";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				"INFOPLIST_KEY_UILaunchStoryboardName[sdk=macosx*]" = "";
+				INFOPLIST_KEY_UIMainStoryboardFile = "";
+				"INFOPLIST_KEY_UIMainStoryboardFile[sdk=macosx*]" = "";
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.5.0;
+				PRODUCT_BUNDLE_IDENTIFIER = SawyerChristensen.Chexx;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		BE7D04C02E5A77D7000920FC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "iMessage App Icon";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Apps/HexChessMessages/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Hex Chess";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.5.0;
+				PRODUCT_BUNDLE_IDENTIFIER = SawyerChristensen.Chexx.HexChessLite;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BE7D04C12E5A77D7000920FC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "iMessage App Icon";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Apps/HexChessMessages/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Hex Chess";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.5.0;
+				PRODUCT_BUNDLE_IDENTIFIER = SawyerChristensen.Chexx.HexChessLite;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C33E8D8F458A8FE9A11DEF18 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Apps/HexChessWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Hex Chess";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.5.0;
+				PRODUCT_BUNDLE_IDENTIFIER = SawyerChristensen.Chexx.ChexxWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		D34341A5A788D566314F0356 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = SawyerChristensen.Chexx.ChexxTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HexChess.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/HexChess";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		E3468659F9D4ACE46ACDD7EC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = SawyerChristensen.HexChessKit;
+				PRODUCT_NAME = HexChessKit;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VERSIONING_SYSTEM = "apple-generic";
+				VERSION_INFO_PREFIX = "";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4AEEBC44647C09DA47667539 /* Build configuration list for PBXNativeTarget "HexChessWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C33E8D8F458A8FE9A11DEF18 /* Release */,
+				AF5D583D073793C15AF94392 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BE76A9A72C2A2602009113B4 /* Build configuration list for PBXProject "HexChess" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BE76A9C12C2A2603009113B4 /* Debug */,
+				BE76A9C22C2A2603009113B4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BE76A9C32C2A2603009113B4 /* Build configuration list for PBXNativeTarget "HexChess" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BE76A9C42C2A2603009113B4 /* Debug */,
+				BE76A9C52C2A2603009113B4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BE7D04C32E5A77D7000920FC /* Build configuration list for PBXNativeTarget "HexChessMessages" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BE7D04C02E5A77D7000920FC /* Debug */,
+				BE7D04C12E5A77D7000920FC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C1481B6E65EE9CCF6D6278A1 /* Build configuration list for PBXNativeTarget "HexChessTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D34341A5A788D566314F0356 /* Release */,
+				50CDAD1C980456A92347738E /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D3BAEEB46BB6329C8D6B3321 /* Build configuration list for PBXNativeTarget "HexChessKit" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2216B8BCC9048AD1EC09D972 /* Release */,
+				E3468659F9D4ACE46ACDD7EC /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F44B02ADE900E28AB5DA7E20 /* Build configuration list for PBXNativeTarget "HexChessUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				880C3E9893AE04D5A465964D /* Release */,
+				45E0542883B313353C1D959A /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		BE091A432CC11FF800C1A3EC /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 11.15.0;
+			};
+		};
+		BE091A502CC12A1800C1A3EC /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 8.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1C4B1598D7EC5A5B3044B9A3 /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BE091A432CC11FF800C1A3EC /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
+		};
+		BE091A442CC11FF800C1A3EC /* FirebaseAnalyticsWithoutAdIdSupport */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BE091A432CC11FF800C1A3EC /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalyticsWithoutAdIdSupport;
+		};
+		BE091A462CC11FF800C1A3EC /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BE091A432CC11FF800C1A3EC /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		BE091A482CC11FF800C1A3EC /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BE091A432CC11FF800C1A3EC /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
+		};
+		BE091A4A2CC11FF800C1A3EC /* FirebaseDynamicLinks */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BE091A432CC11FF800C1A3EC /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseDynamicLinks;
+		};
+		BE091A4C2CC11FF800C1A3EC /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BE091A432CC11FF800C1A3EC /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+		BE091A512CC12A1800C1A3EC /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BE091A502CC12A1800C1A3EC /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
+		BE091A532CC12A1800C1A3EC /* GoogleSignInSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BE091A502CC12A1800C1A3EC /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignInSwift;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = BE76A9A42C2A2602009113B4 /* Project object */;
+}
