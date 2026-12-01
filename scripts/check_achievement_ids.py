@@ -32,13 +32,58 @@ def swift_sources():
     return src
 
 
+def _enum_block(src, header):
+    """The body of a top-level declaration, up to its closing brace in column 0."""
+    match = re.search(re.escape(header) + r"[^{]*\{(.*?)\n\}", src, re.S)
+    return match.group(1) if match else ""
+
+
+def game_center_identifiers(src):
+    """Game Center identifiers, as returned by `AchievementID.gameCenterIdentifier`.
+
+    Phase 3 of the refactor collapsed twenty-odd literal `reportAchievement(identifier:)`
+    call sites into one switch, so scanning call sites alone now finds only the handful
+    that still pass a literal — which made this script report eighteen false "unreachable"
+    achievements.
+    """
+    block = _enum_block(src, "enum AchievementID: String")
+    switch = re.search(r"var gameCenterIdentifier: String \{(.*?)\n    \}", block, re.S)
+    found = set(re.findall(r'return\s*"([^"]+)"', switch.group(1))) if switch else set()
+    return found | set(re.findall(r'reportAchievement\(identifier:\s*"([^"]+)"', src))
+
+
+def achievement_id_cases(src):
+    """The local snake_case ids, as `AchievementID`'s raw values."""
+    block = _enum_block(src, "enum AchievementID: String")
+    return set(re.findall(r'case\s+\w+\s*=\s*"([^"]+)"', block))
+
+
 def main():
     metadata = set(json.load(io.open("scripts/metadata.json", encoding="utf-8"))["achievements"])
     src = swift_sources()
-    reported = set(re.findall(r'reportAchievement\(identifier:\s*"([^"]+)"', src))
+    reported = game_center_identifiers(src)
     registered = set(re.findall(r'Achievement\(id:\s*"([^"]+)"', src))
+    enum_cases = achievement_id_cases(src)
 
     problems = []
+
+    # AchievementManager's registry is still a list of string literals while unlocking goes
+    # through AchievementID, so the two can drift apart. This is the fourth place that has
+    # to agree, and the cheapest way to stop needing it is to build the registry from
+    # AchievementID.allCases.
+    if enum_cases:
+        unregistered = sorted(enum_cases - registered)
+        if unregistered:
+            problems.append(
+                "An AchievementID case with no entry in AchievementManager.achievements "
+                "(unlock() is a silent no-op for these):\n  " + "\n  ".join(unregistered)
+            )
+        orphaned = sorted(registered - enum_cases)
+        if orphaned:
+            problems.append(
+                "Registered in AchievementManager but not an AchievementID case (nothing can "
+                "unlock these):\n  " + "\n  ".join(orphaned)
+            )
 
     missing_in_metadata = sorted(reported - metadata)
     if missing_in_metadata:
