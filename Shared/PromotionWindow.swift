@@ -14,6 +14,16 @@ struct PromotionWindow: View {
     let promotionOptions = PieceType.promotionChoices
 
     var body: some View {
+        // macOS draws a system bezel behind every button unless a style says otherwise.
+        // `customLabelButtonStyle()` suppresses it, but it is applied once at the app root, to
+        // MainMenuView — and this view is presented in its own hosting controller, a fresh
+        // SwiftUI hierarchy that inherits nothing from there. Hence grey rectangles behind
+        // every button except the main menu's. Applying it here means the style travels with
+        // the view however it happens to be presented.
+        content.customLabelButtonStyle()
+    }
+
+    private var content: some View {
         VStack {
             
             WaveText(text: NSLocalizedString("Pawn Promotion!", comment: ""), fontSize: 40)

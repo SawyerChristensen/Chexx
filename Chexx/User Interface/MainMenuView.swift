@@ -25,6 +25,9 @@ struct MainMenuView: View {
     @ObservedObject var authViewModel = AuthViewModel.shared
     @ObservedObject private var quickActionManager = QuickActionManager.shared
     @Environment(\.colorScheme) var colorScheme //detecting the current color scheme
+    /// Opens the macOS rules window. Declared unconditionally — the action exists on both
+    /// platforms — and only used under `#if os(macOS)`, where iOS keeps its sheet.
+    @Environment(\.openWindow) private var openWindow
     @State private var isKeyboardVisible = false //for logging in to profile view
     
     @State private var isSettingsPresented = false
@@ -578,7 +581,15 @@ struct MainMenuView: View {
 
                         // Tutorial Icon
                         Button(action: {
+                            #if os(macOS)
+                            // Its own window, not a sheet — see RulesWindow. The `.sheet`
+                            // below stays attached unconditionally rather than behind a
+                            // `#if`, because a conditional modifier changes the view's type;
+                            // it simply never fires here, since this never sets the flag.
+                            openWindow(id: RulesWindow.id)
+                            #else
                             isTutorialPresented = true
+                            #endif
                         }) {
                             menuIcon("text.book.closed", side: .trailing)
                         }

@@ -30,6 +30,7 @@ struct TutorialSheet: View {
     }
 
     var body: some View {
+        VStack(spacing: 0) {
         ScrollView {
             VStack(alignment: .center, spacing: 10) {
                 Text("How to Play Hexagonal Chess")
@@ -206,19 +207,36 @@ struct TutorialSheet: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .italic()
 
-                // The only way out on macOS. A SwiftUI `.sheet` is an AppKit modal sheet
-                // there: clicking the window behind it does nothing, and this view had no
-                // close button at all — its toolbar was commented out, stub action and all —
-                // so opening the rules trapped you. iOS could always swipe it down, which is
-                // why it went unnoticed.
-                closeButton
             }
             .padding()
         }
         .scrollBounceBehavior(.basedOnSize)
+
+        // iOS only. On macOS the rules open as their own window (see `ChexxApp`), which comes
+        // with a close button in its title bar and can be clicked away from, so an in-content
+        // button would just be clutter.
+        //
+        // This view used to have no way out at all on macOS: its toolbar was commented out,
+        // stub action and all, and a SwiftUI `.sheet` is an AppKit modal sheet there — clicking
+        // the window behind it does nothing. Opening the rules trapped you until you quit.
+        #if !os(macOS)
+        closeButton
+        #endif
+        }
         .navigationTitle("Tutorial")
     }
 }
+
+#if os(macOS)
+/// Identifies the rules window scene declared in `ChexxApp`.
+///
+/// The rules are a window on macOS rather than a sheet: a sheet is modal, so it cannot be
+/// clicked away from, and a document this long needs a close affordance that does not depend on
+/// scrolling to the end to find it.
+enum RulesWindow {
+    static let id = "rules"
+}
+#endif
 
 struct TutorialView_Previews: PreviewProvider {
     static var previews: some View {

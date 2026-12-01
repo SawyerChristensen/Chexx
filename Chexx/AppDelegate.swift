@@ -204,5 +204,18 @@ struct ChexxApp: App {
         #if os(macOS)
         .defaultSize(width: 550, height: 550)
         #endif
+
+        // The rules are a window of their own on macOS, not a sheet. A sheet is modal there —
+        // it cannot be clicked away from — and this one is a long scrolling document, so a
+        // close button at the end of it is not an escape route. A window gets the standard
+        // close button in its title bar, can be left open beside the board, and can be
+        // clicked away from, which is what anyone tries first.
+        #if os(macOS)
+        Window("How to Play", id: RulesWindow.id) {
+            TutorialSheet()
+                .customLabelButtonStyle()
+        }
+        .defaultSize(width: 580, height: 720)
+        #endif
     }
 }
