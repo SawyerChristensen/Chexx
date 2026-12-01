@@ -9,6 +9,26 @@ import SwiftUI
 import HexChessKit
 
 struct TutorialSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+
+    /// Separate from `body` deliberately: this view is one long VStack of Text, and adding an
+    /// inline button chain to a view that size risks the Swift type-checker giving up — which
+    /// is exactly what happened in `MainMenuView`.
+    private var closeButton: some View {
+        Button(action: { dismiss() }) {
+            Text("Close")
+                .font(.system(size: 32, weight: .semibold, design: .serif))
+                .padding()
+                .frame(minWidth: 189, maxHeight: 47)
+                .background(Color.accentColor)
+                .foregroundColor(colorScheme == .dark ? Color.black : Color.white)
+                .clipShape(HexagonEdgeRectangleShape())
+        }
+        .crossPlatformHoverEffect()
+        .padding(.vertical, 24)
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .center, spacing: 10) {
@@ -185,18 +205,18 @@ struct TutorialSheet: View {
                     .font(.body)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .italic()
+
+                // The only way out on macOS. A SwiftUI `.sheet` is an AppKit modal sheet
+                // there: clicking the window behind it does nothing, and this view had no
+                // close button at all — its toolbar was commented out, stub action and all —
+                // so opening the rules trapped you. iOS could always swipe it down, which is
+                // why it went unnoticed.
+                closeButton
             }
             .padding()
         }
         .scrollBounceBehavior(.basedOnSize)
         .navigationTitle("Tutorial")
-        /*.toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                Button("Close") {
-                    // Implement dismissal if necessary
-                }
-            }
-        }*/
     }
 }
 

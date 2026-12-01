@@ -62,6 +62,30 @@ enum SelfPlayGenerator {
     }
 }
 
+/// Recorded games, generated once per test run and shared by every suite that needs real games
+/// to replay.
+///
+/// Each `playGames` call runs full CPU-vs-CPU searches, and the suite was making eighteen of
+/// them. That is the most expensive thing the tests do, and it is not just slow: the heaviest
+/// single test — three games in one method — was intermittently **SIGKILLed by the OS** under
+/// memory pressure when the machine was busy building at the same time. That surfaces as
+/// `Restarting after unexpected exit, crash, or test timeout`, a run reporting 163 of 164 tests,
+/// and no indication of which test died or why. It looks exactly like a logic bug and is not one.
+///
+/// `static let` is lazy and runs once, so the whole suite now pays for one corpus.
+enum SelfPlayCorpus {
+    static let games: [SelfPlayGenerator.GameRecord] =
+        SelfPlayGenerator.playGames(count: 3, difficulty: .medium, maxPlies: 40)
+
+    /// One game, for the tests that only need a single recorded history.
+    static var first: SelfPlayGenerator.GameRecord { games[0] }
+
+    static func prefix(_ count: Int) -> [SelfPlayGenerator.GameRecord] {
+        precondition(count <= games.count, "the corpus holds \(games.count) games")
+        return Array(games.prefix(count))
+    }
+}
+
 /// Sanity check that the self-play harness terminates and produces well-formed game records.
 /// Uses `.medium` difficulty and a low ply cap so this stays fast enough to run as part of the
 /// normal test suite; generating a real training dataset (high difficulty, many games) is a

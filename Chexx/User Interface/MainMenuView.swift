@@ -457,13 +457,7 @@ struct MainMenuView: View {
                         Button(action: {
                             isProfilePresented = true
                         }) {
-                            Image(systemName: "person.crop.circle")
-                                .resizable()
-                                .aspectRatio(contentMode: .fit)
-                                .frame(width: 56, height: 56)
-                                .contentShape(Rectangle())
-                                .padding(.top, 28)
-                                .padding(.leading, 28)
+                            menuIcon("person.crop.circle", side: .leading)
                         }
                         .crossPlatformHoverEffect()
                         .accessibilityIdentifier(A11y.Menu.profile)
@@ -517,13 +511,7 @@ struct MainMenuView: View {
                         Button(action: {
                             isLeaderboardPresented = true
                         }) {
-                            Image(systemName: "trophy")
-                                .resizable()
-                                .aspectRatio(contentMode: .fit)
-                                .frame(width: 56, height: 56)
-                                .contentShape(Rectangle())
-                                .padding(.top, 28)
-                                .padding(.leading, 28)
+                            menuIcon("trophy", side: .leading)
                         }
                         .crossPlatformHoverEffect()
                         .accessibilityIdentifier(A11y.Menu.leaderboard)
@@ -568,18 +556,22 @@ struct MainMenuView: View {
                             }
                             #elseif os(macOS)
                             if let hostViewController = NSApplication.shared.activeWindow?.contentViewController {
+                                // Built empty, then given a root view that can dismiss it: the
+                                // closure needs the controller, which does not exist yet on the
+                                // first line. Without this, SettingsWindow's Close button has no
+                                // way to dismiss an AppKit-presented sheet — `presentationMode`
+                                // does not cross the NSHostingController boundary.
                                 let settingsViewController = NSHostingController(rootView: SettingsWindow())
+                                settingsViewController.rootView = SettingsWindow(
+                                    dismissAction: { [weak settingsViewController] in
+                                        settingsViewController?.dismiss(nil)
+                                    }
+                                )
                                 hostViewController.presentAsSheet(settingsViewController)
                             }
                             #endif
                         }) {
-                            Image(systemName: "gearshape.fill")
-                                .resizable()
-                                .aspectRatio(contentMode: .fit)
-                                .frame(width: 56, height: 56)
-                                .contentShape(Rectangle())
-                                .padding(.top, 28)
-                                .padding(.trailing, 28)
+                            menuIcon("gearshape.fill", side: .trailing)
                         }
                         .crossPlatformHoverEffect()
                         .accessibilityIdentifier(A11y.Menu.settings)
@@ -588,13 +580,7 @@ struct MainMenuView: View {
                         Button(action: {
                             isTutorialPresented = true
                         }) {
-                            Image(systemName: "text.book.closed") //originally just book.closed
-                                .resizable()
-                                .aspectRatio(contentMode: .fit)
-                                .frame(width: 56, height: 56)
-                                .contentShape(Rectangle())
-                                .padding(.top, 28)
-                                .padding(.trailing, 28)
+                            menuIcon("text.book.closed", side: .trailing)
                         }
                         .crossPlatformHoverEffect()
                         .accessibilityIdentifier(A11y.Menu.tutorial)
@@ -707,6 +693,27 @@ struct MainMenuView: View {
         })
     }
     
+    /// One of the four icons across the top of the menu.
+    ///
+    /// Extracted because four inline chains of six modifiers each pushed `body` past the Swift
+    /// type-checker's limit ("unable to type-check this expression in reasonable time"). A
+    /// function with an explicit `some View` return is checked on its own, which keeps `body`
+    /// tractable.
+    ///
+    /// The tint is explicit because `customLabelButtonStyle()` applies `.buttonStyle(.plain)` on
+    /// macOS, and `.plain` draws its label with no tint at all — so these took the primary label
+    /// colour there rather than the beige accent they have on iOS.
+    private func menuIcon(_ systemName: String, side: Edge.Set) -> some View {
+        Image(systemName: systemName)
+            .resizable()
+            .aspectRatio(contentMode: .fit)
+            .foregroundColor(.accentColor)
+            .frame(width: 56, height: 56)
+            .contentShape(Rectangle())
+            .padding(.top, 28)
+            .padding(side, 28)
+    }
+
     func checkForSavedOnlineGame() {
         if let savedGameId = UserDefaults.standard.string(for: .mostRecentGameId), !savedGameId.isEmpty {
             hasSavedOnlineGame = true

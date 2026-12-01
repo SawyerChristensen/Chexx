@@ -20,14 +20,36 @@ struct SettingsWindow: View {
 
     @Environment(\.presentationMode) var presentationMode // to dismiss the view
 
+    /// How to dismiss, when the environment cannot do it.
+    ///
+    /// On native macOS this view is presented by AppKit — `NSHostingController` handed to
+    /// `presentAsSheet` — and SwiftUI's `presentationMode` does not reach across that boundary,
+    /// so `Close` did nothing at all. The Mac call site passes a closure that dismisses the
+    /// hosting controller itself. iOS presents through `UIHostingController`, where the
+    /// environment's dismissal does work, and passes nothing.
+    var dismissAction: (() -> Void)? = nil
+
+    private func close() {
+        if let dismissAction {
+            dismissAction()
+        } else {
+            presentationMode.wrappedValue.dismiss()
+        }
+    }
+
     var body: some View {
         ZStack {
-            // semi-transparent background that dismisses the view when tapped
+            // Tap-outside-to-dismiss, for the iOS presentation, which covers the whole screen
+            // over the menu. Deliberately not on macOS: a sheet there has its own backdrop and
+            // cannot be dismissed by clicking past it, and this layer is infinitely flexible —
+            // inside a sheet sized to fit its content it stretched the ZStack and truncated the
+            // settings.
+            #if !os(macOS)
             Color.white.opacity(0.0001) //annoyingly, I can't seem to get this to be 100% clear or else it breaks
                 .edgesIgnoringSafeArea(.all)
-                .onTapGesture {
-                    presentationMode.wrappedValue.dismiss()}
-            
+                .onTapGesture { close() }
+            #endif
+
             VStack {
                 //WaveText(text: "Settings", fontSize: 39)
                 Text("Settings")
@@ -78,9 +100,7 @@ struct SettingsWindow: View {
                         .font(.system(size: 18, weight: .regular, design: .serif))
                         .foregroundColor(.secondary)
                 }
-                Button(action: {
-                    self.presentationMode.wrappedValue.dismiss()
-                }) {
+                Button(action: { close() }) {
                     Text("Close")
                         .font(.system(size: 32, weight: .semibold, design: .serif))
                         .padding()

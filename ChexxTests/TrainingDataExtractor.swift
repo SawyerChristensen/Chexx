@@ -111,7 +111,7 @@ enum TrainingDataExtractor {
 /// generating a real training dataset (many games, high difficulty) is a separate follow-on task.
 final class TrainingDataExtractorTests: XCTestCase {
     func testExtractRecordsProducesOnePerPlyWithConsistentOutcome() {
-        let games = SelfPlayGenerator.playGames(count: 2, difficulty: .medium, maxPlies: 40)
+        let games = SelfPlayCorpus.prefix(2)
         let records = TrainingDataExtractor.extractRecords(from: games)
 
         let expectedCount = games.filter { $0.result != "incomplete" }.reduce(0) { $0 + $1.plyCount }

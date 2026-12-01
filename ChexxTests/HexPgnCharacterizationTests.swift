@@ -127,7 +127,7 @@ final class HexPgnCharacterizationTests: XCTestCase {
     /// by asking `getPromotionPiece` which piece that byte means. Both paths therefore decode
     /// identically here, and what is under test is the two *applications* agreeing.
     func testTheTwoMoveApplicationPathsAgreeWhenReplayingARecordedGame() {
-        let games = SelfPlayGenerator.playGames(count: 3, difficulty: .medium, maxPlies: 40)
+        let games = SelfPlayCorpus.prefix(3)
         XCTAssertEqual(games.count, 3)
 
         for (gameNumber, game) in games.enumerated() {
@@ -139,17 +139,42 @@ final class HexPgnCharacterizationTests: XCTestCase {
 
                 let rawDestination = game.hexPgn[pair + 1]
                 var promotionType: PieceType = .queen
-                var adjustment: UInt8 = 0
+                var decodedPromotion: PieceType?
+                var adjustment = 0
 
                 if rawDestination >= 91 {
-                    let lookup = played.currentPlayer == .white ? rawDestination + 1 : rawDestination
-                    let piece = played.getPromotionPiece(for: lookup)
+                    let lookup = Int(rawDestination) + (played.currentPlayer == .white ? 1 : 0)
+                    let piece = played.getPromotionPiece(for: UInt8(clamping: lookup))
+                    decodedPromotion = piece?.type
                     promotionType = piece?.type ?? .queen
-                    adjustment = Self.promotionOffsets.first { $0.type == piece?.type }?.offset ?? 0
+                    adjustment = Int(Self.promotionOffsets.first { $0.type == piece?.type }?.offset ?? 0)
+                }
+
+                // Int arithmetic on purpose. This was `rawDestination - adjustment` on UInt8,
+                // which *traps* on underflow and takes the whole test host down — the run
+                // reports "Restarting after unexpected exit, crash, or test timeout" and 163 of
+                // 164 tests, with no indication of which one or why. A promotion byte whose
+                // decode disagrees with what the encoder wrote is exactly the interesting case,
+                // so it has to be a readable failure, and it has to print the game: these are
+                // randomly generated, so without the bytes a failure is not reproducible.
+                let destinationIndex = Int(rawDestination) - adjustment
+                guard (0..<GameState.tileCount).contains(destinationIndex) else {
+                    XCTFail("""
+                        game \(gameNumber), ply \(ply), mover \(played.currentPlayer.rawValue): \
+                        destination byte \(rawDestination) decoded as promotion \
+                        \(decodedPromotion?.rawValue ?? "none") (offset \(adjustment)), giving \
+                        tile index \(destinationIndex), which is off the 91-tile board.
+                        HexPgn: \(game.hexPgn)
+                        """)
+                    return
                 }
 
                 guard let from = Square(algebraic: played.positionIntToString(index: game.hexPgn[pair])),
-                      let to = Square(algebraic: played.positionIntToString(index: rawDestination - adjustment)) else { continue }
+                      let to = Square(algebraic: played.positionIntToString(index: UInt8(destinationIndex)))
+                else {
+                    XCTFail("game \(gameNumber), ply \(ply): unparseable square. HexPgn: \(game.hexPgn)")
+                    return
+                }
                 _ = played.makeMove(from: from, to: to, promotionType: promotionType)
             }
 
@@ -167,7 +192,7 @@ final class HexPgnCharacterizationTests: XCTestCase {
     }
 
     func testDecodingPreservesTheRecordedBytesExactly() {
-        let game = SelfPlayGenerator.playGames(count: 1, difficulty: .medium, maxPlies: 30)[0]
+        let game = SelfPlayCorpus.first
         var state = GameState()
         state = state.HexPgnToGameState(pgn: game.hexPgn)
         XCTAssertEqual(state.HexPgn, game.hexPgn, "decoding should keep the move bytes verbatim")
@@ -195,7 +220,7 @@ final class HexPgnCharacterizationTests: XCTestCase {
     /// the achievement progress that depends on them. Pinned here as current behavior, not
     /// endorsed — this is one of the things the refactor should fix.
     func testResumingAGameResetsDrawClocksAndProgressCounters() {
-        let game = SelfPlayGenerator.playGames(count: 1, difficulty: .medium, maxPlies: 30)[0]
+        let game = SelfPlayCorpus.first
         var resumed = GameState()
         resumed = resumed.HexPgnToGameState(pgn: game.hexPgn)
 
@@ -211,7 +236,7 @@ final class HexPgnCharacterizationTests: XCTestCase {
     /// Zobrist hash until someone calls `refreshDerivedState`. `GameScene` does call it, so this
     /// is latent rather than live — but it means any new caller of the decoder inherits the bug.
     func testResumedGameCarriesStaleDerivedStateUntilRefreshed() {
-        let game = SelfPlayGenerator.playGames(count: 1, difficulty: .medium, maxPlies: 30)[0]
+        let game = SelfPlayCorpus.first
         XCTAssertGreaterThan(game.hexPgn.count, 1, "need at least one move for the board to have changed")
 
         var resumed = GameState()
@@ -234,7 +259,7 @@ final class HexPgnCharacterizationTests: XCTestCase {
     // MARK: - Notation history
 
     func testNotationHistoryHasOneEntryPerRecordedMove() {
-        let game = SelfPlayGenerator.playGames(count: 1, difficulty: .medium, maxPlies: 30)[0]
+        let game = SelfPlayCorpus.first
         var state = GameState()
         state = state.HexPgnToGameState(pgn: game.hexPgn)
 

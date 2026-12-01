@@ -163,7 +163,7 @@ final class BoardInvariantTests: XCTestCase {
     /// The same symmetry check, but deeper into real games, so it covers captures, promotions and
     /// en passant rather than just quiet opening moves.
     func testUnmakeMoveRestoresEveryFieldThroughoutPlayedGames() throws {
-        let games = SelfPlayGenerator.playGames(count: 2, difficulty: .medium, maxPlies: 30)
+        let games = SelfPlayCorpus.prefix(2)
 
         for game in games {
             var state = GameState()
@@ -189,7 +189,7 @@ final class BoardInvariantTests: XCTestCase {
     /// Walks a real game move by move the way the search does, checking after every move that the
     /// incrementally-updated derived state still agrees with a recomputation from the board.
     func testIncrementalDerivedStateTracksTheBoardThroughAWholeGame() {
-        guard let game = SelfPlayGenerator.playGames(count: 1, difficulty: .medium, maxPlies: 40).first,
+        guard let game = SelfPlayCorpus.games.first,
               game.hexPgn.count > 1 else {
             return XCTFail("self-play produced no moves")
         }
@@ -225,7 +225,7 @@ final class BoardInvariantTests: XCTestCase {
     func testMaterialTotalsEqualTheSumOfPiecesOnTheBoard() {
         var state = GameState()
         state = state.HexPgnToGameState(
-            pgn: SelfPlayGenerator.playGames(count: 1, difficulty: .medium, maxPlies: 30)[0].hexPgn
+            pgn: SelfPlayCorpus.first.hexPgn
         )
         state.refreshDerivedState()
 

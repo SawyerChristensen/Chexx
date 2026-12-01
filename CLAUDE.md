@@ -81,6 +81,12 @@ not redo finished work — check `git log` on `app-rewrite` first.
   extension will just quietly stop seeing it. Exception lists exist only for files a build
   setting points at and that must not ship as resources: each target's `Info.plist`, plus
   `Chexx.entitlements`.
+- **`MainMenuView.body` sits right at the Swift type-checker's limit.** Adding four inline
+  modifier chains to it was enough to produce *"the compiler is unable to type-check this
+  expression in reasonable time"*, pointing at a line nowhere near the change. If you hit
+  that, do not simplify the thing you just added — move a chunk of `body` into a `private
+  func ... -> some View`, which is type-checked on its own. `menuIcon(_:side:)` exists for
+  exactly this reason. The error only appeared on the macOS build here, so see the next point.
 - **Always build for macOS before trusting a project change.** A synchronized folder builds
   everything in it for every platform the target supports, and this app supports Mac. The
   two storyboards are iOS-only and are kept out of the Mac build by
