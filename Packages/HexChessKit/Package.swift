@@ -9,12 +9,20 @@ let package = Package(
     products: [
         .library(name: "HexChessCore", targets: ["HexChessCore"]),
         .library(name: "HexChessFormats", targets: ["HexChessFormats"]),
+        .library(name: "HexChessEngine", targets: ["HexChessEngine"]),
     ],
     targets: [
         // Imports nothing, not even Foundation, so it builds anywhere Swift does.
         .target(name: "HexChessCore"),
+        // The CPU. Also imports nothing else.
+        .target(name: "HexChessEngine", dependencies: ["HexChessCore"]),
         // Saved games, online games and iMessage links, old and new.
         .target(name: "HexChessFormats", dependencies: ["HexChessCore"]),
+        // Move counts, speed, matches between CPUs, and games for training. Not shipped.
+        .executableTarget(
+            name: "hexchess",
+            dependencies: ["HexChessCore", "HexChessEngine", "HexChessFormats", "HexChess1x"]
+        ),
 
         // 1.x, frozen. For tests and engine matches only; nothing that ships may depend on it.
         .target(
@@ -36,6 +44,10 @@ let package = Package(
         .testTarget(
             name: "HexChessFormatsTests",
             dependencies: ["HexChessCore", "HexChessFormats", "HexChessTestSupport"]
+        ),
+        .testTarget(
+            name: "HexChessEngineTests",
+            dependencies: ["HexChessCore", "HexChessEngine", "HexChessTestSupport"]
         ),
     ]
 )

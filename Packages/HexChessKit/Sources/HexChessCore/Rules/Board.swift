@@ -6,13 +6,36 @@ package final class Board {
     package let rules: Rules
     /// A piece code for each cell.
     package let cells: UnsafeMutablePointer<UInt8>
-    /// Zero for White.
-    package var side: Int
-    package var quietPlies: Int
-    /// Describes the pieces, the side to move and any en passant right. Not `quietPlies`.
-    package var hash: UInt64
-    var enPassant: EnPassant
     private let royals: UnsafeMutablePointer<UInt8>
+    private let state: UnsafeMutablePointer<State>
+
+    /// Behind a pointer because Swift checks every use of a class's variables for overlapping
+    /// access as the program runs, which took nearly half the CPU's thinking time.
+    private struct State {
+        var side = 0
+        var quietPlies = 0
+        var hash: UInt64 = 0
+        var enPassant = EnPassant.none
+    }
+
+    /// Zero for White.
+    @inline(__always) package var side: Int {
+        get { state.pointee.side }
+        set { state.pointee.side = newValue }
+    }
+    @inline(__always) package var quietPlies: Int {
+        get { state.pointee.quietPlies }
+        set { state.pointee.quietPlies = newValue }
+    }
+    /// Describes the pieces, the side to move and any en passant right. Not `quietPlies`.
+    @inline(__always) package var hash: UInt64 {
+        get { state.pointee.hash }
+        set { state.pointee.hash = newValue }
+    }
+    @inline(__always) var enPassant: EnPassant {
+        get { state.pointee.enPassant }
+        set { state.pointee.enPassant = newValue }
+    }
 
     /// A pawn that just pushed more than one tile, if an enemy pawn attacks a tile it passed over.
     struct EnPassant: Hashable, Sendable {
@@ -35,30 +58,40 @@ package final class Board {
         package let moved: UInt8
         /// The piece taken, or zero.
         package let captured: UInt8
-        let capturedOn: UInt8
+        package let capturedOn: UInt8
         let enPassant: EnPassant
         let quietPlies: Int
         let hash: UInt64
     }
 
-    init(rules: Rules, cells codes: [UInt8], side: Side, enPassant: EnPassant, quietPlies: Int, hash: UInt64) {
-        self.rules = rules
-        self.side = Int(side.rawValue)
-        self.enPassant = enPassant
-        self.quietPlies = quietPlies
-        self.hash = hash
-        cells = .allocate(capacity: codes.count)
-        cells.initialize(from: codes, count: codes.count)
+    package init(_ position: Position) {
+        rules = position.rules
+        cells = .allocate(capacity: rules.cellCount)
+        cells.initialize(repeating: 0, count: rules.cellCount)
         royals = .allocate(capacity: 2)
         royals.initialize(repeating: noCell, count: 2)
-        for (cell, code) in codes.enumerated() where rules.isRoyal[Int(code)] {
-            royals[code.codeSide] = UInt8(cell)
-        }
+        state = .allocate(capacity: 1)
+        state.initialize(to: State())
+        load(position)
     }
 
     deinit {
         cells.deallocate()
         royals.deallocate()
+        state.deallocate()
+    }
+
+    /// Replaces this with another position of the same variant.
+    package func load(_ position: Position) {
+        precondition(position.rules === rules, "a board plays one variant")
+        royals.update(repeating: noCell, count: 2)
+        for (cell, code) in position.cells.enumerated() {
+            cells[cell] = code
+            if rules.isRoyal[Int(code)] { royals[code.codeSide] = UInt8(cell) }
+        }
+        state.pointee = State(
+            side: Int(position.sideToMove.rawValue), quietPlies: position.quietPlies,
+            hash: position.hash, enPassant: position.enPassant)
     }
 
     @inline(__always)

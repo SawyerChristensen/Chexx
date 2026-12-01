@@ -49,11 +49,7 @@ public struct Position: Sendable {
     }
 
     /// A board to play on from here.
-    package func board() -> Board {
-        Board(
-            rules: rules, cells: cells, side: sideToMove, enPassant: enPassant,
-            quietPlies: quietPlies, hash: hash)
-    }
+    package func board() -> Board { Board(self) }
 
     // MARK: - Pieces
 

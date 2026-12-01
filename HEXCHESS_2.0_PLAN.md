@@ -91,8 +91,11 @@ Found while building phases 0 and 2:
 
 8. **A king in check is never a draw.** 1.x reports "check" before looking at the draw rules, so
    perpetual check goes on for ever. It also does not count the starting position as a visit.
-9. **The CPU picks at random among moves it has not fully compared.** Its search gives a bound, not a
-   score, for moves that are no better than the best so far. Some of those are blunders.
+9. **The CPU gets worse the deeper it looks.** It picks at random among moves with the best score, but
+   a deep search only gives a *bound* for moves no better than the best so far, so blunders can tie with
+   it. Extra Hard scored 10.75 of 23 against Easy and 5.75 of 16 against Medium, and gave away 2.5 pawns
+   or more in about a fifth of its moves. In a scratch copy with only that choice removed
+   (`bestMoves.append(move)` in `GameCPU.minimax`), it did so in none of 40.
 10. **Promoting does not restart the 50-move count**, though it is a pawn move.
 
 2.0 fixes 8 to 10. Only `.extraHard` is ever used (`GameScene`), so every player will meet a stronger
@@ -377,8 +380,12 @@ closure. Both only matter if the app target moves to Swift 6, and phase 8 delete
 
 **Strength gate.** The 1.x rules and CPU are kept, frozen, in a test-only target (they compile as a
 package after changing two import lines). Every engine change plays a match against it with
-`hexchess match`. No change ships if it loses. The easy levels need a re-check by hand: a CPU
-that can see mate is stronger at *every* level, and Easy should stay easy.
+`hexchess match`. No change ships if it loses. Every level had to be set again: a CPU that looks past
+captures is so much stronger that looking one move ahead beat 1.x's Medium 59 games to 0. The lower
+levels now overlook a share of their moves, which still plays with a purpose. See decision D8.
+
+**Beating 1.x is a weak test**, because of bug 9. Judge changes by `hexchess levels` too, and once the
+engine is in the app, by matches between engine versions.
 
 ---
 
@@ -454,6 +461,7 @@ D1 is decided. The rest use the default unless you say otherwise.
 | **D5** | Rules for Mathewson's and Christensen's | Needed from you, after phase 9 |
 | **D6** | How long to support 1.x players online | Six months after 2.0, then require an update |
 | **D7** | iOS minimum (now 17) | Keep 17 |
+| **D8** | Which CPU level do people play? 1.x only ever uses Extra Hard, which bug 9 makes about as strong as 2.0's *Easy*. | **Medium, with a level picker in phase 6.** Easy is nearest to what players are used to. |
 
 ---
 
@@ -465,3 +473,4 @@ D1 is decided. The rest use the default unless you say otherwise.
 | 1 — Rename | **done.** `HexChess.xcodeproj`, `Apps/`, `Tests/`, `Backend/`. Bundle ids, including the test bundles', unchanged; Mac, iMessage and widget builds checked. 165 unit and 14 UI tests pass. `scripts/` kept its name. **Sawyer:** install a TestFlight build over 1.x and check that a saved game, the settings and the sign-in survive. |
 | 2 — HexChessCore | **done.** Perft 1–4 correct. The 200 saved 1.x games replay to the same board, move list, checks, promotions and result; random games differ from 1.x only by bugs 2 and 6. Playing in place and playing afresh agree in four variants, three of them invented for the tests. Run with `./scripts/test.sh --kit`. |
 | 3 — HexChessFormats | **done.** `SavedGame` reads every shipped save and writes format 2; `HexPgnV1`, `OnlineMoves` and `MessageLink` give 1.x's bytes back for all 200 games. A game keeps the rules revision it began under, and older ones are replayed without legality checks. Online and iMessage formats for other variants wait until there is one (phase 9). |
+| 4 — HexChessEngine, command line | **done.** Beat 1.x's Extra Hard 200–0, and, since bug 9 makes that a weak test, beat a scratch copy of 1.x with bug 9 repaired **96–0 with 3 draws** (0.1 s a move against its 3 s). 60 of 60 mates in one at every depth tried (1–4). The search is proven to run off the main thread; the test fails when forced onto it. 3.5 million positions a second on this Mac. Not done: a Linux or WebAssembly build, because no Swift SDK for either is installed here. Not tried on an iPhone. |

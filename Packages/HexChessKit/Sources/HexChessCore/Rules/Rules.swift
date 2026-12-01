@@ -21,7 +21,7 @@ package final class Rules: Sendable {
     /// The tiles a pawn may push over, nearest first. Row: row(code, cell) × pathsPerPawn + path.
     let pawnPaths: FlatLists
     let pathsPerPawn: Int
-    let isPawn: FlatArray<Bool>
+    package let isPawn: FlatArray<Bool>
     let allowsEnPassant: FlatArray<Bool>
 
     /// By side: the pieces that leap or capture as pawns.
@@ -33,7 +33,7 @@ package final class Rules: Sendable {
     /// Kinds, as bytes.
     let promotionChoices: [UInt8]
 
-    let isRoyal: FlatArray<Bool>
+    package let isRoyal: FlatArray<Bool>
     let setup: [(cell: Cell, piece: Piece)]
 
     private let keys: FlatArray<UInt64>
@@ -98,7 +98,22 @@ package final class Rules: Sendable {
     }
 
     @inline(__always)
-    func row(_ code: UInt8, _ cell: UInt8) -> Int { Int(code) * cellCount + Int(cell) }
+    package func row(_ code: UInt8, _ cell: UInt8) -> Int { Int(code) * cellCount + Int(cell) }
+
+    /// How many single pushes a pawn needs to promote from each tile. Nil where it cannot.
+    package func pushesToPromotion(_ code: UInt8) -> [Int?] {
+        var result = (0..<UInt8(cellCount)).map { promotes[row(code, $0)] ? 0 : nil }
+        for distance in 1...cellCount {
+            for cell in 0..<UInt8(cellCount) where result[Int(cell)] == nil {
+                let reaches = (0..<pathsPerPawn).contains { path in
+                    let next = pawnPaths[row(code, cell) * pathsPerPawn + path].first
+                    return next.map { result[Int($0)] == distance - 1 } ?? false
+                }
+                if reaches { result[Int(cell)] = distance }
+            }
+        }
+        return result
+    }
 
     /// The part of a position's hash that says this piece is on this tile.
     @inline(__always)

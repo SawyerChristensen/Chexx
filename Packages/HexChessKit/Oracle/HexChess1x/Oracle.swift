@@ -9,7 +9,7 @@ import Foundation
 
 /// 1.x behind plain integers, so its type names never meet the new ones. Cells are 0...90 in
 /// HexPgn order.
-public struct Oracle {
+public struct Oracle: Sendable {
     public struct Ply: Hashable, Sendable {
         public let from: Int
         public let to: Int

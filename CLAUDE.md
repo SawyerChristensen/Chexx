@@ -12,7 +12,8 @@ extension), `HexChessMessages` (iMessage extension), `HexChessWidgets` (Live Act
 ```
 ./scripts/test.sh          # unit
 ./scripts/test.sh --ui     # UI
-./scripts/test.sh --all    # both
+./scripts/test.sh --kit    # the 2.0 rules, formats and CPU: 15 seconds, no simulator
+./scripts/test.sh --all    # everything
 ```
 
 Use the script, not a bare `xcodebuild test`. A `-destination` whose name/OS pair does
@@ -30,7 +31,13 @@ which is worth killing too.
 progress log in section 11. Work lives on the `app-rewrite` branch. `REFACTOR_PLAN.md` is history:
 it explains how 1.x works, and its unfinished phases are superseded.
 
-- New rules, CPU and save formats: `Packages/HexChessKit`. `swift test` there, no simulator.
+- New rules, CPU and save formats: `Packages/HexChessKit`, not yet used by the app.
+  `HexChessCore` (rules) and `HexChessEngine` (CPU) import nothing, not even Foundation.
+  `HexChessFormats` reads and writes saves, online games and iMessage links. Test them with
+  `./scripts/test.sh --kit`.
+- After touching the CPU: `swift run -c release hexchess bench` there. The same node count means the
+  same play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
+- `Oracle/HexChess1x` is 1.x's rules and CPU, frozen, for those tests and matches. Don't fix it.
 - `HexChessKit/` at the top level is the 1.x framework. It goes away as the app moves over; don't
   add to it.
 - **The project was called Chexx.** The bundle ids (`SawyerChristensen.Chexx…`), the GitHub repo and

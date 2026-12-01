@@ -54,7 +54,7 @@ run_kit() {
     fi
     local log=/tmp/hexchess-kit.log status=0
     (cd Packages/HexChessKit && swift test -c release) >"$log" 2>&1 || status=$?
-    grep -E " error: |recorded an issue|Test run with" "$log" || true
+    grep -E "error:.* |recorded an issue|Test run with" "$log" || true
     # Each test target reports its own total, so one passing says nothing about the others.
     [ "$status" = 0 ] && grep -q "Test run with [1-9]" "$log" && ! grep -q "Test run with .* failed" "$log"
 }
