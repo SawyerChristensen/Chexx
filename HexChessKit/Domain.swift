@@ -17,13 +17,13 @@ import Foundation
 /// The raw values are exactly the strings this was before Phase 2, so every `Codable` payload
 /// already written to disk still decodes: `Piece.color` inside a saved `GameState`, and
 /// `cpuColor` inside a `HexPgnSaveData` save file.
-enum PieceColor: String, Codable, Hashable, CaseIterable, Sendable {
+public enum PieceColor: String, Codable, Hashable, CaseIterable, Sendable {
     case white
     case black
 
     /// The other side. Replaces the `color == "white" ? "black" : "white"` ternary that was
     /// written out at roughly twenty call sites.
-    var opponent: PieceColor {
+    public var opponent: PieceColor {
         self == .white ? .black : .white
     }
 }
@@ -36,7 +36,7 @@ enum PieceColor: String, Codable, Hashable, CaseIterable, Sendable {
 /// rules used to end in a `default:` that returned no moves, so a mistyped `"knght"` produced a
 /// legal position in which that piece simply had nowhere to go. There is no longer a spelling to
 /// get wrong, and a new case would be a compile error at each dispatch instead.
-enum PieceType: String, Codable, Hashable, CaseIterable, Sendable {
+public enum PieceType: String, Codable, Hashable, CaseIterable, Sendable {
     case pawn
     case knight
     case bishop
@@ -48,7 +48,7 @@ enum PieceType: String, Codable, Hashable, CaseIterable, Sendable {
     ///
     /// Check detection skips its ray scans entirely once the opponent has none of these left,
     /// which is what `GameState.sliderCount(for:)` counts.
-    var isSlider: Bool {
+    public var isSlider: Bool {
         switch self {
         case .rook, .bishop, .queen:
             return true
@@ -62,7 +62,7 @@ enum PieceType: String, Codable, Hashable, CaseIterable, Sendable {
     ///
     /// The king's 1000 is not a real valuation — it keeps a king in the material totals so a
     /// position that somehow loses one evaluates as catastrophic rather than merely down nine.
-    var materialValue: Int {
+    public var materialValue: Int {
         switch self {
         case .king:   return 1000
         case .queen:  return 9
@@ -83,7 +83,7 @@ enum PieceType: String, Codable, Hashable, CaseIterable, Sendable {
     /// White's promotion tile in column `i` is exactly one below Black's in column `i + 1`, which
     /// is why `GameState.getPromotionPiece` looks White's byte up plus one. See
     /// `HexPgnCharacterizationTests` for why that identity holds.
-    var hexPgnPromotionOffset: UInt8 {
+    public var hexPgnPromotionOffset: UInt8 {
         switch self {
         case .queen:  return 91
         case .rook:   return 92
@@ -96,14 +96,23 @@ enum PieceType: String, Codable, Hashable, CaseIterable, Sendable {
     /// What a pawn reaching the far edge may become, in the order the promotion window offers
     /// them. Also the order `GameCPU` generates promotions in, and the order the HexPgn
     /// promotion-offset tables are laid out in (queen 91, rook 92, bishop 93, knight 94).
-    static let promotionChoices: [PieceType] = [.queen, .rook, .bishop, .knight]
+    public static let promotionChoices: [PieceType] = [.queen, .rook, .bishop, .knight]
 }
 
-struct Piece: Codable, Equatable {
-    var color: PieceColor
-    var type: PieceType
-    var hasMoved: Bool = false // for pawns to check if they still have their opening two moves
-    var isEnPassantTarget: Bool = false //if pawns have moved two, it opens them up for temporary en passant capture!!
+public struct Piece: Codable, Equatable {
+    public var color: PieceColor
+    public var type: PieceType
+    public var hasMoved: Bool = false // for pawns to check if they still have their opening two moves
+    public var isEnPassantTarget: Bool = false //if pawns have moved two, it opens them up for temporary en passant capture!!
+
+    /// Spelled out because a memberwise initialiser is internal, and this type is built from the
+    /// app and from the iMessage extension, both outside this framework.
+    public init(color: PieceColor, type: PieceType, hasMoved: Bool = false, isEnPassantTarget: Bool = false) {
+        self.color = color
+        self.type = type
+        self.hasMoved = hasMoved
+        self.isEnPassantTarget = isEnPassantTarget
+    }
 }
 
 // MARK: - Notation
@@ -112,12 +121,12 @@ struct Piece: Codable, Equatable {
 ///
 /// Lives here beside `Square`, which is the only thing that needs to turn an index into a letter;
 /// it used to sit at the top of the old PieceRules.swift.
-let hexColumns = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "k", "l"]
+public let hexColumns = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "k", "l"]
 
 /// O(1) column-letter lookup, replacing `hexColumns.firstIndex(of: String(letter))` linear scans
 /// (which also allocated a throwaway single-character String on every call) throughout the
 /// move-generation/search hot path.
-func hexColumnIndex(for letter: Character) -> Int? {
+public func hexColumnIndex(for letter: Character) -> Int? {
     switch letter {
     case "a": return 0
     case "b": return 1
@@ -134,7 +143,7 @@ func hexColumnIndex(for letter: Character) -> Int? {
     }
 }
 
-func hexColumnIndex(for letter: some StringProtocol) -> Int? {
+public func hexColumnIndex(for letter: some StringProtocol) -> Int? {
     guard letter.count == 1, let char = letter.first else { return nil }
     return hexColumnIndex(for: char)
 }
@@ -153,20 +162,20 @@ func hexColumnIndex(for letter: some StringProtocol) -> Int? {
 /// `Square` exactly the size and triviality of the tuple it replaced, so the fast path is no
 /// longer a path at all — it is the only representation, and notation appears solely at the edges
 /// (HexPgn save files, SpriteKit node names, the move-history list).
-struct Square: Hashable, Sendable {
-    let col: Int
-    let row: Int
+public struct Square: Hashable, Sendable {
+    public let col: Int
+    public let row: Int
 
-    init(col: Int, row: Int) {
+    public init(col: Int, row: Int) {
         self.col = col
         self.row = row
     }
 }
 
-extension Square {
+public extension Square {
     /// Algebraic notation for this square, e.g. `"g10"`. Rows are 1-based in notation and 0-based
     /// in `row`.
-    var algebraic: String {
+    public var algebraic: String {
         "\(hexColumns[col])\(row + 1)"
     }
 
@@ -177,7 +186,7 @@ extension Square {
     /// that separately — because the generators work by naming a neighbouring square and then
     /// rejecting it if it falls off the edge. This is the same leniency the old `parsePosition`
     /// had, and the generators depend on it.
-    init?(algebraic: String) {
+    public init?(algebraic: String) {
         guard let letter = algebraic.first,
               let col = hexColumnIndex(for: letter),
               let row = Int(algebraic.dropFirst()) else { return nil }
@@ -186,18 +195,18 @@ extension Square {
 
     /// Whether this square exists. A hex board is not a rectangle: each of the eleven columns has
     /// its own row count, so a row index valid in one column can be off the board in another.
-    var isOnBoard: Bool {
+    public var isOnBoard: Bool {
         col >= 0 && col < GameState.columnSizes.count
             && row >= 0 && row < GameState.columnSizes[col]
     }
 
     /// This square's index into `GameState.board`, the flat 91-entry array.
-    var boardIndex: Int {
+    public var boardIndex: Int {
         GameState.boardIndex(col: col, row: row)
     }
 
     /// The square `dc` columns and `dr` rows away, without checking that it exists.
-    func offset(col dc: Int, row dr: Int) -> Square {
+    public func offset(col dc: Int, row dr: Int) -> Square {
         Square(col: col + dc, row: row + dr)
     }
 }
@@ -209,7 +218,7 @@ extension Square: ExpressibleByStringLiteral {
     /// Only source literals reach this initialiser, so unparseable text here is a typo in the
     /// code rather than bad input, and trapping surfaces it on the first run. Strings that come
     /// from outside (a node name, a decoded save) go through `init?(algebraic:)` instead.
-    init(stringLiteral value: String) {
+    public init(stringLiteral value: String) {
         guard let square = Square(algebraic: value) else {
             fatalError("\"\(value)\" is not a Glinski square")
         }
@@ -221,7 +230,7 @@ extension Square: Codable {
     /// Encoded as its algebraic string, so a `GameState`'s JSON is byte-for-byte what it was
     /// before `Square` existed: `"whiteKingPosition": "g1"`, not `{"col": 6, "row": 0}`. Saves
     /// written by shipped versions of the app keep loading.
-    init(from decoder: Decoder) throws {
+    public init(from decoder: Decoder) throws {
         let text = try decoder.singleValueContainer().decode(String.self)
         guard let square = Square(algebraic: text) else {
             throw DecodingError.dataCorruptedError(
@@ -232,7 +241,7 @@ extension Square: Codable {
         self = square
     }
 
-    func encode(to encoder: Encoder) throws {
+    public func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
         try container.encode(algebraic)
     }
@@ -240,7 +249,7 @@ extension Square: Codable {
 
 extension Square: CustomStringConvertible {
     /// So `"\(square)"` reads as `g10`, which is what every interpolation site wants.
-    var description: String { algebraic }
+    public var description: String { algebraic }
 }
 
 // MARK: - Move
@@ -250,13 +259,13 @@ extension Square: CustomStringConvertible {
 /// Replaces the `(start: String, destination: String, promotion: String?)` tuple the CPU returned
 /// and the four loose `fromCol/fromRow/toCol/toRow` parameters that `makeMove` and the search's
 /// own private move struct passed around.
-struct Move: Hashable, Sendable {
-    let from: Square
-    let to: Square
+public struct Move: Hashable, Sendable {
+    public let from: Square
+    public let to: Square
     /// What a promoting pawn becomes; nil for every other move.
-    let promotion: PieceType?
+    public let promotion: PieceType?
 
-    init(from: Square, to: Square, promotion: PieceType? = nil) {
+    public init(from: Square, to: Square, promotion: PieceType? = nil) {
         self.from = from
         self.to = to
         self.promotion = promotion
@@ -264,7 +273,7 @@ struct Move: Hashable, Sendable {
 }
 
 extension Move: CustomStringConvertible {
-    var description: String {
+    public var description: String {
         promotion.map { "\(from)\(to)=\($0.rawValue)" } ?? "\(from)\(to)"
     }
 }

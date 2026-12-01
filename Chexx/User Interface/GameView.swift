@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import HexChessKit
 import SpriteKit
 
 // Wraps SKView directly (instead of SwiftUI's SpriteView) because SpriteView doesn't reliably

@@ -1,4 +1,5 @@
 import XCTest
+import HexChessKit
 @testable import Chexx
 
 /// Phase 3 of REFACTOR_PLAN.md moved what a move does to the position out of

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import HexChessKit
 import FirebaseCore
 import FirebaseMessaging
 import GoogleSignIn

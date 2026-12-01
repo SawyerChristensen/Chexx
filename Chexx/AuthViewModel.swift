@@ -6,6 +6,7 @@
 //
 
 import Firebase
+import HexChessKit
 import FirebaseAuth
 import FirebaseFirestore
 import GoogleSignIn

@@ -1,4 +1,5 @@
 import XCTest
+import HexChessKit
 @testable import Chexx
 
 /// Covers the board-derived conditions behind the Group A achievements (Tactical Hexcellence,

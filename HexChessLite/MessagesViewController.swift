@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import HexChessKit
 import Messages
 import SwiftUI
 import SpriteKit

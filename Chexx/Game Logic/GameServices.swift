@@ -16,6 +16,7 @@
 //
 
 import Foundation
+import HexChessKit
 
 /// Unlocking achievements and recording cross-game progress.
 ///

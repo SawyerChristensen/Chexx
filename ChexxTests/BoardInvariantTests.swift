@@ -1,4 +1,5 @@
 import XCTest
+import HexChessKit
 @testable import Chexx
 
 /// Characterization tests for the board representation and the state derived from it.

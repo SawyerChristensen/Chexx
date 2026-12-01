@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import HexChessKit
 
 enum PieceNames {
     /// Exhaustive since Phase 2 typed `PieceType`: there is no longer an unknown piece name to

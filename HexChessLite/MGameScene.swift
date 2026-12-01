@@ -6,6 +6,7 @@
 //
 
 import SpriteKit
+import HexChessKit
 import UIKit //this and extensionUIColor could maybe be put in another file later. All this is is changing the tile color to a UIColor instance to be compatible with the HexagonNode class
 import SwiftUI
 

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import HexChessKit
 #if canImport(UIKit)
 import UIKit
 #elseif os(macOS)

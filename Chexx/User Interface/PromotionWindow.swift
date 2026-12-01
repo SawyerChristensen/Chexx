@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import HexChessKit
 
 struct PromotionWindow: View {
     var completion: (PieceType) -> Void

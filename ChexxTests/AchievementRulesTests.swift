@@ -1,4 +1,5 @@
 import XCTest
+import HexChessKit
 @testable import Chexx
 
 /// These conditions used to be `if` statements threaded through the 535 lines of

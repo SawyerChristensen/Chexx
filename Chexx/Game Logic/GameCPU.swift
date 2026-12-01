@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import HexChessKit
 
 enum CPUDifficulty {
     case random

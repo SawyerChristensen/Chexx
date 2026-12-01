@@ -20,7 +20,7 @@ import Foundation
 /// This is a seam, not an architecture: once services sit behind protocols (see Phase 4 in
 /// REFACTOR_PLAN.md) the fakes get injected instead, and these checks collapse into the injection
 /// site.
-enum AppEnvironment {
+public enum AppEnvironment {
 
     enum LaunchArgument: String, CaseIterable {
         /// Offline mode: no Firebase, no Game Center, no push, saves kept away from real ones.
@@ -32,7 +32,7 @@ enum AppEnvironment {
     }
 
     /// Whether this process was launched by the UI tests.
-    static let isUITesting = contains(.uiTesting)
+    public static let isUITesting = contains(.uiTesting)
 
     static func contains(_ argument: LaunchArgument) -> Bool {
         ProcessInfo.processInfo.arguments.contains(argument.rawValue)
@@ -41,14 +41,14 @@ enum AppEnvironment {
     /// Folder under Documents that saved games live in while testing, so a test run can never
     /// read or overwrite a real player's saves. `nil` during a normal launch, which keeps saves
     /// exactly where they have always been.
-    static var saveDirectoryName: String? {
+    public static var saveDirectoryName: String? {
         isUITesting ? "UITesting" : nil
     }
 
     /// Applies whatever launch state the tests asked for. Called once, at launch.
     ///
     /// Reset runs before seeding, since reset empties the directory the seed writes into.
-    static func prepareForUITestingIfNeeded() {
+    public static func prepareForUITestingIfNeeded() {
         guard isUITesting else { return }
 
         if contains(.resetSavedGames) {

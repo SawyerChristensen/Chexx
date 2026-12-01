@@ -1,4 +1,5 @@
 import XCTest
+import HexChessKit
 @testable import Chexx
 
 /// Covers the per-game state behind the 50-move and threefold-repetition draw rules. Both read from

@@ -9,6 +9,9 @@
 //  the default material-only evaluator is unaffected.
 //
 
+
+import HexChessKit
+
 enum LearnedEvalWeights {
     // [color][pieceType][GameState.boardIndex(col:row:)] -> weight
     static let weights: [PieceColor: [PieceType: [Double]]] = [

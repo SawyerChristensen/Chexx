@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import HexChessKit
 
 struct TutorialSheet: View {
     var body: some View {

@@ -21,7 +21,7 @@ import SpriteKit
 /// Stateless by design — every function takes the `GameState` it reads. The ones that take it
 /// `inout` do so because they simulate a move with `makeMove`/`unmakeMove` and put the board back
 /// before returning, not because they change anything a caller can observe.
-enum MoveGenerator {
+public enum MoveGenerator {
     /// Every square `color`'s piece of `type` standing on `square` may legally move to.
     ///
     /// The `switch` is exhaustive, which is the point of the typed domain: it used to end in a
@@ -30,7 +30,7 @@ enum MoveGenerator {
     ///
     /// Pass `skipKingCheck` to get pseudo-legal moves — moves that ignore whether they leave the
     /// mover's own king in check.
-    static func validMoves(for color: PieceColor, type: PieceType, at square: Square, in gameState: inout GameState, skipKingCheck: Bool = false) -> [Square] {
+    public static func validMoves(for color: PieceColor, type: PieceType, at square: Square, in gameState: inout GameState, skipKingCheck: Bool = false) -> [Square] {
         var possibleMoves: [Square] = []
 
         switch type {
@@ -56,7 +56,7 @@ enum MoveGenerator {
         }
     }
 
-    static func pawnMoves(_ color: PieceColor, at square: Square, in gameState: GameState) -> [Square] {
+    public static func pawnMoves(_ color: PieceColor, at square: Square, in gameState: GameState) -> [Square] {
         let columns = hexColumns
         var validBoardMoves: [Square] = []
         let (colIndex, rowIndex) = (square.col, square.row)
@@ -235,7 +235,7 @@ enum MoveGenerator {
         return validBoardMoves
     }
 
-    static func rookMoves(_ color: PieceColor, at square: Square, in gameState: GameState) -> [Square] {
+    public static func rookMoves(_ color: PieceColor, at square: Square, in gameState: GameState) -> [Square] {
         var validBoardMoves: [Square] = []
         let (colIndex, rowIndex) = (square.col, square.row)
 
@@ -392,7 +392,7 @@ enum MoveGenerator {
         return validBoardMoves
     }
 
-    static func bishopMoves(_ color: PieceColor, at square: Square, in gameState: GameState) -> [Square] {
+    public static func bishopMoves(_ color: PieceColor, at square: Square, in gameState: GameState) -> [Square] {
         var validBoardMoves: [Square] = []
         let (colIndex, rowIndex) = (square.col, square.row)
 
@@ -614,7 +614,7 @@ enum MoveGenerator {
         return validBoardMoves
     }
 
-    static func kingMoves(_ color: PieceColor, at square: Square, in gameState: GameState) -> [Square] {
+    public static func kingMoves(_ color: PieceColor, at square: Square, in gameState: GameState) -> [Square] {
         var validBoardMoves: [Square] = []
         let (colIndex, rowIndex) = (square.col, square.row)
 
@@ -755,7 +755,7 @@ enum MoveGenerator {
         return validBoardMoves
     }
 
-    static func knightMoves(_ color: PieceColor, at square: Square, in gameState: GameState) -> [Square] {
+    public static func knightMoves(_ color: PieceColor, at square: Square, in gameState: GameState) -> [Square] {
         var validBoardMoves: [Square] = []
         let (colIndex, rowIndex) = (square.col, square.row)
 
@@ -949,7 +949,7 @@ enum MoveGenerator {
     /// This replaces both the old `isKingInCheck` (file-private) and
     /// `isKingInCheckUsingKingSight(for:in:)`, whose `(Bool, String)` return carried a human-readable
     /// description of the attacker that no caller ever read — all four used only the Bool.
-    static func isKingInCheck(for color: PieceColor, in gameState: GameState) -> Bool {
+    public static func isKingInCheck(for color: PieceColor, in gameState: GameState) -> Bool {
         let kingSquare = color == .white ? gameState.whiteKingPosition : gameState.blackKingPosition
         return checkingSquare(against: color, atKing: kingSquare, in: gameState) != nil
     }
@@ -995,7 +995,7 @@ enum MoveGenerator {
     ///
     /// Used by the Hexclusion Zone (smothered mate) achievement, which needs to know the checker is
     /// a knight.
-    static func checkingPiece(against color: PieceColor, in gameState: GameState) -> Piece? {
+    public static func checkingPiece(against color: PieceColor, in gameState: GameState) -> Piece? {
         let kingSquare = color == .white ? gameState.whiteKingPosition : gameState.blackKingPosition
         guard let attacker = checkingSquare(against: color, atKing: kingSquare, in: gameState) else { return nil }
         return gameState[attacker]
@@ -1010,7 +1010,7 @@ enum MoveGenerator {
     ///
     /// Was `isKingInCheckUsingKingSight(for:at:in:) -> (Bool, (Int, Int)?)`; the Bool was always
     /// just `square != nil`, so the Optional says it on its own.
-    static func checkingSquare(against color: PieceColor, atKing kingSquare: Square, in gameState: GameState) -> Square? {
+    public static func checkingSquare(against color: PieceColor, atKing kingSquare: Square, in gameState: GameState) -> Square? {
         let opponentColor = color.opponent
 
         // Rook/bishop/queen threats can only exist if the opponent still has a sliding piece on the
@@ -1070,7 +1070,7 @@ enum MoveGenerator {
         return nil // No threats detected
     }
 
-    static func pawnCaptures(_ color: PieceColor, at square: Square, in gameState: GameState) -> [Square] {
+    public static func pawnCaptures(_ color: PieceColor, at square: Square, in gameState: GameState) -> [Square] {
         let columns = hexColumns
         var validBoardMoves: [Square] = []
         let (colIndex, rowIndex) = (square.col, square.row)

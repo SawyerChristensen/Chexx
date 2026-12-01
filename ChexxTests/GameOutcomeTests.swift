@@ -1,4 +1,5 @@
 import XCTest
+import HexChessKit
 @testable import Chexx
 
 /// `GameOutcome` holds two things that were literals repeated at three call sites inside

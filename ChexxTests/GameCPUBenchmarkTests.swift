@@ -1,4 +1,5 @@
 import XCTest
+import HexChessKit
 @testable import Chexx
 
 /// Benchmarks GameCPU's minimax search from the standard starting position at depths 1-4,

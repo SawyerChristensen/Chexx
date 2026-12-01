@@ -7,28 +7,28 @@
 
 import SpriteKit
 
-struct MoveUndoInfo { //for simulating moves in advance with makeMove/unmakeMove
-    let from: Square
-    let to: Square
-    let movingPiece: Piece?
-    let capturedPiece: Piece?
+public struct MoveUndoInfo { //for simulating moves in advance with makeMove/unmakeMove
+    public let from: Square
+    public let to: Square
+    public let movingPiece: Piece?
+    public let capturedPiece: Piece?
     /// The pawn an en passant capture removed, and the square it stood on — both nil for every
     /// other kind of move.
-    let enPassantCaptured: Piece?
-    let enPassantCapturedSquare: Square?
-    let previousZobristHash: UInt64
+    public let enPassantCaptured: Piece?
+    public let enPassantCapturedSquare: Square?
+    public let previousZobristHash: UInt64
 }
 
-struct GameState: Codable {
-    var currentPlayer: PieceColor
-    var gameStatus: String // "ongoing" or "ended" //can probably change this into a bool "isOngoing" later
-    var board: [Piece?] // flat array of 91 hex tiles (column-major), indexed via boardIndex(col:row:)
+public struct GameState: Codable {
+    public var currentPlayer: PieceColor
+    public var gameStatus: String // "ongoing" or "ended" //can probably change this into a bool "isOngoing" later
+    public var board: [Piece?] // flat array of 91 hex tiles (column-major), indexed via boardIndex(col:row:)
 
     // Number of rows in each of the 11 columns (a hex board isn't a uniform grid)
-    static let columnSizes = [6, 7, 8, 9, 10, 11, 10, 9, 8, 7, 6]
+    public static let columnSizes = [6, 7, 8, 9, 10, 11, 10, 9, 8, 7, 6]
 
     // Cumulative offset of each column's first row within the flat `board` array
-    static let columnOffsets: [Int] = {
+    public static let columnOffsets: [Int] = {
         var offsets: [Int] = []
         var running = 0
         for size in columnSizes {
@@ -39,81 +39,81 @@ struct GameState: Codable {
     }()
 
     // Total number of hex tiles on the board (91 for Glinski's hexchess)
-    static let tileCount = columnSizes.reduce(0, +)
+    public static let tileCount = columnSizes.reduce(0, +)
 
-    static func boardIndex(col: Int, row: Int) -> Int {
+    public static func boardIndex(col: Int, row: Int) -> Int {
         columnOffsets[col] + row
     }
 
-    func rowCount(forCol col: Int) -> Int {
+    public func rowCount(forCol col: Int) -> Int {
         GameState.columnSizes[col]
     }
 
     /// The raw (column, row) accessor. Kept alongside the `Square` subscript because the move
     /// generators compute neighbouring coordinates arithmetically and would otherwise only wrap
     /// and unwrap a `Square` to do it.
-    subscript(col: Int, row: Int) -> Piece? {
+    public subscript(col: Int, row: Int) -> Piece? {
         get { board[GameState.boardIndex(col: col, row: row)] }
         set { board[GameState.boardIndex(col: col, row: row)] = newValue }
     }
 
-    subscript(square: Square) -> Piece? {
+    public subscript(square: Square) -> Piece? {
         get { board[square.boardIndex] }
         set { board[square.boardIndex] = newValue }
     }
 
-    var whiteKingPosition: Square
-    var blackKingPosition: Square
+    public var whiteKingPosition: Square
+    public var blackKingPosition: Square
     
-    var variant: String = "Glinski's"
-    var HexPgn: [UInt8] = []
+    public var variant: String = "Glinski's"
+    public var HexPgn: [UInt8] = []
 
     // Running material totals, kept in sync by makeMove/unmakeMove so evaluation doesn't need to rescan the board
-    var whiteMaterial: Int = 0
-    var blackMaterial: Int = 0
+    public var whiteMaterial: Int = 0
+    public var blackMaterial: Int = 0
 
     // Per-game achievement counters. Unlike material/slider/zobrist (recomputed from the board on
     // load), these cannot be derived from a final position, so they are persisted in CodingKeys.
-    var whitePromotionCount: Int = 0
-    var blackPromotionCount: Int = 0
-    var whiteTimesPutInCheck: Int = 0
-    var blackTimesPutInCheck: Int = 0
+    public var whitePromotionCount: Int = 0
+    public var blackPromotionCount: Int = 0
+    public var whiteTimesPutInCheck: Int = 0
+    public var blackTimesPutInCheck: Int = 0
 
     /// Flat board indices (`GameState.boardIndex(col:row:)`) a piece has moved onto this game, by
     /// either player. Starting squares are deliberately not pre-seeded: a tile counts as visited
     /// only once something moves onto it. Backs the Hexplorer achievement.
-    var visitedTileIndices: Set<Int> = []
+    public var visitedTileIndices: Set<Int> = []
 
     /// Plies since the last capture or pawn move, for the 50-move rule. Counted in plies, so the
     /// rule triggers at 100 — fifty moves by each player.
-    var halfmoveClock: Int = 0
+    public var halfmoveClock: Int = 0
 
     /// Repetition keys of the positions reached this game, for threefold repetition.
     ///
     /// Truncated alongside `halfmoveClock` on a capture or pawn move: those are irreversible, so no
     /// position from before one can ever recur, and keeping earlier entries would only risk false
     /// positives while growing without bound.
-    var positionHistory: [UInt64] = []
+    public var positionHistory: [UInt64] = []
 
     /// The colour the CPU plays in a single-player game (.black unless the player chose to play
     /// Black). Persisted with the save so a resumed game keeps the side it was started with; it is
     /// meaningless (and left at the default) in pass-and-play and online games.
-    var cpuColor: PieceColor = .black
+    public var cpuColor: PieceColor = .black
 
     // Running counts of sliding pieces (rook/bishop/queen), kept in sync by makeMove/unmakeMove so
     // check detection can cheaply skip ray scans for piece types an opponent no longer has
-    var whiteSliderCount: Int = 0
-    var blackSliderCount: Int = 0
+    public var whiteSliderCount: Int = 0
+    public var blackSliderCount: Int = 0
 
     // Zobrist hash of the current piece placement, kept in sync by makeMove/unmakeMove so GameCPU
     // can key a transposition table without rehashing the whole board at every search node
-    var zobristHash: UInt64 = 0
+    public var zobristHash: UInt64 = 0
 
     // Column/row of the single pawn currently flagged as an en passant target (if any), kept in
     // sync by finalizeMove/resetEnPassant so clearing the flag doesn't require scanning the whole board
-    var enPassantSquare: Square? = nil
+    public var enPassantSquare: Square? = nil
 
-    init() {
+    public init() {
         // Initialize the board with nils (empty positions)
         board = Array(repeating: nil, count: GameState.tileCount)
 
@@ -149,7 +149,7 @@ struct GameState: Codable {
         case halfmoveClock, positionHistory, cpuColor
     }
 
-    init(from decoder: Decoder) throws {
+    public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         currentPlayer = try container.decode(PieceColor.self, forKey: .currentPlayer)
         gameStatus = try container.decode(String.self, forKey: .gameStatus)
@@ -220,7 +220,7 @@ struct GameState: Codable {
 
     // XORed into a position's hash when it's black's turn to move, so the CPU's transposition
     // table can distinguish the same board with white vs. black to move
-    static let zobristBlackToMove: UInt64 = UInt64.random(in: UInt64.min...UInt64.max)
+    public static let zobristBlackToMove: UInt64 = UInt64.random(in: UInt64.min...UInt64.max)
 
     private static func zobristPieceIndex(_ piece: Piece) -> Int {
         let typeOffset: Int
@@ -280,7 +280,7 @@ struct GameState: Codable {
         }
     }
 
-    func sliderCount(for color: PieceColor) -> Int {
+    public func sliderCount(for color: PieceColor) -> Int {
         return color == .white ? whiteSliderCount : blackSliderCount
     }
 
@@ -294,31 +294,31 @@ struct GameState: Codable {
     ///
     /// Cheap enough to call once per played move (a single pass over 91 tiles); the incremental
     /// path still exists because search does this thousands of times per second.
-    mutating func refreshDerivedState() {
+    public mutating func refreshDerivedState() {
         (whiteMaterial, blackMaterial) = GameState.computeMaterial(for: board)
         (whiteSliderCount, blackSliderCount) = GameState.computeSliderCounts(for: board)
         zobristHash = GameState.computeZobristHash(for: board)
     }
 
-    mutating func recordPromotion(for color: PieceColor) {
+    public mutating func recordPromotion(for color: PieceColor) {
         if color == .white { whitePromotionCount += 1 } else { blackPromotionCount += 1 }
     }
 
-    func promotionCount(for color: PieceColor) -> Int {
+    public func promotionCount(for color: PieceColor) -> Int {
         return color == .white ? whitePromotionCount : blackPromotionCount
     }
 
-    mutating func recordPutInCheck(_ color: PieceColor) {
+    public mutating func recordPutInCheck(_ color: PieceColor) {
         if color == .white { whiteTimesPutInCheck += 1 } else { blackTimesPutInCheck += 1 }
     }
 
-    func timesPutInCheck(_ color: PieceColor) -> Int {
+    public func timesPutInCheck(_ color: PieceColor) -> Int {
         return color == .white ? whiteTimesPutInCheck : blackTimesPutInCheck
     }
 
     /// Turns taken so far, counting each player's move as one turn. HexPgn is a single variant
     /// byte followed by two bytes per move, so this is just its move count.
-    var turnCount: Int {
+    public var turnCount: Int {
         return max(0, (HexPgn.count - 1) / 2)
     }
 
@@ -327,7 +327,7 @@ struct GameState: Codable {
     /// different position. Matches the key `GameCPU` uses for its transposition table.
     ///
     /// Only meaningful while `zobristHash` is current — see `refreshDerivedState()`.
-    var repetitionKey: UInt64 {
+    public var repetitionKey: UInt64 {
         return currentPlayer == .black ? zobristHash ^ GameState.zobristBlackToMove : zobristHash
     }
 
@@ -336,7 +336,7 @@ struct GameState: Codable {
     ///
     /// A capture or pawn move is irreversible: it resets the 50-move counter and makes every
     /// earlier position unreachable, so the history is cleared rather than appended to.
-    mutating func recordPositionAfterMove(wasCapture: Bool, wasPawnMove: Bool) {
+    public mutating func recordPositionAfterMove(wasCapture: Bool, wasPawnMove: Bool) {
         if wasCapture || wasPawnMove {
             halfmoveClock = 0
             positionHistory.removeAll(keepingCapacity: true)
@@ -347,25 +347,25 @@ struct GameState: Codable {
     }
 
     /// How many times the current position has occurred this game.
-    func currentPositionRepetitionCount() -> Int {
+    public func currentPositionRepetitionCount() -> Int {
         let key = repetitionKey
         return positionHistory.reduce(0) { $0 + ($1 == key ? 1 : 0) }
     }
 
     /// Fifty moves by each player with no capture and no pawn move.
-    var isFiftyMoveDraw: Bool {
+    public var isFiftyMoveDraw: Bool {
         return halfmoveClock >= 100
     }
 
     /// The current position has now occurred three times.
-    var isThreefoldRepetition: Bool {
+    public var isThreefoldRepetition: Bool {
         return currentPositionRepetitionCount() >= 3
     }
 
     /// A stable key for `color`'s opening move, or nil if that side hasn't moved yet. Same HexPgn
     /// layout as `turnCount`: one variant byte, then two bytes per move, so White's first move sits
     /// at 1...2 and Black's at 3...4. Backs the Hexperimenter achievement.
-    func openingKey(for color: PieceColor) -> String? {
+    public func openingKey(for color: PieceColor) -> String? {
         let offset = color == .white ? 1 : 3
         guard HexPgn.count >= offset + 2 else { return nil }
         return "\(HexPgn[offset])-\(HexPgn[offset + 1])"
@@ -374,9 +374,9 @@ struct GameState: Codable {
     /// Pieces each side starts with in Glinski's: 9 pawns, 3 bishops, 2 rooks, 2 knights,
     /// 1 queen, 1 king. Kept next to `setInitialPiecePositions` so the two stay in sync —
     /// the Tactical Hexcellence achievement compares against it.
-    static let startingPieceCountPerSide = 18
+    public static let startingPieceCountPerSide = 18
 
-    mutating func setInitialPiecePositions() { //when enabling variants, this is private mutating func setGlinskisPiecePositions()
+    public mutating func setInitialPiecePositions() { //when enabling variants, this is private mutating func setGlinskisPiecePositions()
         let initialPositions: [(Square, Piece)] = [
             ("b7", Piece(color: .black, type: .pawn)),
             ("c7", Piece(color: .black, type: .pawn)),
@@ -421,7 +421,7 @@ struct GameState: Codable {
         }
     }
 /*
-    mutating func setInitialPiecePositions() { //for checkmate testing
+    public mutating func setInitialPiecePositions() { //for checkmate testing
         let initialPositions: [((Int, Int), Piece)] = [
             ((1, 1), Piece(color: .white, type: .pawn)),
             ((1, 4), Piece(color: .white, type: .pawn)),
@@ -445,7 +445,7 @@ struct GameState: Codable {
         }
     }*/
 /*
-    mutating func setInitialPiecePositions() { // for pawn promotion testing
+    public mutating func setInitialPiecePositions() { // for pawn promotion testing
         let initialPositions: [((Int, Int), Piece)] = [
             // White pawns ready to promote
             ((0, 3), Piece(color: .white, type: .pawn)),
@@ -489,7 +489,7 @@ struct GameState: Codable {
     /// Unlike `makeMove` it keeps no undo information and does not maintain the Zobrist hash,
     /// material totals or slider counts — `refreshDerivedState()` recomputes those once the whole
     /// stream has been replayed.
-    mutating func movePiece(from: Square, to: Square, promotionPiece: Piece?) {
+    public mutating func movePiece(from: Square, to: Square, promotionPiece: Piece?) {
         var pieceToMove = self[from]
 
         if promotionPiece != nil {
@@ -521,11 +521,11 @@ struct GameState: Codable {
         }
     }
 
-    mutating func makeMove(_ move: Move) -> MoveUndoInfo {
+    public mutating func makeMove(_ move: Move) -> MoveUndoInfo {
         makeMove(from: move.from, to: move.to, promotionType: move.promotion ?? .queen)
     }
 
-    mutating func makeMove(from: Square, to: Square, promotionType: PieceType = .queen) -> MoveUndoInfo {
+    public mutating func makeMove(from: Square, to: Square, promotionType: PieceType = .queen) -> MoveUndoInfo {
         let movingPiece = self[from]
         let capturedPiece = self[to]
         let previousZobristHash = zobristHash
@@ -620,7 +620,7 @@ struct GameState: Codable {
     ///
     /// (There used to be an `unmakeMove(_:to:undoInfo:)` overload taking the notation strings
     /// too. It ignored both and called straight through to this one.)
-    mutating func unmakeMove(undoInfo: MoveUndoInfo) {
+    public mutating func unmakeMove(undoInfo: MoveUndoInfo) {
         // Reverse material/slider-count changes first, while the board still reflects any promotion that happened
         if let moving = undoInfo.movingPiece, moving.type == .pawn,
            let promotedType = self[undoInfo.to]?.type, promotedType != .pawn {
@@ -667,7 +667,7 @@ struct GameState: Codable {
     /// cumulative offset plus the 0-based row — so this no longer formats and reparses notation
     /// to get there. (`positionStringToInt`/`positionIntToString` stay as the codec for *decoding*
     /// a stream, where the bytes genuinely arrive as bytes.)
-    mutating func addMoveToHexPgn(from: Square, to: Square, promotionOffset: UInt8) {
+    public mutating func addMoveToHexPgn(from: Square, to: Square, promotionOffset: UInt8) {
         HexPgn.append(UInt8(from.boardIndex))
         HexPgn.append(UInt8(to.boardIndex) + promotionOffset)
         
@@ -680,7 +680,7 @@ struct GameState: Codable {
         }*/
     }
     
-    func positionStringToInt(position: String) -> UInt8 {
+    public func positionStringToInt(position: String) -> UInt8 {
         // Convert from and to positions to board indices
         guard let firstChar = position.first,
               let columnPos = hexColumnIndex(for: firstChar),
@@ -696,7 +696,7 @@ struct GameState: Codable {
         return UInt8(columnOffset + rowPos)
     }
 
-    func positionIntToString(index: UInt8) -> String {
+    public func positionIntToString(index: UInt8) -> String {
         let columns = hexColumns
 
         var remainingIndex = index
@@ -724,7 +724,7 @@ struct GameState: Codable {
     /// `initial` (the real Glinski's opening position by default) so it never touches `self`'s own
     /// board — mirrors `HexPgnToGameState`'s decode loop, but also inspects what sat on the
     /// destination square before each move lands, which that loop doesn't need.
-    func moveNotationHistory(from initial: GameState = GameState()) -> [String] {
+    public func moveNotationHistory(from initial: GameState = GameState()) -> [String] {
         guard HexPgn.count >= 1 else { return [] }
 
         var replay = initial
@@ -779,13 +779,13 @@ struct GameState: Codable {
 
     // Piece-letter convention for notation only — Piece.type itself stays lowercase everywhere
     // else in the codebase.
-    static let notationPieceLetters: [PieceType: String] = [
+    public static let notationPieceLetters: [PieceType: String] = [
         .knight: "N", .bishop: "B", .rook: "R", .queen: "Q", .king: "K"
     ]
 
     // Internal rather than private so tests can exercise the check/checkmate suffix mapping
     // directly, without needing to construct a full legal game to reach "#".
-    static func sanString(pieceType: PieceType, from: Square, to: Square, isCapture: Bool, promotion: PieceType?, suffix: String) -> String {
+    public static func sanString(pieceType: PieceType, from: Square, to: Square, isCapture: Bool, promotion: PieceType?, suffix: String) -> String {
         var result = ""
         if pieceType == .pawn {
             if isCapture {
@@ -805,7 +805,7 @@ struct GameState: Codable {
     }
 
 
-    mutating func HexPgnToGameState(pgn: [UInt8]) -> GameState { //this assumes its operating on an blank gameState/new board
+    public mutating func HexPgnToGameState(pgn: [UInt8]) -> GameState { //this assumes its operating on an blank gameState/new board
         guard pgn.count >= 1 else {
             //print("Invalid HexPgn: Not enough data")
             return self
@@ -851,7 +851,7 @@ struct GameState: Codable {
         return self
     }
     
-    func getPromotionPiece(for index: UInt8) -> Piece? { //helper function for HexPgnToGameState
+    public func getPromotionPiece(for index: UInt8) -> Piece? { //helper function for HexPgnToGameState
         let queenPromotionIndexArray: [UInt8] = [91, 97, 104, 112, 121, 131, 142, 152, 161, 169, 176, 182]
         let rookPromotionIndexArray: [UInt8] = [92, 98, 105, 113, 122, 132, 143, 153, 162, 170, 177, 183]
         let bishopPromotionIndexArray: [UInt8] = [93, 99, 106, 114, 123, 133, 144, 154, 163, 171, 178, 184]
@@ -870,15 +870,15 @@ struct GameState: Codable {
     }
 
     
-    func pieceAt(_ square: Square) -> Piece? {
+    public func pieceAt(_ square: Square) -> Piece? {
         self[square]
     }
 
-    mutating func setPiece(_ piece: Piece?, at square: Square) {
+    public mutating func setPiece(_ piece: Piece?, at square: Square) {
         self[square] = piece
     }
     
-    func getPieces(for color: PieceColor) -> [Piece] {
+    public func getPieces(for color: PieceColor) -> [Piece] {
         var pieces = [Piece]()
 
         for case let piece? in board where piece.color == color {
@@ -889,7 +889,7 @@ struct GameState: Codable {
     }
 
     
-    func findCheckingPieces(kingSquare: Square, color: PieceColor) -> [Square] {
+    public func findCheckingPieces(kingSquare: Square, color: PieceColor) -> [Square] {
         var checkingPieces: [Square] = []
         let opponentColor = color.opponent
         
@@ -936,7 +936,7 @@ struct GameState: Codable {
         return checkingPieces
     }
 
-    mutating func hasLegalMovesForCurrentPlayer() -> Bool {
+    public mutating func hasLegalMovesForCurrentPlayer() -> Bool {
         for colIndex in 0..<GameState.columnSizes.count {
             for rowIndex in 0..<GameState.columnSizes[colIndex] {
                 guard let piece = self[colIndex, rowIndex], piece.color == currentPlayer else { continue }
@@ -965,7 +965,7 @@ struct GameState: Codable {
     ///
     /// `mutating` because the legal-move search plays and unplays each candidate move on `self`;
     /// the board is restored before this returns.
-    mutating func status() -> GameStatus {
+    public mutating func status() -> GameStatus {
         let kingSquare = currentPlayer == .white ? whiteKingPosition : blackKingPosition
 
         // 1) Check if the current player is in check
@@ -996,7 +996,7 @@ struct GameState: Codable {
         return .ongoing  //the game can still be continued
     }
 
-    func printGameState() { //just for debugging
+    public func printGameState() { //just for debugging
         print("********** CURRENT GAME STATE: **********")
 
         for colIndex in 0..<GameState.columnSizes.count {
@@ -1024,15 +1024,15 @@ struct GameState: Codable {
 /// same reason `GameScene`'s `CPUSearchExecutor` chains explicitly instead of using a bare actor.
 /// The lock only guards the tail pointer, so enqueuing is ordered by call order from any thread
 /// while the file I/O itself still happens off the main thread.
-final class GameFileStore: @unchecked Sendable {
-    static let shared = GameFileStore()
+public final class GameFileStore: @unchecked Sendable {
+    public static let shared = GameFileStore()
 
     private let lock = NSLock()
     private var tail: Task<Void, Never>?
 
     private init() {}
 
-    func enqueue(_ work: @escaping @Sendable () -> Void) {
+    public func enqueue(_ work: @escaping @Sendable () -> Void) {
         lock.lock()
         let previous = tail
         tail = Task.detached(priority: .utility) {
@@ -1044,7 +1044,7 @@ final class GameFileStore: @unchecked Sendable {
 
     /// Waits for everything enqueued so far. Tests use this to make saves deterministic; without it
     /// a save from one test can land in the middle of the next one.
-    func flush() async {
+    public func flush() async {
         await currentTail()?.value
     }
 
@@ -1060,7 +1060,7 @@ final class GameFileStore: @unchecked Sendable {
 
 // hexPgn is a [UInt8] value copy, so encoding/writing it off the main thread is safe —
 // no shared state with the live GameState is touched.
-func saveGameStateToFile(hexPgn: [UInt8], cpuColor: PieceColor? = nil, to filename: String) {
+public func saveGameStateToFile(hexPgn: [UInt8], cpuColor: PieceColor? = nil, to filename: String) {
     GameFileStore.shared.enqueue {
         let saveData = HexPgnSaveData(date: Date(), hexPgn: hexPgn, cpuColor: cpuColor)
         let encoder = JSONEncoder()
@@ -1078,7 +1078,7 @@ func saveGameStateToFile(hexPgn: [UInt8], cpuColor: PieceColor? = nil, to filena
     }
 }
 
-func loadGameStateFromFile(from filename: String) -> GameState? {
+public func loadGameStateFromFile(from filename: String) -> GameState? {
     let url = getDocumentsDirectory().appendingPathComponent(filename)
     if let data = try? Data(contentsOf: url) {
         let decoder = JSONDecoder()
@@ -1095,7 +1095,7 @@ func loadGameStateFromFile(from filename: String) -> GameState? {
     return nil
 }
 
-func deleteGameFile(filename: String) {
+public func deleteGameFile(filename: String) {
     // Removed twice, deliberately. The immediate removal keeps this function synchronous, so
     // anything that checks for the file straight afterwards (e.g. whether to offer "continue")
     // still sees it gone. The queued removal then runs after any save already in flight, so a
@@ -1118,7 +1118,7 @@ private func removeGameFileNow(filename: String) {
     }
 }
 
-func getDocumentsDirectory() -> URL {
+public func getDocumentsDirectory() -> URL {
     let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 
     // Under UI test, saved games live in a subfolder, so a test run can neither read nor
@@ -1130,15 +1130,15 @@ func getDocumentsDirectory() -> URL {
     return isolated
 }
 
-extension String {
-    func leftPadded(toLength length: Int, withPad character: Character) -> String {
+public extension String {
+    public func leftPadded(toLength length: Int, withPad character: Character) -> String {
         let padding = String(repeating: character, count: max(0, length - self.count))
         return padding + self
     }
 }
 
-struct HexPgnSaveData: Codable {
-    let date: Date
-    let hexPgn: [UInt8]
-    var cpuColor: PieceColor? = nil //single-player saves only; older saves lack it and were played against a Black CPU
+public struct HexPgnSaveData: Codable {
+    public let date: Date
+    public let hexPgn: [UInt8]
+    public var cpuColor: PieceColor? = nil //single-player saves only; older saves lack it and were played against a Black CPU
 }

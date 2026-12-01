@@ -1,4 +1,5 @@
 import XCTest
+import HexChessKit
 @testable import Chexx
 
 /// Edge-case behavior tests for the CPU-facing move rules: en passant capture, promotion-choice

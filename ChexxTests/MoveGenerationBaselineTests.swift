@@ -1,4 +1,5 @@
 import XCTest
+import HexChessKit
 @testable import Chexx
 
 /// Move-generation baselines ("perft" in chess-engine terms): the exact number of legal move

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import HexChessKit
 
 struct GameOverWindow: View {
     var winner: String

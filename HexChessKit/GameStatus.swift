@@ -15,7 +15,7 @@
 import Foundation
 
 /// How a position stands for the side whose turn it is.
-enum GameStatus: Equatable, Sendable {
+public enum GameStatus: Equatable, Sendable {
     /// The game continues and the side to move is not in check.
     case ongoing
     /// The side to move is in check, attacked from these squares.
@@ -27,17 +27,17 @@ enum GameStatus: Equatable, Sendable {
     /// The current position has now occurred three times.
     case threefoldRepetition
 
-    var isGameOver: Bool {
+    public var isGameOver: Bool {
         outcome != nil
     }
 
-    var isCheck: Bool {
+    public var isCheck: Bool {
         if case .check = self { return true }
         return false
     }
 
     /// The squares a check comes from, empty when the side to move is not in check.
-    var checkingSquares: [Square] {
+    public var checkingSquares: [Square] {
         if case .check(let squares) = self { return squares }
         return []
     }
@@ -46,7 +46,7 @@ enum GameStatus: Equatable, Sendable {
     ///
     /// `winner` needs the side to move, because every terminal status here is defined from that
     /// side's point of view: it is the side that has been checkmated or stalemated.
-    func outcome(sideToMove: PieceColor) -> GameOutcome? {
+    public func outcome(sideToMove: PieceColor) -> GameOutcome? {
         switch self {
         case .ongoing, .check:      return nil
         case .checkmate:            return .checkmate(winner: sideToMove.opponent)
@@ -67,30 +67,30 @@ enum GameStatus: Equatable, Sendable {
 /// Note that **stalemate is not a draw in this game**: the player who delivers it scores 0.75 and
 /// the stalemated player 0.25, which is why it carries a winner. Only the fifty-move rule and
 /// threefold repetition are true draws.
-enum GameOutcome: Equatable, Sendable {
+public enum GameOutcome: Equatable, Sendable {
     case checkmate(winner: PieceColor)
     case stalemate(winner: PieceColor)
     case fiftyMoveRule
     case threefoldRepetition
 
-    var winner: PieceColor? {
+    public var winner: PieceColor? {
         switch self {
         case .checkmate(let winner), .stalemate(let winner): return winner
         case .fiftyMoveRule, .threefoldRepetition:           return nil
         }
     }
 
-    var loser: PieceColor? {
+    public var loser: PieceColor? {
         winner?.opponent
     }
 
-    var isDraw: Bool {
+    public var isDraw: Bool {
         winner == nil
     }
 
     /// `color`'s score for Elo purposes: 1/0 for a checkmate, 0.75/0.25 for a stalemate, 0.5 each
     /// for a real draw. These were three separate literals at three `adjustElo` call sites.
-    func score(for color: PieceColor) -> Double {
+    public func score(for color: PieceColor) -> Double {
         switch self {
         case .checkmate(let winner):  return color == winner ? 1.0 : 0.0
         case .stalemate(let winner):  return color == winner ? 0.75 : 0.25
@@ -100,7 +100,7 @@ enum GameOutcome: Equatable, Sendable {
 
     /// The method name the game-over window shows. `GameOverWindow` localizes it, so these have
     /// to stay exactly the strings the string catalog has keys for.
-    var methodName: String {
+    public var methodName: String {
         switch self {
         case .checkmate:            return "Checkmate"
         case .stalemate:            return "Stalemate"

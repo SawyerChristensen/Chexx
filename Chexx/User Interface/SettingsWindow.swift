@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import HexChessKit
 import UserNotifications
 
 struct SettingsWindow: View {

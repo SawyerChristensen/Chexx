@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import HexChessKit
 import GameKit
 #if canImport(UIKit)
 import UIKit

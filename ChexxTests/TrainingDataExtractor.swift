@@ -1,4 +1,5 @@
 import XCTest
+import HexChessKit
 @testable import Chexx
 
 /// Turns recorded `SelfPlayGenerator.GameRecord`s into per-position training records (board state,

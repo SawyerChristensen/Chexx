@@ -1,4 +1,5 @@
 import XCTest
+import HexChessKit
 @testable import Chexx
 
 /// Covers the offline-trained piece-square-table evaluator (LearnedEvalWeights) and the

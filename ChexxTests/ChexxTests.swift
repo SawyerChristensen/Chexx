@@ -1,4 +1,5 @@
 import XCTest
+import HexChessKit
 @testable import Chexx
 
 /// CPU correctness tests: hand-verified legal-move-count (perft-style) assertions and known

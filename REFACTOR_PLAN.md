@@ -5,7 +5,7 @@ Audit of `auto-dev` @ `d13fb28`. ~14,200 lines of Swift across 4 targets
 
 ## Where this left off
 
-Branch `app-rewrite`, through Phase 4 (partly).
+Branch `app-rewrite`, through Phase 5 (Phases 4 and 5 both partly).
 
 **Verification state:**
 
@@ -38,7 +38,8 @@ mid-flight orphans `/usr/libexec/testmanagerd`, which is worth killing too.
 autosaved it (glass layers on, `lighting` individual, shadow `neutral` → `none`). That
 is an icon change, not a refactor change, so it is yours to commit or revert.
 
-Next up is Phase 5 (`HexChessKit`), plus the rest of Phase 4 listed below.
+Next up is Phase 7 (Swift 6), then the rest of Phases 4 and 5 listed below. Phase 6 is
+blocked on Phase 5 finishing — see its section.
 
 ## Status
 
@@ -51,7 +52,7 @@ Work is on the `app-rewrite` branch.
 | 2 — Typed domain | **done** — `PieceColor`/`PieceType`/`Square`/`Move`, `MoveGenerator` |
 | 3 — Extract the engine from the scene | **done** — `GameSession`, `GameEvent`, `GameStatus`/`GameOutcome`, `AchievementRules` |
 | 4 — Services behind protocols | **partly done** — see below for what is left |
-| 5 — `HexChessKit` framework | not started |
+| 5 — `HexChessKit` framework | **partly done** — the framework exists and holds the rules core |
 | 6 — Folder reorganization, all-blue | not started |
 | 7 — Swift 6 | not started |
 
@@ -445,12 +446,50 @@ app startup.
   per-achievement and progress keys, are still private string constants rather than
   `SettingsKey` cases. They are at least each declared once.
 
-### Phase 5 — `HexChessKit` embedded framework
-- Move rules, notation, board geometry/rendering, audio and shared piece art into it,
-  mirroring `PocketPokerKit` (`Bundle.kit`, embedded in the app, linked by the
-  extension via `@executable_path/../../Frameworks`).
-- Delete `MGameScene`'s duplicated half; the extension keeps only its Messages views.
-- One copy of the shared code is also what makes the all-blue conversion safe.
+### Phase 5 — `HexChessKit` embedded framework — **partly done**
+
+The framework exists, is embedded in the app and linked by the extension, and holds the
+rules core: `Domain`, `GameStatus`, `MoveGenerator`, `GameState`, `SettingsKey` and
+`AppEnvironment`, about 2,900 lines. Those six files are no longer members of two targets.
+
+The runtime arrangement is the one the plan called for, and it was checked rather than
+assumed:
+
+- `HexChessKit.framework` is embedded in `Chexx.app/Frameworks`.
+- The extension's binary links `@rpath/HexChessKit.framework/HexChessKit`.
+- Its runpath already included `@executable_path/../../Frameworks`, which from
+  `Chexx.app/PlugIns/HexChessLite.appex/` resolves to `Chexx.app/Frameworks`.
+
+The app side is verified at runtime, not just at link time: the UI suite launches the real
+app, and the unit suite hosts it, and both pass.
+
+**What is left, and why it stopped here:**
+
+- **`Localizable.xcstrings` cannot simply move.** Every `NSLocalizedString` in the app
+  resolves against `Bundle.main`, so moving the catalog into the framework would break
+  every string in the app rather than relocate it. The framework needs its *own* catalog
+  holding only the strings framework code asks for, which means splitting the existing one
+  — a change that has to be read string by string, not scripted. That is what blocks
+  `PieceNames` and `PromotionWindow` from moving, since both localize.
+- **The move sounds** (`check.caf`, `piece_move.caf`, `piece_move_light.caf`,
+  `game_win.mp3`, `game_loss.mp3`) and `AudioManager` are the other resource case. The
+  `Bundle.kit` accessor they will need is already in place and documented; nothing uses it
+  yet.
+- **`MGameScene`'s duplicated half is still there.** This is the big prize — about a
+  thousand lines, and the two copies have already drifted (`HexagonNode.createHexagonPath`
+  uses `CGMutablePath` in the app and `UIBezierPath` in the extension). It is also the part
+  that cannot be verified here: there are **no tests for the iMessage extension at all**,
+  and a build succeeding says nothing about whether a Messages extension still works. That
+  is a change to make with a device in hand, not one to land unverified overnight.
+- Consequently `Chexx/` still cannot become a synchronized folder, so **Phase 6 is still
+  blocked**: `PieceNames`, `PromotionWindow`, `AudioManager`, the five sounds and the
+  string catalog remain shared by target membership.
+
+One note for whoever picks this up: `Chexx.app/PlugIns` is empty in Debug simulator
+builds, so the extension is not embedded there. That predates this phase — the "Embed
+Foundation Extensions" phase is present and not install-only — and it means a simulator
+Debug run never exercises the extension's framework lookup. Check that on a device or an
+archive build.
 
 ### Phase 6 — Folder reorganization, all-blue
 - Lay out `App/ Models/ Features/ Services/ Design/ Platform/` as above.

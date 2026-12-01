@@ -3,8 +3,9 @@
 Glinski's hexagonal chess for iOS and macOS. SwiftUI shell, SpriteKit board, Firebase
 for accounts and online play, Game Center for achievements and the leaderboard.
 
-Targets: `Chexx` (app), `HexChessLite` (iMessage extension), `ChexxWidgets` (Live
-Activity), `ChexxTests` (unit), `ChexxUITests` (XCUITest).
+Targets: `Chexx` (app), `HexChessKit` (framework: the rules core, shared with the
+extension), `HexChessLite` (iMessage extension), `ChexxWidgets` (Live Activity),
+`ChexxTests` (unit), `ChexxUITests` (XCUITest).
 
 ## Running the tests
 
@@ -30,9 +31,10 @@ seven-phase plan, and a "Where this left off" section with the verification stat
 suite. Work lives on the `app-rewrite` branch.
 
 Phases 0–3 are done (characterization tests, a UI test target with an offline launch
-mode, the typed domain model, and the engine extracted from the scene). Phase 4 is partly
-done — read its section for what is left. Phases 5–7 are not started. Do not redo
-finished work — check `git log` on `app-rewrite` first.
+mode, the typed domain model, and the engine extracted from the scene). Phases 4 and 5 are
+partly done — read their sections for what is left and why. Phase 6 is blocked on Phase 5
+finishing. Phase 7 is not started. Do not redo finished work — check `git log` on
+`app-rewrite` first.
 
 ## Things worth knowing before you edit
 
@@ -55,11 +57,16 @@ finished work — check `git log` on `app-rewrite` first.
   `GameServicesTests`. Save files are named by `SaveSlot`, not string literals.
 - User-defaults keys are `SettingsKey` cases. Use
   `@AppStorage(SettingsKey.foo.name)` and `UserDefaults.standard.bool(for: .foo)`.
-- `GameScene` and `MGameScene` share **38 identically-named functions**. 16 files in
-  `Chexx/` are built by more than one target. That is why `Chexx/` is still a grey
-  classic group while the other folders are blue synchronized folders — a synchronized
-  folder belongs to one target, so the shared code has to move to a framework first
-  (Phase 5). `ChexxTests/` and `ChexxUITests/` are already synchronized, so test files
+- The rules core lives in the **`HexChessKit` framework** (`HexChessKit/`), which the app
+  embeds and the extension links. Anything in there is `public` or it is invisible to both;
+  a struct also needs an explicit `public init`, since a memberwise one is internal.
+- `HexChessKit` ships **no resources and no localized strings**, on purpose. A framework
+  must not reach for `Bundle.main` — under the extension that is the extension. Use
+  `Bundle.kit`. Moving anything that localizes needs the string catalog split first, which
+  is why `PieceNames` and `PromotionWindow` are still in the app.
+- `GameScene` and `MGameScene` still share **38 identically-named functions**, and ten
+  files in `Chexx/` are still built by more than one target, which is why `Chexx/` is still
+  a grey classic group. `ChexxTests/` and `ChexxUITests/` are synchronized, so test files
   need no `project.pbxproj` edit.
 - The domain is typed, as of Phase 2: `PieceColor`, `PieceType`, `Square` and `Move` live
   in `Chexx/Game Logic/Domain.swift`, and the rules are `static` members of

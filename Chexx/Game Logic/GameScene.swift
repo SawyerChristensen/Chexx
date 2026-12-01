@@ -6,6 +6,7 @@
 //
 
 import SpriteKit
+import HexChessKit
 #if canImport(UIKit)
 import UIKit //this and extension SKColor could maybe be put in another file later. All this is is changing the tile color to a SKColor instance to be compatible with the HexagonNode class
 #elseif os(macOS)

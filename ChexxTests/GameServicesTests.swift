@@ -1,4 +1,5 @@
 import XCTest
+import HexChessKit
 import SpriteKit
 @testable import Chexx
 

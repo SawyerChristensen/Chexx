@@ -1,4 +1,5 @@
 import XCTest
+import HexChessKit
 @testable import Chexx
 
 /// Plays out full CPU-vs-CPU games so their recorded HexPgn move histories and results can later

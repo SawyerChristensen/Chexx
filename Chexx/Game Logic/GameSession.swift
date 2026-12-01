@@ -16,6 +16,7 @@
 //
 
 import Foundation
+import HexChessKit
 import Observation
 
 /// What one move did, as the position sees it. Carries the facts observers used to recompute by

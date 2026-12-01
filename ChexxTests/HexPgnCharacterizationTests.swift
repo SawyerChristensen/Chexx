@@ -1,4 +1,5 @@
 import XCTest
+import HexChessKit
 @testable import Chexx
 
 /// Characterization tests for the HexPgn move encoding — the format every saved game, every

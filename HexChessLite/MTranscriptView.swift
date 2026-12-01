@@ -7,6 +7,7 @@
 //
 
 import Combine
+import HexChessKit
 import SwiftUI
 import UIKit
 

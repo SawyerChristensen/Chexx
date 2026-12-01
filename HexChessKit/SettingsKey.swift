@@ -16,7 +16,7 @@
 import Foundation
 
 /// Every `UserDefaults` key the app owns.
-enum SettingsKey: String, CaseIterable, Sendable {
+public enum SettingsKey: String, CaseIterable, Sendable {
 
     // MARK: - Player preferences, surfaced in Settings
 
@@ -50,13 +50,13 @@ enum SettingsKey: String, CaseIterable, Sendable {
     case fcmToken
 
     /// Spelled out for `@AppStorage`, which takes a `String`.
-    var name: String { rawValue }
+    public var name: String { rawValue }
 }
 
-extension UserDefaults {
-    func bool(for key: SettingsKey) -> Bool { bool(forKey: key.rawValue) }
-    func integer(for key: SettingsKey) -> Int { integer(forKey: key.rawValue) }
-    func string(for key: SettingsKey) -> String? { string(forKey: key.rawValue) }
-    func set(_ value: Any?, for key: SettingsKey) { set(value, forKey: key.rawValue) }
-    func removeObject(for key: SettingsKey) { removeObject(forKey: key.rawValue) }
+public extension UserDefaults {
+    public func bool(for key: SettingsKey) -> Bool { bool(forKey: key.rawValue) }
+    public func integer(for key: SettingsKey) -> Int { integer(forKey: key.rawValue) }
+    public func string(for key: SettingsKey) -> String? { string(forKey: key.rawValue) }
+    public func set(_ value: Any?, for key: SettingsKey) { set(value, forKey: key.rawValue) }
+    public func removeObject(for key: SettingsKey) { removeObject(forKey: key.rawValue) }
 }
