@@ -1,7 +1,18 @@
 {
-  "fill" : "automatic",
+  "features" : [
+    "specular-location"
+  ],
+  "fill" : {
+    "solid" : "display-p3:0.96924,0.81299,0.64453,1.00000"
+  },
   "groups" : [
     {
+      "blur-material-specializations" : [
+        {
+          "appearance" : "tinted",
+          "value" : null
+        }
+      ],
       "layers" : [
         {
           "blend-mode" : "normal",
@@ -19,38 +30,103 @@
         {
           "blend-mode" : "normal",
           "fill" : "automatic",
-          "glass" : false,
+          "glass-specializations" : [
+            {
+              "value" : false
+            },
+            {
+              "appearance" : "dark",
+              "value" : false
+            },
+            {
+              "appearance" : "tinted",
+              "value" : false
+            }
+          ],
           "hidden" : false,
           "image-name" : "HexChessIcon.png",
           "name" : "King Logo"
+        }
+      ],
+      "name" : "Group",
+      "position-specializations" : [
+        {
+          "idiom" : "square",
+          "value" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "idiom" : "watchOS",
+          "value" : {
+            "scale" : 1.1,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
         }
       ],
       "shadow" : {
         "kind" : "neutral",
         "opacity" : 0.5
       },
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.5
-      }
+      "specular-specializations" : [
+        {
+          "appearance" : "dark",
+          "value" : "inside"
+        },
+        {
+          "appearance" : "tinted",
+          "value" : true
+        }
+      ],
+      "translucency-specializations" : [
+        {
+          "value" : {
+            "enabled" : true,
+            "value" : 0.5
+          }
+        },
+        {
+          "appearance" : "dark",
+          "value" : {
+            "enabled" : false,
+            "value" : 0.5
+          }
+        },
+        {
+          "appearance" : "tinted",
+          "value" : {
+            "enabled" : false,
+            "value" : 0
+          }
+        }
+      ]
     },
     {
       "blend-mode" : "normal",
       "blur-material" : null,
       "layers" : [
         {
+          "glass" : true,
           "hidden" : false,
           "image-name" : "HexChessIconhex.png",
           "name" : "Tile Layer 1"
         },
         {
+          "glass" : true,
           "image-name" : "HexChessIconBrightBackground.png",
           "name" : "Tile Layer 2"
         },
         {
           "glass-specializations" : [
             {
-              "value" : false
+              "value" : true
             },
             {
               "appearance" : "dark",
@@ -62,6 +138,7 @@
           "name" : "Tile Layer 3"
         }
       ],
+      "lighting" : "individual",
       "opacity-specializations" : [
         {
           "appearance" : "dark",
@@ -72,10 +149,22 @@
           "value" : 0
         }
       ],
+      "position-specializations" : [
+        {
+          "idiom" : "watchOS",
+          "value" : {
+            "scale" : 1.07,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
+        }
+      ],
       "shadow-specializations" : [
         {
           "value" : {
-            "kind" : "neutral",
+            "kind" : "none",
             "opacity" : 0.5
           }
         },
@@ -131,10 +220,28 @@
           "value" : 1
         }
       ],
+      "position-specializations" : [
+        {
+          "idiom" : "watchOS",
+          "value" : {
+            "scale" : 1.07,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
+        }
+      ],
       "shadow" : {
         "kind" : "neutral",
         "opacity" : 0.5
       },
+      "specular-specializations" : [
+        {
+          "appearance" : "tinted",
+          "value" : "inside"
+        }
+      ],
       "translucency-specializations" : [
         {
           "appearance" : "dark",
