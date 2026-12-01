@@ -52,9 +52,11 @@ run_kit() {
         echo "$long" >&2
         return 1
     fi
-    (cd Packages/HexChessKit && swift test -c release 2>&1) | tee /tmp/hexchess-kit.log \
-        | grep -E "error:|recorded an issue|Test run with" || true
-    grep -qE "Test run with [1-9][0-9]* tests? .*passed" /tmp/hexchess-kit.log
+    local log=/tmp/hexchess-kit.log status=0
+    (cd Packages/HexChessKit && swift test -c release) >"$log" 2>&1 || status=$?
+    grep -E " error: |recorded an issue|Test run with" "$log" || true
+    # Each test target reports its own total, so one passing says nothing about the others.
+    [ "$status" = 0 ] && grep -q "Test run with [1-9]" "$log" && ! grep -q "Test run with .* failed" "$log"
 }
 
 if [ "$RUN_KIT" = 1 ]; then

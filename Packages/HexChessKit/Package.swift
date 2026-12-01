@@ -8,10 +8,13 @@ let package = Package(
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
         .library(name: "HexChessCore", targets: ["HexChessCore"]),
+        .library(name: "HexChessFormats", targets: ["HexChessFormats"]),
     ],
     targets: [
         // Imports nothing, not even Foundation, so it builds anywhere Swift does.
         .target(name: "HexChessCore"),
+        // Saved games, online games and iMessage links, old and new.
+        .target(name: "HexChessFormats", dependencies: ["HexChessCore"]),
 
         // 1.x, frozen. For tests and engine matches only; nothing that ships may depend on it.
         .target(
@@ -29,6 +32,10 @@ let package = Package(
         .testTarget(
             name: "HexChessCoreTests",
             dependencies: ["HexChessCore", "HexChess1x", "HexChessTestSupport"]
+        ),
+        .testTarget(
+            name: "HexChessFormatsTests",
+            dependencies: ["HexChessCore", "HexChessFormats", "HexChessTestSupport"]
         ),
     ]
 )
