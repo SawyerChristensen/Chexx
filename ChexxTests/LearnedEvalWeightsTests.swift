@@ -31,8 +31,7 @@ final class LearnedEvalWeightsTests: XCTestCase {
         _ = state.makeMove(from: Square(col: 9, row: 6), to: Square(col: 9, row: 5)) // k7-k6
         state.addMoveToHexPgn(from: "k7", to: "k6", promotionOffset: 0)
         state.currentPlayer = .white
-        let cpu = GameCPU(difficulty: .medium)
-        cpu.useLearnedEvaluation = true
+        let cpu = GameCPU(difficulty: .medium, useLearnedEvaluation: true)
 
         let move = cpu.findMove(gameState: &state)
 

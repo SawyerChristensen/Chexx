@@ -8,7 +8,11 @@
 import Foundation
 import HexChessKit
 
-enum CPUDifficulty {
+// `nonisolated` and `Sendable` because this is the search's own vocabulary, read on the search
+// thread: without it, default-MainActor isolation pins the enum — and with it the synthesized
+// Hashable/Equatable conformances that `baseSearchDepth`'s dictionary and every `difficulty ==`
+// comparison in the search rely on — to the main actor.
+nonisolated enum CPUDifficulty: Sendable {
     case random
     case easy
     case medium
@@ -36,20 +40,58 @@ private enum TranspositionFlag {
 // is that struct, with `Square` doing the same job — so the search now shares one move type with
 // the rest of the app instead of converting at the GameCPU/GameScene boundary.
 
-class GameCPU {
-    var difficulty: CPUDifficulty // Enum specifying CPU difficulty level
+/// The CPU opponent: move selection, the minimax search, and the transposition table it fills.
+///
+/// ## What `@unchecked Sendable` claims here
+///
+/// The only mutable state on this class is `transpositionTable`. It is read and written only by
+/// `minimax`, and `minimax` is reachable only from the three search entry points: `findMove`,
+/// `ponder`, and `timedSearch`. In the app, `findMove` and `ponder` both run inside
+/// `GameScene.cpuSearchExecutor.enqueue` — an actor whose work items are chained so that two of
+/// them never overlap, which is the entire reason it exists (see `CPUSearchExecutor`).
+/// `timedSearch` is reached only from `GameCPUBenchmarkTests`, on an instance of its own. So
+/// every access to the table is serialized, and that is what the `@unchecked` asserts.
+///
+/// Everything else here is immutable: `difficulty` and `useLearnedEvaluation` are `let`s fixed at
+/// init, and every search parameter is a `static let`. That is load-bearing, not tidiness.
+/// `GameScene.startCPUTurnIfNeeded` deliberately calls `legalMoveCount`, `estimatedThinkingDuration`
+/// and reads `difficulty` on the **main thread**, off the executor, at a moment when a ponder pass
+/// may still be winding down on the executor — cancellation is only observed at slice boundaries.
+/// Those three touch immutable state only, so they are safe. But they are why the claim above is
+/// the narrow "the table is serialized" and not the broader "nothing ever touches a `GameCPU` off
+/// the executor", which is simply false. Adding a `var` here would break the narrow claim too, so
+/// a new one needs either the executor or a lock of its own.
+///
+/// ## Why `nonisolated` as well as `@unchecked Sendable`
+///
+/// These do different jobs and the search needs both. `Sendable` says a `GameCPU` may be handed to
+/// another thread; `nonisolated` says its methods are not pinned to an actor. Without the second,
+/// `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` makes every method below main-actor-isolated, and
+/// `GameScene.cpuMakeMove` — which is `nonisolated` precisely so it runs off the main thread —
+/// cannot then call `findMove` at all. The tempting way out of that error is to drop
+/// `nonisolated` from `cpuMakeMove`, which compiles, passes every test, and quietly moves a
+/// 3-second search onto the main thread. So: this annotation is what keeps that error from ever
+/// being reported, and `GameSceneThreadingTests` is what catches it if someone resolves it wrongly.
+///
+/// Deliberately not `final`: `GameSceneThreadingTests` subclasses it to record which thread the
+/// search ran on. A subclass inherits this `@unchecked`, so any state it adds is its own to guard.
+nonisolated class GameCPU: @unchecked Sendable {
+    let difficulty: CPUDifficulty // Enum specifying CPU difficulty level
 
     // Feature flag for the offline-trained piece-square-table evaluator (LearnedEvalWeights),
     // defaulting off so shipping behavior is unchanged until it's benchmarked against the
     // material-only evaluator (see the "Add AI components to CPU?" section of TO DO.md).
-    var useLearnedEvaluation: Bool = false
+    // Fixed at init rather than settable, so the only mutable state here stays the table below.
+    let useLearnedEvaluation: Bool
 
-    // Cleared at the start of every top-level move search (see minimaxMove) so entries never
-    // outlive the position they were computed for
+    // The search's cache of already-evaluated positions. Touched only by minimax, and cleared only
+    // by timedSearch — deliberately *not* cleared between top-level searches, so a search can
+    // reuse what a ponder pass already computed (see minimaxMove, which explains why that is safe).
     private var transpositionTable: [UInt64: TranspositionEntry] = [:]
 
-    init(difficulty: CPUDifficulty) {
+    init(difficulty: CPUDifficulty, useLearnedEvaluation: Bool = false) {
         self.difficulty = difficulty
+        self.useLearnedEvaluation = useLearnedEvaluation
     }
 
     // The transposition table key also folds in whose turn it is, since the same piece placement
@@ -293,7 +335,7 @@ class GameCPU {
     // (and thus deepened, and cached in the transposition table) before other root moves within
     // each time slice, rather than in whatever order generateAllFullMoves/orderMoves happened to
     // produce.
-    func ponder(gameState: GameState, shouldCancel: @escaping () -> Bool, priorityFromSquare: Square? = nil) {
+    func ponder(gameState: GameState, shouldCancel: @escaping @Sendable () -> Bool, priorityFromSquare: Square? = nil) {
         var searchState = gameState
         let maximizingPlayerColor = searchState.currentPlayer
 

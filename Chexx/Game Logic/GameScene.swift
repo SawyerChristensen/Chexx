@@ -17,7 +17,11 @@ import SwiftUI
 // Thread-safe on/off switch used to tell a running GameCPU.ponder() loop to stop. Kept as its
 // own object (rather than a plain Bool property on GameScene) so the background pondering
 // closure can observe cancellation without capturing `self`, and so cancelling from deinit is safe.
-private final class PonderCancellationToken {
+// `@unchecked Sendable` because the lock below is the whole point of the class: both members go
+// through it, there is no other state, and `cancelled` is a Bool, so there is nothing to tear.
+// `nonisolated` for the same reason GameCPU is: the cancellation check runs on the search thread,
+// so these two members must not be pinned to the main actor by default-MainActor isolation.
+private nonisolated final class PonderCancellationToken: @unchecked Sendable {
     private let lock = NSLock()
     private var cancelled = false
 
@@ -40,8 +44,12 @@ private final class PonderCancellationToken {
 private actor CPUSearchExecutor {
     private var tail: Task<Void, Never>?
 
+    // `work` is called on this actor's executor rather than on the caller's thread, so it is
+    // `@Sendable`: the compiler then checks each call site's captures instead of taking it on
+    // trust. The two call sites are `startPondering` (captures no `self` at all) and
+    // `startCPUTurnIfNeeded` (documented there).
     @discardableResult
-    func enqueue(_ work: @escaping () -> Void) -> Task<Void, Never> {
+    func enqueue(_ work: @escaping @Sendable () -> Void) -> Task<Void, Never> {
         let previous = tail
         let task = Task {
             _ = await previous?.value
@@ -58,9 +66,13 @@ class GameScene: SKScene {
     @AppStorage(SettingsKey.lowMotionEnabled.name) private var lowMotionEnabled = false
 
     let audioManager = AudioManager()
-    var isVsCPU: Bool
-    var isPassAndPlay: Bool
-    var isOnlineMultiplayer: Bool
+    // Set in init and never written again, and `deinit` reads isOnlineMultiplayer. A deinit is
+    // nonisolated no matter how the enclosing type is isolated, so these have to be readable
+    // without hopping to an actor: `nonisolated let`, not `var`. Making them `var` again would
+    // compile here and break the moment the target adopts default-MainActor isolation.
+    nonisolated let isVsCPU: Bool
+    nonisolated let isPassAndPlay: Bool
+    nonisolated let isOnlineMultiplayer: Bool
     var onRematch: (() -> Void)?
     //var variant: String = "Glinkski's"
 
@@ -114,14 +126,17 @@ class GameScene: SKScene {
     // `priorityFromSquare`, if set, is passed straight through to GameCPU.ponder so root moves
     // starting from the human's currently-selected piece are searched (and deepened) first.
     private func startPondering(priorityFromSquare: Square? = nil) {
-        guard isVsCPU, gameCPU != nil else { return }
+        guard isVsCPU, let cpu = gameCPU else { return }
         let token = PonderCancellationToken()
         ponderToken = token
         let stateSnapshot: GameState = gameState
-        let cpu = gameCPU
         Task {
+            // Capture audit for this @Sendable closure: no `self`, by design — that is what lets
+            // a ponder pass outlive the scene harmlessly, and why the token is its own object
+            // rather than a Bool on the scene (see PonderCancellationToken). `stateSnapshot` is a
+            // value copy taken on the main thread, `cpu` and `token` are both Sendable.
             await cpuSearchExecutor.enqueue {
-                cpu?.ponder(gameState: stateSnapshot, shouldCancel: { token.isCancelled }, priorityFromSquare: priorityFromSquare)
+                cpu.ponder(gameState: stateSnapshot, shouldCancel: { token.isCancelled }, priorityFromSquare: priorityFromSquare)
             }
         }
     }
@@ -1155,6 +1170,10 @@ class GameScene: SKScene {
     // begins (or resumes) with the CPU to move, i.e. when it plays White.
     func startCPUTurnIfNeeded() {
         guard isVsCPU, gameState.currentPlayer == cpuColor else { return }
+        // Resolve the engine once, here on the main thread, and hand it to the search explicitly.
+        // The search runs off the main thread and so must not reach back through `self` for it —
+        // see cpuMakeMove. (Previously three implicit unwraps of `gameCPU` on this path.)
+        guard let cpu = gameCPU else { return }
         // The CPU's turn is starting and the real search is about to run: stop any
         // background pondering first. cpuSearchExecutor's explicit chain is serial, so
         // enqueueing the real search below guarantees it won't actually run until the ponder
@@ -1164,8 +1183,8 @@ class GameScene: SKScene {
 
         // Only bother with the "Thinking…" status text if the search is actually expected to
         // take long enough for the player to notice — no point animating dots for a sub-100ms lookup.
-        let legalMoveCount = gameCPU.legalMoveCount(for: &gameState)
-        let estimatedDuration = gameCPU.estimatedThinkingDuration(legalMoveCount: legalMoveCount, gameState: &gameState)
+        let legalMoveCount = cpu.legalMoveCount(for: &gameState)
+        let estimatedDuration = cpu.estimatedThinkingDuration(legalMoveCount: legalMoveCount, gameState: &gameState)
         let shouldShowThinkingIndicator = estimatedDuration > 0.3
 
         var dotCount = 0
@@ -1179,16 +1198,32 @@ class GameScene: SKScene {
             }
         }
 
-        let delay: TimeInterval = gameCPU.difficulty == .extraHard ? 0.01 : 0.1 //delay isnt really needed
+        let delay: TimeInterval = cpu.difficulty == .extraHard ? 0.01 : 0.1 //delay isnt really needed
         // Snapshot the live gameState on the main thread. The CPU search runs on this
         // value-type copy so the background thread never mutates the scene's gameState.board
         // concurrently with the main thread — that data race corrupted the array buffer and
         // trapped in unmakeMove (_ArrayBuffer._checkValidSubscriptMutating).
         let cpuSearchState: GameState = gameState
-        Task {
+        // Captured so the Task below needs `self` only for the work that genuinely touches the
+        // scene — see the capture audit inside it.
+        let executor = cpuSearchExecutor
+        Task { [weak self] in
             try? await Task.sleep(for: .seconds(delay))
-            let searchTask = await cpuSearchExecutor.enqueue {
-                self.cpuMakeMove(searchState: cpuSearchState)
+            // Weak above, and re-bound here rather than used as `self?.` below: inside the Task
+            // `self` is a mutable optional capture, and referring to that from the @Sendable
+            // closure is itself a race ("reference to captured var 'self' in concurrently-executing
+            // code"). Binding it once gives the closure an immutable reference. The weak capture
+            // still earns its keep — it is this guard that drops a search queued behind a scene
+            // the player has already left, instead of searching on behalf of a dead board.
+            guard let self else { return }
+
+            // Capture audit. This closure runs on another thread — `enqueue` takes it as
+            // `@Sendable`, so the compiler now checks that rather than taking it on trust.
+            // `cpuSearchState` is a value copy of the position taken on the main thread above
+            // (and `GameState` is `Sendable` as of this change), `cpu` is the engine resolved on
+            // the main thread above, and `self` is the immutable binding from the guard.
+            let searchTask = await executor.enqueue {
+                self.cpuMakeMove(searchState: cpuSearchState, cpu: cpu)
             }
             await searchTask.value
 
@@ -1200,12 +1235,31 @@ class GameScene: SKScene {
         }
     }
 
-    func cpuMakeMove(searchState: GameState) { //for single player, also moves the piece
+    /// Runs the CPU's search and plays the move it chooses. For single player; also moves the piece.
+    ///
+    /// **`nonisolated`, and it takes its `GameCPU` as a parameter, on purpose.** This is the one
+    /// function in the scene that must not run on the main thread: a deep `.extraHard` search is
+    /// budgeted at up to 3 seconds (see `minimaxMove`), and on the main thread that is three
+    /// seconds of frozen UI. It is called from `CPUSearchExecutor.enqueue`, so it already ran on a
+    /// background thread — but until now that was only true by habit. Marked `nonisolated` it is
+    /// true by compilation: a `nonisolated` function cannot be given main-actor isolation, and
+    /// cannot touch the scene's isolated state, which is why the engine arrives as a parameter
+    /// rather than being read back off `self.gameCPU`.
+    ///
+    /// That second half is the part with teeth. When this target adopts
+    /// `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` (Phase 7 in REFACTOR_PLAN.md), every unmarked
+    /// member of this class becomes main-actor-isolated, and a single `self.gameCPU` read in here
+    /// would have been enough to pull the whole search onto the main thread — silently, with no
+    /// error and no failing test, just a stuttering board. `GameSceneThreadingTests` now fails if
+    /// the search ever runs on the main thread, so the invariant is checked rather than described.
+    ///
+    /// Everything after the search — SpriteKit nodes, `gameState` — hops back to `@MainActor` below.
+    nonisolated func cpuMakeMove(searchState: GameState, cpu: GameCPU) {
         // Search on a private mutable copy so the minimax makeMove/unmakeMove churn stays off
         // the scene's live gameState (which the main thread may read concurrently). The real
         // gameState is only mutated on the main thread via updateGameState below.
         var searchState = searchState
-        let move = gameCPU.findMove(gameState: &searchState)
+        let move = cpu.findMove(gameState: &searchState)
 
         // Node manipulation and gameState mutation must run on the main thread (SpriteKit is
         // not thread-safe). findMove ran on the background thread above; hop back to main here.

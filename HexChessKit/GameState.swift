@@ -19,7 +19,13 @@ public struct MoveUndoInfo { //for simulating moves in advance with makeMove/unm
     public let previousZobristHash: UInt64
 }
 
-public struct GameState: Codable {
+/// `Sendable`: a value copy of the position is taken on the main thread and searched on
+/// `CPUSearchExecutor`'s thread (see `GameScene.startCPUTurnIfNeeded`), so it crosses a thread
+/// boundary by design. Phases 2–3 gave `Square`, `Move`, `PieceColor` and `PieceType` explicit
+/// conformances but missed this one and `Piece`, so the most important hand-off in the app was
+/// the one the compiler was not checking. Verified, not asserted: this module is in the Swift 6
+/// language mode, so the conformance fails to compile if any stored property is not Sendable.
+public struct GameState: Codable, Sendable {
     public var currentPlayer: PieceColor
     public var gameStatus: String // "ongoing" or "ended" //can probably change this into a bool "isOngoing" later
     public var board: [Piece?] // flat array of 91 hex tiles (column-major), indexed via boardIndex(col:row:)

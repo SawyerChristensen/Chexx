@@ -99,7 +99,11 @@ public enum PieceType: String, Codable, Hashable, CaseIterable, Sendable {
     public static let promotionChoices: [PieceType] = [.queen, .rook, .bishop, .knight]
 }
 
-public struct Piece: Codable, Equatable {
+// `Sendable` because a `GameState` — which holds `[Piece?]` — is snapshotted on the main thread
+// and handed to the CPU search on `CPUSearchExecutor`'s thread. A public struct gets no implicit
+// conformance outside its module, so without this the hand-off is unchecked across that boundary.
+// This module builds in the Swift 6 language mode, so the compiler verifies every stored property.
+public struct Piece: Codable, Equatable, Sendable {
     public var color: PieceColor
     public var type: PieceType
     public var hasMoved: Bool = false // for pawns to check if they still have their opening two moves

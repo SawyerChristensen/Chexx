@@ -11,7 +11,7 @@ Branch `app-rewrite`: Phases 0–3 and 6 done, Phases 4, 5 and 7 partly done.
 
 | Check | State |
 | --- | --- |
-| Unit (157 tests) | verified green |
+| Unit (165 tests) | verified green |
 | `MenuNavigationUITests` (9) | verified green |
 | `SettingsUITests` (5) | verified green |
 | iOS build, all four schemes | verified green |
@@ -27,6 +27,16 @@ suites are necessary and they are not sufficient: a project-level change wants
 `xcodebuild build -scheme Chexx -destination 'platform=macOS,arch=arm64'` too, and
 anything touching the iMessage extension wants a device, because the extension has no
 tests at all.
+
+**And a third, from Phase 7's CPU search work: some regressions are invisible to a passing
+suite by construction.** If the CPU search moved onto the main thread, every one of the 165
+unit tests and all 14 UI tests would still pass, because the move played is identical — the
+only symptom is a board that freezes for up to three seconds. A test that cannot fail is
+worth nothing, so `GameSceneThreadingTests` was checked by mutation: replacing the
+`CPUSearchExecutor.enqueue` call with an inline `MainActor.run` makes it fail with *"the CPU
+search ran on the main thread"*, and it passes again once that is reverted. Worth doing for
+any test whose job is to pin a non-functional property — threading, allocation counts, the
+perft baselines — because such a test passes just as readily when it is checking nothing.
 
 `SettingsUITests` had never been run since the toggle fix landed in Phase 1 —
 `XCUIElement.tap()` on a SwiftUI `Toggle` hits its *label*, which does not flip it, so
@@ -68,7 +78,7 @@ Work is on the `app-rewrite` branch.
 | 4 — Services behind protocols | **partly done** — see below for what is left |
 | 5 — `HexChessKit` framework | **partly done** — the framework exists and holds the rules core; no longer blocks Phase 6 |
 | 6 — All folders synchronized | **done** — one folder per membership set; zero shared files left in `Chexx/` |
-| 7 — Swift 6 | **partly done** — `HexChessKit` is in the Swift 6 language mode; the app is not |
+| 7 — Swift 6 | **partly done** — `HexChessKit` is in the Swift 6 language mode; the app is not. The CPU search hand-off and ActivityKit are done; Firebase is what is left |
 
 Phases 0 and 1 are additive: new test targets, new test files, and launch-argument
 guards that do nothing on a normal launch. Phase 2 is the first phase to touch shipping
@@ -604,29 +614,92 @@ environment cannot verify. What is left, concretely:
    and matchmaking paths, and **there is no Firebase in the test environment**, so a green
    build proves nothing about them.
 
-3. **The CPU search hand-off** — three errors, and the only real design work.
-   `GameScene.cpuMakeMove(searchState:)` is already structured correctly: it runs the search
-   synchronously on `CPUSearchExecutor`'s thread against a private copy of the position, then
-   hops to `@MainActor` to animate and apply. Under default-MainActor isolation it becomes
-   main-actor-isolated, which would run the search *on the main thread* — a real performance
-   regression, not a compile error. Making it honest means:
-   - `cpuMakeMove` becomes `nonisolated`, and takes the `GameCPU` as a parameter rather than
-     reading the isolated `self.gameCPU`;
-   - `GameCPU` gets `@unchecked Sendable`, with the invariant written down: all access is
-     serialized by `CPUSearchExecutor`, which is exactly what that actor already exists for.
-     That is a legitimate `@unchecked`, but it is a claim about the whole search path, so it
-     wants reading before it is made;
-   - `PonderCancellationToken` likewise (it is already lock-protected and documented
-     thread-safe);
-   - `CPUSearchExecutor.enqueue`'s closure parameter becomes `@Sendable`, and the capture
-     lists get audited.
-   - Separately, `GameScene.deinit` reads `isOnlineMultiplayer`, which a nonisolated `deinit`
-     may not do. `isVsCPU`/`isPassAndPlay`/`isOnlineMultiplayer` are set in `init` and never
-     change, so they want to be `nonisolated let`.
+3. **The CPU search hand-off** — **this one is done and kept.** It was the only real design
+   work left in Phase 7, and it is worth doing under Swift 5 because it makes a threading
+   invariant the app already depends on explicit and enforced, rather than true by habit.
 
-   The CPU opponent *is* covered — `GameSceneInteractionTests` and the UI test
-   `testPlayingAsBlackLetsTheCPUOpenAndRecordsItsMove` both exercise it — so this is
-   verifiable work. It is just work, not annotation.
+   `GameScene.cpuMakeMove` ran the search on `CPUSearchExecutor`'s thread against a private
+   copy of the position and then hopped to `@MainActor` to animate and apply — correct, but
+   implicit. Under default-MainActor isolation it would have become main-actor-isolated, which
+   runs a search budgeted at up to 3 seconds *on the main thread*: a stuttering board, with no
+   compile error and no failing test, because the move played is identical either way.
+
+   What is now in place:
+   - `cpuMakeMove` is `nonisolated` and takes its `GameCPU` as a parameter instead of reading
+     `self.gameCPU`. `startCPUTurnIfNeeded` resolves the engine once on the main thread (and
+     `guard let`s it, replacing three implicit unwraps) and hands it across.
+   - `CPUSearchExecutor.enqueue` takes its closure as `@Sendable`, so the compiler checks the
+     call sites' captures instead of taking them on trust. Both were audited: `startPondering`
+     captures no `self` at all, and `startCPUTurnIfNeeded` now takes `self` weakly in the
+     enclosing `Task` and re-binds it once with `guard let self`. The weak capture had to go on
+     the *outer* `Task` to mean anything — weak only on the inner closure is theatre, since the
+     `Task` holds the scene strongly across the whole search regardless, and the compiler says
+     so (`#ImplicitStrongCapture`). The re-bind is not style: referring to the `Task`'s mutable
+     optional `self` from inside the `@Sendable` closure is itself a race.
+   - `GameCPU` is `@unchecked Sendable`, with the claim written down at the type and narrowed
+     to what is actually true. **The invariant as first stated — "all access is serialized by
+     `CPUSearchExecutor`" — is false.** `startCPUTurnIfNeeded` calls `legalMoveCount` and
+     `estimatedThinkingDuration` and reads `difficulty` on the main thread, off the executor, at
+     a moment when a ponder pass may still be winding down (cancellation is only observed at
+     0.25s slice boundaries). Those are safe because they touch no mutable state — so the claim
+     recorded is the narrow, checkable one: *the transposition table is the only mutable state,
+     and only `findMove`/`ponder`/`timedSearch` touch it, and those are serialized.* To keep it
+     that way, `difficulty` and `useLearnedEvaluation` are now `let`s fixed at init
+     (`useLearnedEvaluation` moved to an init parameter, which `LearnedEvalWeightsTests` passes).
+   - `PonderCancellationToken` likewise, and both it and `GameCPU` are `nonisolated` as well as
+     `Sendable`. **That distinction is the real lesson of this piece of work.** The two do
+     different jobs: `Sendable` says the object may cross threads, `nonisolated` says its
+     methods are not pinned to an actor. With only the first, default-MainActor isolation makes
+     every `GameCPU` method main-actor-isolated, and a `nonisolated cpuMakeMove` then cannot
+     call `findMove` *at all* — and the tempting way out of that error is to drop `nonisolated`
+     from `cpuMakeMove`, which compiles, passes everything, and silently puts the search back on
+     the main thread. `CPUDifficulty` and `LearnedEvalWeights` needed the same treatment, the
+     latter because `evaluateGameState` calls it from the innermost search loop.
+   - **`GameState` and `Piece` were not `Sendable`.** Phases 2–3 gave `Square`, `Move`,
+     `PieceColor` and `PieceType` explicit conformances, and a public struct gets no implicit
+     one outside its module — so the single most important hand-off in the app, the position
+     snapshot crossing onto the search thread, was the one the compiler was not checking. Both
+     now conform, and because `HexChessKit` is in the Swift 6 language mode the compiler
+     *verifies* it rather than taking the word for it.
+   - `isVsCPU`/`isPassAndPlay`/`isOnlineMultiplayer` are `nonisolated let`, which is what lets
+     the nonisolated `deinit` keep reading `isOnlineMultiplayer`.
+
+   None of these annotations changes runtime behavior under Swift 5 — there is no inferred
+   isolation for `nonisolated` to remove yet. They are precisely the statements that have to be
+   true before the mode can flip, written down where the compiler will hold them.
+
+   **The performance claim is now tested, not asserted.** `GameSceneThreadingTests`
+   (`testCPUSearchRunsOffTheMainThread`) injects a `GameCPU` subclass that records
+   `Thread.isMainThread` when `findMove` is called, drives the real `startCPUTurnIfNeeded`
+   path, and fails if the search ever ran on the main thread. That is the guard against someone
+   resolving a future isolation error the wrong way. The compile-time half is `cpuMakeMove`
+   being `nonisolated`; this is the runtime half, and it is the one that still fails if the
+   search is simply called inline.
+
+   **Measured, not assumed.** `SWIFT_STRICT_CONCURRENCY = complete` on the Chexx target alone
+   reports **nothing at all** — zero diagnostics — because under Swift 5 without default
+   isolation the app's types are nonisolated and there are no boundaries to check. So it was
+   **not** left on: it would read like protection in the build settings while checking nothing,
+   which is worse than absent. The diagnostics that matter only appear with
+   `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` alongside it — a per-target setting, since
+   applying it project-wide breaks the Firebase SDK's own sources. Under that pair, measured on
+   clean builds of the branch tip and of this change:
+
+   | | before | after |
+   | --- | --- | --- |
+   | `GameScene.swift` | 9 | 5 |
+   | whole app target | 54 | 50 |
+
+   The four that went are the three `sending`/`@Sendable`-closure errors on the enqueue path and
+   the `isOnlineMultiplayer`-in-`deinit` error. The five left in `GameScene` are pre-existing and
+   unrelated to the search: four in the "Thinking…" `Timer` closure (`dotCount` and
+   `whiteStatusTextUpdater` — main-runloop UI, not the search), and `deinit`'s call to
+   `stopPondering()`, which needs `ponderToken` to become a lock-protected `nonisolated let`
+   holder before a nonisolated `deinit` may touch it. The remaining 45 are the Firebase and
+   main-actor-UI families below, which this environment cannot verify.
+
+   The CPU opponent *is* covered — `GameSceneInteractionTests`, `GameSceneThreadingTests` and
+   the UI test `testPlayingAsBlackLetsTheCPUOpenAndRecordsItsMove` all exercise it.
 
 ---
 

@@ -124,6 +124,47 @@ concurrency-clean (it has no suppressions and no `@unchecked` today), and don't 
 Swift 6 error there by weakening it. Phase 7 in `REFACTOR_PLAN.md` lists exactly what the
 app target needs before it can follow.
 
+## The CPU search runs off the main thread — keep it that way
+
+`GameScene.cpuMakeMove` is `nonisolated` and takes its `GameCPU` as a parameter instead of
+reading `self.gameCPU`. That is not style. An `.extraHard` search is allowed up to 3 seconds
+(`GameCPU.minimaxMove`), and the hand-off is the one place in the app where running on the wrong
+thread costs nothing visible in a test: the move played is byte-for-byte identical, so every
+unit test and the UI suite pass either way, and the only symptom is a board that stutters for
+three seconds. `GameSceneThreadingTests.testCPUSearchRunsOffTheMainThread` is the guard — it
+injects a `GameCPU` subclass that records `Thread.isMainThread` inside `findMove`.
+
+So, when touching anything on that path:
+
+- Don't read scene state from inside `cpuMakeMove` before the `@MainActor` hop, and don't drop
+  its `nonisolated`. If the compiler ever complains that `cpuMakeMove` can't call something,
+  the fix is to make *that thing* `nonisolated`, never to un-`nonisolated` `cpuMakeMove`.
+- `GameCPU`, `PonderCancellationToken`, `CPUDifficulty` and `LearnedEvalWeights` are all
+  `nonisolated` **as well as** `Sendable`, and both are needed. `Sendable` lets the object
+  cross threads; `nonisolated` keeps its methods off the main actor. With only `Sendable`,
+  adopting `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` makes every `GameCPU` method
+  main-actor-isolated and `cpuMakeMove` can no longer call `findMove` at all.
+- `GameCPU`'s `@unchecked Sendable` rests on a narrow claim spelled out at the type: the
+  transposition table is its **only** mutable state, and only `findMove`/`ponder`/`timedSearch`
+  touch it, and `CPUSearchExecutor` serializes those. Adding a `var` to `GameCPU` breaks that
+  claim — `difficulty` and `useLearnedEvaluation` are `let`s fixed at init for this reason.
+  The scene does call `legalMoveCount`, `estimatedThinkingDuration` and `difficulty` on the
+  main thread while a ponder pass may still be winding down, so "nothing touches a `GameCPU`
+  off the executor" is *not* true and must not be written down as if it were.
+- Anything new crossing onto the search thread must be `Sendable` for real. `GameState` and
+  `Piece` were not, until this was checked — a `public struct` gets no implicit conformance
+  outside its module, so the position snapshot was the one hand-off the compiler wasn't
+  checking. They live in `HexChessKit`, which is Swift 6, so conformances there are verified.
+- `isVsCPU`/`isPassAndPlay`/`isOnlineMultiplayer` are `nonisolated let` because `deinit` reads
+  one of them and a `deinit` is nonisolated however the type is isolated. Don't make them `var`.
+
+To check concurrency work without flipping the language mode, set
+`SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` **and** `SWIFT_STRICT_CONCURRENCY = complete` on the
+Chexx target only — Swift 5 reports them as warnings. `complete` on its own reports nothing
+whatsoever, so it is not a useful check and is deliberately not enabled in the project. Set it
+per-target, not on the xcodebuild command line: project-wide it breaks the Firebase SDK's own
+sources before it reaches ours.
+
 ## Test conventions
 
 - UI tests address controls by **accessibility identifier** (`A11y` in

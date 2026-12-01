@@ -12,7 +12,9 @@
 
 import HexChessKit
 
-enum LearnedEvalWeights {
+// `nonisolated` because `GameCPU.evaluateGameState` calls `score` from inside the search, off the
+// main thread. `weights` is an immutable table, so there is nothing here that needs an actor.
+nonisolated enum LearnedEvalWeights {
     // [color][pieceType][GameState.boardIndex(col:row:)] -> weight
     static let weights: [PieceColor: [PieceType: [Double]]] = [
         .white: [
