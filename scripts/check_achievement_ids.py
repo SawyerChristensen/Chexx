@@ -5,10 +5,11 @@ Cross-checks achievement identifiers across the three places they have to agree.
 Every achievement is declared in three independent spots, and a mismatch between any two of
 them fails *silently* rather than loudly:
 
-  - AchievementManager.achievements  — unlockAchievement() does `guard let index = ... else
-    { return }`, so an unregistered id is a no-op and the achievement simply never unlocks.
-  - GameCenterManager.reportAchievement(identifier:) — GameKit ignores an identifier with no
-    App Store Connect entry, and reportAchievement swallows the error.
+  - AchievementID — the enum of local snake_case ids. AchievementManager.achievements is
+    built from AchievementID.allCases, so this is the registry; an id that is not a case
+    cannot be unlocked at all.
+  - AchievementID.gameCenterIdentifier — the UpperCamelCase identifier reported to GameKit,
+    which ignores an identifier with no App Store Connect entry and swallows the error.
   - scripts/metadata.json — the source of truth for what gets uploaded to App Store Connect.
 
 Note the two id conventions are different (snake_case locally, CamelCase for Game Center),
@@ -62,28 +63,28 @@ def main():
     metadata = set(json.load(io.open("scripts/metadata.json", encoding="utf-8"))["achievements"])
     src = swift_sources()
     reported = game_center_identifiers(src)
-    registered = set(re.findall(r'Achievement\(id:\s*"([^"]+)"', src))
     enum_cases = achievement_id_cases(src)
+
+    # AchievementManager.achievements is now built from AchievementID.allCases, so the enum
+    # is the registry; there is no longer a separate hand-written list to drift from it.
+    # Literal `Achievement(id:)` entries are still counted in case one is reintroduced.
+    literals = set(re.findall(r'Achievement\(id:\s*"([^"]+)"', src))
+    registered = enum_cases | literals
 
     problems = []
 
-    # AchievementManager's registry is still a list of string literals while unlocking goes
-    # through AchievementID, so the two can drift apart. This is the fourth place that has
-    # to agree, and the cheapest way to stop needing it is to build the registry from
-    # AchievementID.allCases.
-    if enum_cases:
-        unregistered = sorted(enum_cases - registered)
-        if unregistered:
-            problems.append(
-                "An AchievementID case with no entry in AchievementManager.achievements "
-                "(unlock() is a silent no-op for these):\n  " + "\n  ".join(unregistered)
-            )
-        orphaned = sorted(registered - enum_cases)
-        if orphaned:
-            problems.append(
-                "Registered in AchievementManager but not an AchievementID case (nothing can "
-                "unlock these):\n  " + "\n  ".join(orphaned)
-            )
+    if not enum_cases:
+        problems.append(
+            "Could not find AchievementID's cases. This script reads them out of the enum; "
+            "if it was renamed or moved, update achievement_id_cases()."
+        )
+
+    stray = sorted(literals - enum_cases)
+    if stray:
+        problems.append(
+            "Registered with a literal id that is not an AchievementID case (nothing can "
+            "unlock these):\n  " + "\n  ".join(stray)
+        )
 
     missing_in_metadata = sorted(reported - metadata)
     if missing_in_metadata:

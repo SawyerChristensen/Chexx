@@ -179,10 +179,12 @@ struct ChexxApp: App {
     #endif
 
     init() {
-        // Configured here, rather than in AppDelegate's launch callback, since
-        // SwiftUI can construct MainMenuView's @StateObject AuthViewModel (which
-        // touches Firestore/Auth at init) before that callback fires — App.init()
-        // is guaranteed to run first on every platform.
+        // Configured here, rather than in AppDelegate's launch callback, since SwiftUI can
+        // reach AuthViewModel.shared — whose init touches Firestore/Auth — while building
+        // MainMenuView, before that callback fires. App.init() is guaranteed to run first on
+        // every platform. (MainMenuView used to create a second AuthViewModel of its own as a
+        // @StateObject; Phase 4 collapsed that onto the shared one, but the ordering problem
+        // this solves is unchanged.)
         //
         // Under UI test the app runs offline and Firebase is never configured, so
         // nothing downstream may call Firestore/Auth either; the managers all check

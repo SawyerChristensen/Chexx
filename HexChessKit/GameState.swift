@@ -1141,4 +1141,12 @@ public struct HexPgnSaveData: Codable {
     public let date: Date
     public let hexPgn: [UInt8]
     public var cpuColor: PieceColor? = nil //single-player saves only; older saves lack it and were played against a Black CPU
+
+    /// Spelled out because a memberwise initializer is internal, which left this public
+    /// type impossible to construct from outside the framework.
+    public init(date: Date, hexPgn: [UInt8], cpuColor: PieceColor? = nil) {
+        self.date = date
+        self.hexPgn = hexPgn
+        self.cpuColor = cpuColor
+    }
 }
