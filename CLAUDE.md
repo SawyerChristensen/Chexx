@@ -62,14 +62,38 @@ not redo finished work — check `git log` on `app-rewrite` first.
 - `HexChessKit` ships **no resources and no localized strings**, on purpose. A framework
   must not reach for `Bundle.main` — under the extension that is the extension. Use
   `Bundle.kit`. Moving anything that localizes needs the string catalog split first, which
-  is why `PieceNames` and `PromotionWindow` are still in the app.
-- `GameScene` and `MGameScene` still share **38 identically-named functions**, and ten
-  files in `Chexx/` are still built by more than one target, which is why `Chexx/` is still
-  a grey classic group. `ChexxTests/` and `ChexxUITests/` are synchronized, so test files
-  need no `project.pbxproj` edit.
+  is why `PieceNames` and `PromotionWindow` live in `Shared/` (built into both the app and
+  the extension) rather than in the framework.
+- **Every folder is a synchronized folder, so no source file needs a `project.pbxproj`
+  edit** — add it to the right folder on disk and it builds. Which folder depends on which
+  targets need it, because a synchronized folder's membership is per-target and the rule
+  here is **one folder per membership set, so no exception lists**:
+
+  | Put it in | if it is built by |
+  | --- | --- |
+  | `Chexx/` | the app alone |
+  | `Shared/` | the app **and** the iMessage extension |
+  | `LiveActivity/` | the app **and** the widget |
+  | `TestSupport/` | the app **and** the UI tests |
+  | `HexChessKit/` | the framework (then it must be `public`) |
+
+  Adding a shared file to `Chexx/` instead of `Shared/` will not fail the build — the
+  extension will just quietly stop seeing it. Exception lists exist only for files a build
+  setting points at and that must not ship as resources: each target's `Info.plist`, plus
+  `Chexx.entitlements`.
+- **Always build for macOS before trusting a project change.** A synchronized folder builds
+  everything in it for every platform the target supports, and this app supports Mac. The
+  two storyboards are iOS-only and are kept out of the Mac build by
+  `EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*] = *.storyboard` on the Chexx target — delete that
+  and the Mac build fails with `iOS storyboards do not support target device type "mac"`
+  while every iOS build and both test suites stay green. `./scripts/test.sh` does **not**
+  cover this; `xcodebuild build -scheme Chexx -destination 'platform=macOS,arch=arm64'` does.
+- `GameScene` and `MGameScene` still share **38 identically-named functions**. That is
+  source duplication, not shared target membership, and deleting it needs a real device:
+  there are no tests for the iMessage extension at all.
 - The domain is typed, as of Phase 2: `PieceColor`, `PieceType`, `Square` and `Move` live
-  in `Chexx/Game Logic/Domain.swift`, and the rules are `static` members of
-  `MoveGenerator` (`Chexx/Game Logic/MoveGenerator.swift`, formerly `PieceRules.swift`).
+  in `HexChessKit/Domain.swift`, and the rules are `static` members of `MoveGenerator`
+  (`HexChessKit/MoveGenerator.swift`, formerly `Chexx/Game Logic/PieceRules.swift`).
   The live check detector is `MoveGenerator.isKingInCheck`.
 - **Their raw values are load-bearing.** `PieceColor`/`PieceType` raw values are the old
   strings, and `Square` encodes as its algebraic text, so saves written by shipped

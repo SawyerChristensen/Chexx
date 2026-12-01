@@ -5,20 +5,28 @@ Audit of `auto-dev` @ `d13fb28`. ~14,200 lines of Swift across 4 targets
 
 ## Where this left off
 
-Branch `app-rewrite`: Phases 0–3 done, Phases 4, 5 and 7 partly done, Phase 6 blocked.
+Branch `app-rewrite`: Phases 0–3 and 6 done, Phases 4, 5 and 7 partly done.
 
 **Verification state:**
 
-| Suite | State |
+| Check | State |
 | --- | --- |
 | Unit (157 tests) | verified green |
 | `MenuNavigationUITests` (9) | verified green |
 | `SettingsUITests` (5) | verified green |
+| iOS build, all four schemes | verified green |
+| **macOS build** | verified green |
 
 Both suites were run at the end of every phase below, and the branch is green at its tip.
-Phase 4 is the one case where the UI suite caught something the unit suite did not — it
-crashed the app on starting a game while all 157 unit tests passed; see its section, and
-the warning it put in `CLAUDE.md`.
+
+**Two things worth internalising about what the suites do and do not catch.** Phase 4 broke
+the app on starting a game — `AchievementManager.init` calling `Auth.auth()` unguarded —
+and all 157 unit tests passed; only the UI suite caught it. Phase 6 broke the **macOS**
+build, and every iOS build *and* both suites passed; only building for Mac caught it. The
+suites are necessary and they are not sufficient: a project-level change wants
+`xcodebuild build -scheme Chexx -destination 'platform=macOS,arch=arm64'` too, and
+anything touching the iMessage extension wants a device, because the extension has no
+tests at all.
 
 `SettingsUITests` had never been run since the toggle fix landed in Phase 1 —
 `XCUIElement.tap()` on a SwiftUI `Toggle` hits its *label*, which does not flip it, so
@@ -41,9 +49,11 @@ mid-flight orphans `/usr/libexec/testmanagerd`, which is worth killing too.
 autosaved it (glass layers on, `lighting` individual, shadow `neutral` → `none`). That
 is an icon change, not a refactor change, so it is yours to commit or revert.
 
-What to pick up next, in the order I'd do it: finish Phase 5's string-catalog split (it is
-what unblocks Phase 6), then the app's Swift 6 migration, then Phase 4's `OnlineGameService`.
-Each section below says what the work actually is.
+What to pick up next, in the order I'd do it: the Swift 6 CPU search hand-off (the only
+remaining piece that is both real design work and test-covered), then deleting
+`MGameScene`'s duplicated half with a device in hand, then Phase 4's `OnlineGameService`
+alongside a fake. Phase 5's string-catalog split is now optional polish rather than a
+blocker — see Phase 6. Each section below says what the work actually is.
 
 ## Status
 
@@ -56,8 +66,8 @@ Work is on the `app-rewrite` branch.
 | 2 — Typed domain | **done** — `PieceColor`/`PieceType`/`Square`/`Move`, `MoveGenerator` |
 | 3 — Extract the engine from the scene | **done** — `GameSession`, `GameEvent`, `GameStatus`/`GameOutcome`, `AchievementRules` |
 | 4 — Services behind protocols | **partly done** — see below for what is left |
-| 5 — `HexChessKit` framework | **partly done** — the framework exists and holds the rules core |
-| 6 — Folder reorganization, all-blue | **blocked** on Phase 5 — ten files in `Chexx/` are still shared by target membership |
+| 5 — `HexChessKit` framework | **partly done** — the framework exists and holds the rules core; no longer blocks Phase 6 |
+| 6 — All folders synchronized | **done** — one folder per membership set; zero shared files left in `Chexx/` |
 | 7 — Swift 6 | **partly done** — `HexChessKit` is in the Swift 6 language mode; the app is not |
 
 Phases 0 and 1 are additive: new test targets, new test files, and launch-argument
@@ -286,11 +296,6 @@ to 65 existing tests deserves its own change rather than riding along here.
   rotation; promotion sheet; game over → rematch; settings toggles persisting;
   resuming a saved game; tutorial; menu navigation.
 
-### Phase 2 — Typed domain *(mechanical, compiler-guided)*
-- `enum PieceColor`, `enum PieceType`, `struct Square`, `struct Move`.
-- Replace the stringly API; `default:` branches become exhaustive switches.
-- Namespace the free functions onto `MoveGenerator` / `GameState`.
-
 ### Phase 2 — Typed domain — **done**
 
 What landed, and why each piece:
@@ -495,15 +500,79 @@ Foundation Extensions" phase is present and not install-only — and it means a 
 Debug run never exercises the extension's framework lookup. Check that on a device or an
 archive build.
 
-### Phase 6 — Folder reorganization, all-blue
-- Lay out `App/ Models/ Features/ Services/ Design/ Platform/` as above.
-- Convert every folder to a synchronized root group. With sharing now in
-  `HexChessKit`, no per-target membership-exception lists are needed.
-- Closes the TO DO items *"Main app target folder is grey in Xcode while the iMessage
-  extension is blue"* and *"Whole-project folder reorganization (after both folders
-  are blue)"*.
-- Share the ChexxWidgets scheme; add a `CLAUDE.md` recording the architecture and the
-  test command.
+### Phase 6 — All folders synchronized — **done**
+
+**It was never actually blocked on Phase 5.** The reasoning above — that the shared code
+had to move into `HexChessKit` first — conflated two different things. What a synchronized
+folder needs in order to carry no exception list is *one folder per target-membership set*.
+Moving code into a framework is one way to get that. Putting the shared files in their own
+folder is another, and it is far cheaper: target membership does not change, so every
+`Bundle.main` lookup and the string catalog resolve exactly as before. Phase 5's blocker —
+splitting the string catalog so a framework can own localized code — does not apply.
+
+The thirteen files that were built by more than one target are now grouped by which targets
+build them, each in a folder named for what it is rather than for the fact that it is
+shared:
+
+| Folder | Built by | Holds |
+| --- | --- | --- |
+| `Chexx/` | Chexx | the app — 31 files, **no shared members left** |
+| `Shared/` | Chexx + HexChessLite | `AudioManager`, `HapticManager`, `PlatformColor`, `PieceNames`, `PromotionWindow`, `Localizable.xcstrings`, `Sounds/` (5) |
+| `LiveActivity/` | Chexx + ChexxWidgets | `GameLiveActivityAttributes` — the app/widget contract |
+| `TestSupport/` | Chexx + ChexxUITests | `AccessibilityIdentifiers` |
+| `HexChessKit/` | HexChessKit | the rules core |
+| `HexChessLite/`, `ChexxWidgets/`, `ChexxTests/`, `ChexxUITests/` | themselves | unchanged |
+
+Every one is a synchronized root group. `Frameworks` and `Products` are still grey because
+they are virtual groups that hold no files on disk; that is normal and cannot change.
+
+All eleven moves into `Shared/` are pure renames — `git` reports zero content change — so
+this phase is behaviour-preserving by construction, not by argument.
+
+Exception lists are now only used for files that build settings reference and that must
+*not* be bundled: `Info.plist` in each of the four target folders, plus
+`Chexx.entitlements`. `GoogleService-Info.plist` is deliberately not excepted, since
+Firebase reads it out of the bundle.
+
+Closes the TO DO items *"Main app target folder is grey in Xcode while the iMessage
+extension is blue"* and *"Whole-project folder reorganization (after both folders are
+blue)"*.
+
+**Three traps, for anyone converting another folder.** Each of these built clean on iOS and
+would have been easy to miss:
+
+- **Variant groups.** Removing a `PBXVariantGroup` does not remove its per-language
+  children. Leave them behind and they stay in the build phase, so the synchronized folder
+  compiles those files a *second* time: `Multiple commands produce conflicting outputs` on
+  `LaunchScreen.storyboardc` and `Main.storyboardc`. The fix is to delete the group's
+  children too, and then sweep the project for file references no longer reachable from the
+  main group.
+- **What a synchronized folder sweeps up.** It builds everything in the folder, so a stray
+  file becomes a build input. Check the folder's contents before converting, and remember
+  that anything a build setting points at (`Info.plist`, entitlements) needs an exception or
+  it ships as a resource. `HCLiquidGlass.icon` is handled correctly without help — Xcode
+  treats it as an opaque bundle and compiles it, rather than walking into its eight files.
+- **Per-file platform filters are silently lost, and only macOS notices.** The two
+  storyboards were explicit build files carrying `platformFilters = (ios, ipados)`. A
+  synchronized folder has no build files, so that filter vanished and they started
+  compiling for Mac: `iOS storyboards do not support target device type "mac"`. Every iOS
+  build and both test suites stayed green through this — **only building for macOS caught
+  it.**
+
+  The fix in place is `EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*] = *.storyboard` on the
+  Chexx target. Worth knowing what did *not* work: the exception set has a
+  `platformFiltersByRelativePath` map, which looks like the native translation and writes
+  into the project correctly, but the build system ignored it for a resource inside
+  `Base.lproj` — the storyboards still compiled for Mac. It was removed rather than left
+  in place looking load-bearing.
+
+  Before converting any folder, grep the old `PBXBuildFile` entries for `platformFilter`
+  and carry each one across. In this project the only others are on the two `.appex` embeds
+  and two target dependencies, all `ipados`, none of which a folder conversion touches.
+
+**Still open from the original plan:** the house-style `App/ Models/ Features/ Services/
+Design/ Platform/` layout *inside* `Chexx/`. That is now pure cosmetics — with the folder
+synchronized, subfolders need no project edits at all, so it is `git mv` and nothing else.
 
 ### Phase 7 — Swift 6 — **partly done**
 
