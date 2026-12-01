@@ -139,7 +139,7 @@ class MultiplayerManager: ObservableObject {
                                     completion(nil)
                                 } else {
                                     self.gameId = gameId //this stores the gameID in memory? might not need this?
-                                    UserDefaults.standard.set(gameId, forKey: "mostRecentGameId") //this saves the most recent game code to hard drive
+                                    UserDefaults.standard.set(gameId, for: .mostRecentGameId) //this saves the most recent game code to hard drive
                                     self.listenForOpponentJoined()
                                     completion(gameId)
                                 }
@@ -162,8 +162,8 @@ class MultiplayerManager: ObservableObject {
         deleteGame { success in
             if success {
                 self.gameId = nil
-                if UserDefaults.standard.string(forKey: "mostRecentGameId") != nil {
-                    UserDefaults.standard.removeObject(forKey: "mostRecentGameId")
+                if UserDefaults.standard.string(for: .mostRecentGameId) != nil {
+                    UserDefaults.standard.removeObject(for: .mostRecentGameId)
                 }
             } else {
                 print("Failed to delete the abandoned empty game doc.")
@@ -279,7 +279,7 @@ class MultiplayerManager: ObservableObject {
                             "lastUpdated": FieldValue.serverTimestamp()
                         ])
                         self.gameId = gameId //stores the gameID in memory, maybe not necessary
-                        UserDefaults.standard.set(gameId, forKey: "mostRecentGameId") //saves to device so we can retrieve it later
+                        UserDefaults.standard.set(gameId, for: .mostRecentGameId) //saves to device so we can retrieve it later
                         if let player1Id = data["player1Id"] as? String { //fetch opponents info, player1 is the creator
                             self.opponentId = player1Id
                             self.fetchOpponentInfo(userId: player1Id)
@@ -295,7 +295,7 @@ class MultiplayerManager: ObservableObject {
     }
     
     func resumeGame(completion: @escaping (Bool) -> Void) {
-        guard let savedGameId = UserDefaults.standard.string(forKey: "mostRecentGameId") else {
+        guard let savedGameId = UserDefaults.standard.string(for: .mostRecentGameId) else {
             print("No game ID found in UserDefaults.")
             completion(false)
             return

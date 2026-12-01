@@ -16,7 +16,7 @@ struct GameOverWindow: View {
     var eloText: String
     var completion: (String) -> Void //why do we need this?
     
-    @AppStorage("backgroundMusicEnabled") private var backgroundMusicEnabled = true
+    @AppStorage(SettingsKey.backgroundMusicEnabled.name) private var backgroundMusicEnabled = true
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.presentationMode) var presentationMode
     

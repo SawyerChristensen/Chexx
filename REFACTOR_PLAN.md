@@ -5,17 +5,18 @@ Audit of `auto-dev` @ `d13fb28`. ~14,200 lines of Swift across 4 targets
 
 ## Where this left off
 
-Branch `app-rewrite`, through Phase 3.
+Branch `app-rewrite`, through Phase 4 (partly).
 
 **Verification state:**
 
 | Suite | State |
 | --- | --- |
-| Unit (145 tests) | verified green |
+| Unit (157 tests) | verified green |
 | `MenuNavigationUITests` (9) | verified green |
 | `SettingsUITests` (5) | verified green |
 
-All three suites were run at the end of each of Phases 2 and 3. `SettingsUITests` had never been run
+All three suites were run at the end of each of Phases 2, 3 and 4. Phase 4 is the one case
+so far where the UI suite caught something the 157 unit tests did not — see its section. `SettingsUITests` had never been run
 since the toggle fix landed in Phase 1 — `XCUIElement.tap()` on a SwiftUI `Toggle` hits
 its *label*, which does not flip it, so `flip(_:)` in `ChexxUITestCase` taps the
 trailing edge where the switch actually sits. That fix works: all five pass, so Phase 1
@@ -37,8 +38,7 @@ mid-flight orphans `/usr/libexec/testmanagerd`, which is worth killing too.
 autosaved it (glass layers on, `lighting` individual, shadow `neutral` → `none`). That
 is an icon change, not a refactor change, so it is yours to commit or revert.
 
-Next up is Phase 4 (services behind protocols), which is also where the two live
-`AuthViewModel` instances finally become one.
+Next up is Phase 5 (`HexChessKit`), plus the rest of Phase 4 listed below.
 
 ## Status
 
@@ -50,7 +50,7 @@ Work is on the `app-rewrite` branch.
 | 1 — UI test target and test mode | **done** — `ChexxUITests`, offline launch mode, 14 UI tests, suite verified green |
 | 2 — Typed domain | **done** — `PieceColor`/`PieceType`/`Square`/`Move`, `MoveGenerator` |
 | 3 — Extract the engine from the scene | **done** — `GameSession`, `GameEvent`, `GameStatus`/`GameOutcome`, `AchievementRules` |
-| 4 — Services behind protocols | not started |
+| 4 — Services behind protocols | **partly done** — see below for what is left |
 | 5 — `HexChessKit` framework | not started |
 | 6 — Folder reorganization, all-blue | not started |
 | 7 — Swift 6 | not started |
@@ -394,13 +394,56 @@ places (a loaded save, a rematch, an opponent's move rebuilt from HexPgn), reach
 a `gameState` passthrough property. Those three paths want to be methods on the session.
 The five closure callbacks to `GameView` are also still closures rather than observation.
 
-### Phase 4 — Services behind protocols
-- `AuthService`, `OnlineGameService`, `AchievementService`, `GameCenterService`,
-  `GameStore`, `SettingsStore` (one typed home for the 19 keys), `ReviewPrompting`.
-- One injected auth object: delete either `AuthViewModel.shared` or MainMenuView's
-  `@StateObject`, not both.
-- `@Observable` throughout, which also fixes the non-reactive singleton reads in
-  `GameView`.
+### Phase 4 — Services behind protocols — **partly done**
+
+Landed:
+
+- **`AchievementService`, `GameStore`, `ReviewPrompting`**, gathered into a `GameServices`
+  struct that `GameScene.init` takes with a `.live` default, so no existing call site
+  changed. `SaveSlot` replaces the magic `"currentSinglePlayer"`/`"currentPassAndPlay"`
+  filenames at ten call sites.
+- **`SettingsKey`**: the 17 user-defaults keys the app owns, in one place, plus typed
+  `UserDefaults` accessors. `AppEnvironment`'s UI-test reset now iterates
+  `SettingsKey.allCases` instead of a hand-maintained list that had already drifted — it
+  carried `"wobbleEffect"` and `"rotateBoard"`, which are SKAction/CAAnimation keys and
+  were never user defaults at all.
+- **One `AuthViewModel`.** The audit's second finding. `MainMenuView` created a second
+  instance as its own `@StateObject` while `AuthViewModel.shared` also existed; both ran
+  `init()`, so both hit Firestore at launch and both wrote the same `UserDefaults` keys.
+  `init` is now private, so a second one no longer compiles.
+- **`GameView` observes `MultiplayerManager`.** The audit's sixth finding: `body` read its
+  `@Published` properties with nothing observing it, so the opponent's name, flag and
+  photo appeared only when some unrelated `@State` change happened to invalidate the view.
+- **12 new tests** using a spy achievement service and an in-memory store, playing real
+  moves through a real `GameScene` and asserting what it asked its services to do — which
+  is the thing that was impossible before.
+
+**A crash this phase caused, found by the UI suite and fixed:** `AchievementManager.init`
+called `Auth.auth()` with no `AppEnvironment.isUITesting` guard, unlike
+`MultiplayerManager.init`, which has always had one. It got away with it because nothing
+touched `AchievementManager.shared` until a move was played, and XCUITest cannot play a
+move — board hexagons are SKNodes. Making `GameServices.live` the default argument of
+`GameScene.init` reaches it at scene construction, so a latent trap became a crash on
+starting a game. The 157 unit tests all passed through this; only `./scripts/test.sh --ui`
+caught it. Worth remembering before trusting a green unit run on anything that touches
+app startup.
+
+**Still to do in this phase:**
+
+- `AuthService` and `OnlineGameService` protocols. `MultiplayerManager` is the app's least
+  testable surface (Elo writes, Firestore listeners, matchmaking) and the one most worth a
+  seam, but it is also the one a test here cannot verify at all — there is no Firebase in
+  the test environment — so wrapping it is a change that would ship unverified. It wants
+  doing deliberately, with a fake exercised by tests written at the same time.
+- `GameCenterService` is effectively already behind `AchievementService`:
+  `AchievementManager.unlock(_:)` is the only caller of
+  `GameCenterManager.reportAchievement` now.
+- The `@Observable` migration. `GameSession` is `@Observable`; everything else is still
+  `ObservableObject`, and `GameView` still takes five closures from the scene rather than
+  observing it.
+- `ReviewRequestManager`'s three own user-defaults keys, and `AchievementManager`'s
+  per-achievement and progress keys, are still private string constants rather than
+  `SettingsKey` cases. They are at least each declared once.
 
 ### Phase 5 — `HexChessKit` embedded framework
 - Move rules, notation, board geometry/rendering, audio and shared piece art into it,

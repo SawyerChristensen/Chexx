@@ -13,12 +13,15 @@ import AppKit
 #endif
 
 struct MainMenuView: View {
-    @AppStorage("backgroundMusicEnabled") private var backgroundMusicEnabled = true
-    @AppStorage("singlePlayerHumanColor") private var singlePlayerHumanColor = "white" //the side the player takes against the CPU
-    //@AppStorage("lowMotionEnabled") private var lowMotionEnabled = false
-    //@AppStorage("soundEffectsEnabled") private var soundEffectsEnabled = true
+    @AppStorage(SettingsKey.backgroundMusicEnabled.name) private var backgroundMusicEnabled = true
+    @AppStorage(SettingsKey.singlePlayerHumanColor.name) private var singlePlayerHumanColor = "white" //the side the player takes against the CPU
+    //@AppStorage(SettingsKey.lowMotionEnabled.name) private var lowMotionEnabled = false
+    //@AppStorage(SettingsKey.soundEffectsEnabled.name) private var soundEffectsEnabled = true
     @StateObject private var audioManager = AudioManager()
-    @StateObject var authViewModel = AuthViewModel()
+    // The one AuthViewModel, not a second instance. `@ObservedObject` rather than `@StateObject`
+    // because this view does not own it — see AuthViewModel's own comment for what having two of
+    // them cost.
+    @ObservedObject var authViewModel = AuthViewModel.shared
     @ObservedObject private var quickActionManager = QuickActionManager.shared
     @Environment(\.colorScheme) var colorScheme //detecting the current color scheme
     @State private var isKeyboardVisible = false //for logging in to profile view
@@ -682,7 +685,7 @@ struct MainMenuView: View {
             Task { @MainActor in
                 // Load the game the Cloud Function paired us into, the same way
                 // Resume Game loads a previously saved game.
-                UserDefaults.standard.set(matchedGameId, forKey: "mostRecentGameId")
+                UserDefaults.standard.set(matchedGameId, for: .mostRecentGameId)
                 MultiplayerManager.shared.leaveMatchmakingQueue()
                 MultiplayerManager.shared.resumeGame { success in
                     self.isRandomMatchPresented = false
@@ -704,7 +707,7 @@ struct MainMenuView: View {
     }
     
     func checkForSavedOnlineGame() {
-        if let savedGameId = UserDefaults.standard.string(forKey: "mostRecentGameId"), !savedGameId.isEmpty {
+        if let savedGameId = UserDefaults.standard.string(for: .mostRecentGameId), !savedGameId.isEmpty {
             hasSavedOnlineGame = true
         } else {
             hasSavedOnlineGame = false
@@ -717,7 +720,7 @@ struct MainMenuView: View {
                 self.navigateToGameView = true
             } else {
                 self.errorMessage = "No game to resume."
-                UserDefaults.standard.removeObject(forKey: "mostRecentGameId")
+                UserDefaults.standard.removeObject(for: .mostRecentGameId)
                 //self.showErrorAlert = true
             }
         }

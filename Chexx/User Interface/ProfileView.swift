@@ -514,7 +514,7 @@ struct ProfileView: View {
                         // update server storage:
                         authViewModel.updateUserCountryInFirestore(country: code)
                         // update local long-term storage:
-                        UserDefaults.standard.set(code, forKey: "country")
+                        UserDefaults.standard.set(code, for: .country)
                     }
                 }
                 
@@ -798,7 +798,7 @@ struct ProfileView: View {
         // app launch (init() -> fetchUserDataFromFirestore -> saveUserDataToDevice), so reading
         // local storage here is always up to date without re-fetching from Firestore on every
         // profile view.
-        if let savedCountryCode = UserDefaults.standard.string(forKey: "country"),
+        if let savedCountryCode = UserDefaults.standard.string(for: .country),
            let matchingCountry = Self.countries.first(where: { $0.code == savedCountryCode }) {
             self.selectedCountry = matchingCountry
         }

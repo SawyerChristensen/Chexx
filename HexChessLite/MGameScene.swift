@@ -15,9 +15,9 @@ protocol GameSceneDelegate: AnyObject {
 }
 
 class MessagesGameScene: SKScene {
-    @AppStorage("highlightEnabled") private var highlightEnabled = true
-    @AppStorage("soundEffectsEnabled") private var soundEffectsEnabled = true
-    @AppStorage("lowMotionEnabled") private var lowMotionEnabled = false
+    @AppStorage(SettingsKey.highlightEnabled.name) private var highlightEnabled = true
+    @AppStorage(SettingsKey.soundEffectsEnabled.name) private var soundEffectsEnabled = true
+    @AppStorage(SettingsKey.lowMotionEnabled.name) private var lowMotionEnabled = false
     
     let audioManager = AudioManager()
     

@@ -111,7 +111,18 @@ class AchievementManager: ObservableObject {
     private let currentUserId: String
     
     private init() {
-        currentUserId = Auth.auth().currentUser?.uid ?? UUID().uuidString
+        // Firebase is not configured under UI test, so Auth.auth() traps. A random id is the same
+        // fallback the signed-out path already uses. This is the guard MultiplayerManager.init has
+        // always had; this initialiser was missing it, and only got away with it because nothing
+        // touched AchievementManager.shared until a move was played — which XCUITest cannot do,
+        // since board hexagons are SKNodes. Phase 4's GameServices.live default argument reaches
+        // it at scene construction, so the latent trap became a crash on starting a game.
+        if AppEnvironment.isUITesting {
+            currentUserId = UUID().uuidString
+        } else {
+            currentUserId = Auth.auth().currentUser?.uid ?? UUID().uuidString
+        }
+
         
         // Load achievements from UserDefaults and update the local array
         for i in 0..<achievements.count {

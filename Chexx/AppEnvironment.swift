@@ -72,15 +72,12 @@ enum AppEnvironment {
         // Settings the app reads through @AppStorage/UserDefaults, reset so each run starts from
         // the same place. Only the keys the app actually owns, so nothing else on the simulator
         // is touched.
+        // Every key the app owns, and only those, so nothing else on the simulator is touched.
+        // This was a hand-maintained list that had drifted: it carried "wobbleEffect" and
+        // "rotateBoard", which are SKAction/CAAnimation keys and were never user defaults at all.
         let defaults = UserDefaults.standard
-        for key in [
-            "highlightEnabled", "soundEffectsEnabled", "lowMotionEnabled", "backgroundMusicEnabled",
-            "wobbleEffect", "rotateBoard", "singlePlayerHumanColor", "hasEnteredOnlineGame",
-            "isLoggedIn", "email", "displayName", "profileImageURL", "country", "eloScore",
-            "mostRecentGameId", "playerTurnNotifEnabled", "gameCenterPhotoBase64",
-            "deviceToken", "fcmToken",
-        ] {
-            defaults.removeObject(forKey: key)
+        for key in SettingsKey.allCases {
+            defaults.removeObject(for: key)
         }
     }
 

@@ -30,8 +30,9 @@ seven-phase plan, and a "Where this left off" section with the verification stat
 suite. Work lives on the `app-rewrite` branch.
 
 Phases 0–3 are done (characterization tests, a UI test target with an offline launch
-mode, the typed domain model, and the engine extracted from the scene). Phases 4–7 are
-not started. Do not redo finished work — check `git log` on `app-rewrite` first.
+mode, the typed domain model, and the engine extracted from the scene). Phase 4 is partly
+done — read its section for what is left. Phases 5–7 are not started. Do not redo
+finished work — check `git log` on `app-rewrite` first.
 
 ## Things worth knowing before you edit
 
@@ -46,9 +47,14 @@ not started. Do not redo finished work — check `git log` on `app-rewrite` firs
 - Achievements are `AchievementID` cases, not string pairs. Use
   `AchievementManager.shared.unlock(_:)`, which also reports to Game Center; don't call
   `unlockAchievement(withID:)` and `reportAchievement(identifier:)` separately.
-- There are **two live `AuthViewModel` instances** — `MainMenuView`'s `@StateObject` and
-  `AuthViewModel.shared`. They agree only via shared `UserDefaults` keys. Phase 4 fixes
-  this; until then, know which one you are touching.
+- There is **one** `AuthViewModel`, and its `init` is private so it stays that way. There
+  used to be two (`MainMenuView`'s `@StateObject` and `AuthViewModel.shared`), agreeing
+  only via shared `UserDefaults` keys.
+- `GameScene` takes its achievements, persistence and review prompting as an injected
+  `GameServices`, defaulting to `.live`. Tests pass spies instead — see
+  `GameServicesTests`. Save files are named by `SaveSlot`, not string literals.
+- User-defaults keys are `SettingsKey` cases. Use
+  `@AppStorage(SettingsKey.foo.name)` and `UserDefaults.standard.bool(for: .foo)`.
 - `GameScene` and `MGameScene` share **38 identically-named functions**. 16 files in
   `Chexx/` are built by more than one target. That is why `Chexx/` is still a grey
   classic group while the other folders are blue synchronized folders — a synchronized
@@ -81,6 +87,11 @@ not started. Do not redo finished work — check `git log` on `app-rewrite` firs
   never by visible text — every menu string is localized.
 - UI tests launch the app with `-uiTesting`, which skips Firebase, Game Center and push,
   and isolates saved games to a Documents subfolder. See `AppEnvironment`.
+- **Any singleton whose `init` touches `Auth.auth()` or `Firestore.firestore()` must check
+  `AppEnvironment.isUITesting` first**, or it traps the moment something reaches it under
+  UI test. `AchievementManager` was missing that guard and crashed the app in Phase 4 the
+  instant it stopped being reached lazily. A green unit run will not catch this: the unit
+  tests host the app with Firebase configured.
 - Individual board hexagons are SKNodes and **cannot** be reached from XCUITest. Board
   interaction belongs in unit tests against `GameScene`. The one end-to-end flow that
   needs no board tap is starting a game as Black, which makes the CPU open.

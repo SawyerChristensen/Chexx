@@ -10,12 +10,12 @@ import UserNotifications
 
 struct SettingsWindow: View {
     @Environment(\.colorScheme) var colorScheme // Detecting the current color scheme
-    @AppStorage("highlightEnabled") private var highlightEnabled = true
-    @AppStorage("backgroundMusicEnabled") private var backgroundMusicEnabled = true
-    @AppStorage("soundEffectsEnabled") private var soundEffectsEnabled = true
-    @AppStorage("lowMotionEnabled") private var lowMotionEnabled = false
-    @AppStorage("playerTurnNotifEnabled") private var playerTurnNotifEnabled = false
-    @AppStorage("hasEnteredOnlineGame") private var hasEnteredOnlineGame = false
+    @AppStorage(SettingsKey.highlightEnabled.name) private var highlightEnabled = true
+    @AppStorage(SettingsKey.backgroundMusicEnabled.name) private var backgroundMusicEnabled = true
+    @AppStorage(SettingsKey.soundEffectsEnabled.name) private var soundEffectsEnabled = true
+    @AppStorage(SettingsKey.lowMotionEnabled.name) private var lowMotionEnabled = false
+    @AppStorage(SettingsKey.playerTurnNotifEnabled.name) private var playerTurnNotifEnabled = false
+    @AppStorage(SettingsKey.hasEnteredOnlineGame.name) private var hasEnteredOnlineGame = false
 
     @Environment(\.presentationMode) var presentationMode // to dismiss the view
 

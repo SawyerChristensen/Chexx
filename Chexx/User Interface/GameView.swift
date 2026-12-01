@@ -130,7 +130,14 @@ struct GameView: View {
     @State private var moveHistory: [String] = []
     @State private var scene: SKScene?
     @State private var preferredFramesPerSecond: Int = 10
-    @AppStorage("hasEnteredOnlineGame") private var hasEnteredOnlineGame = false
+    @AppStorage(SettingsKey.hasEnteredOnlineGame.name) private var hasEnteredOnlineGame = false
+
+    /// The audit's sixth finding: `body` read `MultiplayerManager.shared.opponentName` and friends
+    /// directly, with nothing observing that singleton. Reading a `@Published` property without an
+    /// `@ObservedObject` establishes no dependency, so the opponent's name, flag and photo
+    /// redrew only as a side effect of some unrelated `@State` change happening to invalidate the
+    /// view. Observing it means they appear when they arrive.
+    @ObservedObject private var multiplayer = MultiplayerManager.shared
     var startNewGame: Bool = false
     var cpuColor: PieceColor? = nil //the CPU's side for a new single-player game; a resumed save keeps its own
     //@State var variant: String
@@ -224,7 +231,7 @@ struct GameView: View {
                     VStack(spacing: 10) {
                         
                         //opponent info
-                        if MultiplayerManager.shared.opponentName != "" {
+                        if multiplayer.opponentName != "" {
                             HStack(spacing: 10) {
                                 Text("Opponent:")
                                     .font(.system(.title2, design: .serif))
@@ -235,14 +242,14 @@ struct GameView: View {
                                 // photo, if they have one, when they have no Google photo).
                                 // Hidden for random-matchmaking opponents (strangers) for privacy,
                                 // shown normally for opponents joined via a shared game code.
-                                if MultiplayerManager.shared.opponentIsRandomMatch {
+                                if multiplayer.opponentIsRandomMatch {
                                     Image(systemName: "person.crop.circle.fill")
                                         .resizable()
                                         .aspectRatio(contentMode: .fill)
                                         .frame(width: 40, height: 40)
                                         .clipShape(Circle())
                                         .foregroundColor(.gray)
-                                } else if let url = MultiplayerManager.shared.opponentProfileImageURL {
+                                } else if let url = multiplayer.opponentProfileImageURL {
                                     CachedAsyncImage(url: url) { image in
                                         image.resizable()
                                             .aspectRatio(contentMode: .fill)
@@ -253,7 +260,7 @@ struct GameView: View {
                                             .fill(Color.gray)
                                             .frame(width: 40, height: 40)
                                     }
-                                } else if let gcImage = MultiplayerManager.shared.opponentGameCenterImage {
+                                } else if let gcImage = multiplayer.opponentGameCenterImage {
                                     Image(platformImage: gcImage)
                                         .resizable()
                                         .aspectRatio(contentMode: .fill)
@@ -262,9 +269,9 @@ struct GameView: View {
                                 }
                                 
                                 // Opponent's Name
-                                Text(MultiplayerManager.shared.opponentCountry.isEmpty
-                                     ? MultiplayerManager.shared.opponentName
-                                     : "\(Country.flagEmoji(forCode: MultiplayerManager.shared.opponentCountry)) \(MultiplayerManager.shared.opponentName)")
+                                Text(multiplayer.opponentCountry.isEmpty
+                                     ? multiplayer.opponentName
+                                     : "\(Country.flagEmoji(forCode: multiplayer.opponentCountry)) \(multiplayer.opponentName)")
                                     .font(.system(.title2, design: .serif).weight(.semibold))
                                     .foregroundColor(.white)
                             }

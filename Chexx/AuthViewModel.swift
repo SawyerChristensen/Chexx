@@ -18,13 +18,24 @@ import AppKit
 #endif
 
 @MainActor
+/// The signed-in user.
+///
+/// **There is exactly one of these.** Until Phase 4 of REFACTOR_PLAN.md there were two: this
+/// `shared`, written by `GameScene` (Elo) and `AppDelegate` (push tokens) and read by
+/// `MultiplayerManager`, and a second one `MainMenuView` created as its own `@StateObject` and
+/// handed to `ProfileView` through the app's single `.environmentObject` call. Both ran `init()`,
+/// so both hit Firestore at launch, and both wrote the same `UserDefaults` keys — the Elo shown in
+/// the profile agreed with the Elo just earned only because one instance happened to re-read what
+/// the other had written.
+///
+/// `init` is private so that cannot happen again.
 class AuthViewModel: ObservableObject {
     static let shared = AuthViewModel()
     
     @Published var isLoggedIn: Bool = false {
         didSet {
             // persist the login state
-            UserDefaults.standard.set(isLoggedIn, forKey: "isLoggedIn")
+            UserDefaults.standard.set(isLoggedIn, for: .isLoggedIn)
         }
     }
     @Published var email: String = ""
@@ -41,7 +52,7 @@ class AuthViewModel: ObservableObject {
     // configured. Under UI test it never is, and nothing here reaches Firestore.
     lazy var db = Firestore.firestore() //db for database (currently using firestore)
 
-    init() {
+    private init() {
         // Offline mode: stay signed out with empty local data, and make no Auth or Firestore
         // call. Firebase is not configured at all in this process (see ChexxApp.init), so any
         // call here would trap rather than fail.
@@ -51,7 +62,7 @@ class AuthViewModel: ObservableObject {
             return
         }
 
-        self.isLoggedIn = UserDefaults.standard.bool(forKey: "isLoggedIn")
+        self.isLoggedIn = UserDefaults.standard.bool(for: .isLoggedIn)
         if self.isLoggedIn {
             fetchUserDataFromHardDrive() //get data from local hard drive first (faster) (also just in case theres no connection)
             fetchUserDataFromFirestore { //get the data from the server and wait until we get a response
@@ -77,13 +88,13 @@ class AuthViewModel: ObservableObject {
     }
     
     func fetchUserDataFromHardDrive() { //gets the local data from the hard drive
-        self.email = UserDefaults.standard.string(forKey: "email") ?? "none found on hard drive"
-        self.displayName = UserDefaults.standard.string(forKey: "displayName") ?? "none found on hard drive"
-        if let imageUrlString = UserDefaults.standard.string(forKey: "profileImageURL") {
+        self.email = UserDefaults.standard.string(for: .email) ?? "none found on hard drive"
+        self.displayName = UserDefaults.standard.string(for: .displayName) ?? "none found on hard drive"
+        if let imageUrlString = UserDefaults.standard.string(for: .profileImageURL) {
             self.profileImageURL = URL(string: imageUrlString)
         }
-        self.userCountry = UserDefaults.standard.string(forKey: "country") ?? "none found on hard drive"
-        self.eloScore = UserDefaults.standard.integer(forKey: "eloScore") // ?? no else statement here due to int
+        self.userCountry = UserDefaults.standard.string(for: .country) ?? "none found on hard drive"
+        self.eloScore = UserDefaults.standard.integer(for: .eloScore) // ?? no else statement here due to int
         
         /* print("Local Email: \(self.email)")
         print("Local Display Name: \(self.displayName)")
@@ -184,10 +195,10 @@ class AuthViewModel: ObservableObject {
     }
     
     func saveUserDataToDevice() {
-        UserDefaults.standard.set(self.email, forKey: "email")
-        UserDefaults.standard.set(self.displayName, forKey: "displayName")
-        UserDefaults.standard.set(self.userCountry, forKey: "country")
-        UserDefaults.standard.set(self.eloScore, forKey: "eloScore")
+        UserDefaults.standard.set(self.email, for: .email)
+        UserDefaults.standard.set(self.displayName, for: .displayName)
+        UserDefaults.standard.set(self.userCountry, for: .country)
+        UserDefaults.standard.set(self.eloScore, for: .eloScore)
     }
     
     func updateUserNameInFirestore(name: String) {
@@ -198,7 +209,7 @@ class AuthViewModel: ObservableObject {
         }
 
         // Load the current stored name from UserDefaults
-        let currentStoredName = UserDefaults.standard.string(forKey: "displayName") ?? ""
+        let currentStoredName = UserDefaults.standard.string(for: .displayName) ?? ""
 
         // Check if the new name is different from the stored name
         if name.isEmpty {
@@ -217,7 +228,7 @@ class AuthViewModel: ObservableObject {
                     //print("User name successfully updated to \(name).")
                     
                     // Optionally update the local UserDefaults after successful update
-                    UserDefaults.standard.set(name, forKey: "displayName")
+                    UserDefaults.standard.set(name, for: .displayName)
                 }
             }
         } else {
@@ -238,7 +249,7 @@ class AuthViewModel: ObservableObject {
             return
         }
 
-        let currentStoredCountry = UserDefaults.standard.string(forKey: "country") ?? ""
+        let currentStoredCountry = UserDefaults.standard.string(for: .country) ?? ""
         
         if currentStoredCountry != country {
             db.collection("users").document(userID).updateData([
@@ -250,7 +261,7 @@ class AuthViewModel: ObservableObject {
                     //print("User country successfully updated to \(country).")
                     
                     // Update the local UserDefaults after successful update (although this isn't strictly necessary)
-                    UserDefaults.standard.set(country, forKey: "country")
+                    UserDefaults.standard.set(country, for: .country)
                 }
             }
         } else {
@@ -265,7 +276,7 @@ class AuthViewModel: ObservableObject {
             return
         }
 
-        let currentStoredPhoto = UserDefaults.standard.string(forKey: "gameCenterPhotoBase64") ?? ""
+        let currentStoredPhoto = UserDefaults.standard.string(for: .gameCenterPhotoBase64) ?? ""
 
         if currentStoredPhoto != base64 {
             db.collection("users").document(userID).updateData([
@@ -274,7 +285,7 @@ class AuthViewModel: ObservableObject {
                 if let error = error {
                     print("Error updating Game Center photo in Firestore: \(error.localizedDescription)")
                 } else {
-                    UserDefaults.standard.set(base64, forKey: "gameCenterPhotoBase64")
+                    UserDefaults.standard.set(base64, for: .gameCenterPhotoBase64)
                 }
             }
         }
@@ -286,7 +297,7 @@ class AuthViewModel: ObservableObject {
             return
         }
 
-        let currentStoredToken = UserDefaults.standard.string(forKey: "deviceToken") ?? ""
+        let currentStoredToken = UserDefaults.standard.string(for: .deviceToken) ?? ""
 
         if currentStoredToken != token {
             db.collection("users").document(userID).updateData([
@@ -295,7 +306,7 @@ class AuthViewModel: ObservableObject {
                 if let error = error {
                     print("Error updating device token in Firestore: \(error.localizedDescription)")
                 } else {
-                    UserDefaults.standard.set(token, forKey: "deviceToken")
+                    UserDefaults.standard.set(token, for: .deviceToken)
                 }
             }
         }
@@ -308,7 +319,7 @@ class AuthViewModel: ObservableObject {
             return
         }
 
-        let currentStoredToken = UserDefaults.standard.string(forKey: "fcmToken") ?? ""
+        let currentStoredToken = UserDefaults.standard.string(for: .fcmToken) ?? ""
 
         if currentStoredToken != token {
             db.collection("users").document(userID).updateData([
@@ -317,7 +328,7 @@ class AuthViewModel: ObservableObject {
                 if let error = error {
                     print("Error updating FCM token in Firestore: \(error.localizedDescription)")
                 } else {
-                    UserDefaults.standard.set(token, forKey: "fcmToken")
+                    UserDefaults.standard.set(token, for: .fcmToken)
                 }
             }
         }
@@ -376,9 +387,9 @@ class AuthViewModel: ObservableObject {
             self.profileImageURL = user.profile?.imageURL(withDimension: 200)
 
             if let imageURL = self.profileImageURL?.absoluteString {
-                UserDefaults.standard.set(imageURL, forKey: "profileImageURL")
+                UserDefaults.standard.set(imageURL, for: .profileImageURL)
             } else {
-                UserDefaults.standard.removeObject(forKey: "profileImageURL")
+                UserDefaults.standard.removeObject(for: .profileImageURL)
             }
             
             self.fetchUserDataFromFirestore(completion: {}) //empty completion handler
@@ -554,12 +565,12 @@ class AuthViewModel: ObservableObject {
            self.isEmailVerified = true
 
            // Remove saved data
-           UserDefaults.standard.removeObject(forKey: "isLoggedIn")
-           UserDefaults.standard.removeObject(forKey: "email")
-           UserDefaults.standard.removeObject(forKey: "displayName")
-           UserDefaults.standard.removeObject(forKey: "profileImageURL")
-           UserDefaults.standard.removeObject(forKey: "country")
-           UserDefaults.standard.removeObject(forKey: "eloScore")
+           UserDefaults.standard.removeObject(for: .isLoggedIn)
+           UserDefaults.standard.removeObject(for: .email)
+           UserDefaults.standard.removeObject(for: .displayName)
+           UserDefaults.standard.removeObject(for: .profileImageURL)
+           UserDefaults.standard.removeObject(for: .country)
+           UserDefaults.standard.removeObject(for: .eloScore)
            
            AchievementManager.shared.resetLocalAchievements()
            
@@ -622,12 +633,12 @@ class AuthViewModel: ObservableObject {
         self.eloScore = 0
         self.isEmailVerified = true
 
-        UserDefaults.standard.removeObject(forKey: "isLoggedIn")
-        UserDefaults.standard.removeObject(forKey: "email")
-        UserDefaults.standard.removeObject(forKey: "displayName")
-        UserDefaults.standard.removeObject(forKey: "profileImageURL")
-        UserDefaults.standard.removeObject(forKey: "country")
-        UserDefaults.standard.removeObject(forKey: "eloScore")
+        UserDefaults.standard.removeObject(for: .isLoggedIn)
+        UserDefaults.standard.removeObject(for: .email)
+        UserDefaults.standard.removeObject(for: .displayName)
+        UserDefaults.standard.removeObject(for: .profileImageURL)
+        UserDefaults.standard.removeObject(for: .country)
+        UserDefaults.standard.removeObject(for: .eloScore)
         
         AchievementManager.shared.resetLocalAchievements()
     }

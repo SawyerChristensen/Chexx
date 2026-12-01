@@ -52,9 +52,9 @@ private actor CPUSearchExecutor {
 }
 
 class GameScene: SKScene {
-    @AppStorage("highlightEnabled") private var highlightEnabled = true
-    @AppStorage("soundEffectsEnabled") private var soundEffectsEnabled = true
-    @AppStorage("lowMotionEnabled") private var lowMotionEnabled = false
+    @AppStorage(SettingsKey.highlightEnabled.name) private var highlightEnabled = true
+    @AppStorage(SettingsKey.soundEffectsEnabled.name) private var soundEffectsEnabled = true
+    @AppStorage(SettingsKey.lowMotionEnabled.name) private var lowMotionEnabled = false
 
     let audioManager = AudioManager()
     var isVsCPU: Bool
@@ -187,12 +187,25 @@ class GameScene: SKScene {
 
     private let newGameCPUColor: PieceColor? //applied only when there is no saved single-player game to resume
 
-    init(size: CGSize, isVsCPU: Bool, isPassAndPlay: Bool, isOnlineMultiplayer: Bool, newGameCPUColor: PieceColor? = nil) {
+    /// Achievements, persistence and review prompting, injectable so a test can stand in for
+    /// them. Defaults to the real ones, so every existing caller is unchanged. See GameServices.
+    let services: GameServices
+
+    init(size: CGSize, isVsCPU: Bool, isPassAndPlay: Bool, isOnlineMultiplayer: Bool, newGameCPUColor: PieceColor? = nil, services: GameServices = .live) {
         self.newGameCPUColor = newGameCPUColor
         self.isVsCPU = isVsCPU
         self.isPassAndPlay = isPassAndPlay
         self.isOnlineMultiplayer = isOnlineMultiplayer
+        self.services = services
         super.init(size: size)
+    }
+
+    /// The save slot this game mode resumes from, or nil for an online game, which lives on the
+    /// server rather than on disk.
+    private var saveSlot: SaveSlot? {
+        if isPassAndPlay { return .passAndPlay }
+        if isVsCPU { return .singlePlayer }
+        return nil
     }
 
     // Required initializer for loading from a storyboard or nib
@@ -207,9 +220,9 @@ class GameScene: SKScene {
         
         // Load the game state (if exists) or create a new one
         if isPassAndPlay {
-            gameState = loadGameStateFromFile(from: "currentPassAndPlay") ?? GameState()
+            gameState = services.store.load(.passAndPlay) ?? GameState()
         } else if isVsCPU {
-            if let savedGame = loadGameStateFromFile(from: "currentSinglePlayer") {
+            if let savedGame = services.store.load(.singlePlayer) {
                 gameState = savedGame
             } else {
                 gameState = GameState()
@@ -841,12 +854,7 @@ class GameScene: SKScene {
                     // Show user promotion options
                     presentPromotionOptions { newType in
                         let promotionOffsetInt = newType.hexPgnPromotionOffset
-                        AchievementManager.shared.unlockAchievement(withID: "hextra_power")
-                        GameCenterManager.shared.reportAchievement(identifier: "HextraPower")
-                        if newType == .knight {
-                            AchievementManager.shared.unlockAchievement(withID: "hexcalibur")
-                            GameCenterManager.shared.reportAchievement(identifier: "Hexcalibur")
-                        }
+                        self.unlock([.hextraPower] + (newType == .knight ? [.hexcalibur] : []))
                         // Then finalize move with user’s chosen promotion
                         //why does this need self specifically?
                         self.finalizeMove(pieceNode, color, newType, originalPosition, hexagonName,
@@ -972,7 +980,7 @@ class GameScene: SKScene {
                 rotateBoard()
                 rotateAllPieces()
             }
-            saveGameStateToFile(hexPgn: gameState.HexPgn, to: "currentPassAndPlay")
+            services.store.save(hexPgn: gameState.HexPgn, cpuColor: nil, to: .passAndPlay)
         }
     }
 
@@ -988,7 +996,7 @@ class GameScene: SKScene {
         // Recorded once per won game, here rather than at the several hexceptional_win sites, so a
         // win can't be double-counted.
         if localUserWon, let winner = outcome.winner {
-            AchievementManager.shared.recordWin(openingKey: gameState.openingKey(for: winner))
+            services.achievements.recordWin(openingKey: gameState.openingKey(for: winner))
         }
 
         playGameOverFeedback(for: outcome, localUserWon: localUserWon)
@@ -997,7 +1005,7 @@ class GameScene: SKScene {
         if isOnlineMultiplayer {
             LiveActivityManager.end()
             finishOnlineGame(outcome: outcome)
-            UserDefaults.standard.removeObject(forKey: "mostRecentGameId") //removes the "resume" button for online because the game has ended
+            UserDefaults.standard.removeObject(for: .mostRecentGameId) //removes the "resume" button for online because the game has ended
         } else {
             presentGameOver(outcome: outcome, eloText: "")
         }
@@ -1036,9 +1044,9 @@ class GameScene: SKScene {
             if soundEffectsEnabled { audioManager.playSoundEffect(fileName: "game_win", fileType: "mp3") }
             HapticManager.playNotification(type: .success)
             if isVsCPU {
-                ReviewRequestManager.shared.requestReviewAfterCPUWinIfAppropriate(in: reviewPresentationContext)
+                services.reviews.requestReviewAfterCPUWinIfAppropriate(in: reviewPresentationContext)
             } else if isOnlineMultiplayer {
-                ReviewRequestManager.shared.requestReviewIfAppropriate(in: reviewPresentationContext)
+                services.reviews.requestReviewIfAppropriate(in: reviewPresentationContext)
             }
         } else {
             if soundEffectsEnabled { audioManager.playSoundEffect(fileName: "game_loss", fileType: "mp3") }
@@ -1047,8 +1055,7 @@ class GameScene: SKScene {
 
     /// A finished game is no longer resumable.
     private func discardSaveFile(for outcome: GameOutcome) {
-        if isVsCPU { deleteGameFile(filename: "currentSinglePlayer") }
-        if isPassAndPlay { deleteGameFile(filename: "currentPassAndPlay") }
+        if let slot = saveSlot { services.store.delete(slot) }
     }
 
     /// Writes the Elo change for a finished online game, then shows the game-over window with the
@@ -1121,7 +1128,7 @@ class GameScene: SKScene {
 
     private func unlock(_ achievements: [AchievementID]) {
         for achievement in achievements {
-            AchievementManager.shared.unlock(achievement)
+            services.achievements.unlock(achievement)
         }
     }
 
@@ -1139,7 +1146,7 @@ class GameScene: SKScene {
         }
 
         if isVsCPU {
-            saveGameStateToFile(hexPgn: gameState.HexPgn, cpuColor: gameState.cpuColor, to: "currentSinglePlayer")
+            services.store.save(hexPgn: gameState.HexPgn, cpuColor: gameState.cpuColor, to: .singlePlayer)
         }
     }
 
