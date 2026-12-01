@@ -15,12 +15,15 @@ Branch `app-rewrite`: Phases 0–3 done, Phases 4, 5 and 7 partly done, Phase 6 
 | `MenuNavigationUITests` (9) | verified green |
 | `SettingsUITests` (5) | verified green |
 
-All three suites were run at the end of each of Phases 2, 3 and 4. Phase 4 is the one case
-so far where the UI suite caught something the 157 unit tests did not — see its section. `SettingsUITests` had never been run
-since the toggle fix landed in Phase 1 — `XCUIElement.tap()` on a SwiftUI `Toggle` hits
-its *label*, which does not flip it, so `flip(_:)` in `ChexxUITestCase` taps the
-trailing edge where the switch actually sits. That fix works: all five pass, so Phase 1
-is genuinely done rather than merely committed.
+Both suites were run at the end of every phase below, and the branch is green at its tip.
+Phase 4 is the one case where the UI suite caught something the unit suite did not — it
+crashed the app on starting a game while all 157 unit tests passed; see its section, and
+the warning it put in `CLAUDE.md`.
+
+`SettingsUITests` had never been run since the toggle fix landed in Phase 1 —
+`XCUIElement.tap()` on a SwiftUI `Toggle` hits its *label*, which does not flip it, so
+`flip(_:)` in `ChexxUITestCase` taps the trailing edge where the switch actually sits. That
+fix works: all five pass, so Phase 1 is genuinely done rather than merely committed.
 
 Running the tests:
 
@@ -48,13 +51,13 @@ Work is on the `app-rewrite` branch.
 
 | Phase | State |
 | --- | --- |
-| 0 — Safety net | **done** — 29 characterization tests; the suite is 145 tests as of Phase 3 |
+| 0 — Safety net | **done** — 29 characterization tests; the suite is 157 tests as of Phase 5 |
 | 1 — UI test target and test mode | **done** — `ChexxUITests`, offline launch mode, 14 UI tests, suite verified green |
 | 2 — Typed domain | **done** — `PieceColor`/`PieceType`/`Square`/`Move`, `MoveGenerator` |
 | 3 — Extract the engine from the scene | **done** — `GameSession`, `GameEvent`, `GameStatus`/`GameOutcome`, `AchievementRules` |
 | 4 — Services behind protocols | **partly done** — see below for what is left |
 | 5 — `HexChessKit` framework | **partly done** — the framework exists and holds the rules core |
-| 6 — Folder reorganization, all-blue | not started |
+| 6 — Folder reorganization, all-blue | **blocked** on Phase 5 — ten files in `Chexx/` are still shared by target membership |
 | 7 — Swift 6 | **partly done** — `HexChessKit` is in the Swift 6 language mode; the app is not |
 
 Phases 0 and 1 are additive: new test targets, new test files, and launch-argument
