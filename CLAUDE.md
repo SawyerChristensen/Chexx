@@ -216,7 +216,9 @@ sources before it reaches ours.
   tests host the app with Firebase configured.
 - The 1.x board's hexagons are SKNodes and **cannot** be reached from XCUITest; interaction
   with it belongs in unit tests against `GameScene`. The new `BoardView` can be tapped: each
-  tile is an accessibility element, `A11y.Board.tile("f5")`.
+  tile is an accessibility element, `A11y.Board.tile("f5")`. Launching with `-boardTrial game`
+  (or `promoting`) opens `BoardPlayground` in place of the menu; `BoardTrialUITests` does, and so
+  does the **HexChess Board Trial** scheme, which runs a Release build for trying it on an iPhone.
 - `./scripts/test.sh` perft baselines pin move generation: depth 1 = 51 (matches the
   published Glinski figure), depth 2 = 2586 (measured). A change to either means move
   generation changed — treat it as a bug in your change, not a baseline to update.

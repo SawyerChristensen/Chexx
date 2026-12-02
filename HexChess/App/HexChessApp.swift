@@ -1,5 +1,6 @@
 import SwiftUI
 import HexChessKit
+import HexChessUI
 import FirebaseCore
 
 @main
@@ -9,6 +10,10 @@ struct HexChessApp: App {
     #elseif os(macOS)
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     #endif
+
+    /// The new SwiftUI board on its own, when launched with `-boardTrial` to try it (phase 5 of the
+    /// 2.0 plan). `nil` for a normal launch.
+    private let boardTrial = BoardPlayground.requested()
 
     init() {
         // Configured here, rather than in AppDelegate's launch callback, since SwiftUI can
@@ -30,8 +35,12 @@ struct HexChessApp: App {
 
     var body: some Scene {
         WindowGroup {
-            MainMenuView()
-                .customLabelButtonStyle()
+            if let boardTrial {
+                boardTrial
+            } else {
+                MainMenuView()
+                    .customLabelButtonStyle()
+            }
         }
         #if os(macOS)
         .defaultSize(width: 550, height: 550)

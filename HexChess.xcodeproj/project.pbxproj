@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		04133465B3E1FE15C7614196 /* Pieces.xcassets (for the 1.x boards) in Resources */ = {isa = PBXBuildFile; fileRef = 12D7C69C5C10DAEDD6A2DDC0 /* Pieces.xcassets (for the 1.x boards) */; };
 		04632FA62CE085F18FEF238D /* HexChessKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A436258502BA30CBB3B1BB8 /* HexChessKit.framework */; };
+		1F3141613A2DC802067B890E /* HexChessUI in Frameworks */ = {isa = PBXBuildFile; productRef = 657115CDEB05F480305B1A65 /* HexChessUI */; };
 		29DFDBF56CFD872C53982F0F /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C7017F2C885574833D4FBA47 /* SwiftUI.framework */; };
 		308EE4D5FBCF3C2DBB2155BF /* HexChessWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FFC0E00B8CA0DCC2329C086D /* HexChessWidgets.appex */; platformFilters = (ipados, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		3B8DE26684F95BB281A3F1DC /* HexChessUI in Frameworks */ = {isa = PBXBuildFile; productRef = 8C0128669CC98480969B7BB0 /* HexChessUI */; };
@@ -291,6 +292,7 @@
 			files = (
 				BE7D04B22E5A77D6000920FC /* Messages.framework in Frameworks */,
 				04632FA62CE085F18FEF238D /* HexChessKit.framework in Frameworks */,
+				1F3141613A2DC802067B890E /* HexChessUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -430,6 +432,9 @@
 				B01EBFE1B4DAD32264496178 /* Shared */,
 			);
 			name = HexChessMessages;
+			packageProductDependencies = (
+				657115CDEB05F480305B1A65 /* HexChessUI */,
+			);
 			productName = HexChessMessages;
 			productReference = BE7D04AF2E5A77D6000920FC /* HexChessMessages.appex */;
 			productType = "com.apple.product-type.app-extension.messages";
@@ -1289,6 +1294,11 @@
 			productName = FirebaseMessaging;
 		};
 		5D5D77C6ADAA0F029ECA493F /* HexChessUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F0F1F98C6B8F8E79F2DC0433 /* XCLocalSwiftPackageReference "." */;
+			productName = HexChessUI;
+		};
+		657115CDEB05F480305B1A65 /* HexChessUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = F0F1F98C6B8F8E79F2DC0433 /* XCLocalSwiftPackageReference "." */;
 			productName = HexChessUI;

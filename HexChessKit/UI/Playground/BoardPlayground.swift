@@ -1,3 +1,4 @@
+import Foundation
 import HexChessCore
 import SwiftUI
 
@@ -44,28 +45,50 @@ public struct BoardPlayground: View {
         .background(Color(white: 0.15))
     }
 
+    // The playground is a tool for developers, so its words are English only. `verbatim` keeps
+    // them out of the string catalog, where they would wait for translators.
+
     private var controls: some View {
         HStack(spacing: 20) {
-            Button("Undo") { games.removeLast() }
+            Button { games.removeLast() } label: { Text(verbatim: "Undo") }
                 .disabled(games.count == 1)
                 .accessibilityIdentifier("playground.undo")
-            Button("Turn") { orientation = orientation.opponent }
+            Button { orientation = orientation.opponent } label: { Text(verbatim: "Turn") }
                 .accessibilityIdentifier("playground.turn")
-            Button("New") { games.removeSubrange(1...) }
+            Button { games.removeSubrange(1...) } label: { Text(verbatim: "New") }
                 .accessibilityIdentifier("playground.new")
-            Toggle("Turn each move", isOn: $turnsBoard).fixedSize()
+            Toggle(isOn: $turnsBoard) { Text(verbatim: "Turn each move") }.fixedSize()
         }
     }
 
     private var readings: some View {
         TimelineView(.periodic(from: .now, by: 1)) { _ in
-            Text("""
-                \(meter.updatesPerSecond, specifier: "%.0f") updates a second while dragging, \
-                longest gap \(meter.longestGap * 1000, specifier: "%.0f") ms, \
-                \(MemoryUse.megabytes, specifier: "%.0f") MB
+            Text(verbatim: """
+                \(whole(meter.updatesPerSecond)) updates a second while dragging, \
+                longest gap \(whole(meter.longestGap * 1000)) ms, \(whole(MemoryUse.megabytes)) MB
                 """)
                 .font(.footnote.monospacedDigit())
                 .opacity(0.7)
+        }
+    }
+
+    private func whole(_ number: Double) -> String { String(format: "%.0f", number) }
+}
+
+// MARK: - Opening it from a launch argument
+
+extension BoardPlayground {
+    /// Launching with `-boardTrial game` or `-boardTrial promoting` opens the playground in place of
+    /// the menu. The HexChess Board Trial scheme passes it, and so do the UI tests. An argument in
+    /// that form lands in `UserDefaults`' argument domain, which is never saved.
+    public static let launchKey = "boardTrial"
+
+    /// The playground the launch arguments ask for, or `nil` for a normal launch.
+    public static func requested(by defaults: UserDefaults = .standard) -> BoardPlayground? {
+        switch defaults.string(forKey: launchKey) {
+        case "game": BoardPlayground()
+        case "promoting": .promoting
+        default: nil
         }
     }
 }

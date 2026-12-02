@@ -504,5 +504,24 @@ D1 is decided. The rest use the default unless you say otherwise.
 | 2 — HexChessCore | **done.** Perft 1–4 correct. The 200 saved 1.x games replay to the same board, move list, checks, promotions and result; random games differ from 1.x only by bugs 2 and 6. Playing in place and playing afresh agree in four variants, three of them invented for the tests. Run with `./scripts/test.sh --kit`. |
 | 3 — HexChessFormats | **done.** `SavedGame` reads every shipped save and writes format 2; `HexPgnV1`, `OnlineMoves` and `MessageLink` give 1.x's bytes back for all 200 games. A game keeps the rules revision it began under, and older ones are replayed without legality checks. Online and iMessage formats for other variants wait until there is one (phase 9). |
 | 4 — HexChessEngine, command line | **done.** Beat 1.x's Extra Hard 200–0, and, since bug 9 makes that a weak test, beat a scratch copy of 1.x with bug 9 repaired **96–0 with 3 draws** (0.1 s a move against its 3 s). 60 of 60 mates in one at every depth tried (1–4). The search is proven to run off the main thread; the test fails when forced onto it. 3.5 million positions a second on this Mac. Not done: a Linux or WebAssembly build, because no Swift SDK for either is installed here. Not tried on an iPhone. |
-| 5 — HexChessUI board | **in progress.** `BoardView` is playable in previews and in `BoardPlayground`, which measures drag smoothness and memory. Its tiles are accessibility elements (`A11y.Board.tile("f5")`), and a throwaway XCUITest host tapped, dragged, turned the board and promoted. Promotion is picked on the board. Not done: the playground inside the app, the app's UI tests tapping tiles, and the iPhone trial, which needs Sawyer. |
+| 5 — HexChessUI board | **in progress.** `BoardView` is playable in previews and in `BoardPlayground`, which measures drag smoothness and memory. Its tiles are accessibility elements (`A11y.Board.tile("f5")`), and a throwaway XCUITest host tapped, dragged, turned the board and promoted. Promotion is picked on the board. The app opens the playground when launched with `-boardTrial game`, and six app UI tests (`BoardTrialUITests`) tap, drag, refuse, turn, promote and undo on it. Debug builds of the iMessage extension have a Board trial button. Not done: the iPhone trial below, which needs Sawyer. |
 | Folders | **done (2026-12-02).** One package at the top (`Package.swift`, sources in `HexChessKit/`), every test in `Tests/`, no `Apps/` or `Packages/`. The app is grouped by feature (section 6), with no loose files; six oversized files were split, with no logic changes. `Shared/` and `Legacy/` are what is left of 1.x. 103 package, 165 unit and 14 UI tests pass; iOS, macOS, iMessage and widget builds succeed. |
+
+### The phase 5 trial (Sawyer)
+
+D4 hangs on this: if the new board feels worse than the SpriteKit one, it is replaced by a thin
+SpriteKit renderer behind the same `BoardView`. About 20 minutes, with the iPhone plugged in.
+
+1. **Feel.** In Xcode pick the **HexChess Board Trial** scheme and the iPhone, and press Run. It is
+   a Release build with no debugger, so it runs at App Store speed, and it opens straight onto the
+   board. Drag pieces slowly, quickly, and in circles; play some moves by tapping; turn the board;
+   push a pawn to the far edge and promote. Then play a few moves in the App Store version and
+   compare. Does the piece stay under your finger? Does anything stutter?
+2. **Numbers.** The line under the board reads updates a second while dragging (about 120 on a
+   ProMotion iPhone is right; 60 means it is capped), the longest gap between two updates (under
+   about 17 ms is smooth; a visible hitch is 30 or more), and the memory used.
+3. **iMessage memory.** Pick the **HexChessMessages** scheme and run it on the iPhone, choosing
+   Messages when asked. Open Hex Chess in a conversation and tap **Board trial** at the top right
+   (debug builds only). Switch between the small and full-height window ten times and watch the
+   MB figure. Then do the same with a 1.x game, reading memory in Xcode's Debug navigator (⌘7).
+4. Tell the agent what you found: feels the same, better or worse, and the numbers.

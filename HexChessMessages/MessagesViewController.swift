@@ -7,6 +7,7 @@
 
 import UIKit
 import HexChessKit
+import HexChessUI
 import Messages
 import SwiftUI
 import SpriteKit
@@ -121,6 +122,10 @@ class MessagesViewController: MSMessagesAppViewController {
         guard presentationStyle != .transcript else { return super.willTransition(to: presentationStyle) }
         markViewPresentationUnsettled()
         super.willTransition(to: presentationStyle)
+        #if DEBUG
+        // The board trial stays up while the window resizes: that is what it is there to measure.
+        if children.first is UIHostingController<BoardPlayground> { return }
+        #endif
         guard let conversation = activeConversation else { return } //the paired didTransition still fires and settles this
 
         // The menu is compact (iPhone), we do not have a game loaded, so the user is expanding the menu
@@ -156,12 +161,24 @@ class MessagesViewController: MSMessagesAppViewController {
         let viewModel = MenuViewModel(presentationStyle: presentationStyle)
         self.menuViewModel = viewModel
         
-        let menuView = MessagesMainMenuView(viewModel: viewModel) { [weak self] in
+        var menuView = MessagesMainMenuView(viewModel: viewModel) { [weak self] in
             self?.createGame(conversation: conversation)
         }
-                
+        #if DEBUG
+        menuView.onBoardTrial = { [weak self] in self?.presentBoardTrial() }
+        #endif
+
         presentView(UIHostingController(rootView: menuView))
     }
+
+    #if DEBUG
+    /// Debug builds only: the new SwiftUI board, which shows its own memory use, so it can be
+    /// watched while the window resizes. Close the extension to get back to the menu.
+    private func presentBoardTrial() {
+        requestPresentationStyle(.expanded)
+        presentView(UIHostingController(rootView: BoardPlayground()))
+    }
+    #endif
     
     private func presentGameController() {
         //print("presentGameController")
