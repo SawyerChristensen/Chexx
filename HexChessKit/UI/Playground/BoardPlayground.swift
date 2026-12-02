@@ -36,8 +36,12 @@ public struct BoardPlayground: View {
                 if turnsBoard { orientation = next.sideToMove }
             }
             .environment(\.dragMeter, meter)
-            controls
-            readings
+            // Kept well clear of the screen's rounded edges, which the board may run close to.
+            Group {
+                controls
+                readings
+            }
+            .padding(.horizontal, 24)
         }
         .foregroundStyle(.white)
         .padding(8)
@@ -49,30 +53,41 @@ public struct BoardPlayground: View {
     // them out of the string catalog, where they would wait for translators.
 
     private var controls: some View {
-        HStack(spacing: 20) {
-            Button { games.removeLast() } label: { Text(verbatim: "Undo") }
-                .disabled(games.count == 1)
-                .accessibilityIdentifier("playground.undo")
-            Button { orientation = orientation.opponent } label: { Text(verbatim: "Turn") }
-                .accessibilityIdentifier("playground.turn")
-            Button { games.removeSubrange(1...) } label: { Text(verbatim: "New") }
-                .accessibilityIdentifier("playground.new")
+        VStack(spacing: 12) {
+            HStack(spacing: 32) {
+                Button { games.removeLast() } label: { Text(verbatim: "Undo") }
+                    .disabled(games.count == 1)
+                    .accessibilityIdentifier("playground.undo")
+                Button { orientation = orientation.opponent } label: { Text(verbatim: "Turn") }
+                    .accessibilityIdentifier("playground.turn")
+                Button { games.removeSubrange(1...) } label: { Text(verbatim: "New") }
+                    .accessibilityIdentifier("playground.new")
+            }
             Toggle(isOn: $turnsBoard) { Text(verbatim: "Turn each move") }.fixedSize()
         }
     }
 
+    /// Three numbers, big enough to read at arm's length while the other hand drags a piece.
     private var readings: some View {
         TimelineView(.periodic(from: .now, by: 1)) { _ in
-            Text(verbatim: """
-                \(whole(meter.updatesPerSecond)) updates a second while dragging, \
-                longest gap \(whole(meter.longestGap * 1000)) ms, \(whole(MemoryUse.megabytes)) MB
-                """)
-                .font(.footnote.monospacedDigit())
-                .opacity(0.7)
+            HStack(alignment: .top, spacing: 24) {
+                reading(meter.updatesPerSecond, "updates a second\nwhile dragging")
+                reading(meter.longestGap * 1000, "ms, longest gap\nbetween two")
+                reading(MemoryUse.megabytes, "MB of\nmemory")
+            }
         }
     }
 
-    private func whole(_ number: Double) -> String { String(format: "%.0f", number) }
+    private func reading(_ value: Double, _ meaning: String) -> some View {
+        VStack(spacing: 2) {
+            Text(verbatim: String(format: "%.0f", value))
+                .font(.title.monospacedDigit().weight(.semibold))
+            Text(verbatim: meaning)
+                .font(.caption)
+                .multilineTextAlignment(.center)
+                .opacity(0.75)
+        }
+    }
 }
 
 // MARK: - Opening it from a launch argument

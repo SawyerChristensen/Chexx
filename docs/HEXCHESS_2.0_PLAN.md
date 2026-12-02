@@ -512,14 +512,18 @@ D1 is decided. The rest use the default unless you say otherwise.
 D4 hangs on this: if the new board feels worse than the SpriteKit one, it is replaced by a thin
 SpriteKit renderer behind the same `BoardView`. About 20 minutes, with the iPhone plugged in.
 
-1. **Feel.** In Xcode pick the **HexChess Board Trial** scheme and the iPhone, and press Run. It is
-   a Release build with no debugger, so it runs at App Store speed, and it opens straight onto the
-   board. Drag pieces slowly, quickly, and in circles; play some moves by tapping; turn the board;
+1. **Feel.** In Xcode pick the **HexChess Board Trial** scheme (the menu just right of the Run
+   button) and the iPhone, and press Run. It is a Release build with no debugger, so it runs at App
+   Store speed, and it opens straight onto the board, with no menu and three large numbers under it.
+   If the main menu appears instead, the scheme did not take; say so. Drag pieces slowly, quickly, and in circles; play some moves by tapping; turn the board;
    push a pawn to the far edge and promote. Then play a few moves in the App Store version and
    compare. Does the piece stay under your finger? Does anything stutter?
-2. **Numbers.** The line under the board reads updates a second while dragging (about 120 on a
-   ProMotion iPhone is right; 60 means it is capped), the longest gap between two updates (under
-   about 17 ms is smooth; a visible hitch is 30 or more), and the memory used.
+2. **Numbers.** Under the board: updates a second while dragging (about 120 on a ProMotion iPhone
+   is right; 60 means it is capped), the longest gap between two updates (under about 17 ms is
+   smooth; a visible hitch is 30 or more), and the memory used. The old board shows SpriteKit's own
+   counter in its bottom corner in every build since the 120 Hz fix: frames a second and "nodes".
+   Sawyer read it on 2026-12-02 as 128 nodes, about 46 at rest and in the 70s while a piece moved.
+   That counter must be switched off (`AdaptiveSpriteView`, `MGameView`) before any TestFlight build.
 3. **iMessage memory.** Pick the **HexChessMessages** scheme and run it on the iPhone, choosing
    Messages when asked. Open Hex Chess in a conversation and tap **Board trial** at the top right
    (debug builds only). Switch between the small and full-height window ten times and watch the
