@@ -506,6 +506,7 @@ D1 is decided. The rest use the default unless you say otherwise.
 | 4 — HexChessEngine, command line | **done.** Beat 1.x's Extra Hard 200–0, and, since bug 9 makes that a weak test, beat a scratch copy of 1.x with bug 9 repaired **96–0 with 3 draws** (0.1 s a move against its 3 s). 60 of 60 mates in one at every depth tried (1–4). The search is proven to run off the main thread; the test fails when forced onto it. 3.5 million positions a second on this Mac. Not done: a Linux or WebAssembly build, because no Swift SDK for either is installed here. Not tried on an iPhone. |
 | 5 — HexChessUI board | **in progress.** `BoardView` is playable in previews and in `BoardPlayground`, which measures drag smoothness and memory. Its tiles are accessibility elements (`A11y.Board.tile("f5")`), and a throwaway XCUITest host tapped, dragged, turned the board and promoted. Promotion is picked on the board. The app opens the playground when launched with `-boardTrial game`, and six app UI tests (`BoardTrialUITests`) tap, drag, refuse, turn, promote and undo on it. Debug builds of the iMessage extension have a Board trial button. Not done: the iPhone trial below, which needs Sawyer. |
 | Folders | **done (2026-12-02).** One package at the top (`Package.swift`, sources in `HexChessKit/`), every test in `Tests/`, no `Apps/` or `Packages/`. The app is grouped by feature (section 6), with no loose files; six oversized files were split, with no logic changes. `Shared/` and `Legacy/` are what is left of 1.x. 103 package, 165 unit and 14 UI tests pass; iOS, macOS, iMessage and widget builds succeed. |
+| Menu spacing (from phase 9) | **done early (2026-12-02).** The main menu no longer checks width against height, which made the logo jump 105 points when a Mac window became taller than wide. The gap above the logo grows from 31 to 136 points with the window's height (`MainMenuView.menuLogo`), and the Mac window has a minimum size of 420 × 620 (`HexChessApp`), which fits the tallest submenu. When phase 9 splits `MainMenuView`, keep this: no orientation checks. |
 
 ### The phase 5 trial (Sawyer)
 
@@ -532,8 +533,10 @@ SpriteKit renderer behind the same `BoardView`. About 20 minutes, with the iPhon
 
 **Results so far.** First run, 2026-12-02, iPhone 17: the new board used 28 MB, and its updates a
 second switched between 60 and 120 mid-drag. Nothing was asking the ProMotion screen for 120 while
-a piece moved, so `FrameRateRequest` now does, only while a finger is on the board. Next: run again
-and check that it holds at 120.
+a piece moved, so `FrameRateRequest` now does, only while a finger is on the board. Second run, the
+same day: 100 to 120. That is the screen held at 120. The figure counts the drag's updates, and a
+finger moving slowly skips a frame now and then because it has not moved. Still to read: the longest
+gap, how it feels next to the App Store version, and step 3.
 
 **For phase 6.** Opening the old game screen logs SwiftUI's *"Modifying state during view update"*:
 `GameScene.didMove(to:)` reports its status text to `GameView`'s state while `AdaptiveSpriteView`

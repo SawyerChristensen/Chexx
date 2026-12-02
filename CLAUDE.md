@@ -113,7 +113,10 @@ is history: it explains how 1.x works, and its unfinished phases are superseded.
   | `Legacy/` | the 1.x framework — don't add to it |
 
   The package folders (`HexChessKit/`, `Tests/Core` and so on) are not synchronized folders at
-  all: `Package.swift` lists them, and a new file in one simply builds. Adding a shared file to
+  all: `Package.swift` lists them, and a new file in one simply builds from the command line. An Xcode
+  that is already open does not see it: it keeps the file list it read when it opened the project, and
+  fails with *"Cannot find '…' in scope"*. Clean Build Folder does not help; quitting Xcode (⌘Q) and
+  reopening does. Tell Sawyer whenever you add one. Adding a shared file to
   `HexChess/` will not fail the build — the extension will just quietly not see it. Exception
   lists exist only for files a build setting points at and that must not ship as resources:
   `HexChess/Resources/Info.plist` and `HexChess.entitlements`, and each extension's `Info.plist`.
