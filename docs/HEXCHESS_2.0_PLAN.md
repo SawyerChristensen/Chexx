@@ -524,7 +524,10 @@ SpriteKit renderer behind the same `BoardView`. About 20 minutes, with the iPhon
    smooth; a visible hitch is 30 or more), and the memory used. The old board shows SpriteKit's own
    counter in its bottom corner, frames a second and "nodes", in Debug builds only (the HexChess
    scheme, not the trial's). Sawyer read it on 2026-12-02 as 128 nodes, about 46 at rest and in
-   the 70s while a piece moved.
+   the 70s while a piece moved, with the debugger attached; started again from the home screen,
+   without it, 120 throughout. Compare boards only without the debugger. The new board's own figure
+   is its updates a second while dragging: SwiftUI draws nothing while the board is still, so there
+   is no resting rate to show.
 3. **iMessage memory.** Pick the **HexChessMessages** scheme and run it on the iPhone, choosing
    Messages when asked. Open Hex Chess in a conversation and tap **Board trial** at the top right
    (debug builds only). Switch between the small and full-height window ten times and watch the
