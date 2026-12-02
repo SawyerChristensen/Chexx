@@ -39,6 +39,8 @@ public struct Variant: Identifiable, Sendable {
 }
 
 extension Variant {
+    public func kind(withID id: PieceKind.ID) -> PieceKind? { pieces.first { $0.id == id } }
+
     /// Every variant in the app.
     public static let all: [Variant] = [.glinski]
 

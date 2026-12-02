@@ -1,0 +1,171 @@
+import HexChessCore
+import SwiftUI
+
+/// A game's board. Shows the game it is given and reports the moves the player asks for; whoever
+/// owns the game plays them and passes the new one in. Holds no game state of its own.
+public struct BoardView: View {
+    private let game: Game
+    private let orientation: Side
+    private let movable: Set<Side>
+    private let showsLegalMoves: Bool
+    private let lowMotion: Bool
+    private let onPickUp: (Cell?) -> Void
+    private let onMove: (Move) -> Void
+
+    @State private var interaction = BoardInteraction()
+    @State private var promotion: [Move] = []
+    @State private var refusals = 0
+    @State private var drag = DragTracker()
+    /// Between a press and its release. Cleared before SwiftUI clears `isTouching`, unless the
+    /// system took the touch away.
+    @State private var isPressed = false
+    @GestureState private var isTouching = false
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dragMeter) private var meter
+
+    /// - Parameters:
+    ///   - orientation: The side at the bottom.
+    ///   - movable: The sides whose pieces may be picked up, when it is their turn.
+    ///   - showsLegalMoves: Whether to light up where a picked-up piece can go.
+    ///   - lowMotion: As well as the system's own setting.
+    ///   - onPickUp: Called with the piece's tile, or nil when it is put down.
+    ///   - onMove: Called with a legal move.
+    public init(
+        game: Game, orientation: Side = .white, movable: Set<Side> = [.white, .black],
+        showsLegalMoves: Bool = true, lowMotion: Bool = false,
+        onPickUp: @escaping (Cell?) -> Void = { _ in }, onMove: @escaping (Move) -> Void
+    ) {
+        self.game = game
+        self.orientation = orientation
+        self.movable = movable
+        self.showsLegalMoves = showsLegalMoves
+        self.lowMotion = lowMotion
+        self.onPickUp = onPickUp
+        self.onMove = onMove
+    }
+
+    public var body: some View {
+        GeometryReader { space in
+            let layout = BoardLayout(game.board, fitting: space.size)
+            ZStack {
+                turnedBoard(layout)
+                BoardAccessibility(
+                    game: game, layout: layout, orientation: orientation, selected: interaction.selected,
+                    touch: touch)
+                if !promotion.isEmpty { promotionPicker }
+            }
+            .frame(width: layout.size.width, height: layout.size.height)
+            .position(x: space.size.width / 2, y: space.size.height / 2)
+        }
+        .aspectRatio(BoardLayout.aspectRatio(of: game.board), contentMode: .fit)
+        .onChange(of: game.position) { putDown() }
+        .onChange(of: interaction.selected) { onPickUp(interaction.selected) }
+        .onChange(of: isTouching) { if !isTouching && isPressed { cancelTouch() } }
+        .sensoryFeedback(.error, trigger: refusals)
+    }
+
+    // MARK: - Drawing
+
+    private func turnedBoard(_ layout: BoardLayout) -> some View {
+        let turn = orientation == .white ? Angle.zero : .degrees(180)
+        return ZStack {
+            BoardTiles(board: game.board, layout: layout)
+            BoardGlow(
+                tiles: game.outcome == nil ? game.position.checkers : [], color: BoardTheme.check,
+                layout: layout, reducesMotion: reducesMotion)
+            BoardGlow(
+                tiles: showsLegalMoves ? interaction.targets : [], color: BoardTheme.target,
+                layout: layout, reducesMotion: reducesMotion)
+            BoardPieces(
+                pieces: shownPieces, variant: game.variant, layout: layout,
+                lifted: interaction.selected, lastMovedTo: game.lastMove?.move.to,
+                turn: turn, drag: drag, reducesMotion: reducesMotion)
+        }
+        .contentShape(.rect)
+        .gesture(dragGesture(layout))
+        .rotationEffect(turn)
+        .animation(reducesMotion ? nil : BoardTheme.turn, value: orientation)
+    }
+
+    private var reducesMotion: Bool { lowMotion || reduceMotion }
+
+    /// A pawn waiting to be promoted is shown where it is going.
+    private var shownPieces: [PlacedPiece] {
+        guard let move = promotion.first else { return game.placedPieces }
+        return game.placedPieces.compactMap { placed in
+            if placed.cell == move.to { return nil }
+            var shown = placed
+            if placed.cell == move.from { shown.cell = move.to }
+            return shown
+        }
+    }
+
+    private var promotionPicker: some View {
+        PromotionPicker(
+            moves: promotion, side: game.sideToMove, variant: game.variant,
+            choose: { move in
+                promotion = []
+                onMove(move)
+            },
+            cancel: { promotion = [] }
+        )
+        .transition(.opacity)
+    }
+
+    // MARK: - Touches
+
+    private func dragGesture(_ layout: BoardLayout) -> some Gesture {
+        DragGesture(minimumDistance: 0)
+            .updating($isTouching) { _, isTouching, _ in isTouching = true }
+            .onChanged { touch in
+                if !isPressed {
+                    isPressed = true
+                    press(layout.cell(at: touch.startLocation))
+                }
+                // A tap is never perfectly still.
+                let moved = hypot(touch.translation.width, touch.translation.height) > 3
+                if interaction.isHolding && (moved || drag.location != nil) {
+                    drag.location = touch.location
+                    meter?.moved()
+                }
+            }
+            .onEnded { touch in
+                isPressed = false
+                release(layout.cell(at: touch.location))
+            }
+    }
+
+    private func press(_ cell: Cell?) {
+        interaction.press(cell, in: game, movable: promotion.isEmpty ? movable : [])
+    }
+
+    private func release(_ cell: Cell?) {
+        let result = interaction.release(cell)
+        drag.location = nil
+        switch result {
+        case .nothing: break
+        case .move(let move): onMove(move)
+        case .promotion(let moves): promotion = moves
+        case .refused: refusals += 1
+        }
+    }
+
+    /// A tap made without a finger, by VoiceOver or a keyboard.
+    private func touch(_ cell: Cell) {
+        press(cell)
+        release(cell)
+    }
+
+    private func cancelTouch() {
+        isPressed = false
+        interaction.cancel()
+        drag.location = nil
+    }
+
+    private func putDown() {
+        interaction.putDown()
+        promotion = []
+        drag.location = nil
+    }
+}

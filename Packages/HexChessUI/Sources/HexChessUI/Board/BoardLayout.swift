@@ -1,0 +1,74 @@
+import CoreGraphics
+import HexChessCore
+
+/// Where each tile of a board is drawn. Tiles are flat on top, and White is at the bottom.
+struct BoardLayout: Equatable {
+    /// From the centre of a tile to any of its corners.
+    let radius: CGFloat
+    /// The board's own size, which fits inside the size asked for.
+    let size: CGSize
+    private let centers: [CGPoint]
+
+    init(_ board: BoardShape, fitting space: CGSize) {
+        let unit = UnitBoard(board)
+        radius = max(0, min(space.width / unit.size.width, space.height / unit.size.height))
+        size = CGSize(width: unit.size.width * radius, height: unit.size.height * radius)
+        centers = unit.centers.map { [radius] in CGPoint(x: $0.x * radius, y: $0.y * radius) }
+    }
+
+    /// Width over height.
+    static func aspectRatio(of board: BoardShape) -> CGFloat {
+        let size = UnitBoard(board).size
+        return size.width / size.height
+    }
+
+    func center(of cell: Cell) -> CGPoint { centers[cell.index] }
+
+    /// Where a tile appears with the board turned for a side to be at the bottom.
+    func center(of cell: Cell, seenFrom side: Side) -> CGPoint {
+        let center = center(of: cell)
+        return side == .white ? center : CGPoint(x: size.width - center.x, y: size.height - center.y)
+    }
+
+    /// The tile at a point. Just outside the board's edge counts, since fingers are not exact.
+    func cell(at point: CGPoint) -> Cell? {
+        // The nearest centre is the tile itself, because hexagons are what is nearest to each centre.
+        let nearest = centers.indices.min { distance(from: point, to: $0) < distance(from: point, to: $1) }
+        guard let nearest, distance(from: point, to: nearest) <= radius else { return nil }
+        return Cell(index: nearest)
+    }
+
+    private func distance(from point: CGPoint, to index: Int) -> CGFloat {
+        hypot(centers[index].x - point.x, centers[index].y - point.y)
+    }
+
+    func hexagon(at cell: Cell) -> [CGPoint] {
+        Self.corners(center: center(of: cell), radius: radius)
+    }
+
+    static func corners(center: CGPoint, radius: CGFloat) -> [CGPoint] {
+        (0..<6).map { corner in
+            let angle = CGFloat(corner) * .pi / 3
+            return CGPoint(x: center.x + radius * cos(angle), y: center.y + radius * sin(angle))
+        }
+    }
+}
+
+/// A board whose tiles have a radius of one, with its top left corner at zero.
+private struct UnitBoard {
+    let centers: [CGPoint]
+    let size: CGSize
+
+    init(_ board: BoardShape) {
+        let halfHeight = CGFloat(3).squareRoot() / 2
+        let points = board.coordinates.map { tile in
+            CGPoint(x: CGFloat(tile.q) * 1.5, y: -CGFloat(2 * tile.r + tile.q) * halfHeight)
+        }
+        let left = points.map(\.x).min()! - 1
+        let right = points.map(\.x).max()! + 1
+        let top = points.map(\.y).min()! - halfHeight
+        let bottom = points.map(\.y).max()! + halfHeight
+        centers = points.map { CGPoint(x: $0.x - left, y: $0.y - top) }
+        size = CGSize(width: right - left, height: bottom - top)
+    }
+}

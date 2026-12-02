@@ -31,6 +31,6 @@ extension MoveRecord {
 
 extension Variant {
     func letter(of kind: PieceKind.ID) -> Character {
-        pieces.first { $0.id == kind }?.letter ?? "?"
+        self.kind(withID: kind)?.letter ?? "?"
     }
 }
