@@ -529,3 +529,8 @@ SpriteKit renderer behind the same `BoardView`. About 20 minutes, with the iPhon
    (debug builds only). Switch between the small and full-height window ten times and watch the
    MB figure. Then do the same with a 1.x game, reading memory in Xcode's Debug navigator (⌘7).
 4. Tell the agent what you found: feels the same, better or worse, and the numbers.
+
+**Results so far.** First run, 2026-12-02, iPhone 17: the new board used 28 MB, and its updates a
+second switched between 60 and 120 mid-drag. Nothing was asking the ProMotion screen for 120 while
+a piece moved, so `FrameRateRequest` now does, only while a finger is on the board. Next: run again
+and check that it holds at 120.

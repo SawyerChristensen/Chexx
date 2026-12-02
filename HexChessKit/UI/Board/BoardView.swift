@@ -16,6 +16,7 @@ public struct BoardView: View {
     @State private var promotion: [Move] = []
     @State private var refusals = 0
     @State private var drag = DragTracker()
+    @State private var frameRate = FrameRateRequest()
     /// Between a press and its release. Cleared before SwiftUI clears `isTouching`, unless the
     /// system took the touch away.
     @State private var isPressed = false
@@ -61,7 +62,11 @@ public struct BoardView: View {
         .aspectRatio(BoardLayout.aspectRatio(of: game.board), contentMode: .fit)
         .onChange(of: game.position) { putDown() }
         .onChange(of: interaction.selected) { onPickUp(interaction.selected) }
-        .onChange(of: isTouching) { if !isTouching && isPressed { cancelTouch() } }
+        .onChange(of: isTouching) {
+            frameRate.set(active: isTouching)
+            if !isTouching && isPressed { cancelTouch() }
+        }
+        .onDisappear { frameRate.set(active: false) }
         .sensoryFeedback(.error, trigger: refusals)
     }
 
