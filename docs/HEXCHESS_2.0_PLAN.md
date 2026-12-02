@@ -547,7 +547,8 @@ Since 17 September (`a1b01fb`) the platform filter that keeps both out of the Ma
 
 Then, in Messages on the same iPhone: the board trial settled at about 40 MB in both the compact
 and the expanded window, and rose to about 70 MB while switching between them. Dragging gave 95 to
-105 updates a second. Still to read: a 1.x game in the same switches, from Xcode's Debug navigator.
+105 updates a second. Sawyer chose not to measure a 1.x game for comparison: the new board's figures
+are low enough, and memory is better tuned once 2.0's structure is in place.
 
 **For phase 6.** Opening the old game screen logs SwiftUI's *"Modifying state during view update"*:
 `GameScene.didMove(to:)` reports its status text to `GameView`'s state while `AdaptiveSpriteView`
