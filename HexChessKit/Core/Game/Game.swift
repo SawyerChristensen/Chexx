@@ -100,14 +100,24 @@ extension Game {
     /// Throws if a move starts from an empty tile or from the wrong side's piece.
     public init(_ variant: Variant, trusting moves: [Move]) throws(IllegalMove) {
         self.init(variant)
-        for move in moves {
-            guard position[move.from]?.side == sideToMove else {
-                throw IllegalMove(move: move, ply: records.count)
-            }
-            let board = position.board()
-            board.allowLateEnPassant(move)
-            _ = apply(move, on: board)
+        for move in moves { _ = try playTrusted(move) }
+    }
+
+    /// Plays a move received from someone whose version of the app may have different rules, such
+    /// as an online opponent on 1.x. Trusted as `init(_:trusting:)` trusts a whole game.
+    public func playing(trusting move: Move) throws(IllegalMove) -> (game: Game, events: [GameEvent]) {
+        var game = self
+        let events = try game.playTrusted(move)
+        return (game, events)
+    }
+
+    private mutating func playTrusted(_ move: Move) throws(IllegalMove) -> [GameEvent] {
+        guard position[move.from]?.side == sideToMove else {
+            throw IllegalMove(move: move, ply: records.count)
         }
+        let board = position.board()
+        board.allowLateEnPassant(move)
+        return apply(move, on: board)
     }
 }
 

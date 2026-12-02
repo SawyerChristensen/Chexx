@@ -117,5 +117,25 @@ import Testing
     @Test func movesFromNowhereAreRefused() {
         #expect(throws: Game.IllegalMove.self) { try Game(glinski, trusting: [glinski.move("f6 f7")]) }
         #expect(throws: Game.IllegalMove.self) { try Game(glinski, trusting: [glinski.move("b7 b6")]) }
+        #expect(throws: Game.IllegalMove.self) { try Game(glinski).playing(trusting: glinski.move("b7 b6")) }
+    }
+
+    /// How an online game takes a move from a player on 1.x.
+    @Test func oneTrustedMoveIsPlayedAsAWholeTrustedGameIs() throws {
+        let before = try Game(glinski, replaying: Array(lateCapture.dropLast()))
+        let (after, events) = try before.playing(trusting: lateCapture.last!)
+        let whole = try Game(glinski, trusting: lateCapture)
+        #expect(after.records == whole.records)
+        #expect(after.position == whole.position)
+        #expect(events.first == .moved(whole.lastMove!))
+    }
+
+    @Test func aLegalMovePlayedOnTrustGivesTheSameEvents() throws {
+        let start = try Game(glinski, replaying: Array(lateCapture.dropLast()))
+        let move = glinski.move("b5 b4")
+        let trusted = try start.playing(trusting: move)
+        let checked = try start.playing(move)
+        #expect(trusted.events == checked.events)
+        #expect(trusted.game.position == checked.game.position)
     }
 }

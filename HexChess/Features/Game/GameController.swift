@@ -65,8 +65,11 @@ final class GameController {
 
     // MARK: - Playing
 
-    private func apply(_ move: Move) {
-        guard let (next, events) = try? game.playing(move) else { return }
+    /// - Parameter trusted: the opponent's move, which their rules allowed. See `GameMode.opponentMove`.
+    private func apply(_ move: Move, trusted: Bool = false) {
+        guard let (next, events) = try? (trusted ? game.playing(trusting: move) : game.playing(move)) else {
+            return
+        }
         game = next
         for event in events {
             for reaction in reactions { reaction.handle(event, in: next) }
@@ -93,7 +96,7 @@ final class GameController {
             let move = await mode.opponentMove(in: asked)
             guard let self, !Task.isCancelled else { return }
             isWaitingForOpponent = false
-            if let move { apply(move) }
+            if let move { apply(move, trusted: true) }
         }
     }
 }

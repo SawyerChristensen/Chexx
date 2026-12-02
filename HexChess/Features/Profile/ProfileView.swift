@@ -7,9 +7,6 @@
 
 import SwiftUI
 import HexChessKit
-import FirebaseCore
-import FirebaseAuth
-import GoogleSignIn
 import GoogleSignInSwift
 import AuthenticationServices
 
@@ -21,7 +18,9 @@ private enum FocusableField: Hashable {
 
 struct ProfileView: View {
     @Environment(\.colorScheme) var colorScheme
-    @EnvironmentObject var authViewModel: AuthViewModel
+    @EnvironmentObject private var account: Account
+    @EnvironmentObject private var achievementManager: AchievementManager
+    @EnvironmentObject private var gameCenter: GameCenterManager
     @Environment(\.dismiss) var dismiss
     @ScaledMetric private var achievementStarWidth: CGFloat = 32
     @ScaledMetric private var achievementColumnMinWidth: CGFloat = 320
@@ -314,10 +313,10 @@ struct ProfileView: View {
     var body: some View {
         VStack(spacing: 10) {
             
-            if authViewModel.isLoggedIn { //LOGGED IN!
+            if account.isLoggedIn { //LOGGED IN!
                 
                 // MARK: Profile Pic
-                if let theProfileImageURL = authViewModel.profileImageURL {
+                if let theProfileImageURL = account.profileImageURL {
                     CachedAsyncImage(url: theProfileImageURL) { image in
                         image
                             .resizable()
@@ -348,7 +347,7 @@ struct ProfileView: View {
                             .focused($focus, equals: .displayName)
                             .onSubmit {
                             if !newDisplayName.isEmpty {
-                                authViewModel.updateUserNameInFirestore(name: newDisplayName)
+                                account.rename(to: newDisplayName)
                                 newDisplayName = ""
                             }
                             isEditing = false
@@ -362,13 +361,13 @@ struct ProfileView: View {
                         .disableAutocorrection(true)
                     } else {
                         HStack {
-                            Text("Display Name:  \(authViewModel.displayName)")
+                            Text("Display Name:  \(account.displayName)")
                                 .font(.system(.title3, design: .serif).weight(.medium))
                                 .lineLimit(1)
                                 .multilineTextAlignment(.leading)
                             
                             Button(action: {
-                                newDisplayName = "" //authViewModel.displayName // Load current username for editing
+                                newDisplayName = "" //account.displayName // Load current username for editing
                                 isEditing = true // Enter editing mode
                                 focus = .displayName
                             }) {
@@ -413,39 +412,37 @@ struct ProfileView: View {
                         loadSelectedCountry()} // load the selected country when the view appears
                     .onChange(of: selectedCountry) {
                         guard let code = selectedCountry?.code else { return }
-                        // update memory:
-                        authViewModel.userCountry = code
-                        // update server storage:
-                        authViewModel.updateUserCountryInFirestore(country: code)
+                        // update memory and server storage:
+                        account.setCountry(code)
                         // update local long-term storage:
                         UserDefaults.standard.set(code, for: .country)
                     }
                 }
                 
                 // MARK: ELO Rating
-                // authViewModel.eloScore is already kept fresh without a server round trip on every
+                // account.elo is already kept fresh without a server round trip on every
                 // appearance: AuthViewModel syncs it from Firestore once per app launch, and GameScene
                 // updates it locally the moment a game finishes adjusting it server-side.
-                Text("Hex Chess Elo Rating:  \(authViewModel.eloScore)")
+                Text("Hex Chess Elo Rating:  \(account.elo)")
                     .font(.system(.title3, design: .serif).weight(.medium))
                     .onAppear {
                         // verifying happens outside the app (in the user's mail client), so re-check status whenever the profile is shown
-                        authViewModel.refreshEmailVerificationStatus()
+                        account.refreshEmailVerification()
                     }
 
                 // MARK: Email Verification Banner
-                if !authViewModel.isEmailVerified {
+                if !account.isEmailVerified {
                     VStack(spacing: 6) {
                         HStack {
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .foregroundColor(.yellow)
-                            Text("Please verify your email address (\(authViewModel.email))")
+                            Text("Please verify your email address (\(account.email))")
                                 .font(.footnote)
                                 .multilineTextAlignment(.leading)
                         }
 
                         Button(action: {
-                            authViewModel.resendEmailVerification()
+                            account.resendEmailVerification()
                         }) {
                             Text("Resend Verification Email")
                                 .font(.subheadline)
@@ -461,7 +458,7 @@ struct ProfileView: View {
                 
                 // MARK: Sign Out Button / Delete Account Button
                 HStack(spacing: 20) {
-                    Button(action: authViewModel.signOut) { //maybe make this smaller?
+                    Button(action: account.signOut) { //maybe make this smaller?
                         Text("Sign Out")
                             .font(.system(.title3, design: .serif).weight(.medium))
                             .underline()
@@ -483,7 +480,7 @@ struct ProfileView: View {
                             title: Text("Delete Account"),
                             message: Text("Are you sure you want to delete your account? This action cannot be undone."),
                             primaryButton: .destructive(Text("Delete")) {
-                                authViewModel.deleteUserAndData()
+                                account.deleteAccount()
                             },
                             secondaryButton: .cancel()
                         )
@@ -509,7 +506,7 @@ struct ProfileView: View {
                         ScrollView {
                             // Adaptive columns: one on a phone, two or more once the width allows
                             LazyVGrid(columns: [GridItem(.adaptive(minimum: achievementColumnMinWidth), spacing: 20)], spacing: 0) {
-                                ForEach(AchievementManager.shared.achievements) { achievement in
+                                ForEach(achievementManager.achievements) { achievement in
                                     HStack {
                                         VStack(alignment: .leading) {
                                             Text(achievement.title)
@@ -539,7 +536,7 @@ struct ProfileView: View {
                 }
 
                 .onAppear { //if the keyboard is on screen, hide achievement section
-                    AchievementManager.shared.loadUserAchievements()
+                    achievementManager.loadUserAchievements()
 
                     #if canImport(UIKit)
                     NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { _ in
@@ -570,7 +567,7 @@ struct ProfileView: View {
                 
                 HStack {
                     //Image(systemName: "at")
-                    TextField("Email", text: $authViewModel.email)
+                    TextField("Email", text: $account.email)
                         .crossPlatformTextInputAutocapitalization(.never)
                         .disableAutocorrection(true)
                         .padding()
@@ -597,16 +594,16 @@ struct ProfileView: View {
                         .focused($focus, equals: .password)
                         .submitLabel(.go) // Show "Go" on the keyboard
                         .onSubmit {
-                            authViewModel.signInWithEmail(email: authViewModel.email, password: password) // Call login function when "Go" is pressed
+                            account.signIn(email: account.email, password: password) // Call login function when "Go" is pressed
                         }
                 }
                 //.padding(.vertical, 6)
                 //.background(Divider(), alignment: .bottom)
                 //.padding(.bottom, 8)
                 
-                if !authViewModel.errorMessage.isEmpty {
+                if !account.errorMessage.isEmpty {
                     Button(action: {
-                        authViewModel.sendPasswordReset(email: authViewModel.email)
+                        account.sendPasswordReset(email: account.email)
                     }) {
                         Text(resetPasswordTextAppend())
                             .padding()
@@ -617,7 +614,7 @@ struct ProfileView: View {
                 }
                     
                 HStack{
-                    Button(action: { authViewModel.signInWithEmail(email: authViewModel.email, password: password) }) {
+                    Button(action: { account.signIn(email: account.email, password: password) }) {
                         Text("Sign In")
                             .padding()
                             .background(Color.platformSystemGray4)
@@ -627,7 +624,7 @@ struct ProfileView: View {
                     .crossPlatformHoverEffect()
                     .padding()
 
-                    Button(action: { authViewModel.registerWithEmail(email: authViewModel.email, password: password) }) {
+                    Button(action: { account.register(email: account.email, password: password) }) {
                         Text("Register")
                             .padding()
                             .background(Color.platformSystemGray4)
@@ -648,7 +645,7 @@ struct ProfileView: View {
                 // MARK: Sign in with Google
                 Button(action: {
                     Task {
-                        await authViewModel.signInWithGoogle()
+                        await account.signInWithGoogle()
                     }
                 }) {
                     Text("Sign in with Google")
@@ -668,9 +665,9 @@ struct ProfileView: View {
                 
                 // MARK: Sign in with Apple
                 SignInWithAppleButton { request in
-                    authViewModel.signInWithAppleRequest(request)
+                    account.signInWithAppleRequest(request)
                 } onCompletion: { result in
-                    authViewModel.signInWithAppleCompletion(result)
+                    account.signInWithAppleCompletion(result)
                 }
                 .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
                 .id(colorScheme) //this forces swiftui to switch the button color scheme when the user changes the scheme
@@ -679,16 +676,16 @@ struct ProfileView: View {
             }
         }
         .onAppear {
-            GameCenterManager.shared.loadGameCenterProfileImage { image in
+            gameCenter.loadGameCenterProfileImage { image in
                 Task { @MainActor in // remember to switch to the main thread before updating SwiftUI state
                     self.gameCenterImage = image
 
                     // Share it to Firestore so opponents without a Google photo of their own
                     // can still show something in the multiplayer game view's opponent row.
-                    if authViewModel.profileImageURL == nil,
+                    if account.profileImageURL == nil,
                        let image = image,
                        let jpegData = image.platformJPEGData(compressionQuality: 0.5) {
-                        authViewModel.updateGameCenterPhotoInFirestore(base64: jpegData.base64EncodedString())
+                        account.setGameCenterPhoto(base64: jpegData.base64EncodedString())
                     }
                 }
             }
@@ -709,9 +706,9 @@ struct ProfileView: View {
     }
     
     private func resetPasswordTextAppend() -> AttributedString {
-        var attributedString = AttributedString(authViewModel.errorMessage)
+        var attributedString = AttributedString(account.errorMessage)
 
-        if authViewModel.errorMessage == "The email address is already in use by another account." {
+        if account.errorMessage == "The email address is already in use by another account." {
             attributedString += AttributedString(" Reset Password?")
 
             // Apply underline to "Reset Password?"

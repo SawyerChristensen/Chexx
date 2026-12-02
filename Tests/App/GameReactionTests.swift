@@ -49,4 +49,12 @@ final class GameReactionTests: XCTestCase {
         XCTAssertEqual(try requests(Players(white: .cpu, black: .person)), 0, "the CPU won")
         XCTAssertEqual(try requests(Players(white: .person, black: .person)), 0, "pass and play")
     }
+
+    func testWinningOnlineAsksForAReviewOnTheUsualTerms() throws {
+        let reviews = SpyReviewPrompting()
+        try play(TestGames.whiteMatesInNine,
+                 to: ReviewReaction(players: Players(white: .person, black: .remote), reviews: reviews))
+        XCTAssertEqual(reviews.generalRequests, 1)
+        XCTAssertEqual(reviews.cpuWinRequests, 0)
+    }
 }

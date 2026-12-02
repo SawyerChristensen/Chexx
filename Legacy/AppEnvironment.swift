@@ -34,6 +34,15 @@ public enum AppEnvironment {
     /// Whether this process was launched by the UI tests.
     public static let isUITesting = contains(.uiTesting)
 
+    /// No Firebase, no Game Center, no push: under UI test, and while the app hosts the unit tests,
+    /// so that no test reads or writes the real Firebase project. `AppComposition` builds in-memory
+    /// stand-ins instead, and never configures Firebase.
+    public static let isOffline = isUITesting || isHostingUnitTests
+
+    /// XCTest sets this in the app it injects the unit tests into.
+    private static let isHostingUnitTests =
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+
     static func contains(_ argument: LaunchArgument) -> Bool {
         ProcessInfo.processInfo.arguments.contains(argument.rawValue)
     }

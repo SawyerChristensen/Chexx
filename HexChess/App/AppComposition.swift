@@ -1,0 +1,65 @@
+import FirebaseCore
+import Foundation
+import HexChessKit
+import SwiftUI
+
+/// The long-lived objects the app runs on, built once at launch and handed to the views. Nothing
+/// else makes them, so there is one of each, and nothing reaches for a `.shared`.
+///
+/// This is the one place that chooses between Firebase and the in-memory stand-ins. Offline
+/// (`AppEnvironment.isOffline`: under UI test, and while the app hosts the unit tests) Firebase is
+/// never configured, so nothing built here may reach `Auth.auth()` or `Firestore.firestore()`.
+@MainActor
+final class AppComposition {
+    let account: Account
+    let achievements: AchievementManager
+    let gameCenter: GameCenterManager
+    let quickActions = QuickActionManager()
+    let lobby: OnlineLobby
+    let gameServices: GameServices
+
+    init() {
+        let accountBackend: any AccountBackend
+        let server: any OnlineServer
+        let liveActivity: any LiveActivityReporting
+        if AppEnvironment.isOffline {
+            AppEnvironment.prepareForUITestingIfNeeded()
+            accountBackend = OfflineAccountBackend()
+            server = InMemoryServer()
+            liveActivity = NoLiveActivity()
+        } else {
+            FirebaseApp.configure()
+            accountBackend = FirebaseAccountBackend()
+            server = FirestoreServer()
+            #if os(iOS)
+            liveActivity = LiveActivityManager()
+            #else
+            liveActivity = NoLiveActivity()
+            #endif
+        }
+
+        account = Account(backend: accountBackend)
+        gameCenter = GameCenterManager()
+        achievements = AchievementManager(account: account, gameCenter: gameCenter)
+        account.onSignOut = { [weak achievements] in achievements?.resetLocalAchievements() }
+        gameServices = GameServices(achievements: achievements, reviews: ReviewRequestManager())
+        lobby = OnlineLobby(services: OnlineMatch.Services(
+            server: server,
+            player: account,
+            achievements: achievements,
+            liveActivity: liveActivity,
+            lastGame: LastOnlineGame(defaults: .standard)))
+    }
+}
+
+extension View {
+    /// Hands the app's objects to this view and everything it shows.
+    func composed(by app: AppComposition) -> some View {
+        environmentObject(app.account)
+            .environmentObject(app.achievements)
+            .environmentObject(app.gameCenter)
+            .environmentObject(app.quickActions)
+            .environment(app.lobby)
+            .environment(\.gameServices, app.gameServices)
+    }
+}

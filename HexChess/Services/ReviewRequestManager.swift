@@ -11,9 +11,9 @@ import UIKit
 import AppKit
 #endif
 
+/// Decides when to ask for an App Store review. `AppComposition` builds the one the app uses.
 class ReviewRequestManager {
-    static let shared = ReviewRequestManager()
-    private init() {}
+    init() {}
 
     // AppStore.requestReview(in:) is presented from a UIWindowScene on iOS/Catalyst
     // but from an NSViewController on native macOS.

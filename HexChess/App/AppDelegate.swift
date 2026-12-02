@@ -19,11 +19,16 @@ import AppKit
 #endif
 
 #if canImport(UIKit)
+@MainActor
 class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate {
+    /// Built by whichever comes first, this delegate's launch or the first window.
+    lazy var composition = AppComposition()
+
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
+        _ = composition
         // Offline mode: no Firebase Messaging (it isn't configured) and no push registration,
         // which would otherwise raise a permission prompt the tests would have to dismiss.
-        if AppEnvironment.isUITesting {
+        if AppEnvironment.isOffline {
             return true
         }
 
@@ -41,7 +46,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate {
         // system we've handled it ourselves rather than also calling
         // performActionFor for this same launch
         if let shortcutItem = launchOptions?[.shortcutItem] as? UIApplicationShortcutItem {
-            QuickActionManager.shared.pendingAction = QuickAction(rawValue: shortcutItem.type)
+            composition.quickActions.pendingAction = QuickAction(rawValue: shortcutItem.type)
             return false
         }
 
@@ -51,7 +56,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate {
     // Home Screen quick action tapped while the app was already running/suspended
     func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
         let action = QuickAction(rawValue: shortcutItem.type)
-        QuickActionManager.shared.pendingAction = action
+        composition.quickActions.pendingAction = action
         completionHandler(action != nil)
     }
 
@@ -62,7 +67,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate {
 
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         let token = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
-        AuthViewModel.shared.updateDeviceTokenInFirestore(token: token)
+        composition.account.setDeviceToken(token)
         Messaging.messaging().apnsToken = deviceToken
     }
 
@@ -70,7 +75,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate {
     // from a Cloud Function via the Firebase Admin SDK
     func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
         guard let fcmToken else { return }
-        AuthViewModel.shared.updateFCMTokenInFirestore(token: fcmToken)
+        composition.account.setMessagingToken(fcmToken)
     }
 
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
@@ -97,11 +102,16 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate {
 // Native macOS has no Home Screen quick actions, so the UIApplicationShortcutItem
 // handling above doesn't carry over; everything else (Firebase, push registration,
 // Google Sign-In URL callback) has a direct AppKit/NSApplicationDelegate equivalent.
+@MainActor
 class AppDelegate: NSObject, NSApplicationDelegate, MessagingDelegate {
+    /// Built by whichever comes first, this delegate's launch or the first window.
+    lazy var composition = AppComposition()
+
     func applicationDidFinishLaunching(_ notification: Notification) {
+        _ = composition
         // Offline mode, as on iOS: Messaging isn't configured and push registration would
         // raise a prompt.
-        if AppEnvironment.isUITesting { return }
+        if AppEnvironment.isOffline { return }
 
         Messaging.messaging().delegate = self
 
@@ -123,7 +133,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, MessagingDelegate {
 
     func application(_ application: NSApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         let token = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
-        AuthViewModel.shared.updateDeviceTokenInFirestore(token: token)
+        composition.account.setDeviceToken(token)
         Messaging.messaging().apnsToken = deviceToken
     }
 
@@ -132,7 +142,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, MessagingDelegate {
     func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
         guard let fcmToken else { return }
         Task { @MainActor in
-            AuthViewModel.shared.updateFCMTokenInFirestore(token: fcmToken)
+            composition.account.setMessagingToken(fcmToken)
         }
     }
 

@@ -14,7 +14,7 @@ protocol GameReaction {
 enum GameReactions {
     /// - Parameter rulesRevision: the rules the game began under, kept in its saves.
     static func all(
-        for mode: any GameMode, rulesRevision: Int, services: GameServices = .live,
+        for mode: any GameMode, rulesRevision: Int, services: GameServices,
         saves: SavedGames = .live, defaults: UserDefaults = .standard
     ) -> [any GameReaction] {
         var reactions: [any GameReaction] = [

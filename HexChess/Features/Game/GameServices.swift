@@ -1,29 +1,8 @@
-//
-//  GameServices.swift
-//  HexChess
-//
-//  Introduced by Phase 4 of REFACTOR_PLAN.md.
-//
-//  The audit's fifth finding, the other half: there were no injection seams. `GameScene` reached
-//  out to `AchievementManager.shared`, `GameCenterManager.shared`, `ReviewRequestManager.shared`
-//  and three free functions over a file-store queue, named by magic filenames. Nothing above the
-//  rules layer could be faked, so nothing above the rules layer could be tested — a test could
-//  build a scene and play a move, but not find out what the move was supposed to have caused.
-//
-//  These are the ones the scene uses that have observable side effects worth asserting on.
-//  Audio and haptics are deliberately left alone: a test has nothing to say about them, and
-//  `AudioManager` is already an injectable instance rather than a singleton.
-//
-
 import Foundation
-import HexChessKit
+import SwiftUI
 
 /// Unlocking achievements and recording cross-game progress.
-///
-/// Not `@MainActor`-isolated, even though every implementation and caller is on the main thread:
-/// `GameScene.init` is not isolated under the Swift 5 language mode, so an isolated default
-/// argument of `.live` would not compile there. Phase 7 is where isolation gets stated properly
-/// across the app rather than annotated piecemeal here.
+@MainActor
 protocol AchievementService: AnyObject {
     func unlock(_ achievement: AchievementID)
     /// Call once per game the local player wins. `openingKey` is that player's own first move.
@@ -31,24 +10,27 @@ protocol AchievementService: AnyObject {
 }
 
 /// Asking for an App Store review, which has its own rules about when that is appropriate.
+@MainActor
 protocol ReviewPrompting: AnyObject {
     func requestReviewIfAppropriate(in context: ReviewRequestManager.ReviewPresentationContext?)
     func requestReviewAfterCPUWinIfAppropriate(in context: ReviewRequestManager.ReviewPresentationContext?)
 }
 
-/// Everything `GameScene` reaches outside itself that a test might want to stand in for.
+/// What a game played here reports to beyond the board. `AppComposition` builds the live ones and
+/// puts them in the environment; tests pass spies.
 ///
-/// A struct of protocol values rather than constructor parameters, so adding a service later is
-/// one field instead of a new argument at every `GameScene(...)` call site.
+/// A struct of protocol values rather than separate parameters, so adding a service later is one
+/// field instead of a new argument at every call site.
 struct GameServices {
-    var achievements: AchievementService
-    var reviews: ReviewPrompting
+    var achievements: any AchievementService
+    var reviews: any ReviewPrompting
 
-    /// What the app runs with.
-    static var live: GameServices {
-        GameServices(achievements: AchievementManager.shared,
-                     reviews: ReviewRequestManager.shared)
-    }
+    /// Reports to nothing: the environment's value until the app puts the live services there.
+    static let disconnected = GameServices(achievements: NoAchievements(), reviews: NoReviewPrompts())
+}
+
+extension EnvironmentValues {
+    @Entry var gameServices = GameServices.disconnected
 }
 
 // MARK: - The live implementations
@@ -56,3 +38,17 @@ struct GameServices {
 extension AchievementManager: AchievementService {}
 
 extension ReviewRequestManager: ReviewPrompting {}
+
+// MARK: - Reporting to nothing
+
+private final class NoAchievements: AchievementService {
+    nonisolated init() {}
+    func unlock(_ achievement: AchievementID) {}
+    func recordWin(openingKey: String?) {}
+}
+
+private final class NoReviewPrompts: ReviewPrompting {
+    nonisolated init() {}
+    func requestReviewIfAppropriate(in context: ReviewRequestManager.ReviewPresentationContext?) {}
+    func requestReviewAfterCPUWinIfAppropriate(in context: ReviewRequestManager.ReviewPresentationContext?) {}
+}

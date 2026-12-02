@@ -13,14 +13,18 @@ enum GameSetup: Hashable {
     /// Against the CPU, with the side and level last chosen in the menu. A resumed game keeps the
     /// side and level it began with; a 1.x game, which recorded no level, takes the chosen one.
     case cpu(resume: Bool)
+    /// Against someone on another device, from the moves the server has.
+    case online(OnlineMatch)
 
     /// The game to show, with everything that reacts to it.
     @MainActor
-    func makeController(saves: SavedGames = .live, defaults: UserDefaults = .standard) -> GameController {
+    func makeController(
+        services: GameServices, saves: SavedGames = .live, defaults: UserDefaults = .standard
+    ) -> GameController {
         switch self {
         case .passAndPlay(let resume):
             let saved = resume ? saves.load(.passAndPlay, legacyOpponent: .passAndPlay) : nil
-            return start(PassAndPlayMode(), saved, saves, defaults)
+            return start(PassAndPlayMode(), saved, services, saves, defaults)
 
         case .cpu(let resume):
             var person: Side = defaults.string(forKey: SettingsKey.singlePlayerHumanColor.name) == "black"
@@ -32,13 +36,27 @@ enum GameSetup: Hashable {
                 person = side.opponent
                 level = CPULevel.withID(id) ?? level
             }
-            return start(CPUMode(person: person, level: level), saved, saves, defaults)
+            return start(CPUMode(person: person, level: level), saved, services, saves, defaults)
+
+        case .online(let match):
+            let mode = OnlineMode(match: match)
+            // Trusted, since the opponent may be on 1.x. Only a move from the wrong side is refused,
+            // which no real game has.
+            let game = (try? Game(OnlineMatch.variant, trusting: match.startingMoves)) ?? Game(OnlineMatch.variant)
+            let reactions = GameReactions.all(
+                for: mode, rulesRevision: OnlineMatch.variant.rulesRevision, services: services, saves: saves,
+                defaults: defaults)
+                + [OnlineReaction(match: match, players: mode.players),
+                   LiveActivityReaction(match: match, players: mode.players, activity: match.liveActivity)]
+            match.begin()
+            return GameController(game: game, mode: mode, reactions: reactions)
         }
     }
 
     @MainActor
     private func start(
-        _ mode: any GameMode, _ saved: SavedGame?, _ saves: SavedGames, _ defaults: UserDefaults
+        _ mode: any GameMode, _ saved: SavedGame?, _ services: GameServices, _ saves: SavedGames,
+        _ defaults: UserDefaults
     ) -> GameController {
         let variant = Variant.glinski
         var game = Game(variant)
@@ -52,7 +70,8 @@ enum GameSetup: Hashable {
         if let slot = mode.saveSlot, saved == nil || game.outcome != nil {
             saves.delete(slot)
         }
-        let reactions = GameReactions.all(for: mode, rulesRevision: rulesRevision, saves: saves, defaults: defaults)
+        let reactions = GameReactions.all(
+            for: mode, rulesRevision: rulesRevision, services: services, saves: saves, defaults: defaults)
         return GameController(game: game, mode: mode, reactions: reactions)
     }
 }

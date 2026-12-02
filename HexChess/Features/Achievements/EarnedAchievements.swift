@@ -87,7 +87,16 @@ enum EarnedAchievements {
     static func forWinning(_ outcome: Outcome, players: Players) -> [AchievementID] {
         guard let winner = outcome.winner, players[winner] == .person else { return [] }
         var earned: [AchievementID] = [.hexceptionalWin]
-        if case .checkmate = outcome, players[winner.opponent] == .cpu { earned.append(.hexMachina) }
+        switch players[winner.opponent] {
+        case .cpu:
+            if case .checkmate = outcome { earned.append(.hexMachina) }
+        case .remote:
+            // Online, whoever joins a game plays White and whoever made it Black: "Win a joined
+            // game", or a game someone joined, which earns Friendly Hexchange when they join.
+            earned.append(winner == .white ? .hexceededHexpectations : .friendlyHexchange)
+        case .person:
+            break
+        }
         return earned
     }
 

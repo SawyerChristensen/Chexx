@@ -1,0 +1,93 @@
+import Foundation
+import HexChessCore
+import XCTest
+@testable import HexChess
+
+/// Someone signed in on a device, as the online code sees them.
+@MainActor
+final class FakeOnlinePlayer: OnlinePlayer {
+    let playerID: String?
+    let isGuest: Bool
+    private(set) var ratings: [Int] = []
+
+    init(_ playerID: String?, isGuest: Bool = false) {
+        self.playerID = playerID
+        self.isGuest = isGuest
+    }
+
+    func ratingChanged(to elo: Int) { ratings.append(elo) }
+}
+
+@MainActor
+final class SpyLiveActivity: LiveActivityReporting {
+    private(set) var started: [(gameID: String, opponentName: String)] = []
+    private(set) var updates: [String] = []
+    private(set) var ends = 0
+
+    func start(gameID: String, opponentName: String) { started.append((gameID, opponentName)) }
+    func update(moveDescription: String) { updates.append(moveDescription) }
+    func end() { ends += 1 }
+}
+
+/// One phone: its player, its own saved settings and what it was asked to do.
+@MainActor
+final class OnlineDevice {
+    let player: FakeOnlinePlayer
+    let achievements = SpyAchievementService()
+    let liveActivity = SpyLiveActivity()
+    let lastGame: LastOnlineGame
+    let lobby: OnlineLobby
+
+    init(_ playerID: String, on server: InMemoryServer, isGuest: Bool = false) {
+        player = FakeOnlinePlayer(playerID, isGuest: isGuest)
+        let suite = "OnlineTests.\(playerID)"
+        UserDefaults().removePersistentDomain(forName: suite)
+        lastGame = LastOnlineGame(defaults: UserDefaults(suiteName: suite)!)
+        lobby = OnlineLobby(services: OnlineMatch.Services(
+            server: server, player: player, achievements: achievements,
+            liveActivity: liveActivity, lastGame: lastGame))
+    }
+
+    /// The game screen for `match`, without the sound, saves and the rest: the moves it makes go
+    /// to the server, and its opponent's come from there.
+    func play(_ match: OnlineMatch) -> GameController {
+        let mode = OnlineMode(match: match)
+        let game = (try? Game(OnlineMatch.variant, trusting: match.startingMoves)) ?? Game(OnlineMatch.variant)
+        let controller = GameController(
+            game: game, mode: mode,
+            reactions: [OnlineReaction(match: match, players: mode.players),
+                        LiveActivityReaction(match: match, players: mode.players, activity: liveActivity)])
+        match.begin()
+        controller.start()
+        return controller
+    }
+}
+
+struct TimedOut: Error {}
+
+extension XCTestCase {
+    /// Lets the server's and the matches' tasks run until `done`, for at most two seconds.
+    @MainActor
+    func waitFor(_ what: String, file: StaticString = #filePath, line: UInt = #line,
+                 until done: () -> Bool) async throws {
+        for _ in 0..<1000 where !done() { try await Task.sleep(for: .milliseconds(2)) }
+        guard done() else {
+            XCTFail("timed out waiting for \(what)", file: file, line: line)
+            throw TimedOut()
+        }
+    }
+
+    /// Fails unless `body` throws `expected`.
+    @MainActor
+    func assertFails<T>(with expected: OnlineLobby.Failure, file: StaticString = #filePath, line: UInt = #line,
+                        _ body: () async throws -> T) async {
+        do {
+            _ = try await body()
+            XCTFail("expected \(expected)", file: file, line: line)
+        } catch let failure as OnlineLobby.Failure {
+            XCTAssertEqual(failure, expected, file: file, line: line)
+        } catch {
+            XCTFail("expected \(expected), got \(error)", file: file, line: line)
+        }
+    }
+}

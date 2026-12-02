@@ -37,26 +37,26 @@ final class ReviewRequestManagerTests: XCTestCase {
     }
 
     func testFirstCPUWinDoesNotBecomeEligibleToPrompt() {
-        ReviewRequestManager.shared.requestReviewAfterCPUWinIfAppropriate(in: hostAppPresentationContext)
+        ReviewRequestManager().requestReviewAfterCPUWinIfAppropriate(in: hostAppPresentationContext)
 
         XCTAssertEqual(UserDefaults.standard.integer(forKey: cpuWinCountKey), 1)
         XCTAssertNil(UserDefaults.standard.object(forKey: lastRequestDateKey))
     }
 
     func testSecondCPUWinBecomesEligibleToPrompt() {
-        ReviewRequestManager.shared.requestReviewAfterCPUWinIfAppropriate(in: hostAppPresentationContext)
-        ReviewRequestManager.shared.requestReviewAfterCPUWinIfAppropriate(in: hostAppPresentationContext)
+        ReviewRequestManager().requestReviewAfterCPUWinIfAppropriate(in: hostAppPresentationContext)
+        ReviewRequestManager().requestReviewAfterCPUWinIfAppropriate(in: hostAppPresentationContext)
 
         XCTAssertEqual(UserDefaults.standard.integer(forKey: cpuWinCountKey), 2)
         XCTAssertNotNil(UserDefaults.standard.object(forKey: lastRequestDateKey))
     }
 
     func testThirdCPUWinDoesNotPromptAgain() {
-        ReviewRequestManager.shared.requestReviewAfterCPUWinIfAppropriate(in: hostAppPresentationContext)
-        ReviewRequestManager.shared.requestReviewAfterCPUWinIfAppropriate(in: hostAppPresentationContext)
+        ReviewRequestManager().requestReviewAfterCPUWinIfAppropriate(in: hostAppPresentationContext)
+        ReviewRequestManager().requestReviewAfterCPUWinIfAppropriate(in: hostAppPresentationContext)
         UserDefaults.standard.removeObject(forKey: lastRequestDateKey)
 
-        ReviewRequestManager.shared.requestReviewAfterCPUWinIfAppropriate(in: hostAppPresentationContext)
+        ReviewRequestManager().requestReviewAfterCPUWinIfAppropriate(in: hostAppPresentationContext)
 
         XCTAssertEqual(UserDefaults.standard.integer(forKey: cpuWinCountKey), 3)
         // 3rd win doesn't match the exact-2nd-win threshold, so no new prompt is scheduled and

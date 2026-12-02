@@ -7,6 +7,8 @@ struct Players: Hashable, Sendable {
         /// Someone holding this device.
         case person
         case cpu
+        /// Someone on another device, online.
+        case remote
     }
 
     var white: Player
@@ -26,14 +28,15 @@ protocol GameMode: AnyObject {
     var players: Players { get }
     /// Where a game in progress is kept between launches. Nil if it is kept elsewhere.
     var saveSlot: SaveSlot? { get }
-    /// Who the opponent is, as a saved game records it.
+    /// Who the opponent is, as a saved game records it. Read only when there is a `saveSlot`.
     var savedOpponent: SavedGame.Opponent { get }
 
     /// The side at the bottom of the board.
     func orientation(in game: Game) -> Side
 
     /// The move for the side to move, which nobody here plays. Nil if there is none, or if the
-    /// task asking was cancelled.
+    /// task asking was cancelled. It is played on trust, since an online opponent may be on 1.x,
+    /// whose rules differ a little.
     func opponentMove(in game: Game) async -> Move?
 
     /// It is the turn of someone here. `cell` is the piece they hold, if any.

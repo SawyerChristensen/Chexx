@@ -20,12 +20,11 @@ struct Achievement: Identifiable, Codable {
 }
 
 import SwiftUI
-import Firebase
-import FirebaseAuth
 
-class AchievementManager: ObservableObject {
-    static let shared = AchievementManager()
-    
+/// What this player has earned, kept on the device, reported to Game Center, and copied to their
+/// document on the server so that it survives a reinstall. `AppComposition` builds the one there is.
+@MainActor
+final class AchievementManager: ObservableObject {
     /// Built from `AchievementID.allCases`, in declaration order — which is the order the
     /// profile screen lists them in, and which an 82-line hand-written array used to repeat
     /// id by id. Keeping both meant a fourth place that had to agree with the other three
@@ -35,43 +34,22 @@ class AchievementManager: ObservableObject {
         Achievement(id: $0.rawValue, isUnlocked: false)
     }
 
-    private let currentUserId: String
-    
-    private init() {
-        // Firebase is not configured under UI test, so Auth.auth() traps. A random id is the same
-        // fallback the signed-out path already uses. This is the guard MultiplayerManager.init has
-        // always had; this initialiser was missing it, and only got away with it because nothing
-        // touched AchievementManager.shared until a move was played — which XCUITest cannot do,
-        // since board hexagons are SKNodes. Phase 4's GameServices.live default argument reaches
-        // it at scene construction, so the latent trap became a crash on starting a game.
-        if AppEnvironment.isUITesting {
-            currentUserId = UUID().uuidString
-        } else {
-            currentUserId = Auth.auth().currentUser?.uid ?? UUID().uuidString
-        }
+    private let account: Account
+    private let gameCenter: GameCenterManager
 
-        
+    init(account: Account, gameCenter: GameCenterManager) {
+        self.account = account
+        self.gameCenter = gameCenter
         // Load achievements from UserDefaults and update the local array
         for i in 0..<achievements.count {
-            let achievementID = achievements[i].id
-            // If found in UserDefaults, set isUnlocked
-            let isUnlockedLocally = UserDefaults.standard.bool(forKey: achievementID)
-            achievements[i].isUnlocked = isUnlockedLocally
+            achievements[i].isUnlocked = UserDefaults.standard.bool(forKey: achievements[i].id)
         }
-    }
-
-    /// This player's Firestore document, or nil under UI test: Firebase is not configured there, so
-    /// `Firestore.firestore()` traps. Achievements still unlock on the device.
-    private var userDocument: DocumentReference? {
-        AppEnvironment.isUITesting ? nil : Firestore.firestore().collection("users").document(currentUserId)
     }
 
     // Firestore (Load)
     func loadUserAchievements() {
-        guard let userDocRef = userDocument else { return }
-        
-        userDocRef.getDocument { snapshot, error in
-            if let data = snapshot?.data(),
+        Task {
+            if let data = await account.document(),
                let storedAchievements = data["achievements"] as? [String: Bool] {
                 
                 for (id, isUnlocked) in storedAchievements {
@@ -92,10 +70,7 @@ class AchievementManager: ObservableObject {
                         UserDefaults.standard.set(Array(merged), forKey: self.winningOpeningsKey)
                     }
                 }
-            } else {
-                print("Error loading achievements: \(error?.localizedDescription ?? "Unknown error")")
             }
-            //completion()
         }
     }
     
@@ -106,7 +81,7 @@ class AchievementManager: ObservableObject {
     /// nothing checked that they did. See AchievementID.
     func unlock(_ achievement: AchievementID) {
         unlockAchievement(withID: achievement.rawValue)
-        GameCenterManager.shared.reportAchievement(identifier: achievement.gameCenterIdentifier)
+        gameCenter.reportAchievement(identifier: achievement.gameCenterIdentifier)
     }
 
     func unlockAchievement(withID id: String) {
@@ -126,13 +101,7 @@ class AchievementManager: ObservableObject {
         //print("Achievement \(id) set to unlocked in UserDefaults.")
         
         // Update Firestore
-        userDocument?.updateData(["achievements.\(id)": true]) { error in
-            if let error = error {
-                print("Error updating achievement: \(error.localizedDescription)")
-            } else {
-                print("Achievement \(id) updated successfully in Firestore.")
-            }
-        }
+        account.updateDocument(["achievements.\(id)": true])
 
         // This unlock may have been the last one outstanding. Safe to call unconditionally: the
         // early return at the top of this function makes a repeat unlock a no-op, so the mutual
@@ -193,20 +162,12 @@ class AchievementManager: ObservableObject {
     }
 
     private func syncProgressToFirestore(wins: Int, openings: Set<String>) {
-        userDocument?
-            .updateData([
-                "achievementProgress.totalWins": wins,
-                "achievementProgress.winningOpenings": Array(openings)
-            ]) { error in
-                if let error = error {
-                    print("Error syncing achievement progress: \(error.localizedDescription)")
-                }
-            }
+        account.updateDocument([
+            "achievementProgress.totalWins": wins,
+            "achievementProgress.winningOpenings": Array(openings),
+        ])
     }
 
-    /// Unlocks Seasoned Hexpert once every *other* achievement is unlocked. Called after each
-    /// unlock; the `id != seasonedHexpertID` filter is what stops it from counting itself and
-    /// deadlocking (it can never be the last one still locked).
     private func unlockSeasonedHexpertIfEarned() {
         let everythingElseUnlocked = achievements
             .filter { $0.id != AchievementID.seasonedHexpert.rawValue }

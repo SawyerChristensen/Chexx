@@ -6,14 +6,22 @@
 import Foundation
 import HexChessUI
 
-// Owns the ActivityKit lifecycle (start/update/end) for the current game's Live
-// Activity. Callers just report game events; the widget extension that renders
-// the activity's UI is wired up separately, and move-detection callers are wired
-// up separately too.
-//
-// ActivityKit's `Activity`/`ActivityAuthorizationInfo` are unavailable on native
-// macOS, so start/update/end are no-ops there — callers don't need their own
-// platform checks.
+/// What the Lock Screen and the Dynamic Island show of an online game in progress.
+@MainActor
+protocol LiveActivityReporting: AnyObject {
+    func start(gameID: String, opponentName: String)
+    func update(moveDescription: String)
+    func end()
+}
+
+/// Shows nothing: for the Mac, tests and UI tests.
+final class NoLiveActivity: LiveActivityReporting {
+    func start(gameID: String, opponentName: String) {}
+    func update(moveDescription: String) {}
+    func end() {}
+}
+
+// ActivityKit exists only on iOS. The Mac gets `NoLiveActivity`.
 #if os(iOS)
 // `@preconcurrency` because ActivityKit is not annotated for strict concurrency in this SDK:
 // `Activity` is not `Sendable`, yet `update` and `end` are nonisolated `async` methods on it, so
@@ -22,7 +30,7 @@ import HexChessUI
 // resolves that; it is the import that needs to say the module predates the checking.
 @preconcurrency import ActivityKit
 
-/// An actor owns the activity handle.
+/// An actor owns the activity handle. One per `LiveActivityManager`.
 ///
 /// Phase 7 of REFACTOR_PLAN.md put the app target in the Swift 6 language mode with
 /// `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, and this one place was genuinely caught between
@@ -33,8 +41,6 @@ import HexChessUI
 /// So the handle never leaves one isolation domain: this actor requests it, updates it and ends
 /// it, and the only things crossing the boundary are strings.
 private actor LiveActivityStore {
-    static let shared = LiveActivityStore()
-
     private var current: Activity<GameLiveActivityAttributes>?
 
     func start(gameId: String, opponentName: String) async {
@@ -75,23 +81,20 @@ private actor LiveActivityStore {
     }
 }
 
-enum LiveActivityManager {
-    static func start(gameId: String, opponentName: String) {
-        Task { await LiveActivityStore.shared.start(gameId: gameId, opponentName: opponentName) }
+/// The real thing, on an iPhone.
+final class LiveActivityManager: LiveActivityReporting {
+    private let store = LiveActivityStore()
+
+    func start(gameID: String, opponentName: String) {
+        Task { [store] in await store.start(gameId: gameID, opponentName: opponentName) }
     }
 
-    static func update(moveDescription: String) {
-        Task { await LiveActivityStore.shared.update(moveDescription: moveDescription) }
+    func update(moveDescription: String) {
+        Task { [store] in await store.update(moveDescription: moveDescription) }
     }
 
-    static func end() {
-        Task { await LiveActivityStore.shared.end() }
+    func end() {
+        Task { [store] in await store.end() }
     }
-}
-#else
-enum LiveActivityManager {
-    static func start(gameId: String, opponentName: String) {}
-    static func update(moveDescription: String) {}
-    static func end() {}
 }
 #endif

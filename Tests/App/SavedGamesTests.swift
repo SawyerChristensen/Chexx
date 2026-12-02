@@ -122,7 +122,7 @@ final class SavedGamesTests: XCTestCase {
 
     func testOnlyAModeWithASlotIsSaved() {
         func hasSaveReaction(_ mode: any GameMode) -> Bool {
-            GameReactions.all(for: mode, rulesRevision: 2, saves: saves).contains { $0 is SaveReaction }
+            GameReactions.all(for: mode, rulesRevision: 2, services: .disconnected, saves: saves).contains { $0 is SaveReaction }
         }
         XCTAssertTrue(hasSaveReaction(PassAndPlayMode()))
         XCTAssertFalse(hasSaveReaction(KeptElsewhere()))

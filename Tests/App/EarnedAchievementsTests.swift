@@ -152,4 +152,16 @@ final class EarnedAchievementsTests: XCTestCase {
         XCTAssertEqual(EarnedAchievements.forWinning(.checkmate(winner: .black), players: againstCPU), [])
         XCTAssertEqual(EarnedAchievements.forWinning(.repetition, players: passAndPlay), [])
     }
+
+    /// Online, whoever made the game plays Black and whoever joined it White, and 1.x awarded each a
+    /// different achievement for winning.
+    func testWinningOnlineEarnsWhat1xAwardedEachSeat() {
+        let joinedAsWhite = Players(white: .person, black: .remote)
+        let madeAsBlack = Players(white: .remote, black: .person)
+        XCTAssertEqual(EarnedAchievements.forWinning(.checkmate(winner: .white), players: joinedAsWhite),
+                       [.hexceptionalWin, .hexceededHexpectations])
+        XCTAssertEqual(EarnedAchievements.forWinning(.stalemate(by: .black), players: madeAsBlack),
+                       [.hexceptionalWin, .friendlyHexchange])
+        XCTAssertEqual(EarnedAchievements.forWinning(.checkmate(winner: .white), players: madeAsBlack), [])
+    }
 }

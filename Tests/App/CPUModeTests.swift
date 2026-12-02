@@ -26,7 +26,7 @@ final class CPUModeTests: XCTestCase {
     }
 
     private func begin(_ setup: GameSetup) throws -> (GameController, CPUMode) {
-        let controller = setup.makeController(saves: saves, defaults: defaults)
+        let controller = setup.makeController(services: .disconnected, saves: saves, defaults: defaults)
         return (controller, try XCTUnwrap(controller.mode as? CPUMode))
     }
 

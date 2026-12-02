@@ -20,11 +20,12 @@ struct MainMenuView: View {
     //@AppStorage(SettingsKey.lowMotionEnabled.name) private var lowMotionEnabled = false
     //@AppStorage(SettingsKey.soundEffectsEnabled.name) private var soundEffectsEnabled = true
     @StateObject private var audioManager = AudioManager()
-    // The one AuthViewModel, not a second instance. `@ObservedObject` rather than `@StateObject`
-    // because this view does not own it — see AuthViewModel's own comment for what having two of
-    // them cost.
-    @ObservedObject var authViewModel = AuthViewModel.shared
-    @ObservedObject private var quickActionManager = QuickActionManager.shared
+    // Built by AppComposition and handed down; this view owns none of them.
+    @EnvironmentObject private var account: Account
+    @EnvironmentObject private var achievements: AchievementManager
+    @EnvironmentObject private var gameCenter: GameCenterManager
+    @EnvironmentObject private var quickActionManager: QuickActionManager
+    @Environment(OnlineLobby.self) private var lobby
     @Environment(\.colorScheme) var colorScheme //detecting the current color scheme
     /// Opens the macOS rules window. Declared unconditionally — the action exists on both
     /// platforms — and only used under `#if os(macOS)`, where iOS keeps its sheet.
@@ -40,17 +41,6 @@ struct MainMenuView: View {
     @State private var singlePlayerOptions = false
     @State private var passAndPlayOptions = false
     
-    //for online play:
-    @State private var presentGameLink = false
-    @State private var gameLink: String = ""
-    @State private var isGameIDEntryPresented = false
-    @State private var gameIDToJoin: String = ""
-    @State private var isRandomMatchPresented = false
-    @State private var navigateToGameView = false
-    @State private var showErrorAlert = false
-    @State private var errorMessage = "An error occurred."
-    
-    @State private var hasSavedOnlineGame: Bool = false
     @State private var hasSavedSinglePlayerGame: Bool = false
     @State private var hasSavedPassAndPlayGame: Bool = false
 
@@ -63,8 +53,6 @@ struct MainMenuView: View {
         // every platform, and is the non-deprecated replacement besides.
         NavigationStack {
             GeometryReader { geometry in
-                let maxScreenDimension = max(geometry.size.height, geometry.size.width)
-                
                 // MARK: - Main Menu Stack
                 ZStack {
                     
@@ -83,156 +71,7 @@ struct MainMenuView: View {
                         Spacer()
                         
                         if onlineOptions {
-                            VStack {
-                                // --------------------------------
-                                // Create Game Button
-                                // --------------------------------
-                                Button(action: {
-                                    presentGameLink = true
-                                    createOnlineGame()
-                                }) {
-                                    Text("Create Game")
-                                        .font(.system(size: 26, weight: .semibold, design: .serif))
-                                        .padding()
-                                        .frame(minWidth: 273, maxHeight: 71)
-                                        .background(Color.accentColor)
-                                        .foregroundColor(colorScheme == .dark ? Color.platformSystemGray6 : Color.white)
-                                        .clipShape(HexagonEdgeRectangleShape())
-                                }
-                                .crossPlatformHoverEffect()
-                                .padding(8)
-                                .sheet(isPresented: $presentGameLink, onDismiss: {
-                                    if !navigateToGameView {
-                                        MultiplayerManager.shared.deleteGame { success in
-                                            if success {
-                                                //print("Game auto-deleted after dismissing the Create Game sheet.")
-                                            }
-                                        }
-                                    }
-                                }) {
-                                    GameLinkSheet(
-                                        isPresented: $presentGameLink,
-                                        navigateToGameView: $navigateToGameView,
-                                        gameLink: $gameLink,
-                                        screenHeight: maxScreenDimension
-                                    )
-                                    .presentationDetents([.medium])
-                                    .presentationDragIndicator(.visible)
-                                }
-
-                                // --------------------------------
-                                // Join Game Button
-                                // --------------------------------
-                                Button(action: {
-                                    isGameIDEntryPresented = true
-                                }) {
-                                    Text("Join Game")
-                                        .font(.system(size: 26, weight: .semibold, design: .serif))
-                                        .padding()
-                                        .frame(minWidth: 273, maxHeight: 71)
-                                        .background(Color.accentColor)
-                                        .foregroundColor(colorScheme == .dark ? Color.platformSystemGray6 : Color.white)
-                                        .clipShape(HexagonEdgeRectangleShape())
-                                }
-                                .crossPlatformHoverEffect()
-                                .padding(8)
-                                .sheet(isPresented: $isGameIDEntryPresented) {
-                                    VStack {
-                                        Text("Enter Game ID:")
-                                            .font(.title2)
-                                        TextField("Game ID", text: Binding(
-                                            get: {
-                                                self.gameIDToJoin
-                                            },
-                                            set: { newValue in
-                                                let sanitized = newValue
-                                                    .replacingOccurrences(of: "/", with: "")
-                                                    .replacingOccurrences(of: "\\", with: "")
-                                                
-                                                self.gameIDToJoin = sanitized.uppercased()
-                                            }
-                                        ))
-                                            .textFieldStyle(RoundedBorderTextFieldStyle())
-                                            .autocorrectionDisabled()
-                                            //.textInputAutocapitalization()
-                                            .crossPlatformASCIICapableKeyboard()
-                                            .padding()
-                                            .onSubmit {
-                                                joinOnlineGame(gameId: gameIDToJoin)
-                                            }
-                                        Button(action: {
-                                            joinOnlineGame(gameId: gameIDToJoin)
-                                        }) {
-                                            Text("Join Game →")
-                                                .font(.system(size: 34, weight: .semibold, design: .serif)) //join is HARDCODED, UNLIKE CREATE
-                                                .padding()
-                                                .frame(minWidth: 240, maxHeight: 60)
-                                                .background(Color.accentColor)
-                                                .foregroundColor(colorScheme == .dark ? Color.platformSystemGray6 : .white)
-                                                .clipShape(HexagonEdgeRectangleShape())
-                                        }
-                                        .crossPlatformHoverEffect()
-                                        .padding()
-                                    }
-                                    .padding()
-                                    .presentationDetents([.medium])
-                                    .presentationDragIndicator(.visible)
-                                }
-
-                                // --------------------------------
-                                // Random Match Button
-                                // --------------------------------
-                                Button(action: {
-                                    startRandomMatch()
-                                }) {
-                                    Text("Random Match")
-                                        .font(.system(size: 26, weight: .semibold, design: .serif))
-                                        .padding()
-                                        .frame(minWidth: 273, maxHeight: 71)
-                                        .background(Color.accentColor)
-                                        .foregroundColor(colorScheme == .dark ? Color.platformSystemGray6 : Color.white)
-                                        .clipShape(HexagonEdgeRectangleShape())
-                                }
-                                .crossPlatformHoverEffect()
-                                .padding(8)
-                                .sheet(isPresented: $isRandomMatchPresented, onDismiss: {
-                                    if !navigateToGameView {
-                                        MultiplayerManager.shared.leaveMatchmakingQueue()
-                                    }
-                                }) {
-                                    RandomMatchSheet(isPresented: $isRandomMatchPresented)
-                                        .presentationDetents([.medium])
-                                        .presentationDragIndicator(.visible)
-                                }
-
-                                // --------------------------------
-                                // Resume Game Button
-                                // --------------------------------
-                                if hasSavedOnlineGame {
-                                    Button(action: {
-                                        resumeOnlineGame()
-                                    }) {
-                                        Text("Resume")
-                                            .font(.system(size: 26, weight: .semibold, design: .serif))
-                                            .padding()
-                                            .frame(minWidth: 273, maxHeight: 71)
-                                            .background(Color.accentColor)
-                                            .foregroundColor(colorScheme == .dark ? Color.platformSystemGray6 : Color.white)
-                                            .clipShape(HexagonEdgeRectangleShape())
-                                    }
-                                    .crossPlatformHoverEffect()
-                                    .padding(8)
-                                }
-                            }
-                            .alert(isPresented: $showErrorAlert) {
-                                Alert(title: Text("Error"), message: Text(errorMessage), dismissButton: .default(Text("OK")))
-                            }
-                            .navigationDestination(isPresented: $navigateToGameView) {
-                                GameView()
-                                    .onAppear {
-                                        audioManager.stopBackgroundMusic()
-                                    }
-                            }
+                            OnlineMenu(onPlay: audioManager.stopBackgroundMusic)
                         }
 
                         else if singlePlayerOptions { //can also implement variants here
@@ -431,7 +270,6 @@ struct MainMenuView: View {
                     .frame(maxWidth: .infinity, alignment: .center)
                 }
                 .onAppear { // determine if resume game buttons are applicable
-                    checkForSavedOnlineGame()
                     checkForSavedSinglePlayerGame()
                     checkForSavedPassAndPlayGame()
                 }
@@ -454,8 +292,11 @@ struct MainMenuView: View {
                                 
                                 Spacer()
                                 
+                                // Handed on explicitly: a full-screen cover is its own presentation.
                                 ProfileView()
-                                    .environmentObject(authViewModel)
+                                    .environmentObject(account)
+                                    .environmentObject(achievements)
+                                    .environmentObject(gameCenter)
                                 
                                 Spacer()
                                 
@@ -508,6 +349,7 @@ struct MainMenuView: View {
                                 Spacer()
 
                                 LeaderboardView()
+                                    .environment(lobby)
 
                                 Spacer()
 
@@ -626,67 +468,13 @@ struct MainMenuView: View {
     func authenticateGameCenter() {
         #if canImport(UIKit)
         if let root = UIApplication.shared.activeRootViewController {
-            GameCenterManager.shared.authenticateLocalPlayer(presentingViewController: root)
+            gameCenter.authenticateLocalPlayer(presentingViewController: root)
         }
         #elseif os(macOS)
         if let root = NSApplication.shared.activeWindow?.contentViewController {
-            GameCenterManager.shared.authenticateLocalPlayer(presentingViewController: root)
+            gameCenter.authenticateLocalPlayer(presentingViewController: root)
         }
         #endif
-    }
-    
-    // MARK: - Main Menu Helper functions
-    func createOnlineGame() {
-        MultiplayerManager.shared.createGame { gameId in
-            Task { @MainActor in
-                if let gameId = gameId {
-                    self.gameLink = gameId
-                } else {
-                    self.errorMessage = "Failed to create a game."
-                    self.showErrorAlert = true
-                    self.presentGameLink = false  // Dismiss the sheet
-                }
-            }
-        }
-    }
-
-    func joinOnlineGame(gameId: String) {
-        MultiplayerManager.shared.joinGame(gameId: gameId) { success in
-            if success {
-                self.isGameIDEntryPresented = false
-                self.navigateToGameView = true
-            } else {
-                self.errorMessage = "Failed to join the game."
-                self.showErrorAlert = true
-            }
-        }
-    }
-
-    func startRandomMatch() {
-        isRandomMatchPresented = true
-        MultiplayerManager.shared.joinMatchmakingQueue(matched: { matchedGameId in
-            Task { @MainActor in
-                // Load the game the Cloud Function paired us into, the same way
-                // Resume Game loads a previously saved game.
-                UserDefaults.standard.set(matchedGameId, for: .mostRecentGameId)
-                MultiplayerManager.shared.leaveMatchmakingQueue()
-                MultiplayerManager.shared.resumeGame { success in
-                    self.isRandomMatchPresented = false
-                    if success {
-                        self.navigateToGameView = true
-                    } else {
-                        self.errorMessage = "Failed to join the matched game."
-                        self.showErrorAlert = true
-                    }
-                }
-            }
-        }, completion: { success in
-            if !success {
-                self.isRandomMatchPresented = false
-                self.errorMessage = "Failed to join matchmaking queue."
-                self.showErrorAlert = true
-            }
-        })
     }
     
     /// The king at the top of the menu, and the gap above it, in a menu `height` points tall.
@@ -738,26 +526,6 @@ struct MainMenuView: View {
             .padding(side, 28)
     }
 
-    func checkForSavedOnlineGame() {
-        if let savedGameId = UserDefaults.standard.string(for: .mostRecentGameId), !savedGameId.isEmpty {
-            hasSavedOnlineGame = true
-        } else {
-            hasSavedOnlineGame = false
-        }
-    }
-    
-    func resumeOnlineGame() {
-        MultiplayerManager.shared.resumeGame { success in
-            if success {
-                self.navigateToGameView = true
-            } else {
-                self.errorMessage = "No game to resume."
-                UserDefaults.standard.removeObject(for: .mostRecentGameId)
-                //self.showErrorAlert = true
-            }
-        }
-    }
-    
     func checkForSavedSinglePlayerGame() {
         let url = getDocumentsDirectory().appendingPathComponent("currentSinglePlayer")
         hasSavedSinglePlayerGame = FileManager.default.fileExists(atPath: url.path)

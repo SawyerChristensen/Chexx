@@ -1,10 +1,4 @@
-//
-//  GameLinkSheetView.swift
-//  HexChess
-//
-//  Created by Sawyer Christensen on 12/5/24.
-//
-
+import HexChessUI
 import SwiftUI
 #if canImport(UIKit)
 import UIKit
@@ -12,51 +6,40 @@ import UIKit
 import AppKit
 #endif
 
+/// The code of a game just made, to share with a friend, and the button that opens the game.
 struct GameLinkSheet: View {
-    @Binding var isPresented: Bool
-    @Binding var navigateToGameView: Bool
-    @Binding var gameLink: String
-    @Environment(\.colorScheme) var colorScheme
-    var screenHeight: CGFloat
+    /// Empty while the server makes the game.
+    let code: String
+    let onStart: () -> Void
+
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack {
             Text("Share this Game ID with your opponent:")
                 .font(.title2)
-                //.padding()
 
-            if gameLink.isEmpty {
-                // Show a loading indicator while gameLink is empty
+            if code.isEmpty {
                 ProgressView()
                     .padding()
             } else {
-                Text(gameLink)
+                Text(code)
                     .font(.system(size: 30, weight: .semibold, design: .monospaced))
                     .foregroundColor(colorScheme == .dark ? .white : .black)
-                    .tracking(3) //spacing in btween letters for better visibility
+                    .tracking(3)
                     .padding()
+                    .accessibilityIdentifier(A11y.Online.code)
 
-                Button(action: {
-                    #if canImport(UIKit)
-                    UIPasteboard.general.string = gameLink
-                    #elseif os(macOS)
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(gameLink, forType: .string)
-                    #endif
-                }) {
+                Button(action: copy) {
                     Text("Copy to Clipboard")
                         .font(.system(size: 18, weight: .medium, design: .serif))
                         .underline()
                 }
-                .underline(true)
                 .crossPlatformHoverEffect()
                 .padding(.bottom, 24)
             }
 
-            Button(action: {
-                isPresented = false
-                navigateToGameView = true
-            }) {
+            Button(action: onStart) {
                 Text("Start Game →")
                     .font(.system(size: 34, weight: .semibold, design: .serif))
                     .padding()
@@ -67,9 +50,18 @@ struct GameLinkSheet: View {
             }
             .crossPlatformHoverEffect()
             .padding()
+            .disabled(code.isEmpty)
+            .accessibilityIdentifier(A11y.Online.start)
         }
         .padding()
-        //.presentationDetents([.medium]) //i dont think this ALWAYS triggers, but it really should
-        //.presentationDragIndicator(.visible)
+    }
+
+    private func copy() {
+        #if canImport(UIKit)
+        UIPasteboard.general.string = code
+        #elseif os(macOS)
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(code, forType: .string)
+        #endif
     }
 }

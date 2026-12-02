@@ -7,6 +7,8 @@ import enum HexChessKit.SettingsKey
 /// in a tall one.
 struct GameTable: View {
     let controller: GameController
+    /// The online game, whose opponent is shown above the board.
+    var match: OnlineMatch?
 
     @State private var showsThinking = false
     @AppStorage(SettingsKey.highlightEnabled.name) private var highlightEnabled = true
@@ -20,6 +22,7 @@ struct GameTable: View {
                 HStack(spacing: 16) {
                     board
                     VStack(spacing: 12) {
+                        opponent
                         status
                         MoveHistoryStrip(moves: notation, axis: .vertical)
                     }
@@ -29,6 +32,7 @@ struct GameTable: View {
             } else {
                 // The board in the middle of the screen, as 1.x had it, with the moves just above.
                 VStack(spacing: 8) {
+                    opponent
                     status
                     Spacer(minLength: 0)
                     MoveHistoryStrip(moves: notation)
@@ -59,7 +63,12 @@ struct GameTable: View {
         .accessibilityIdentifier(A11y.Game.board)
     }
 
-    // MARK: - The line above the board
+    // MARK: - Above the board
+
+    @ViewBuilder
+    private var opponent: some View {
+        if let match { OpponentBadge(match: match).padding(.horizontal) }
+    }
 
     private var status: some View {
         statusText
@@ -81,17 +90,25 @@ struct GameTable: View {
                 .foregroundStyle(.red)
                 .shadow(color: .red, radius: 5)
         } else if showsThinking {
-            thinking
+            waiting
+        } else if match != nil, controller.movableSides.contains(game.sideToMove) {
+            Text("Your turn")
+                .font(.system(.title2, design: .serif))
+                .foregroundStyle(.white)
         } else {
             Text(verbatim: "")
         }
     }
 
-    /// "Thinking", then one, two and three dots, over and over.
-    private var thinking: some View {
-        TimelineView(.periodic(from: .now, by: 0.2)) { timeline in
+    /// "Thinking" for the CPU, "Waiting for opponent" online, then one, two and three dots, over
+    /// and over.
+    private var waiting: some View {
+        let text = match == nil
+            ? NSLocalizedString("Thinking", comment: "CPU thinking text")
+            : NSLocalizedString("Waiting for opponent", comment: "Waiting text in iMessage")
+        return TimelineView(.periodic(from: .now, by: 0.2)) { timeline in
             let dots = Int(timeline.date.timeIntervalSinceReferenceDate * 5) % 4
-            Text(NSLocalizedString("Thinking", comment: "CPU thinking text") + String(repeating: ".", count: dots))
+            Text(text + String(repeating: ".", count: dots))
                 .font(.system(.title3, design: .serif).weight(.semibold))
                 .foregroundStyle(.white)
         }

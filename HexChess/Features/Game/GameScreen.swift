@@ -8,6 +8,7 @@ import SwiftUI
 /// opening the menu never reads or deletes a saved game.
 struct GameScreen: View {
     let setup: GameSetup
+    @Environment(\.gameServices) private var services
 
     @State private var controller: GameController?
     @State private var showsResult = false
@@ -19,7 +20,7 @@ struct GameScreen: View {
         ZStack {
             Self.background.ignoresSafeArea()
             if let controller {
-                GameTable(controller: controller)
+                GameTable(controller: controller, match: setup.match)
                     .onChange(of: controller.game.outcome) { showsResult = controller.game.outcome != nil }
                 if showsResult, let outcome = controller.game.outcome {
                     result(outcome, of: controller)
@@ -36,7 +37,7 @@ struct GameScreen: View {
 
     private func begin() {
         guard controller == nil else { return }
-        let controller = setup.makeController()
+        let controller = setup.makeController(services: services)
         self.controller = controller
         showsResult = controller.game.outcome != nil
         controller.start()
@@ -52,10 +53,12 @@ struct GameScreen: View {
         .accessibilityIdentifier(A11y.Game.back)
     }
 
+    /// Online, there is no rematch, and the change to the player's rating appears once the server
+    /// has it.
     private func result(_ outcome: Outcome, of controller: GameController) -> some View {
         GameOverWindow(
             winner: outcome.winnerName ?? "", method: outcome.methodName, isDraw: outcome.winner == nil,
-            isOnlineMultiplayer: false, eloText: "",
+            isOnlineMultiplayer: setup.match != nil, eloText: setup.match?.rating.text ?? "",
             completion: { action in
                 if action == "rematch" { controller.rematch() }
             },
@@ -63,6 +66,13 @@ struct GameScreen: View {
         )
         .customLabelButtonStyle()
         .transition(.opacity)
+    }
+}
+
+extension GameSetup {
+    /// The online game, if this is one.
+    var match: OnlineMatch? {
+        if case .online(let match) = self { match } else { nil }
     }
 }
 

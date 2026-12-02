@@ -1,7 +1,6 @@
 import SwiftUI
 import HexChessKit
 import HexChessUI
-import FirebaseCore
 
 @main
 struct HexChessApp: App {
@@ -15,30 +14,15 @@ struct HexChessApp: App {
     /// 2.0 plan). `nil` for a normal launch.
     private let boardTrial = BoardPlayground.requested()
 
-    init() {
-        // Configured here, rather than in AppDelegate's launch callback, since SwiftUI can
-        // reach AuthViewModel.shared — whose init touches Firestore/Auth — while building
-        // MainMenuView, before that callback fires. App.init() is guaranteed to run first on
-        // every platform. (MainMenuView used to create a second AuthViewModel of its own as a
-        // @StateObject; Phase 4 collapsed that onto the shared one, but the ordering problem
-        // this solves is unchanged.)
-        //
-        // Under UI test the app runs offline and Firebase is never configured, so
-        // nothing downstream may call Firestore/Auth either; the managers all check
-        // AppEnvironment.isUITesting for exactly that reason.
-        if AppEnvironment.isUITesting {
-            AppEnvironment.prepareForUITestingIfNeeded()
-        } else {
-            FirebaseApp.configure()
-        }
-    }
-
     var body: some Scene {
         WindowGroup {
             if let boardTrial {
                 boardTrial
             } else {
+                // First, so that Firebase is configured before any view is built.
+                let app = delegate.composition
                 MainMenuView()
+                    .composed(by: app)
                     .customLabelButtonStyle()
                     #if os(macOS)
                     // The smallest window the menu is laid out for. Its tallest screen, the online

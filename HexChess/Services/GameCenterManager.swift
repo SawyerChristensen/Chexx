@@ -14,8 +14,9 @@ import UIKit
 import AppKit
 #endif
 
-class GameCenterManager: NSObject {
-    static let shared = GameCenterManager()
+/// Game Center: signing in, achievements and the player's photo. `AppComposition` builds the one
+/// the app uses.
+final class GameCenterManager: NSObject, ObservableObject {
 
     /// The view controller type GameKit uses to present its own UI —
     /// `UIViewController` on iOS/Catalyst, `NSViewController` on native macOS.
@@ -34,16 +35,13 @@ class GameCenterManager: NSObject {
     private var hasCompletedInitialAuthenticationAttempt = false
     private var pendingAuthenticationCallbacks: [() -> Void] = []
 
-    private override init() { // Private initializer to enforce singleton usage
-        super.init()
-    }
 
     /// - Parameter presentingViewController: The view controller used to present the Game Center login screen if needed.
     func authenticateLocalPlayer(presentingViewController: PresentingViewController?) {
         // Offline mode: Game Center sign-in is a system handshake that can present its own UI
         // and fail in its own time, neither of which a UI test can rely on. Everything else in
         // this class already no-ops gracefully when the player isn't authenticated.
-        if AppEnvironment.isUITesting { return }
+        if AppEnvironment.isOffline { return }
 
         localPlayer.authenticateHandler = { [weak self] gcAuthVC, error in
             guard let self = self else { return }

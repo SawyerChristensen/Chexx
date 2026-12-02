@@ -21,13 +21,26 @@ public enum A11y {
         public static let levelPicker = "menu.levelPicker"
     }
 
+    public enum Online {
+        public static let create = "online.create"
+        public static let joinGame = "online.joinGame"
+        public static let randomMatch = "online.randomMatch"
+        public static let resume = "online.resume"
+        /// The code of a game just made.
+        public static let code = "online.code"
+        public static let start = "online.start"
+        public static let codeField = "online.codeField"
+        public static let join = "online.join"
+        /// The opponent's name and photo above the board.
+        public static let opponent = "online.opponent"
+    }
+
     public enum Game {
-        /// 1.x's SpriteKit board as a whole. Its hexagons are not reachable from UI tests;
-        /// `Board`'s tiles are.
+        /// The board as a whole. Its tiles are `Board.tile(_:)`.
         public static let board = "game.board"
         public static let back = "game.back"
         public static let moveHistory = "game.moveHistory"
-        /// The line above the board: check, the CPU thinking, the result.
+        /// The line above the board: check, whose turn, the CPU thinking, the result.
         public static let status = "game.status"
     }
 

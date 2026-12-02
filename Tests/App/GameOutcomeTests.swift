@@ -68,25 +68,6 @@ final class GameOutcomeTests: XCTestCase {
         XCTAssertEqual(GameOutcome.threefoldRepetition.methodName, "Threefold Repetition")
     }
 
-    // MARK: - The Elo sentence
-
-    /// The three copies of this block each formatted the rating change by hand, including the
-    /// explicit "+" for an increase that `%d` would not print.
-    func testAnIncreaseIsSignedAndADecreaseIsNot() {
-        XCTAssertTrue(GameScene.eloChangeText(from: 1200, to: 1216).contains("+16"))
-        XCTAssertTrue(GameScene.eloChangeText(from: 1200, to: 1184).contains("-16"))
-        XCTAssertTrue(GameScene.eloChangeText(from: 1200, to: 1200).contains("+0"),
-                      "no change still reads as +0 rather than bare 0")
-    }
-
-    func testAGuestWithNoStoredRatingIsToldToSignIn() {
-        let guest = GameScene.eloChangeText(from: nil, to: nil)
-
-        XCTAssertFalse(guest.contains("1200"))
-        XCTAssertEqual(guest, GameScene.eloChangeText(from: 1200, to: nil),
-                       "a missing value on either side means there is no rating to report")
-    }
-
     // MARK: - GameStatus
 
     func testOnlyTerminalStatusesEndTheGame() {
