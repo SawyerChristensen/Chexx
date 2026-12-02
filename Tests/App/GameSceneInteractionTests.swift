@@ -10,30 +10,20 @@ import SpriteKit
 // Confirms tile selection, piece movement, and turn advancement work end-to-end through that
 // shared interaction code path, standing in for manually playing a game on the native macOS
 // destination (not otherwise verifiable in this environment without a live, unlocked screen).
+// The scene now plays only online games, so each test plays one with no game on the server.
+@MainActor
 final class GameSceneInteractionTests: XCTestCase {
-    override func setUp() async throws {
-        try await super.setUp()
-        // Pass & Play persists to "currentPassAndPlay" on every move; start from a clean slate
-        // so a stray save from prior manual testing on this host app doesn't change the board
-        // layout this test relies on.
-        //
-        // The flush is what makes this reliable between tests: saves are written off the main
-        // thread, so without draining the queue first, a save from the previous test could land
-        // after this delete and hand the next scene a half-played board.
-        await GameFileStore.shared.flush()
-        deleteGameFile(filename: "currentPassAndPlay")
-    }
-
-    override func tearDown() async throws {
-        await GameFileStore.shared.flush()
-        deleteGameFile(filename: "currentPassAndPlay")
-        try await super.tearDown()
+    override func tearDown() {
+        MultiplayerManager.shared.currentPlayerColor = nil
+        super.tearDown()
     }
 
     private var presentingView: SKView? //a scene only holds its view weakly, and rotating the board needs one
 
-    private func makeLoadedScene() -> GameScene {
-        let scene = GameScene(size: CGSize(width: 900, height: 900), isVsCPU: false, isPassAndPlay: true, isOnlineMultiplayer: false)
+    /// An online game in which this device plays `side`, with no game on the server.
+    private func makeLoadedScene(playing side: PieceColor = .white) -> GameScene {
+        MultiplayerManager.shared.currentPlayerColor = side
+        let scene = GameScene(size: CGSize(width: 900, height: 900))
         let view = SKView(frame: CGRect(x: 0, y: 0, width: 900, height: 900))
         view.presentScene(scene)
         presentingView = view
@@ -51,8 +41,8 @@ final class GameSceneInteractionTests: XCTestCase {
         return halfTurns
     }
 
-    // Playing Black against the CPU keeps the human's side at the bottom by rotating the board a half
-    // turn; the pieces have to turn with it or they'd be drawn upside down.
+    // Playing Black keeps this device's side at the bottom by rotating the board a half turn; the
+    // pieces have to turn with it or they'd be drawn upside down.
     func testSetBoardRotatedTurnsBoardAndPiecesTogetherAndIsIdempotent() {
         let scene = makeLoadedScene()
         XCTAssertNotNil(scene.view)
@@ -71,33 +61,18 @@ final class GameSceneInteractionTests: XCTestCase {
         XCTAssertEqual(pieceHalfTurns(in: scene), [0])
     }
 
-    // When the CPU plays White it owns the first turn: the human can't select White's pieces, and
-    // startCPUTurnIfNeeded makes the CPU open the game instead of waiting for a tap.
-    @MainActor
-    func testCPUPlayingWhiteOpensTheGameAndTheHumanCannotMoveItsPieces() async throws {
-        await GameFileStore.shared.flush()
-        deleteGameFile(filename: "currentSinglePlayer")
-        let scene = GameScene(size: CGSize(width: 900, height: 900), isVsCPU: true, isPassAndPlay: false, isOnlineMultiplayer: false)
-        let view = SKView(frame: CGRect(x: 0, y: 0, width: 900, height: 900))
-        view.presentScene(scene)
-        presentingView = view
-        scene.gameState.cpuColor = .white
+    // Playing Black, White's pieces are the opponent's: tapping one selects nothing.
+    func testTheOpponentsPiecesCannotBeSelected() {
+        let scene = makeLoadedScene(playing: .black)
+        XCTAssertTrue(scene.boardIsRotated, "Black plays from the bottom")
         XCTAssertEqual(scene.gameState.currentPlayer, .white)
 
         guard let fromHexagon = scene.hexagonsByName["f5"] else {
             return XCTFail("expected an f5 hexagon to exist on a freshly-generated board")
         }
         scene.touchDown(atPoint: fromHexagon.position)
-        XCTAssertNil(scene.selectedPiece, "White is the CPU's, so tapping its pieces must not select them")
 
-        scene.startCPUTurnIfNeeded()
-        for _ in 0..<600 where scene.gameState.currentPlayer == .white {
-            try await Task.sleep(for: .milliseconds(100))
-        }
-        XCTAssertEqual(scene.gameState.currentPlayer, .black, "the CPU should have made White's opening move")
-
-        await GameFileStore.shared.flush()
-        deleteGameFile(filename: "currentSinglePlayer")
+        XCTAssertNil(scene.selectedPiece, "White is the opponent's, so tapping its pieces must not select them")
     }
 
     func testSelectingAndMovingAPawnAdvancesTheTurn() {

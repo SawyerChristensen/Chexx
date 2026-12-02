@@ -10,7 +10,7 @@
 //  rules layer could be faked, so nothing above the rules layer could be tested — a test could
 //  build a scene and play a move, but not find out what the move was supposed to have caused.
 //
-//  These are the three the scene uses that have observable side effects worth asserting on.
+//  These are the ones the scene uses that have observable side effects worth asserting on.
 //  Audio and haptics are deliberately left alone: a test has nothing to say about them, and
 //  `AudioManager` is already an injectable instance rather than a singleton.
 //
@@ -30,15 +30,6 @@ protocol AchievementService: AnyObject {
     func recordWin(openingKey: String?)
 }
 
-/// Where a game in progress lives between launches.
-///
-/// The filenames were magic strings at ten call sites; `SaveSlot` names the two that exist.
-protocol GameStore: Sendable {
-    func save(hexPgn: [UInt8], cpuColor: PieceColor?, to slot: SaveSlot)
-    func load(_ slot: SaveSlot) -> GameState?
-    func delete(_ slot: SaveSlot)
-}
-
 /// Asking for an App Store review, which has its own rules about when that is appropriate.
 protocol ReviewPrompting: AnyObject {
     func requestReviewIfAppropriate(in context: ReviewRequestManager.ReviewPresentationContext?)
@@ -51,13 +42,11 @@ protocol ReviewPrompting: AnyObject {
 /// one field instead of a new argument at every `GameScene(...)` call site.
 struct GameServices {
     var achievements: AchievementService
-    var store: GameStore
     var reviews: ReviewPrompting
 
     /// What the app runs with.
     static var live: GameServices {
         GameServices(achievements: AchievementManager.shared,
-                     store: FileGameStore(),
                      reviews: ReviewRequestManager.shared)
     }
 }
@@ -67,19 +56,3 @@ struct GameServices {
 extension AchievementManager: AchievementService {}
 
 extension ReviewRequestManager: ReviewPrompting {}
-
-/// The real store: the JSON-on-disk one the free `saveGameStateToFile`/`loadGameStateFromFile`/
-/// `deleteGameFile` functions have always written, now behind the protocol.
-struct FileGameStore: GameStore {
-    func save(hexPgn: [UInt8], cpuColor: PieceColor?, to slot: SaveSlot) {
-        saveGameStateToFile(hexPgn: hexPgn, cpuColor: cpuColor, to: slot.filename)
-    }
-
-    func load(_ slot: SaveSlot) -> GameState? {
-        loadGameStateFromFile(from: slot.filename)
-    }
-
-    func delete(_ slot: SaveSlot) {
-        deleteGameFile(filename: slot.filename)
-    }
-}

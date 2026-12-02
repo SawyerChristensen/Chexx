@@ -156,49 +156,6 @@ final class GameRulesEdgeCaseTests: XCTestCase {
         XCTAssertEqual(legalMoves, ["a2", "a4", "a5"])
     }
 
-    // MARK: - Opening book
-
-    // GameCPU short-circuits its very first move (Black's reply to White's first move) with a
-    // hardcoded mirrored pawn push instead of running a search, whenever White's opening move was
-    // itself a single or double pawn push. See GameCPU.openingBookMove.
-    func testOpeningBookMirrorsASingleStepPawnPush() {
-        var state = GameState()
-        _ = state.makeMove(from: Square(col: 9, row: 0), to: Square(col: 9, row: 1)) // k1-k2
-        state.addMoveToHexPgn(from: "k1", to: "k2", promotionOffset: 0)
-        state.currentPlayer = .black
-        XCTAssertEqual(state.HexPgn.count, 3, "sanity check: exactly White's first move has been recorded")
-
-        let cpu = GameCPU(difficulty: .extraHard)
-        let move = cpu.findMove(gameState: &state)
-        XCTAssertEqual(move?.from, "k7")
-        XCTAssertEqual(move?.to, "k6")
-    }
-
-    func testOpeningBookMirrorsADoubleStepPawnPush() {
-        var state = GameState()
-        _ = state.makeMove(from: Square(col: 9, row: 0), to: Square(col: 9, row: 2)) // k1-k3
-        state.addMoveToHexPgn(from: "k1", to: "k3", promotionOffset: 0)
-        state.currentPlayer = .black
-        XCTAssertEqual(state.HexPgn.count, 3, "sanity check: exactly White's first move has been recorded")
-
-        let cpu = GameCPU(difficulty: .extraHard)
-        let move = cpu.findMove(gameState: &state)
-        XCTAssertEqual(move?.from, "k7")
-        XCTAssertEqual(move?.to, "k5")
-    }
-
-    func testOpeningBookOpensWithACentralPawnPushWhenCPUPlaysWhite() {
-        let legalOpenings: Set<String> = ["e4-e5", "e4-e6", "f5-f6", "f5-f7", "g4-g5", "g4-g6"]
-        for _ in 0..<20 {
-            var state = GameState()
-            XCTAssertEqual(state.HexPgn.count, 1, "sanity check: no moves recorded yet")
-
-            let cpu = GameCPU(difficulty: .extraHard)
-            guard let move = cpu.findMove(gameState: &state) else { return XCTFail("expected a book move") }
-            XCTAssertTrue(legalOpenings.contains("\(move.from)-\(move.to)"), "unexpected opening \(move.from)-\(move.to)")
-        }
-    }
-
     // MARK: - Move notation
 
     // A plain single-square pawn push has no piece letter and no capture mark.

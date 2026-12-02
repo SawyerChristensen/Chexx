@@ -163,7 +163,7 @@ final class BoardInvariantTests: XCTestCase {
     /// The same symmetry check, but deeper into real games, so it covers captures, promotions and
     /// en passant rather than just quiet opening moves.
     func testUnmakeMoveRestoresEveryFieldThroughoutPlayedGames() throws {
-        let games = SelfPlayCorpus.prefix(2)
+        let games = RecordedGames.prefix(2)
 
         for game in games {
             var state = GameState()
@@ -189,9 +189,9 @@ final class BoardInvariantTests: XCTestCase {
     /// Walks a real game move by move the way the search does, checking after every move that the
     /// incrementally-updated derived state still agrees with a recomputation from the board.
     func testIncrementalDerivedStateTracksTheBoardThroughAWholeGame() {
-        guard let game = SelfPlayCorpus.games.first,
+        guard let game = RecordedGames.games.first,
               game.hexPgn.count > 1 else {
-            return XCTFail("self-play produced no moves")
+            return XCTFail("no recorded game to replay")
         }
         let hexPgn = game.hexPgn
 
@@ -201,10 +201,20 @@ final class BoardInvariantTests: XCTestCase {
         // HexPgn is a variant byte followed by two bytes per move.
         for pair in stride(from: 1, to: hexPgn.count - 1, by: 2) {
             guard let from = Square(algebraic: state.positionIntToString(index: hexPgn[pair])) else { continue }
+            // A promotion adds 91 to 94 to the destination, which only getPromotionPiece can take
+            // apart again: see HexPgnCharacterizationTests for why White's lookup is one higher.
             let rawDestination = hexPgn[pair + 1]
-            let promotionOffset = rawDestination >= 91 ? rawDestination - 90 : 0
-            guard let to = Square(algebraic: state.positionIntToString(index: rawDestination >= 91 ? rawDestination - 91 : rawDestination)) else { continue }
-            let promotionType = PieceType.promotionChoices[max(0, Int(promotionOffset) - 1)]
+            var destination = Int(rawDestination)
+            var promotionType = PieceType.queen
+            if rawDestination >= 91 {
+                let lookup = Int(rawDestination) + (state.currentPlayer == .white ? 1 : 0)
+                promotionType = state.getPromotionPiece(for: UInt8(clamping: lookup))?.type ?? .queen
+                destination -= Int(promotionType.hexPgnPromotionOffset)
+            }
+            guard (0..<GameState.tileCount).contains(destination),
+                  let to = Square(algebraic: state.positionIntToString(index: UInt8(destination))) else {
+                return XCTFail("ply \(ply + 1): destination byte \(rawDestination) does not decode")
+            }
 
             _ = state.makeMove(from: from, to: to, promotionType: promotionType)
             state.currentPlayer = state.currentPlayer.opponent
@@ -225,7 +235,7 @@ final class BoardInvariantTests: XCTestCase {
     func testMaterialTotalsEqualTheSumOfPiecesOnTheBoard() {
         var state = GameState()
         state = state.HexPgnToGameState(
-            pgn: SelfPlayCorpus.first.hexPgn
+            pgn: RecordedGames.first.hexPgn
         )
         state.refreshDerivedState()
 

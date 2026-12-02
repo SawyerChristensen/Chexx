@@ -32,7 +32,7 @@ Each `##` heading matches a feature in `TO DO.md`. Check a box when it's done an
 - [ ] Verify on a physical iPhone that check and game-win haptics fire and feel right.
 
 ## CPU learned evaluation
-- [ ] Decide whether to turn on `GameCPU.useLearnedEvaluation` by default. The benchmark won 24 of 25 decisive games against material-only, but the sample is small and it searches 6–12× slower per node.
+- [x] ~~Decide whether to turn on `GameCPU.useLearnedEvaluation` by default.~~ No longer needed: 2.0's phase 6 deleted the 1.x CPU (`GameCPU`) and its learned evaluation. The game now plays `HexChessEngine`'s CPU.
 
 ## Implement remaining achievements
 - [ ] **Deploy `firestore.rules` (`firebase deploy --only firestore:rules`).** The new cross-game progress (Hexathon's win count, Hexperimenter's openings) writes an `achievementProgress` field that the rules must whitelist. **Fails quietly if skipped:** achievements still unlock locally, so testing looks fine — only surviving a reinstall breaks.

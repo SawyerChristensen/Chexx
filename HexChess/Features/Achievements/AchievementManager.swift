@@ -59,12 +59,16 @@ class AchievementManager: ObservableObject {
             achievements[i].isUnlocked = isUnlockedLocally
         }
     }
-    
+
+    /// This player's Firestore document, or nil under UI test: Firebase is not configured there, so
+    /// `Firestore.firestore()` traps. Achievements still unlock on the device.
+    private var userDocument: DocumentReference? {
+        AppEnvironment.isUITesting ? nil : Firestore.firestore().collection("users").document(currentUserId)
+    }
+
     // Firestore (Load)
     func loadUserAchievements() {
-        let userDocRef = Firestore.firestore()
-            .collection("users")
-            .document(currentUserId)
+        guard let userDocRef = userDocument else { return }
         
         userDocRef.getDocument { snapshot, error in
             if let data = snapshot?.data(),
@@ -122,11 +126,7 @@ class AchievementManager: ObservableObject {
         //print("Achievement \(id) set to unlocked in UserDefaults.")
         
         // Update Firestore
-        let userDocRef = Firestore.firestore()
-            .collection("users")
-            .document(currentUserId)
-        
-        userDocRef.updateData(["achievements.\(id)": true]) { error in
+        userDocument?.updateData(["achievements.\(id)": true]) { error in
             if let error = error {
                 print("Error updating achievement: \(error.localizedDescription)")
             } else {
@@ -193,9 +193,7 @@ class AchievementManager: ObservableObject {
     }
 
     private func syncProgressToFirestore(wins: Int, openings: Set<String>) {
-        Firestore.firestore()
-            .collection("users")
-            .document(currentUserId)
+        userDocument?
             .updateData([
                 "achievementProgress.totalWins": wins,
                 "achievementProgress.winningOpenings": Array(openings)
@@ -244,10 +242,8 @@ class AchievementManager: ObservableObject {
         }
         
         // Update Firestore
-        let userDocRef = Firestore.firestore()
-            .collection("users")
-            .document(currentUserId)
-        
+        guard let userDocRef = userDocument else { return }
+
         // Create a dictionary with all achievements set to false
         var resetAchievements: [String: Bool] = [:]
         for achievement in achievements {

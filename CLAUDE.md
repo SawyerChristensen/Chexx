@@ -71,23 +71,26 @@ is history: it explains how 1.x works, and its unfinished phases are superseded.
 
 ## Things worth knowing before you edit
 
-- `GameSession` (`HexChess/Features/Game/GameSession.swift`) owns the position and is the only
-  thing that plays a move on it. `apply(_:)` returns `[GameEvent]`; the scene reacts.
-  Rules, outcome arithmetic and achievement conditions are testable without SpriteKit —
-  see `GameSessionTests`, `GameOutcomeTests`, `AchievementRulesTests`.
-- `GameScene.swift` is still large (rendering, input, CPU scheduling, Firestore, audio,
-  persistence, the game-over sheet), but `finalizeMove` is no longer 535 lines: it applies
-  the move and handles the events. It still replaces `session.state` wholesale in three
-  places through a `gameState` passthrough — Phase 4's to close.
+- **Pass & Play and the CPU run on 2.0.** `GameScreen` (`HexChess/Features/Game/`) shows a
+  `GameController`, which plays a `HexChessCore` `Game`, asks its `GameMode` (`Modes/`) for the
+  moves nobody here makes, and hands each `GameEvent` to the reactions in `Reactions/`: sound,
+  haptics, saves, achievements, review prompt. `GameSetup` builds one from the menu's choices.
+  Games in progress are `SavedGames`, under 1.x's file names, written in format 2. Adding a mode
+  is a file in `Modes/`; adding a reaction is a file in `Reactions/`, and neither edits the other.
+- **Online still runs on 1.x's `GameScene`**, which plays nothing else now. `GameSession`
+  (`GameSession.swift`) owns its position and is the only thing that plays a move on it;
+  `apply(_:)` returns `[SessionEvent]` (not `GameEvent`: a type in the app hides
+  `HexChessCore`'s of the same name) and the scene reacts. It still replaces `session.state`
+  wholesale through a `gameState` passthrough. Phase 8 deletes both.
 - Achievements are `AchievementID` cases, not string pairs. Use
   `AchievementManager.shared.unlock(_:)`, which also reports to Game Center; don't call
   `unlockAchievement(withID:)` and `reportAchievement(identifier:)` separately.
 - There is **one** `AuthViewModel`, and its `init` is private so it stays that way. There
   used to be two (`MainMenuView`'s `@StateObject` and `AuthViewModel.shared`), agreeing
   only via shared `UserDefaults` keys.
-- `GameScene` takes its achievements, persistence and review prompting as an injected
-  `GameServices`, defaulting to `.live`. Tests pass spies instead — see
-  `GameServicesTests`. Save files are named by `SaveSlot`, not string literals.
+- `GameScene` and the reactions take achievements and review prompting as an injected
+  `GameServices`, defaulting to `.live`. Tests pass spies instead — see `GameServicesTests` and
+  `GameReactionTests`. Save files are named by `SaveSlot`, not string literals.
 - User-defaults keys are `SettingsKey` cases. Use
   `@AppStorage(SettingsKey.foo.name)` and `UserDefaults.standard.bool(for: .foo)`.
 - The 1.x rules live in the **`HexChessKit` framework** (`Legacy/`), which the app
@@ -176,37 +179,19 @@ app target needs before it can follow.
 
 ## The CPU search runs off the main thread — keep it that way
 
-`GameScene.cpuMakeMove` is `nonisolated` and takes its `GameCPU` as a parameter instead of
-reading `self.gameCPU`. That is not style. An `.extraHard` search is allowed up to 3 seconds
-(`GameCPU.minimaxMove`), and the hand-off is the one place in the app where running on the wrong
-thread costs nothing visible in a test: the move played is byte-for-byte identical, so every
-unit test and the UI suite pass either way, and the only symptom is a board that stutters for
-three seconds. `GameSceneThreadingTests.testCPUSearchRunsOffTheMainThread` is the guard — it
-injects a `GameCPU` subclass that records `Thread.isMainThread` inside `findMove`.
+The CPU is `HexChessEngine`'s `CPUPlayer`, an actor, so its search cannot run on the main thread:
+`CPUMode.opponentMove` awaits it from the main actor and the search runs elsewhere. Running on the
+wrong thread costs nothing visible in a test: the move played is the same, so every other test
+passes either way, and the only symptom is a board that freezes for up to two seconds while Extra
+Hard thinks. `CPUModeTests.testTheMainThreadKeepsRunningWhileTheCPUThinks` is the guard: it times
+the main thread while Extra Hard thinks, and a one-second stall there fails it.
 
-So, when touching anything on that path:
-
-- Don't read scene state from inside `cpuMakeMove` before the `@MainActor` hop, and don't drop
-  its `nonisolated`. If the compiler ever complains that `cpuMakeMove` can't call something,
-  the fix is to make *that thing* `nonisolated`, never to un-`nonisolated` `cpuMakeMove`.
-- `GameCPU`, `PonderCancellationToken`, `CPUDifficulty` and `LearnedEvalWeights` are all
-  `nonisolated` **as well as** `Sendable`, and both are needed. `Sendable` lets the object
-  cross threads; `nonisolated` keeps its methods off the main actor. With only `Sendable`,
-  adopting `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` makes every `GameCPU` method
-  main-actor-isolated and `cpuMakeMove` can no longer call `findMove` at all.
-- `GameCPU`'s `@unchecked Sendable` rests on a narrow claim spelled out at the type: the
-  transposition table is its **only** mutable state, and only `findMove`/`ponder`/`timedSearch`
-  touch it, and `CPUSearchExecutor` serializes those. Adding a `var` to `GameCPU` breaks that
-  claim — `difficulty` and `useLearnedEvaluation` are `let`s fixed at init for this reason.
-  The scene does call `legalMoveCount`, `estimatedThinkingDuration` and `difficulty` on the
-  main thread while a ponder pass may still be winding down, so "nothing touches a `GameCPU`
-  off the executor" is *not* true and must not be written down as if it were.
-- Anything new crossing onto the search thread must be `Sendable` for real. `GameState` and
-  `Piece` were not, until this was checked — a `public struct` gets no implicit conformance
-  outside its module, so the position snapshot was the one hand-off the compiler wasn't
-  checking. They live in `HexChessKit`, which is Swift 6, so conformances there are verified.
-- `isVsCPU`/`isPassAndPlay`/`isOnlineMultiplayer` are `nonisolated let` because `deinit` reads
-  one of them and a `deinit` is nonisolated however the type is isolated. Don't make them `var`.
+- Don't call the engine synchronously from the app, and don't wrap `CPUPlayer` in anything that
+  runs its search on the caller's thread.
+- Anything new handed to the search must be `Sendable` for real. The package modules are Swift 6,
+  so the compiler checks what crosses into them.
+- Pondering runs on the same actor. `CPUMode` cancels it before asking for a move, and the
+  controller stops the mode when a game ends or is left, so a ponder never outlives its game.
 
 To check concurrency work without flipping the language mode, set
 `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` **and** `SWIFT_STRICT_CONCURRENCY = complete` on the
@@ -222,16 +207,19 @@ sources before it reaches ours.
   from `HexChessUI`), never by visible text — every menu string is localized.
 - UI tests launch the app with `-uiTesting`, which skips Firebase, Game Center and push,
   and isolates saved games to a Documents subfolder. See `AppEnvironment`.
-- **Any singleton whose `init` touches `Auth.auth()` or `Firestore.firestore()` must check
-  `AppEnvironment.isUITesting` first**, or it traps the moment something reaches it under
-  UI test. `AchievementManager` was missing that guard and crashed the app in Phase 4 the
-  instant it stopped being reached lazily. A green unit run will not catch this: the unit
+- **Anything that reaches `Auth.auth()` or `Firestore.firestore()` must check
+  `AppEnvironment.isUITesting` first**, or it traps the moment a UI test reaches it.
+  `AchievementManager` was missing that guard twice: in its `init`, which crashed the app in
+  Phase 4 the instant it stopped being reached lazily, and in `unlock`, which crashed the first
+  UI test to earn an achievement (2.0, phase 6). A green unit run will not catch this: the unit
   tests host the app with Firebase configured.
 - The 1.x board's hexagons are SKNodes and **cannot** be reached from XCUITest; interaction
   with it belongs in unit tests against `GameScene`. The new `BoardView` can be tapped: each
   tile is an accessibility element, `A11y.Board.tile("f5")`. Launching with `-boardTrial game`
   (or `promoting`) opens `BoardPlayground` in place of the menu; `BoardTrialUITests` does, and so
   does the **HexChess Board Trial** scheme, which runs a Release build for trying it on an iPhone.
+  Pass & Play and the CPU are on the new board, so `GameUITests` plays whole games from the menu;
+  the move list's accessibility value is every move in notation, the same in every language.
 - `./scripts/test.sh` perft baselines pin move generation: depth 1 = 51 (matches the
   published Glinski figure), depth 2 = 2586 (measured). A change to either means move
   generation changed — treat it as a bug in your change, not a baseline to update.

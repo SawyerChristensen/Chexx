@@ -95,7 +95,7 @@ final class MoveGenerationBaselineTests: XCTestCase {
     }
 
     func testNoGeneratedMoveCapturesOwnPiece() {
-        let games = SelfPlayCorpus.prefix(2)
+        let games = RecordedGames.prefix(2)
         for game in games {
             var state = GameState()
             state = state.HexPgnToGameState(pgn: game.hexPgn)
@@ -113,7 +113,7 @@ final class MoveGenerationBaselineTests: XCTestCase {
     }
 
     func testNoGeneratedMoveLeavesOwnKingInCheck() {
-        let games = SelfPlayCorpus.prefix(2)
+        let games = RecordedGames.prefix(2)
         for game in games {
             var state = GameState()
             state = state.HexPgnToGameState(pgn: game.hexPgn)

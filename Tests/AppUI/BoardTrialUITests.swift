@@ -90,17 +90,6 @@ final class BoardTrialUITests: HexChessUITestCase {
         return app
     }
 
-    @MainActor
-    private func tile(_ name: String, in app: XCUIApplication) -> XCUIElement {
-        element(A11y.Board.tile(name), in: app)
-    }
-
-    @MainActor
-    private func tap(_ from: String, then to: String, in app: XCUIApplication) {
-        tile(from, in: app).tap()
-        tile(to, in: app).tap()
-    }
-
     /// Waits for the move list to read `expected`, failing with what it read instead.
     @MainActor
     private func waitForMoves(

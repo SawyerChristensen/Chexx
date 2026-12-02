@@ -13,13 +13,9 @@ import SpriteKit
 struct GameView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var redStatusText: String = ""
-    @State private var whiteStatusText: String = ""
     @State private var whiteStatusTextMini: String = ""
     @State private var whiteStatusTextMiniDisplay: String = ""
     @State private var waitingForOpponentTimer: Timer?
-    @State var isVsCPU: Bool = false
-    @State var isPassAndPlay: Bool = false
-    @State var isOnlineMultiplayer: Bool = false
     @State private var moveHistory: [String] = []
     @State private var scene: SKScene?
     @State private var preferredFramesPerSecond: Int = 10
@@ -31,8 +27,6 @@ struct GameView: View {
     /// redrew only as a side effect of some unrelated `@State` change happening to invalidate the
     /// view. Observing it means they appear when they arrive.
     @ObservedObject private var multiplayer = MultiplayerManager.shared
-    var startNewGame: Bool = false
-    var cpuColor: PieceColor? = nil //the CPU's side for a new single-player game; a resumed save keeps its own
     //@State var variant: String
 
     var body: some View {
@@ -51,16 +45,10 @@ struct GameView: View {
                 }
             }
             .onAppear {
-                if isOnlineMultiplayer && !hasEnteredOnlineGame {
+                if !hasEnteredOnlineGame {
                     hasEnteredOnlineGame = true
                 }
                 if scene == nil {
-                    if isVsCPU && startNewGame == true {
-                        deleteGameFile(filename: "currentSinglePlayer")
-                    }
-                    if isPassAndPlay && startNewGame == true {
-                        deleteGameFile(filename: "currentPassAndPlay")
-                    }
                     scene = createScene(size: geometry.size)
                 }
             }
@@ -104,88 +92,71 @@ struct GameView: View {
                     .frame(maxHeight: .infinity, alignment: .top)
                 }
 
-                if !isOnlineMultiplayer {
-                    ZStack {
-                        if !redStatusText.isEmpty {
-                            Text(redStatusText)
-                                .font(.system(.largeTitle, design: .serif).weight(.semibold))
-                                .foregroundColor(.red)
-                                .shadow(color: .red, radius: 5, x: 0, y: 0)
-                        } else {
-                            Text(whiteStatusText)
-                                .font(.system(.title3, design: .serif).weight(.semibold))
-                                .foregroundColor(.white)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-                    .padding(.bottom, geometry.size.height * 0.95)
+                // the opponent, and whose turn it is
+                VStack(spacing: 10) {
                     
-                } else {
-                    VStack(spacing: 10) {
-                        
-                        //opponent info
-                        if multiplayer.opponentName != "" {
-                            HStack(spacing: 10) {
-                                Text("Opponent:")
-                                    .font(.system(.title2, design: .serif))
-                                    .foregroundColor(.white)
-                                //.padding()
-                                
-                                // Opponent's Profile Image (falls back to their Game Center
-                                // photo, if they have one, when they have no Google photo).
-                                // Hidden for random-matchmaking opponents (strangers) for privacy,
-                                // shown normally for opponents joined via a shared game code.
-                                if multiplayer.opponentIsRandomMatch {
-                                    Image(systemName: "person.crop.circle.fill")
-                                        .resizable()
-                                        .aspectRatio(contentMode: .fill)
-                                        .frame(width: 40, height: 40)
-                                        .clipShape(Circle())
-                                        .foregroundColor(.gray)
-                                } else if let url = multiplayer.opponentProfileImageURL {
-                                    CachedAsyncImage(url: url) { image in
-                                        image.resizable()
-                                            .aspectRatio(contentMode: .fill)
-                                            .frame(width: 40, height: 40)
-                                            .clipShape(Circle())
-                                    } placeholder: {
-                                        Circle()
-                                            .fill(Color.gray)
-                                            .frame(width: 40, height: 40)
-                                    }
-                                } else if let gcImage = multiplayer.opponentGameCenterImage {
-                                    Image(platformImage: gcImage)
-                                        .resizable()
-                                        .aspectRatio(contentMode: .fill)
-                                        .frame(width: 40, height: 40)
-                                        .clipShape(Circle())
-                                }
-                                
-                                // Opponent's Name
-                                Text(multiplayer.opponentCountry.isEmpty
-                                     ? multiplayer.opponentName
-                                     : "\(Country.flagEmoji(forCode: multiplayer.opponentCountry)) \(multiplayer.opponentName)")
-                                    .font(.system(.title2, design: .serif).weight(.semibold))
-                                    .foregroundColor(.white)
-                            }
-                        }
-                        
-                        if !redStatusText.isEmpty {
-                            Text(redStatusText)
-                                .font(.system(.title, design: .serif).weight(.semibold))
-                                .foregroundColor(.red)
-                                .shadow(color: .red, radius: 5, x: 0, y: 0)
-                        } else {
-                            //whose turn is it, anyway?
-                            Text(whiteStatusTextMiniDisplay)
+                    //opponent info
+                    if multiplayer.opponentName != "" {
+                        HStack(spacing: 10) {
+                            Text("Opponent:")
                                 .font(.system(.title2, design: .serif))
                                 .foregroundColor(.white)
-                                //.shadow(color: .white, radius: 5, x: 0, y: 0)
+                            //.padding()
+                            
+                            // Opponent's Profile Image (falls back to their Game Center
+                            // photo, if they have one, when they have no Google photo).
+                            // Hidden for random-matchmaking opponents (strangers) for privacy,
+                            // shown normally for opponents joined via a shared game code.
+                            if multiplayer.opponentIsRandomMatch {
+                                Image(systemName: "person.crop.circle.fill")
+                                    .resizable()
+                                    .aspectRatio(contentMode: .fill)
+                                    .frame(width: 40, height: 40)
+                                    .clipShape(Circle())
+                                    .foregroundColor(.gray)
+                            } else if let url = multiplayer.opponentProfileImageURL {
+                                CachedAsyncImage(url: url) { image in
+                                    image.resizable()
+                                        .aspectRatio(contentMode: .fill)
+                                        .frame(width: 40, height: 40)
+                                        .clipShape(Circle())
+                                } placeholder: {
+                                    Circle()
+                                        .fill(Color.gray)
+                                        .frame(width: 40, height: 40)
+                                }
+                            } else if let gcImage = multiplayer.opponentGameCenterImage {
+                                Image(platformImage: gcImage)
+                                    .resizable()
+                                    .aspectRatio(contentMode: .fill)
+                                    .frame(width: 40, height: 40)
+                                    .clipShape(Circle())
+                            }
+                            
+                            // Opponent's Name
+                            Text(multiplayer.opponentCountry.isEmpty
+                                 ? multiplayer.opponentName
+                                 : "\(Country.flagEmoji(forCode: multiplayer.opponentCountry)) \(multiplayer.opponentName)")
+                                .font(.system(.title2, design: .serif).weight(.semibold))
+                                .foregroundColor(.white)
                         }
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-                    .padding(.bottom, geometry.size.height)
+                    
+                    if !redStatusText.isEmpty {
+                        Text(redStatusText)
+                            .font(.system(.title, design: .serif).weight(.semibold))
+                            .foregroundColor(.red)
+                            .shadow(color: .red, radius: 5, x: 0, y: 0)
+                    } else {
+                        //whose turn is it, anyway?
+                        Text(whiteStatusTextMiniDisplay)
+                            .font(.system(.title2, design: .serif))
+                            .foregroundColor(.white)
+                            //.shadow(color: .white, radius: 5, x: 0, y: 0)
+                    }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                .padding(.bottom, geometry.size.height)
             }
         }
         .navigationBarBackButtonHidden(true) //this
@@ -202,9 +173,7 @@ struct GameView: View {
         .onDisappear {
             waitingForOpponentTimer?.invalidate()
             waitingForOpponentTimer = nil
-            if isOnlineMultiplayer {
-                MultiplayerManager.shared.deleteGameIfStillWaitingForOpponent()
-            }
+            MultiplayerManager.shared.deleteGameIfStillWaitingForOpponent()
         }
     }
 
@@ -229,14 +198,11 @@ struct GameView: View {
     }
 
     private func createScene(size: CGSize) -> SKScene {
-        let newScene = GameScene(size: size, isVsCPU: isVsCPU, isPassAndPlay: isPassAndPlay, isOnlineMultiplayer: isOnlineMultiplayer, newGameCPUColor: cpuColor)
+        let newScene = GameScene(size: size)
         newScene.scaleMode = .aspectFill
         //scene.variant = variant
         newScene.redStatusTextUpdater = { text in
             self.redStatusText = text // Update the red status text from the GameScene
-        }
-        newScene.whiteStatusTextUpdater = { text in
-            self.whiteStatusText = text // Update the white status text from the GameScene
         }
         newScene.whiteStatusTextMiniUpdater = { text in
             self.whiteStatusTextMini = text // Update the mini white status text from the GameScene

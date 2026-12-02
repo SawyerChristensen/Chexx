@@ -51,6 +51,19 @@ class HexChessUITestCase: XCTestCase {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch
     }
 
+    /// A tile of the SwiftUI board, such as "f5".
+    @MainActor
+    func tile(_ name: String, in app: XCUIApplication) -> XCUIElement {
+        element(A11y.Board.tile(name), in: app)
+    }
+
+    /// Picks up the piece on one tile and puts it down on another.
+    @MainActor
+    func tap(_ from: String, then to: String, in app: XCUIApplication) {
+        tile(from, in: app).tap()
+        tile(to, in: app).tap()
+    }
+
     /// Flips a SwiftUI `Toggle`.
     ///
     /// `element.tap()` taps the centre of the element's frame, and a `Toggle` carrying an

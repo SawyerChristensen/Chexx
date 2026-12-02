@@ -3,46 +3,31 @@ import HexChessKit
 import SpriteKit
 @testable import HexChess
 
-/// Phase 4 of REFACTOR_PLAN.md put achievements, persistence and review prompting behind
+/// Phase 4 of REFACTOR_PLAN.md put achievements and review prompting behind
 /// protocols. The audit's fifth finding was that nothing above the rules layer could be faked, so
 /// nothing above the rules layer could be tested: a test could build a scene and play a move, but
 /// had no way to find out what the move was supposed to have caused. These are the tests that
 /// buys — they play real moves through a real `GameScene` and assert on what it asked its
 /// services to do.
 
-/// An in-memory `GameStore`, so a test never touches the Documents directory.
-final class InMemoryGameStore: GameStore, @unchecked Sendable {
-    private(set) var saved: [SaveSlot: [UInt8]] = [:]
-    private(set) var savedCPUColors: [SaveSlot: PieceColor?] = [:]
-    private(set) var deleted: [SaveSlot] = []
-    var preloaded: [SaveSlot: GameState] = [:]
-
-    func save(hexPgn: [UInt8], cpuColor: PieceColor?, to slot: SaveSlot) {
-        saved[slot] = hexPgn
-        savedCPUColors[slot] = cpuColor
-    }
-
-    func load(_ slot: SaveSlot) -> GameState? { preloaded[slot] }
-
-    func delete(_ slot: SaveSlot) { deleted.append(slot) }
-}
-
+@MainActor
 final class GameServicesTests: XCTestCase {
 
     private var presentingView: SKView?
 
+    override func tearDown() {
+        MultiplayerManager.shared.currentPlayerColor = nil
+        super.tearDown()
+    }
+
+    /// An online game in which this device plays White, with no game on the server.
     private func makeScene(
-        isVsCPU: Bool = false,
-        isPassAndPlay: Bool = true,
         achievements: SpyAchievementService,
-        store: InMemoryGameStore,
         reviews: SpyReviewPrompting = SpyReviewPrompting()
     ) -> GameScene {
+        MultiplayerManager.shared.currentPlayerColor = .white
         let scene = GameScene(size: CGSize(width: 900, height: 900),
-                              isVsCPU: isVsCPU,
-                              isPassAndPlay: isPassAndPlay,
-                              isOnlineMultiplayer: false,
-                              services: GameServices(achievements: achievements, store: store, reviews: reviews))
+                              services: GameServices(achievements: achievements, reviews: reviews))
         let view = SKView(frame: CGRect(x: 0, y: 0, width: 900, height: 900))
         view.presentScene(scene)
         presentingView = view
@@ -55,50 +40,11 @@ final class GameServicesTests: XCTestCase {
         scene.findPieceNode(at: square.algebraic)
     }
 
-    // MARK: - Persistence goes through the store
-
-    func testAPassAndPlayMoveIsSavedToTheStoreRatherThanTheDocumentsDirectory() throws {
-        let store = InMemoryGameStore()
-        let scene = makeScene(achievements: SpyAchievementService(), store: store)
-
-        let pawn = try XCTUnwrap(pieceNode(at: "f5", in: scene))
-        scene.updateGameState(with: pawn, at: "f6")
-
-        XCTAssertEqual(store.saved[.passAndPlay], scene.gameState.HexPgn,
-                       "the move was saved through the injected store")
-        XCTAssertNil(store.saved[.singlePlayer], "a pass-and-play game doesn't write the single-player slot")
-    }
-
-    func testTheSceneLoadsItsPositionFromTheStore() {
-        let store = InMemoryGameStore()
-        var resumed = GameState()
-        resumed = resumed.HexPgnToGameState(pgn: [0, UInt8(Square("f5").boardIndex), UInt8(Square("f6").boardIndex)])
-        store.preloaded[.passAndPlay] = resumed
-
-        let scene = makeScene(achievements: SpyAchievementService(), store: store)
-
-        XCTAssertEqual(scene.gameState.HexPgn.count, 3, "the scene resumed the preloaded game rather than starting a new one")
-        XCTAssertEqual(scene.gameState.currentPlayer, .black)
-    }
-
-    func testASinglePlayerGameSavesTheCPUColourWithIt() throws {
-        let store = InMemoryGameStore()
-        let scene = makeScene(isVsCPU: true, isPassAndPlay: false,
-                              achievements: SpyAchievementService(), store: store)
-        scene.gameState.cpuColor = .black
-
-        let pawn = try XCTUnwrap(pieceNode(at: "f5", in: scene))
-        scene.updateGameState(with: pawn, at: "f6")
-
-        XCTAssertEqual(store.savedCPUColors[.singlePlayer], .black,
-                       "a resumed single-player game has to keep the side the player chose")
-    }
-
     // MARK: - Achievements go through the service
 
     func testOpeningWithTheKingAsksTheServiceToUnlockHexpectTheUnexpected() throws {
         let achievements = SpyAchievementService()
-        let scene = makeScene(achievements: achievements, store: InMemoryGameStore())
+        let scene = makeScene(achievements: achievements)
 
         // Clear g2 so the king has somewhere to go on move one.
         scene.gameState[Square("g2")] = nil
@@ -110,7 +56,7 @@ final class GameServicesTests: XCTestCase {
 
     func testAnOrdinaryOpeningUnlocksNothing() throws {
         let achievements = SpyAchievementService()
-        let scene = makeScene(achievements: achievements, store: InMemoryGameStore())
+        let scene = makeScene(achievements: achievements)
 
         let pawn = try XCTUnwrap(pieceNode(at: "f5", in: scene))
         scene.updateGameState(with: pawn, at: "f6")
@@ -121,7 +67,7 @@ final class GameServicesTests: XCTestCase {
 
     func testMarchingTheKingToTheFarCornerUnlocksHexpedition() throws {
         let achievements = SpyAchievementService()
-        let scene = makeScene(achievements: achievements, store: InMemoryGameStore())
+        let scene = makeScene(achievements: achievements)
 
         // Put White's king one step from Black's starting square, with that square empty.
         scene.gameState = {
@@ -149,14 +95,12 @@ final class GameServicesTests: XCTestCase {
 
         XCTAssertTrue(live.achievements === AchievementManager.shared)
         XCTAssertTrue(live.reviews === ReviewRequestManager.shared)
-        XCTAssertTrue(live.store is FileGameStore)
     }
 
     func testASceneBuiltWithoutServicesUsesTheLiveOnes() {
-        let scene = GameScene(size: CGSize(width: 10, height: 10),
-                             isVsCPU: false, isPassAndPlay: true, isOnlineMultiplayer: false)
+        let scene = GameScene(size: CGSize(width: 10, height: 10))
 
-        XCTAssertTrue(scene.services.store is FileGameStore,
+        XCTAssertTrue(scene.services.achievements === AchievementManager.shared,
                       "the default argument is what keeps every existing caller unchanged")
     }
 }

@@ -14,66 +14,12 @@ import AppKit
 #endif
 import SwiftUI
 
-// Thread-safe on/off switch used to tell a running GameCPU.ponder() loop to stop. Kept as its
-// own object (rather than a plain Bool property on GameScene) so the background pondering
-// closure can observe cancellation without capturing `self`, and so cancelling from deinit is safe.
-// `@unchecked Sendable` because the lock below is the whole point of the class: both members go
-// through it, there is no other state, and `cancelled` is a Bool, so there is nothing to tear.
-// `nonisolated` for the same reason GameCPU is: the cancellation check runs on the search thread,
-// so these two members must not be pinned to the main actor by default-MainActor isolation.
-private nonisolated final class PonderCancellationToken: @unchecked Sendable {
-    private let lock = NSLock()
-    private var cancelled = false
-
-    func cancel() {
-        lock.lock(); cancelled = true; lock.unlock()
-    }
-
-    var isCancelled: Bool {
-        lock.lock(); defer { lock.unlock() }
-        return cancelled
-    }
-}
-
-// Serializes GameCPU.ponder() and the real findMove/minimaxMove search so they never run
-// concurrently on the shared gameCPU instance (both mutate its transposition table). Work items
-// are chained explicitly (each new item awaits the previous one's Task before running) rather
-// than relying on actor-call ordering alone, since Swift doesn't guarantee suspended callers of
-// an actor are resumed in FIFO order — the explicit chain is what gives the same non-overlap +
-// enqueue-order guarantee the old serial DispatchQueue provided.
-private actor CPUSearchExecutor {
-    private var tail: Task<Void, Never>?
-
-    // `work` is called on this actor's executor rather than on the caller's thread, so it is
-    // `@Sendable`: the compiler then checks each call site's captures instead of taking it on
-    // trust. The two call sites are `startPondering` (captures no `self` at all) and
-    // `startCPUTurnIfNeeded` (documented there).
-    @discardableResult
-    func enqueue(_ work: @escaping @Sendable () -> Void) -> Task<Void, Never> {
-        let previous = tail
-        let task = Task {
-            _ = await previous?.value
-            work()
-        }
-        tail = task
-        return task
-    }
-}
-
 class GameScene: SKScene {
     @AppStorage(SettingsKey.highlightEnabled.name) private var highlightEnabled = true
     @AppStorage(SettingsKey.soundEffectsEnabled.name) private var soundEffectsEnabled = true
     @AppStorage(SettingsKey.lowMotionEnabled.name) private var lowMotionEnabled = false
 
     let audioManager = AudioManager()
-    // Set in init and never written again, and `deinit` reads isOnlineMultiplayer. A deinit is
-    // nonisolated no matter how the enclosing type is isolated, so these have to be readable
-    // without hopping to an actor: `nonisolated let`, not `var`. Making them `var` again would
-    // compile here and break the moment the target adopts default-MainActor isolation.
-    nonisolated let isVsCPU: Bool
-    nonisolated let isPassAndPlay: Bool
-    nonisolated let isOnlineMultiplayer: Bool
-    var onRematch: (() -> Void)?
     //var variant: String = "Glinkski's"
 
     /// The engine. Owns the position and is the only thing that plays moves on it.
@@ -100,13 +46,8 @@ class GameScene: SKScene {
     }
     var moveHistoryUpdater: (([String]) -> Void)?
     private var publishedMoveHistoryPgnCount = -1
-    var gameCPU: GameCPU!
     var hexPgn: [UInt8] = [0] //pretty sure this isn't needed if hexPgn is used via gameState.hexPgn...
 
-    // Serial so a background ponder() pass and the real findMove/minimaxMove search can never run
-    // concurrently on the shared gameCPU instance (both mutate its transposition table).
-    private let cpuSearchExecutor = CPUSearchExecutor()
-    private var ponderToken: PonderCancellationToken?
 
     // AppStore.requestReview(in:) is presented from a UIWindowScene on iOS/Catalyst but from an
     // NSViewController on native macOS — see ReviewRequestManager.ReviewPresentationContext.
@@ -118,43 +59,6 @@ class GameScene: SKScene {
         #endif
     }
 
-    // Starts a background pondering pass on the current position, intended to be called as soon
-    // as it becomes the human's turn in a vs-CPU game. Cancelled via stopPondering() as soon as
-    // the human's move is made; the cancellation + serial cpuSearchExecutor together guarantee the
-    // real search below never starts until pondering has actually stopped.
-    //
-    // `priorityFromSquare`, if set, is passed straight through to GameCPU.ponder so root moves
-    // starting from the human's currently-selected piece are searched (and deepened) first.
-    private func startPondering(priorityFromSquare: Square? = nil) {
-        guard isVsCPU, let cpu = gameCPU else { return }
-        let token = PonderCancellationToken()
-        ponderToken = token
-        let stateSnapshot: GameState = gameState
-        Task {
-            // Capture audit for this @Sendable closure: no `self`, by design — that is what lets
-            // a ponder pass outlive the scene harmlessly, and why the token is its own object
-            // rather than a Bool on the scene (see PonderCancellationToken). `stateSnapshot` is a
-            // value copy taken on the main thread, `cpu` and `token` are both Sendable.
-            await cpuSearchExecutor.enqueue {
-                cpu.ponder(gameState: stateSnapshot, shouldCancel: { token.isCancelled }, priorityFromSquare: priorityFromSquare)
-            }
-        }
-    }
-
-    private func stopPondering() {
-        ponderToken?.cancel()
-        ponderToken = nil
-    }
-
-    // Restarts pondering biased toward a newly-selected piece. Only called while it's genuinely
-    // the human's turn (selectNewPiece is only reachable for the current player's own piece, and
-    // touchDown only allows selecting a piece in a vs-CPU game when it's white/the human's turn),
-    // so this never races the real CPU search.
-    private func restartPonderingPrioritizing(_ square: Square) {
-        guard isVsCPU else { return }
-        stopPondering()
-        startPondering(priorityFromSquare: square)
-    }
     
     var hexagonSize: CGFloat = 50 //reset later when screen size is found
     // Colors for hexagon tiles (could be customized or adjusted based on settings)
@@ -170,7 +74,6 @@ class GameScene: SKScene {
     //var fiftyMoveRule = 0 // Still need to implement
     
     var redStatusTextUpdater: ((String) -> Void)?
-    var whiteStatusTextUpdater: ((String) -> Void)?
     var whiteStatusTextMiniUpdater: ((String) -> Void)?
 
     // Pushes the SAN-style move list to GameView whenever a move lands or the game is replaced
@@ -201,27 +104,14 @@ class GameScene: SKScene {
         animationActivityCount = max(0, animationActivityCount - 1)
     }
 
-    private let newGameCPUColor: PieceColor? //applied only when there is no saved single-player game to resume
-
     /// Achievements, persistence and review prompting, injectable so a test can stand in for
     /// them. Defaults to the real ones, so every existing caller is unchanged. See GameServices.
     let services: GameServices
 
-    init(size: CGSize, isVsCPU: Bool, isPassAndPlay: Bool, isOnlineMultiplayer: Bool, newGameCPUColor: PieceColor? = nil, services: GameServices = .live) {
-        self.newGameCPUColor = newGameCPUColor
-        self.isVsCPU = isVsCPU
-        self.isPassAndPlay = isPassAndPlay
-        self.isOnlineMultiplayer = isOnlineMultiplayer
+    /// An online game. Pass & Play and the CPU play on the SwiftUI board (`GameScreen`).
+    init(size: CGSize, services: GameServices = .live) {
         self.services = services
         super.init(size: size)
-    }
-
-    /// The save slot this game mode resumes from, or nil for an online game, which lives on the
-    /// server rather than on disk.
-    private var saveSlot: SaveSlot? {
-        if isPassAndPlay { return .passAndPlay }
-        if isVsCPU { return .singlePlayer }
-        return nil
     }
 
     // Required initializer for loading from a storyboard or nib
@@ -234,72 +124,35 @@ class GameScene: SKScene {
         
         anchorPoint = CGPoint(x: 0.5, y: 0.5) //centers the scene
         
-        // Load the game state (if exists) or create a new one
-        if isPassAndPlay {
-            gameState = services.store.load(.passAndPlay) ?? GameState()
-        } else if isVsCPU {
-            if let savedGame = services.store.load(.singlePlayer) {
-                gameState = savedGame
-            } else {
-                gameState = GameState()
-                if let newGameCPUColor { gameState.cpuColor = newGameCPUColor }
-            }
-            gameCPU = GameCPU(difficulty: CPUDifficulty.extraHard)
-        } else if isOnlineMultiplayer {
-            gameState = GameState()
-        } else {
-            print("No game mode detected!")
-        }
+        // The server's moves arrive once the scene is shown: see didMove(to:).
+        gameState = GameState()
         
         hexagonSize = min(self.size.width, self.size.height) * 0.045 // 4.5% of minimum screen dimension
         
         generateHexTiles(radius: hexagonSize, scene: self)
         
         placePieces(scene: self, gameState: gameState)
-        
-        onRematch = { //if the rematch button was pressed...
-            let cpuColor = self.gameState.cpuColor
-            self.gameState = GameState() //reset the game state
-            self.gameState.cpuColor = cpuColor //a rematch keeps the side the player chose against the CPU
-            
-            self.removeAllPieces(scene: self) //clear the board
-            self.clearValidMoveHighlights()
-            self.clearCheckHighlights()
-            
-            self.placePieces(scene: self, gameState: self.gameState) //place all pieces in original positions
-            
-            //Pass & Play returns to White at the bottom; against the CPU the human's side stays at the bottom
-            self.setBoardRotatedImmediately(self.isVsCPU && self.humanColor == .black)
-            
-            self.startCPUTurnIfNeeded() //when the CPU plays White it opens the new game
-        }
     }
     
     override func didMove(to view: SKView) {
         super.didMove(to: view)
         
-        if (isPassAndPlay && gameState.currentPlayer == .black) || (isOnlineMultiplayer && MultiplayerManager.shared.currentPlayerColor == .black) || (isVsCPU && humanColor == .black) {
+        if MultiplayerManager.shared.currentPlayerColor == .black {
             setBoardRotatedImmediately(true)
         }
         
-        if (isOnlineMultiplayer && gameState.currentPlayer == MultiplayerManager.shared.currentPlayerColor) {
+        if gameState.currentPlayer == MultiplayerManager.shared.currentPlayerColor {
             self.whiteStatusTextMiniUpdater?(NSLocalizedString("Your turn", comment: ""))
         } else {
             self.whiteStatusTextMiniUpdater?("")
         }
         
-        if isOnlineMultiplayer {
-            MultiplayerManager.shared.stopListening()
-            
-            MultiplayerManager.shared.startListeningForMoves { [weak self] hexPgn in
-                //print("Recieved from server: \(hexPgn)")
-                self?.applyHexPgn(hexPgn)
-            }
+        MultiplayerManager.shared.stopListening()
+
+        MultiplayerManager.shared.startListeningForMoves { [weak self] hexPgn in
+            //print("Recieved from server: \(hexPgn)")
+            self?.applyHexPgn(hexPgn)
         }
-        
-        //updateGameStatusUI(gameStatus: gameStatus) //this is also called in applyHexPgn
-        
-        startCPUTurnIfNeeded() //a new (or resumed) game where the CPU plays White starts on its move
     }
     
     enum Direction { //for use with calcualte new center
@@ -508,9 +361,8 @@ class GameScene: SKScene {
                pieceDetails.count > 1, // Ensure there is a color component (is this needed???)
                let pieceColor = PieceColor(rawValue: String(pieceDetails[1])) {
 
-                if (pieceColor == gameState.currentPlayer &&
-                    (!isVsCPU || gameState.currentPlayer == humanColor) &&
-                    (!isOnlineMultiplayer || pieceColor == MultiplayerManager.shared.currentPlayerColor)) {
+                if pieceColor == gameState.currentPlayer,
+                   pieceColor == MultiplayerManager.shared.currentPlayerColor {
                     if selectedPiece == pieceNode { // Tapped on the already selected piece, deselect it
                         deselectCurrentPiece()
                     } else { // Tapped on a different piece
@@ -573,10 +425,6 @@ class GameScene: SKScene {
                   let type = PieceType(rawValue: String(pieceDetails[2])) else { return }
 
             validMoves = MoveGenerator.validMoves(for: color, type: type, at: square, in: &gameState)
-
-            // The human just tapped this piece and is most likely about to move it — bias
-            // background pondering toward branches starting from this square.
-            restartPonderingPrioritizing(square)
         } else {
             validMoves = []
         }
@@ -856,27 +704,18 @@ class GameScene: SKScene {
             return
         }
         else {
-            // ********** EXISTING PROMOTION LOGIC (HUMAN/CPU) **********
+            // ********** EXISTING PROMOTION LOGIC (LOCAL PLAYER) **********
             if (color == .white && type == .pawn && rowIndex == gameState.rowCount(forCol: colIndex) - 1)
                 || (color == .black && type == .pawn && rowIndex == 0) {
-                // CPU auto-queen
-                if isCPUControlled(color) {
-                    type = .queen
-                    finalizeMove(pieceNode, color, type, originalPosition, hexagonName,
+                // Show user promotion options
+                presentPromotionOptions { newType in
+                    let promotionOffsetInt = newType.hexPgnPromotionOffset
+                    self.unlock([.hextraPower] + (newType == .knight ? [.hexcalibur] : []))
+                    // Then finalize move with user’s chosen promotion
+                    //why does this need self specifically?
+                    self.finalizeMove(pieceNode, color, newType, originalPosition, hexagonName,
                                  originalColIndex, originalRowIndex, colIndex, rowIndex,
-                                 promotionOffsetInt: 91)
-                }
-                else {
-                    // Show user promotion options
-                    presentPromotionOptions { newType in
-                        let promotionOffsetInt = newType.hexPgnPromotionOffset
-                        self.unlock([.hextraPower] + (newType == .knight ? [.hexcalibur] : []))
-                        // Then finalize move with user’s chosen promotion
-                        //why does this need self specifically?
-                        self.finalizeMove(pieceNode, color, newType, originalPosition, hexagonName,
-                                     originalColIndex, originalRowIndex, colIndex, rowIndex,
-                                     promotionOffsetInt: promotionOffsetInt)
-                    }
+                                 promotionOffsetInt: promotionOffsetInt)
                 }
                 return
             }
@@ -889,33 +728,10 @@ class GameScene: SKScene {
     }
 
     //the only reason this function exists is because the user picking pawn promotion has to happen before the rest of this function executes. making the rest of updateGameState it's own function does this. you there is a way to freeze updateGameState from executing that could be another way of doing this
-    /// The colour the CPU plays in a single-player game.
-    ///
-    /// Lives on `GameState` so it is persisted with the single-player save; the scene reads it
-    /// through here rather than spelling out `.black` at each site that needs it — the CPU turn
-    /// trigger, auto-queen promotion, achievement gating.
-    var cpuColor: PieceColor { gameState.cpuColor }
-
-    /// The colour the human plays in a single-player game.
-    var humanColor: PieceColor { cpuColor.opponent }
-
-    /// True when `color` is played by the CPU rather than a person.
-    func isCPUControlled(_ color: PieceColor) -> Bool {
-        return isVsCPU && color == cpuColor
-    }
-
-    /// Whether `color` is the side the local human is playing. Achievements are only awarded to
-    /// them, never to the CPU or a remote opponent. Online: our assigned colour. vs CPU: the human
-    /// is always White (see "Option to play as Black against the CPU" in TO DO.md — revisit when
-    /// that ships). Pass-and-play: the human plays both sides, so either colour is theirs.
+    /// Whether `color` is the side this device plays. Achievements are only awarded to it, never
+    /// to the opponent.
     func isLocalUser(_ color: PieceColor) -> Bool {
-        if isOnlineMultiplayer {
-            return color == MultiplayerManager.shared.currentPlayerColor
-        } else if isVsCPU {
-            return color == humanColor
-        } else {
-            return true
-        }
+        color == MultiplayerManager.shared.currentPlayerColor
     }
 
     /// Plays the move the scene has just animated, then reacts to what the position reports.
@@ -973,11 +789,10 @@ class GameScene: SKScene {
         unlock(AchievementRules.afterMove(context,
                                           in: gameState,
                                           moverIsLocalUser: isLocalUser(mover),
-                                          moverIsCPU: isCPUControlled(mover)))
+                                          moverIsCPU: false))
 
-        if isOnlineMultiplayer { //send move to cloud if online multiplayer and is our turn/move to send
-            MultiplayerManager.shared.sendMove(hexPgn: gameState.HexPgn, currentTurn: gameState.currentPlayer)
-        }
+        // Sends only a move of ours: one arriving from the server is not sent back.
+        MultiplayerManager.shared.sendMove(hexPgn: gameState.HexPgn, currentTurn: gameState.currentPlayer)
 
         if soundEffectsEnabled { audioManager.playSoundEffect(fileName: "piece_move", fileType: "caf") }
 
@@ -987,17 +802,6 @@ class GameScene: SKScene {
         hexagonsByName[destinationName]?.addPieceImage(named: "\(mover.rawValue)_\(context.piece.type.rawValue)",
                                                        identifier: movedNode.name!,
                                                        isBoardRotated: boardIsRotated)
-
-        if isPassAndPlay {
-            if lowMotionEnabled {
-                rotateBoardImmediately()
-                rotateAllPiecesImmediately()
-            } else {
-                rotateBoard()
-                rotateAllPieces()
-            }
-            services.store.save(hexPgn: gameState.HexPgn, cpuColor: nil, to: .passAndPlay)
-        }
     }
 
     private func react(to outcome: GameOutcome) {
@@ -1016,17 +820,10 @@ class GameScene: SKScene {
         }
 
         playGameOverFeedback(for: outcome, localUserWon: localUserWon)
-        discardSaveFile(for: outcome)
 
-        if isOnlineMultiplayer {
-            LiveActivityManager.end()
-            finishOnlineGame(outcome: outcome)
-            UserDefaults.standard.removeObject(for: .mostRecentGameId) //removes the "resume" button for online because the game has ended
-        } else {
-            presentGameOver(outcome: outcome, eloText: "")
-        }
-
-        whiteStatusTextUpdater?("")
+        LiveActivityManager.end()
+        finishOnlineGame(outcome: outcome)
+        UserDefaults.standard.removeObject(for: .mostRecentGameId) //removes the "resume" button for online because the game has ended
     }
 
     /// Achievements that turn on the game mode and the local player's identity rather than on the
@@ -1037,16 +834,11 @@ class GameScene: SKScene {
 
         if localUserWon {
             earned.append(.hexceptionalWin)
-            // Only a checkmate counts: the stalemate branch awarded Hexceptional Win against the
-            // CPU but not Hex Machina.
-            if isVsCPU, winner == humanColor, case .checkmate = outcome {
-                earned.append(.hexMachina)
-            }
         }
 
         // Won an online game: which achievement depends on whether we joined (White) or created
         // it (Black).
-        if isOnlineMultiplayer, MultiplayerManager.shared.currentPlayerColor == winner {
+        if MultiplayerManager.shared.currentPlayerColor == winner {
             earned.append(winner == .white ? .hexceededHexpectations : .friendlyHexchange)
         }
 
@@ -1059,19 +851,10 @@ class GameScene: SKScene {
         if localUserWon {
             if soundEffectsEnabled { audioManager.playSoundEffect(fileName: "game_win", fileType: "mp3") }
             HapticManager.playNotification(type: .success)
-            if isVsCPU {
-                services.reviews.requestReviewAfterCPUWinIfAppropriate(in: reviewPresentationContext)
-            } else if isOnlineMultiplayer {
-                services.reviews.requestReviewIfAppropriate(in: reviewPresentationContext)
-            }
+            services.reviews.requestReviewIfAppropriate(in: reviewPresentationContext)
         } else {
             if soundEffectsEnabled { audioManager.playSoundEffect(fileName: "game_loss", fileType: "mp3") }
         }
-    }
-
-    /// A finished game is no longer resumable.
-    private func discardSaveFile(for outcome: GameOutcome) {
-        if let slot = saveSlot { services.store.delete(slot) }
     }
 
     /// Writes the Elo change for a finished online game, then shows the game-over window with the
@@ -1130,15 +913,8 @@ class GameScene: SKScene {
         presentGameOverOptions(winner: outcome.winner,
                                method: outcome.methodName,
                                eloText: eloText,
-                               isDraw: outcome.isDraw) { [weak self] action in
-            switch action {
-            case "viewBoard":
-                print("user decided to view the board") //need SOMETHING to execute after case
-            case "rematch":
-                self?.onRematch?()
-            default:
-                break
-            }
+                               isDraw: outcome.isDraw) { _ in
+            // An online game has no rematch: "View Board" only closes the window.
         }
     }
 
@@ -1148,163 +924,11 @@ class GameScene: SKScene {
         }
     }
 
-    /// Whatever the position reports, the turn has to continue: status text, then whichever side
-    /// is now to move.
+    /// Whatever the position reports, the turn has to continue: the status text says whose it is.
     private func continuePlay(after status: GameStatus) {
         updateGameStatusUI(status)
-
-        if isVsCPU && gameState.currentPlayer == cpuColor {
-            startCPUTurnIfNeeded()
-        } else if isVsCPU && gameState.currentPlayer == humanColor {
-            // It's now the human's turn: warm the transposition table in the background while
-            // they think, so the CPU's real search above can reuse overlapping subtrees.
-            startPondering()
-        }
-
-        if isVsCPU {
-            services.store.save(hexPgn: gameState.HexPgn, cpuColor: gameState.cpuColor, to: .singlePlayer)
-        }
     }
 
-    // Starts the CPU's search if it is the CPU's turn. Called after every move, and when a game
-    // begins (or resumes) with the CPU to move, i.e. when it plays White.
-    func startCPUTurnIfNeeded() {
-        guard isVsCPU, gameState.currentPlayer == cpuColor else { return }
-        // Resolve the engine once, here on the main thread, and hand it to the search explicitly.
-        // The search runs off the main thread and so must not reach back through `self` for it —
-        // see cpuMakeMove. (Previously three implicit unwraps of `gameCPU` on this path.)
-        guard let cpu = gameCPU else { return }
-        // The CPU's turn is starting and the real search is about to run: stop any
-        // background pondering first. cpuSearchExecutor's explicit chain is serial, so
-        // enqueueing the real search below guarantees it won't actually run until the ponder
-        // loop above has observed the cancellation and returned, even though we don't block
-        // waiting for it here.
-        stopPondering()
-
-        // Only bother with the "Thinking…" status text if the search is actually expected to
-        // take long enough for the player to notice — no point animating dots for a sub-100ms lookup.
-        let legalMoveCount = cpu.legalMoveCount(for: &gameState)
-        let estimatedDuration = cpu.estimatedThinkingDuration(legalMoveCount: legalMoveCount, gameState: &gameState)
-        let shouldShowThinkingIndicator = estimatedDuration > 0.3
-
-        var dotCount = 0
-        var thinkingTimer: Timer?
-        if shouldShowThinkingIndicator {
-            thinkingTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { _ in
-                let base = NSLocalizedString("Thinking", comment: "CPU thinking text")
-                let animatedThinkingText = base + String(repeating: ".", count: dotCount)
-                self.whiteStatusTextUpdater?(animatedThinkingText)
-                dotCount = (dotCount + 1) % 4
-            }
-        }
-
-        let delay: TimeInterval = cpu.difficulty == .extraHard ? 0.01 : 0.1 //delay isnt really needed
-        // Snapshot the live gameState on the main thread. The CPU search runs on this
-        // value-type copy so the background thread never mutates the scene's gameState.board
-        // concurrently with the main thread — that data race corrupted the array buffer and
-        // trapped in unmakeMove (_ArrayBuffer._checkValidSubscriptMutating).
-        let cpuSearchState: GameState = gameState
-        // Captured so the Task below needs `self` only for the work that genuinely touches the
-        // scene — see the capture audit inside it.
-        let executor = cpuSearchExecutor
-        Task { [weak self] in
-            try? await Task.sleep(for: .seconds(delay))
-            // Weak above, and re-bound here rather than used as `self?.` below: inside the Task
-            // `self` is a mutable optional capture, and referring to that from the @Sendable
-            // closure is itself a race ("reference to captured var 'self' in concurrently-executing
-            // code"). Binding it once gives the closure an immutable reference. The weak capture
-            // still earns its keep — it is this guard that drops a search queued behind a scene
-            // the player has already left, instead of searching on behalf of a dead board.
-            guard let self else { return }
-
-            // Capture audit. This closure runs on another thread — `enqueue` takes it as
-            // `@Sendable`, so the compiler now checks that rather than taking it on trust.
-            // `cpuSearchState` is a value copy of the position taken on the main thread above
-            // (and `GameState` is `Sendable` as of this change), `cpu` is the engine resolved on
-            // the main thread above, and `self` is the immutable binding from the guard.
-            let searchTask = await executor.enqueue {
-                self.cpuMakeMove(searchState: cpuSearchState, cpu: cpu)
-            }
-            await searchTask.value
-
-            // Once the CPU move is complete, stop the thinking timer and reset the status text on the main thread
-            await MainActor.run {
-                thinkingTimer?.invalidate() // Stop the timer, if it was started
-                self.whiteStatusTextUpdater?("") // Clear the status text
-            }
-        }
-    }
-
-    /// Runs the CPU's search and plays the move it chooses. For single player; also moves the piece.
-    ///
-    /// **`nonisolated`, and it takes its `GameCPU` as a parameter, on purpose.** This is the one
-    /// function in the scene that must not run on the main thread: a deep `.extraHard` search is
-    /// budgeted at up to 3 seconds (see `minimaxMove`), and on the main thread that is three
-    /// seconds of frozen UI. It is called from `CPUSearchExecutor.enqueue`, so it already ran on a
-    /// background thread — but until now that was only true by habit. Marked `nonisolated` it is
-    /// true by compilation: a `nonisolated` function cannot be given main-actor isolation, and
-    /// cannot touch the scene's isolated state, which is why the engine arrives as a parameter
-    /// rather than being read back off `self.gameCPU`.
-    ///
-    /// That second half is the part with teeth. When this target adopts
-    /// `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` (Phase 7 in REFACTOR_PLAN.md), every unmarked
-    /// member of this class becomes main-actor-isolated, and a single `self.gameCPU` read in here
-    /// would have been enough to pull the whole search onto the main thread — silently, with no
-    /// error and no failing test, just a stuttering board. `GameSceneThreadingTests` now fails if
-    /// the search ever runs on the main thread, so the invariant is checked rather than described.
-    ///
-    /// Everything after the search — SpriteKit nodes, `gameState` — hops back to `@MainActor` below.
-    nonisolated func cpuMakeMove(searchState: GameState, cpu: GameCPU) {
-        // Search on a private mutable copy so the minimax makeMove/unmakeMove churn stays off
-        // the scene's live gameState (which the main thread may read concurrently). The real
-        // gameState is only mutated on the main thread via updateGameState below.
-        var searchState = searchState
-        let move = cpu.findMove(gameState: &searchState)
-
-        // Node manipulation and gameState mutation must run on the main thread (SpriteKit is
-        // not thread-safe). findMove ran on the background thread above; hop back to main here.
-        Task { @MainActor [weak self] in
-            guard let self = self else { return }
-            guard let move = move else {
-                // Handle no valid moves (e.g., checkmate or stalemate)
-                print("CPU has no valid moves. Game over.") //change this!!!!!!!!!!!!!!!!! (checkmate detection before this might make it to that this never executes) (test)
-                //redStatusTextUpdater?("CPU has no valid moves. Game over.")
-                self.gameState.gameStatus = "ended"
-                return
-            }
-            if let cpuPieceNode = self.findPieceNode(at: move.from.algebraic) {
-                if let destinationHexagon = self.hexagonsByName[move.to.algebraic] {
-                    if let parent = cpuPieceNode.parent {
-                        let destinationPosition = parent.convert(destinationHexagon.position, from: self)
-                        let slideAction = SKAction.move(to: destinationPosition, duration: 0.33)
-                        //slideAction.timingMode = .linear
-                        self.beginAnimationActivity()
-                        // Drive the follow-up off the action's real completion instead of a fixed
-                        // wall-clock delay: a hardcoded asyncAfter can fire before or after the
-                        // slide has actually finished rendering if a frame drops elsewhere, which
-                        // showed up as an occasional hitch right at the end of the CPU's move.
-                        await cpuPieceNode.run(slideAction)
-                        self.endAnimationActivity()
-                        // endAnimationActivity() above triggers a SwiftUI @State change that
-                        // ramps preferredFramesPerSecond back down. Deferring the heavier
-                        // updateGameState (which runs a full isGameOver() legal-move scan) to
-                        // the next runloop turn keeps it from compounding with that ramp-down
-                        // in the same frame.
-                        Task { @MainActor [weak self] in
-                            guard let self = self else { return }
-                            let promotionPiece = move.promotion.map { Piece(color: .black, type: $0) }
-                            self.updateGameState(with: cpuPieceNode, at: move.to.algebraic, promotionPiece: promotionPiece)
-                        }
-                    }
-                } else {
-                    print("Error: Destination hexagon not found for \(move.to)")
-                }
-            } else {
-                print("Error: CPU's piece node not found at \(move.from)")
-            }
-        }
-    }
-    
     func applyHexPgn(_ hexPgn: [UInt8]) {
         // Exit early if hexPgn is unchanged or empty
         guard hexPgn != gameState.HexPgn, !hexPgn.isEmpty else {
@@ -1351,7 +975,7 @@ class GameScene: SKScene {
         // incoming move (updateGameState hasn't flipped it yet), so comparing it to
         // our own color tells us whether this update is the opponent's move or just
         // Firestore echoing back a move we sent ourselves.
-        if isOnlineMultiplayer, gameState.currentPlayer != MultiplayerManager.shared.currentPlayerColor {
+        if gameState.currentPlayer != MultiplayerManager.shared.currentPlayerColor {
             updateLiveActivity(destinationPosition: destinationPosition)
         }
 
@@ -1417,13 +1041,10 @@ class GameScene: SKScene {
     func updateGameStatusUI(_ status: GameStatus) { //should maybe seperate update game status with end of game achievement status
 
         //MARK: display whose turn it is
-        if isOnlineMultiplayer { //can maybe be refactored out to a different function
-            if gameState.currentPlayer == MultiplayerManager.shared.currentPlayerColor {
-                whiteStatusTextMiniUpdater?(NSLocalizedString("Your turn", comment: ""))
-
-            } else {
-                whiteStatusTextMiniUpdater?(NSLocalizedString("Waiting for opponent", comment: "Waiting text in iMessage"))
-            }
+        if gameState.currentPlayer == MultiplayerManager.shared.currentPlayerColor {
+            whiteStatusTextMiniUpdater?(NSLocalizedString("Your turn", comment: ""))
+        } else {
+            whiteStatusTextMiniUpdater?(NSLocalizedString("Waiting for opponent", comment: "Waiting text in iMessage"))
         }
 
         //MARK: highlight any pieces in check
@@ -1544,7 +1165,7 @@ class GameScene: SKScene {
         if let viewController = self.view?.window?.rootViewController {
             let presentBlock = {
                 let gameOverViewController = UIHostingController(
-                    rootView: GameOverWindow(winner: winner?.rawValue ?? "", method: method, isDraw: isDraw, isOnlineMultiplayer: self.isOnlineMultiplayer, eloText: eloText, completion: completion)
+                    rootView: GameOverWindow(winner: winner?.rawValue ?? "", method: method, isDraw: isDraw, isOnlineMultiplayer: true, eloText: eloText, completion: completion)
                 )
                 gameOverViewController.modalPresentationStyle = .overCurrentContext
                 gameOverViewController.view.backgroundColor = .clear
@@ -1561,7 +1182,7 @@ class GameScene: SKScene {
         if let hostViewController = self.view?.window?.contentViewController {
             let presentBlock = {
                 let gameOverViewController = NSHostingController(
-                    rootView: GameOverWindow(winner: winner?.rawValue ?? "", method: method, isDraw: isDraw, isOnlineMultiplayer: self.isOnlineMultiplayer, eloText: eloText, completion: completion)
+                    rootView: GameOverWindow(winner: winner?.rawValue ?? "", method: method, isDraw: isDraw, isOnlineMultiplayer: true, eloText: eloText, completion: completion)
                 )
                 hostViewController.presentAsSheet(gameOverViewController)
             }
@@ -1619,12 +1240,9 @@ class GameScene: SKScene {
     }
     
     deinit { //(upon memory deninitialization of the GameScene (i actually have no idea when this triggers)
-        stopPondering() // let any in-flight background ponder loop stop rather than run forever
-        if isOnlineMultiplayer {
-            Task { @MainActor in
-                MultiplayerManager.shared.stopListening()
-                LiveActivityManager.end()
-            }
+        Task { @MainActor in
+            MultiplayerManager.shared.stopListening()
+            LiveActivityManager.end()
         }
     }
     

@@ -228,7 +228,7 @@ struct MainMenuView: View {
                                 Alert(title: Text("Error"), message: Text(errorMessage), dismissButton: .default(Text("OK")))
                             }
                             .navigationDestination(isPresented: $navigateToGameView) {
-                                GameView(isOnlineMultiplayer: true)
+                                GameView()
                                     .onAppear {
                                         audioManager.stopBackgroundMusic()
                                     }

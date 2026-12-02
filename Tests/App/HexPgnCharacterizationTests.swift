@@ -8,9 +8,9 @@ import HexChessKit
 /// The encoding is a single variant byte followed by two bytes per move: origin tile index, then
 /// destination tile index plus a promotion offset of 91/92/93/94 for queen/rook/bishop/knight.
 ///
-/// Decoding a promotion is the fragile part, and it is currently spelled out three times: in
-/// `GameState.HexPgnToGameState`, again in `GameScene.applyHexPgn`, and the encoding side again in
-/// `SelfPlayGenerator`. All three consult `getPromotionPiece(for:)`, which matches the byte against
+/// Decoding a promotion is the fragile part, and it is spelled out twice: in
+/// `GameState.HexPgnToGameState` and again in `GameScene.applyHexPgn`. Both consult
+/// `getPromotionPiece(for:)`, which matches the byte against
 /// four hardcoded 12-element arrays and, for White only, looks the byte up *plus one*.
 ///
 /// That `+1` is not arbitrary, and the reason is written down nowhere: White promotes on the last
@@ -127,7 +127,7 @@ final class HexPgnCharacterizationTests: XCTestCase {
     /// by asking `getPromotionPiece` which piece that byte means. Both paths therefore decode
     /// identically here, and what is under test is the two *applications* agreeing.
     func testTheTwoMoveApplicationPathsAgreeWhenReplayingARecordedGame() {
-        let games = SelfPlayCorpus.prefix(3)
+        let games = RecordedGames.prefix(3)
         XCTAssertEqual(games.count, 3)
 
         for (gameNumber, game) in games.enumerated() {
@@ -192,7 +192,7 @@ final class HexPgnCharacterizationTests: XCTestCase {
     }
 
     func testDecodingPreservesTheRecordedBytesExactly() {
-        let game = SelfPlayCorpus.first
+        let game = RecordedGames.first
         var state = GameState()
         state = state.HexPgnToGameState(pgn: game.hexPgn)
         XCTAssertEqual(state.HexPgn, game.hexPgn, "decoding should keep the move bytes verbatim")
@@ -220,7 +220,7 @@ final class HexPgnCharacterizationTests: XCTestCase {
     /// the achievement progress that depends on them. Pinned here as current behavior, not
     /// endorsed — this is one of the things the refactor should fix.
     func testResumingAGameResetsDrawClocksAndProgressCounters() {
-        let game = SelfPlayCorpus.first
+        let game = RecordedGames.first
         var resumed = GameState()
         resumed = resumed.HexPgnToGameState(pgn: game.hexPgn)
 
@@ -236,7 +236,7 @@ final class HexPgnCharacterizationTests: XCTestCase {
     /// Zobrist hash until someone calls `refreshDerivedState`. `GameScene` does call it, so this
     /// is latent rather than live — but it means any new caller of the decoder inherits the bug.
     func testResumedGameCarriesStaleDerivedStateUntilRefreshed() {
-        let game = SelfPlayCorpus.first
+        let game = RecordedGames.first
         XCTAssertGreaterThan(game.hexPgn.count, 1, "need at least one move for the board to have changed")
 
         var resumed = GameState()
@@ -259,7 +259,7 @@ final class HexPgnCharacterizationTests: XCTestCase {
     // MARK: - Notation history
 
     func testNotationHistoryHasOneEntryPerRecordedMove() {
-        let game = SelfPlayCorpus.first
+        let game = RecordedGames.first
         var state = GameState()
         state = state.HexPgnToGameState(pgn: game.hexPgn)
 
