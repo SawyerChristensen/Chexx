@@ -152,8 +152,9 @@ That speed is move generation only; total CPU speedup will be smaller. 1.x's gen
 **Identity (permanent):** bundle ids `SawyerChristensen.Chexx`, `.HexChessLite`, `.ChexxWidgets`;
 Firebase project `hexchess-2ca93`; the Google sign-in URL scheme.
 
-**Also:** the 20 Game Center ids exactly as spelled, the 25 localizations, macOS support, and CPU
-strength (measured by matches, section 7).
+**Also:** the 20 Game Center ids exactly as spelled, the 25 localizations, macOS support, CPU
+strength (measured by matches, section 7), and the iMessage app and Live Activity inside every iPhone
+build (`AppBundleTests`).
 
 ---
 
@@ -506,7 +507,6 @@ D1 is decided. The rest use the default unless you say otherwise.
 | 4 — HexChessEngine, command line | **done.** Beat 1.x's Extra Hard 200–0, and, since bug 9 makes that a weak test, beat a scratch copy of 1.x with bug 9 repaired **96–0 with 3 draws** (0.1 s a move against its 3 s). 60 of 60 mates in one at every depth tried (1–4). The search is proven to run off the main thread; the test fails when forced onto it. 3.5 million positions a second on this Mac. Not done: a Linux or WebAssembly build, because no Swift SDK for either is installed here. Not tried on an iPhone. |
 | 5 — HexChessUI board | **in progress.** `BoardView` is playable in previews and in `BoardPlayground`, which measures drag smoothness and memory. Its tiles are accessibility elements (`A11y.Board.tile("f5")`), and a throwaway XCUITest host tapped, dragged, turned the board and promoted. Promotion is picked on the board. The app opens the playground when launched with `-boardTrial game`, and six app UI tests (`BoardTrialUITests`) tap, drag, refuse, turn, promote and undo on it. Debug builds of the iMessage extension have a Board trial button. Not done: the iPhone trial below, which needs Sawyer. |
 | Folders | **done (2026-12-02).** One package at the top (`Package.swift`, sources in `HexChessKit/`), every test in `Tests/`, no `Apps/` or `Packages/`. The app is grouped by feature (section 6), with no loose files; six oversized files were split, with no logic changes. `Shared/` and `Legacy/` are what is left of 1.x. 103 package, 165 unit and 14 UI tests pass; iOS, macOS, iMessage and widget builds succeed. |
-| Menu spacing (from phase 9) | **done early (2026-12-02).** The main menu no longer checks width against height, which made the logo jump 105 points when a Mac window became taller than wide. The gap above the logo grows from 31 to 136 points with the window's height (`MainMenuView.menuLogo`), and the Mac window has a minimum size of 420 × 620 (`HexChessApp`), which fits the tallest submenu. When phase 9 splits `MainMenuView`, keep this: no orientation checks. |
 
 ### The phase 5 trial (Sawyer)
 
@@ -537,8 +537,17 @@ a piece moved, so `FrameRateRequest` now does, only while a finger is on the boa
 same day: 100 to 120. That is the screen held at 120. The figure counts the drag's updates, and a
 finger moving slowly skips a frame now and then because it has not moved. The longest gap read 8 to
 17 ms: one frame at 120 Hz is 8.3 ms, so at worst a single frame went by without an update, and
-nothing near a visible hitch (30). Still to hear: how it feels next to the App Store version, and
-step 3.
+nothing near a visible hitch (30). Still to hear: how it feels next to the App Store version.
+
+Step 3 first found that the iPhone build had no iMessage app at all, and no Live Activity either.
+Since 17 September (`a1b01fb`) the platform filter that keeps both out of the Mac build had read
+`ipados` alone, which leaves them out of iPhone builds too. `v1-final` has it, so a 1.5 built from
+1.x would have shipped without both. The filter reads `(ios, ipados)` again, and
+`AppBundleTests` checks that the app carries both.
+
+Then, in Messages on the same iPhone: the board trial settled at about 40 MB in both the compact
+and the expanded window, and rose to about 70 MB while switching between them. Dragging gave 95 to
+105 updates a second. Still to read: a 1.x game in the same switches, from Xcode's Debug navigator.
 
 **For phase 6.** Opening the old game screen logs SwiftUI's *"Modifying state during view update"*:
 `GameScene.didMove(to:)` reports its status text to `GameView`'s state while `AdaptiveSpriteView`

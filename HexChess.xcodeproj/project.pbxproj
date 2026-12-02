@@ -11,7 +11,7 @@
 		04632FA62CE085F18FEF238D /* HexChessKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A436258502BA30CBB3B1BB8 /* HexChessKit.framework */; };
 		1F3141613A2DC802067B890E /* HexChessUI in Frameworks */ = {isa = PBXBuildFile; productRef = 657115CDEB05F480305B1A65 /* HexChessUI */; };
 		29DFDBF56CFD872C53982F0F /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C7017F2C885574833D4FBA47 /* SwiftUI.framework */; };
-		308EE4D5FBCF3C2DBB2155BF /* HexChessWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FFC0E00B8CA0DCC2329C086D /* HexChessWidgets.appex */; platformFilters = (ipados, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		308EE4D5FBCF3C2DBB2155BF /* HexChessWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FFC0E00B8CA0DCC2329C086D /* HexChessWidgets.appex */; platformFilters = (ios, ipados, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		3B8DE26684F95BB281A3F1DC /* HexChessUI in Frameworks */ = {isa = PBXBuildFile; productRef = 8C0128669CC98480969B7BB0 /* HexChessUI */; };
 		4867F886FB6ACD1344203A0A /* HexChessKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A436258502BA30CBB3B1BB8 /* HexChessKit.framework */; };
 		60F23E62C82642B3A374EBD7 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1BAD7814AF114864DBE58241 /* Foundation.framework */; };
@@ -26,7 +26,7 @@
 		BE091A522CC12A1800C1A3EC /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = BE091A512CC12A1800C1A3EC /* GoogleSignIn */; };
 		BE091A542CC12A1800C1A3EC /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = BE091A532CC12A1800C1A3EC /* GoogleSignInSwift */; };
 		BE7D04B22E5A77D6000920FC /* Messages.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BE7D04B12E5A77D6000920FC /* Messages.framework */; };
-		BE7D04BE2E5A77D7000920FC /* HexChessMessages.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BE7D04AF2E5A77D6000920FC /* HexChessMessages.appex */; platformFilters = (ipados, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		BE7D04BE2E5A77D7000920FC /* HexChessMessages.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BE7D04AF2E5A77D6000920FC /* HexChessMessages.appex */; platformFilters = (ios, ipados, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		C5DA40C901162FCC43497E9A /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5CFEADDBCC440480DE9DC570 /* WidgetKit.framework */; };
 		C87E7CCA5D9185DEFC65F365 /* HexChessUI in Frameworks */ = {isa = PBXBuildFile; productRef = 0245434C4891669ECDD5927E /* HexChessUI */; };
 		D619B801D7F938EB0D3CF838 /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 83FD982D63F19C77EB8F3F87 /* ActivityKit.framework */; };
@@ -611,6 +611,7 @@
 			isa = PBXTargetDependency;
 			name = HexChessWidgets;
 			platformFilters = (
+				ios,
 				ipados,
 			);
 			target = F49DA73CF7F3AA7239DD8C63 /* HexChessWidgets */;
@@ -637,6 +638,7 @@
 		BE7D04BD2E5A77D7000920FC /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			platformFilters = (
+				ios,
 				ipados,
 			);
 			target = BE7D04AE2E5A77D6000920FC /* HexChessMessages */;

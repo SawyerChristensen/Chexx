@@ -133,6 +133,13 @@ is history: it explains how 1.x works, and its unfinished phases are superseded.
   and the Mac build fails with `iOS storyboards do not support target device type "mac"`
   while every iOS build and both test suites stay green. `./scripts/test.sh` does **not**
   cover this; `xcodebuild build -scheme HexChess -destination 'platform=macOS,arch=arm64'` does.
+- **The iMessage app and the Live Activity reach a phone only through a platform filter.** The
+  HexChess target copies both extensions in, and its two `Embed Foundation Extensions` entries and
+  two target dependencies carry `platformFilters = (ios, ipados)`, which keeps them out of the Mac
+  build. From September to December 2026 they read `ipados` alone, and no iPhone or simulator build
+  had either extension. Every test stayed green; Messages simply never listed the app.
+  `AppBundleTests` now fails if that comes back; after changing them, look in the iPhone build's
+  `HexChess.app/PlugIns` too.
 - `GameScene` and `MGameScene` still share **38 identically-named functions**. That is
   source duplication, not shared target membership, and deleting it needs a real device:
   there are no tests for the iMessage extension at all.
@@ -153,7 +160,10 @@ is history: it explains how 1.x works, and its unfinished phases are superseded.
   the 19 raw `UserDefaults` keys. Phase 4 owns those.
 - Editing `project.pbxproj` is scriptable with the `xcodeproj` ruby gem (installed), which
   is far safer than hand-editing. Xcode reloads the project when you do, so expect a
-  reindex.
+  reindex. Xcode 27 also rewrites the file in its own layout whenever it saves (each synchronized
+  folder on one line), and the gem writes the older layout back: a diff of a hundred lines after
+  either can be layout alone. Run `git status` before you edit it — an open Xcode may have saved
+  changes since the last commit, and they are not yours to discard.
 
 ## Language modes differ per target
 
