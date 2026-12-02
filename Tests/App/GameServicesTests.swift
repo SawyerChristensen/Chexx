@@ -10,15 +10,6 @@ import SpriteKit
 /// buys — they play real moves through a real `GameScene` and assert on what it asked its
 /// services to do.
 
-/// Records what it was asked to do instead of doing it.
-final class SpyAchievementService: AchievementService {
-    private(set) var unlocked: [AchievementID] = []
-    private(set) var recordedWins: [String?] = []
-
-    func unlock(_ achievement: AchievementID) { unlocked.append(achievement) }
-    func recordWin(openingKey: String?) { recordedWins.append(openingKey) }
-}
-
 /// An in-memory `GameStore`, so a test never touches the Documents directory.
 final class InMemoryGameStore: GameStore, @unchecked Sendable {
     private(set) var saved: [SaveSlot: [UInt8]] = [:]
@@ -34,19 +25,6 @@ final class InMemoryGameStore: GameStore, @unchecked Sendable {
     func load(_ slot: SaveSlot) -> GameState? { preloaded[slot] }
 
     func delete(_ slot: SaveSlot) { deleted.append(slot) }
-}
-
-final class SpyReviewPrompting: ReviewPrompting {
-    private(set) var generalRequests = 0
-    private(set) var cpuWinRequests = 0
-
-    func requestReviewIfAppropriate(in context: ReviewRequestManager.ReviewPresentationContext?) {
-        generalRequests += 1
-    }
-
-    func requestReviewAfterCPUWinIfAppropriate(in context: ReviewRequestManager.ReviewPresentationContext?) {
-        cpuWinRequests += 1
-    }
 }
 
 final class GameServicesTests: XCTestCase {

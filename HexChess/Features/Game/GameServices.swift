@@ -39,14 +39,6 @@ protocol GameStore: Sendable {
     func delete(_ slot: SaveSlot)
 }
 
-/// The two resumable games the app keeps on disk, one per local game mode.
-enum SaveSlot: String, CaseIterable, Sendable {
-    case singlePlayer = "currentSinglePlayer"
-    case passAndPlay = "currentPassAndPlay"
-
-    var filename: String { rawValue }
-}
-
 /// Asking for an App Store review, which has its own rules about when that is appropriate.
 protocol ReviewPrompting: AnyObject {
     func requestReviewIfAppropriate(in context: ReviewRequestManager.ReviewPresentationContext?)

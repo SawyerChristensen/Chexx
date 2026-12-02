@@ -7,13 +7,16 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0114AB59DBA8338FD109B1F6 /* HexChessCore in Frameworks */ = {isa = PBXBuildFile; productRef = 536EBF7162477311C64264F4 /* HexChessCore */; };
 		04133465B3E1FE15C7614196 /* Pieces.xcassets (for the 1.x boards) in Resources */ = {isa = PBXBuildFile; fileRef = 12D7C69C5C10DAEDD6A2DDC0 /* Pieces.xcassets (for the 1.x boards) */; };
+		045048E65C0BE061A09541B8 /* HexChessEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 066E7F42FDE144EEFA2E0053 /* HexChessEngine */; };
 		04632FA62CE085F18FEF238D /* HexChessKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A436258502BA30CBB3B1BB8 /* HexChessKit.framework */; };
 		1F3141613A2DC802067B890E /* HexChessUI in Frameworks */ = {isa = PBXBuildFile; productRef = 657115CDEB05F480305B1A65 /* HexChessUI */; };
 		29DFDBF56CFD872C53982F0F /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C7017F2C885574833D4FBA47 /* SwiftUI.framework */; };
 		308EE4D5FBCF3C2DBB2155BF /* HexChessWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FFC0E00B8CA0DCC2329C086D /* HexChessWidgets.appex */; platformFilters = (ios, ipados, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		3B8DE26684F95BB281A3F1DC /* HexChessUI in Frameworks */ = {isa = PBXBuildFile; productRef = 8C0128669CC98480969B7BB0 /* HexChessUI */; };
 		4867F886FB6ACD1344203A0A /* HexChessKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A436258502BA30CBB3B1BB8 /* HexChessKit.framework */; };
+		5865B355C278ED98D989E2E8 /* HexChessFormats in Frameworks */ = {isa = PBXBuildFile; productRef = 59CE620779A22DD598EC986A /* HexChessFormats */; };
 		60F23E62C82642B3A374EBD7 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1BAD7814AF114864DBE58241 /* Foundation.framework */; };
 		68038A4466C44B85898CF764 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 1C4B1598D7EC5A5B3044B9A3 /* FirebaseMessaging */; };
 		7FAD4433D0F6BD95FD218448 /* HexChessKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 1A436258502BA30CBB3B1BB8 /* HexChessKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -209,6 +212,9 @@
 				68038A4466C44B85898CF764 /* FirebaseMessaging in Frameworks */,
 				4867F886FB6ACD1344203A0A /* HexChessKit.framework in Frameworks */,
 				D6E687E74FF9F99A1EB716B8 /* HexChessUI in Frameworks */,
+				0114AB59DBA8338FD109B1F6 /* HexChessCore in Frameworks */,
+				045048E65C0BE061A09541B8 /* HexChessEngine in Frameworks */,
+				5865B355C278ED98D989E2E8 /* HexChessFormats in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -343,6 +349,9 @@
 			name = HexChess;
 			packageProductDependencies = (
 				5D5D77C6ADAA0F029ECA493F /* HexChessUI */,
+				536EBF7162477311C64264F4 /* HexChessCore */,
+				066E7F42FDE144EEFA2E0053 /* HexChessEngine */,
+				59CE620779A22DD598EC986A /* HexChessFormats */,
 			);
 			productName = HexChess;
 			productReference = BE76A9AC2C2A2602009113B4 /* HexChess.app */;
@@ -1224,10 +1233,25 @@
 			package = F0F1F98C6B8F8E79F2DC0433 /* XCLocalSwiftPackageReference "." */;
 			productName = HexChessUI;
 		};
+		066E7F42FDE144EEFA2E0053 /* HexChessEngine */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F0F1F98C6B8F8E79F2DC0433 /* XCLocalSwiftPackageReference "." */;
+			productName = HexChessEngine;
+		};
 		1C4B1598D7EC5A5B3044B9A3 /* FirebaseMessaging */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = BE091A432CC11FF800C1A3EC /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseMessaging;
+		};
+		536EBF7162477311C64264F4 /* HexChessCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F0F1F98C6B8F8E79F2DC0433 /* XCLocalSwiftPackageReference "." */;
+			productName = HexChessCore;
+		};
+		59CE620779A22DD598EC986A /* HexChessFormats */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F0F1F98C6B8F8E79F2DC0433 /* XCLocalSwiftPackageReference "." */;
+			productName = HexChessFormats;
 		};
 		5D5D77C6ADAA0F029ECA493F /* HexChessUI */ = {
 			isa = XCSwiftPackageProductDependency;

@@ -22,14 +22,14 @@ final class GameSessionTests: XCTestCase {
         return GameSession(state: state)
     }
 
-    private func moveContext(from events: [GameEvent]) -> MoveContext? {
+    private func moveContext(from events: [SessionEvent]) -> MoveContext? {
         for event in events {
             if case .moved(let context) = event { return context }
         }
         return nil
     }
 
-    private func outcome(from events: [GameEvent]) -> GameOutcome? {
+    private func outcome(from events: [SessionEvent]) -> GameOutcome? {
         for event in events {
             if case .ended(let outcome) = event { return outcome }
         }

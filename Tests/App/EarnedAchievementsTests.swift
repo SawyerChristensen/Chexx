@@ -1,0 +1,155 @@
+import Foundation
+import HexChessCore
+import HexChessFormats
+import XCTest
+@testable import HexChess
+
+/// 2.0's achievement conditions, held to what 1.x awarded in 200 recorded games, and to the rules
+/// about who may earn what.
+final class EarnedAchievementsTests: XCTestCase {
+    private let glinski = Variant.glinski
+    private let passAndPlay = Players(white: .person, black: .person)
+    private let againstCPU = Players(white: .person, black: .cpu)
+
+    // MARK: - The 200 games 1.x recorded
+
+    /// What phase 0 recorded from 1.x for each game, playing both sides as the person here.
+    private struct V1Game: Decodable {
+        struct Earned: Decodable {
+            let ply: Int
+            let earned: [String]
+        }
+
+        let hexPgn: [UInt8]
+        let status: String
+        let winner: String?
+        let openings: [String]
+        let earnedDuring: [Earned]
+        let earnedAtEnd: [String]
+    }
+
+    private func v1Games() throws -> [V1Game] {
+        let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
+            .appending(path: "../Support/Fixtures/v1-games.json")
+        return try JSONDecoder().decode([V1Game].self, from: Data(contentsOf: fixtures))
+    }
+
+    /// The game after each move. 1.x played on past some draws, and allowed some en passant
+    /// captures 2.0 does not, so those moves are taken on trust.
+    private func positions(of moves: [Move]) throws -> [Game] {
+        var games: [Game] = []
+        var game = Game(glinski)
+        for (ply, move) in moves.enumerated() {
+            game = try (try? game.playing(move).game) ?? Game(glinski, trusting: Array(moves[...ply]))
+            games.append(game)
+        }
+        return games
+    }
+
+    func testEveryMoveOf200GamesEarnsWhat1xAwarded() throws {
+        // Unlocked when the piece is chosen, outside the rules 1.x recorded.
+        let notRecorded: Set<AchievementID> = [.hextraPower, .hexcalibur]
+        var compared = 0
+
+        for (number, v1) in try v1Games().enumerated() {
+            let moves = try HexPgnV1.moves(from: v1.hexPgn)
+            let expected = Dictionary(uniqueKeysWithValues: v1.earnedDuring.map { ($0.ply, Set($0.earned)) })
+            for (index, game) in try positions(of: moves).enumerated() {
+                let earned = EarnedAchievements.afterMove(game.lastMove!, in: game, players: passAndPlay)
+                let ids = Set(earned).subtracting(notRecorded).map(\.rawValue)
+                XCTAssertEqual(Set(ids), expected[index + 1] ?? [], "game \(number), move \(index + 1)")
+                compared += 1
+            }
+        }
+        XCTAssertGreaterThan(compared, 20_000)
+    }
+
+    func testEveryEndingOf200GamesEarnsWhat1xAwarded() throws {
+        var compared = 0
+        for (number, v1) in try v1Games().enumerated() {
+            let game = try positions(of: HexPgnV1.moves(from: v1.hexPgn)).last!
+            // Only where both versions agree on how the game ended: see bug 8 in the plan.
+            guard let outcome = game.outcome, outcome == expectedOutcome(v1) else { continue }
+
+            let earned = EarnedAchievements.atEnd(outcome, in: game, players: passAndPlay)
+            XCTAssertEqual(Set(earned.map(\.rawValue)), Set(v1.earnedAtEnd), "game \(number)")
+            compared += 1
+        }
+        XCTAssertGreaterThan(compared, 100)
+    }
+
+    func testOpeningsAreNamedAs1xNamedThem() throws {
+        for v1 in try v1Games() {
+            let game = try positions(of: HexPgnV1.moves(from: v1.hexPgn)).last!
+            let keys = Side.allCases.compactMap { EarnedAchievements.openingKey(of: $0, in: game) }
+            XCTAssertEqual(keys, v1.openings)
+        }
+    }
+
+    private func expectedOutcome(_ v1: V1Game) -> Outcome? {
+        let winner: Side? = v1.winner.map { $0 == "white" ? .white : .black }
+        switch (v1.status, winner) {
+        case ("checkmate", let side?): return .checkmate(winner: side)
+        case ("stalemate", let side?): return .stalemate(by: side)
+        case ("threefold", _): return .repetition
+        case ("fiftyMove", _): return .quietMoveLimit
+        default: return nil
+        }
+    }
+
+    // MARK: - Who may earn what
+
+    private func afterMove(_ moves: String, from position: Position? = nil, _ players: Players) throws -> [AchievementID] {
+        var game = position.map { Game(glinski, from: $0) } ?? Game(glinski)
+        for move in glinski.moves(moves) { game = try game.playing(move).game }
+        return EarnedAchievements.afterMove(game.lastMove!, in: game, players: players)
+    }
+
+    func testOpeningWithTheKingEarnsHexpectTheUnexpectedForAPersonOnly() throws {
+        let start = Position(glinski, white: "Kg1 Pf5", black: "Kg10 Pf7")
+        XCTAssertEqual(try afterMove("g1 g2", from: start, againstCPU), [.hexpectTheUnexpected])
+        XCTAssertEqual(try afterMove("g1 g2, g10 g9", from: start, againstCPU), [], "the CPU's opening")
+        XCTAssertEqual(try afterMove("f5 f6, g10 g9, g1 g2", from: start, againstCPU), [], "not the first move")
+    }
+
+    func testPromotingEarnsHextraPowerAndAKnightHexcaliburToo() throws {
+        let promoting = Position(glinski, white: "Kg1 Pf10", black: "Kb4")
+        XCTAssertEqual(try afterMove("f10 f11=5", from: promoting, againstCPU), [.hextraPower])
+        XCTAssertEqual(try afterMove("f10 f11=2", from: promoting, againstCPU), [.hextraPower, .hexcalibur])
+        XCTAssertEqual(try afterMove("f10 f11=2", from: promoting, Players(white: .cpu, black: .person)), [])
+    }
+
+    func testAKingReachingTheOtherKingsStartEarnsHexpeditionForAnyoneButTheCPU() throws {
+        // A pawn moves first each time, so the king's step is not also its side's opening.
+        let marching = Position(glinski, white: "Kg9 Pb1", black: "Ka6 Pk7")
+        XCTAssertEqual(try afterMove("b1 b2, k7 k6, g9 g10", from: marching, passAndPlay), [.hexpedition])
+        XCTAssertEqual(
+            try afterMove("b1 b2, k7 k6, g9 g10", from: marching, Players(white: .cpu, black: .person)), [])
+
+        let black = Position(glinski, white: "Ka1 Pk1", black: "Kg2 Pb7", sideToMove: .black)
+        XCTAssertEqual(try afterMove("b7 b6, k1 k2, g2 g1", from: black, passAndPlay), [.hexpedition])
+    }
+
+    func testASmotheredMateByAKnightEarnsHexclusionZone() {
+        let smothered = Game(glinski, from: Position(
+            glinski, white: "Ka1 Ne8", black: "Kf11 Pf10 Pg10 Pe10 Pg9 Pe9", sideToMove: .black))
+        XCTAssertEqual(smothered.outcome, .checkmate(winner: .white))
+
+        let earned = EarnedAchievements.atEnd(smothered.outcome!, in: smothered, players: againstCPU)
+        XCTAssertTrue(earned.contains(.hexclusionZone), "\(earned)")
+        XCTAssertFalse(EarnedAchievements.atEnd(
+            smothered.outcome!, in: smothered, players: Players(white: .cpu, black: .person)
+        ).contains(.hexclusionZone), "the CPU's mate earns the person nothing")
+    }
+
+    func testWinningEarnsHexceptionalWinAndBeatingTheCPUByCheckmateHexMachina() {
+        XCTAssertEqual(EarnedAchievements.forWinning(.checkmate(winner: .white), players: againstCPU),
+                       [.hexceptionalWin, .hexMachina])
+        XCTAssertEqual(EarnedAchievements.forWinning(.stalemate(by: .white), players: againstCPU),
+                       [.hexceptionalWin])
+        XCTAssertEqual(EarnedAchievements.forWinning(.checkmate(winner: .white), players: passAndPlay),
+                       [.hexceptionalWin])
+        XCTAssertEqual(EarnedAchievements.forWinning(.checkmate(winner: .black), players: againstCPU), [])
+        XCTAssertEqual(EarnedAchievements.forWinning(.repetition, players: passAndPlay), [])
+    }
+}

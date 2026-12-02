@@ -923,7 +923,7 @@ class GameScene: SKScene {
     /// This was 535 lines with ten positional parameters, inside which board mutation,
     /// achievement checks, a Firestore write, Elo arithmetic, a sound effect and a file save were
     /// interleaved line by line. The position's own work moved to `GameSession.apply(_:)`; what is
-    /// left is the reacting, one `GameEvent` at a time.
+    /// left is the reacting, one `SessionEvent` at a time.
     func finalizeMove(_ pieceNode: SKSpriteNode, _ color: PieceColor, _ type: PieceType, _ originalPosition: String, _ hexagonName: String, _ originalColIndex: Int, _ originalRowIndex: Int, _ colIndex: Int, _ rowIndex: Int, promotionOffsetInt: UInt8) {
         let from = Square(col: originalColIndex, row: originalRowIndex)
         let to = Square(col: colIndex, row: rowIndex)
@@ -947,7 +947,7 @@ class GameScene: SKScene {
 
     // MARK: - Reacting to what the position reports
 
-    private func handle(_ event: GameEvent, movedNode: SKSpriteNode, destinationName: String) {
+    private func handle(_ event: SessionEvent, movedNode: SKSpriteNode, destinationName: String) {
         switch event {
         case .moved(let context):
             react(to: context, movedNode: movedNode, destinationName: destinationName)

@@ -10,7 +10,7 @@
 //  SpriteKit scene, so none of it could be tested.
 //
 //  What a move *does to the position* now lives here, and `apply(_:)` reports what happened as
-//  `[GameEvent]`. Everything that used to be mixed in with it — achievements, audio, haptics,
+//  `[SessionEvent]`. Everything that used to be mixed in with it — achievements, audio, haptics,
 //  networking, persistence, Elo, the Live Activity, the game-over sheet — reacts to those events
 //  from the scene instead.
 //
@@ -45,7 +45,10 @@ struct MoveContext: Equatable, Sendable {
 ///
 /// Deliberately a short list. Events say what happened on the board; they do not enumerate
 /// achievements, which `AchievementRules` derives from the move and the resulting state.
-enum GameEvent: Equatable, Sendable {
+///
+/// 1.x's. Not called `GameEvent`, because a type in the app would hide `HexChessCore`'s of that
+/// name from every file in it, and the new game screen uses that one.
+enum SessionEvent: Equatable, Sendable {
     /// A move landed. Always the first event of an `apply(_:)`.
     case moved(MoveContext)
     /// The side now to move is in check, attacked from these squares.
@@ -125,7 +128,7 @@ final class GameSession {
     /// 5. the status is evaluated last, with the opponent to move, so "checkmate" means *they* are
     ///    mated.
     @discardableResult
-    func apply(_ move: Move, promoteTo promotion: PieceType? = nil) -> [GameEvent] {
+    func apply(_ move: Move, promoteTo promotion: PieceType? = nil) -> [SessionEvent] {
         guard let moving = state[move.from] else { return [] }
         let mover = moving.color
 
@@ -204,7 +207,7 @@ final class GameSession {
         // After the side to move has flipped, so the recorded key describes whose turn it now is.
         state.recordPositionAfterMove(wasCapture: wasCapture, wasPawnMove: landedType == .pawn)
 
-        var events: [GameEvent] = [.moved(context)]
+        var events: [SessionEvent] = [.moved(context)]
 
         refreshStatus()
 
