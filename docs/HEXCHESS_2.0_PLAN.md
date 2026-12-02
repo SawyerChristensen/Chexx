@@ -521,9 +521,9 @@ SpriteKit renderer behind the same `BoardView`. About 20 minutes, with the iPhon
 2. **Numbers.** Under the board: updates a second while dragging (about 120 on a ProMotion iPhone
    is right; 60 means it is capped), the longest gap between two updates (under about 17 ms is
    smooth; a visible hitch is 30 or more), and the memory used. The old board shows SpriteKit's own
-   counter in its bottom corner in every build since the 120 Hz fix: frames a second and "nodes".
-   Sawyer read it on 2026-12-02 as 128 nodes, about 46 at rest and in the 70s while a piece moved.
-   That counter must be switched off (`AdaptiveSpriteView`, `MGameView`) before any TestFlight build.
+   counter in its bottom corner, frames a second and "nodes", in Debug builds only (the HexChess
+   scheme, not the trial's). Sawyer read it on 2026-12-02 as 128 nodes, about 46 at rest and in
+   the 70s while a piece moved.
 3. **iMessage memory.** Pick the **HexChessMessages** scheme and run it on the iPhone, choosing
    Messages when asked. Open Hex Chess in a conversation and tap **Board trial** at the top right
    (debug builds only). Switch between the small and full-height window ten times and watch the
@@ -534,3 +534,10 @@ SpriteKit renderer behind the same `BoardView`. About 20 minutes, with the iPhon
 second switched between 60 and 120 mid-drag. Nothing was asking the ProMotion screen for 120 while
 a piece moved, so `FrameRateRequest` now does, only while a finger is on the board. Next: run again
 and check that it holds at 120.
+
+**For phase 6.** Opening the old game screen logs SwiftUI's *"Modifying state during view update"*:
+`GameScene.didMove(to:)` reports its status text to `GameView`'s state while `AdaptiveSpriteView`
+is still inside `makeUIView`. `MGameView` has the same shape. Shipped 1.x does the same, so it is
+left alone in code that phase 7 deletes. The new board does not do this
+(checked on the simulator: tap, drag and turn log nothing). The new game screen must not feed state
+back from inside a view update either.
