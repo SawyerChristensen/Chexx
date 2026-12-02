@@ -50,6 +50,10 @@ struct MoveHistoryStrip: View {
         .font(.system(.callout, design: .serif).monospacedDigit())
         .foregroundColor(.white)
         .frame(height: axis == .horizontal ? 30 : nil)
+        // One element whose value is every move, so VoiceOver reads the game in one go and a UI
+        // test can wait for a move without scrolling to it.
+        .accessibilityElement(children: .ignore)
+        .accessibilityValue(moves.joined(separator: " "))
         .accessibilityIdentifier(A11y.Game.moveHistory)
     }
 }

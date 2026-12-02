@@ -6,7 +6,8 @@
 //
 
 import SwiftUI
-import HexChessKit
+import HexChessUI
+import enum HexChessKit.SettingsKey
 
 struct GameOverWindow: View {
     var winner: String
@@ -16,14 +17,23 @@ struct GameOverWindow: View {
     var isOnlineMultiplayer: Bool
     var eloText: String
     var completion: (String) -> Void //why do we need this?
+    /// Closes the window. Nil when it is presented on its own, as the 1.x board presents it, and
+    /// closes itself.
+    var onClose: (() -> Void)? = nil
     
     @AppStorage(SettingsKey.backgroundMusicEnabled.name) private var backgroundMusicEnabled = true
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.presentationMode) var presentationMode
     
+    private var resultText: String {
+        Self.resultText(winner: winner, method: method, isDraw: isDraw)
+    }
+
+    /// For example "White wins by Checkmate!".
+    ///
     /// A draw has no winner, so the usual "{colour} wins by {method}" line doesn't apply and a
     /// separate string is needed rather than passing an empty winner.
-    private var resultText: String {
+    static func resultText(winner: String, method: String, isDraw: Bool) -> String {
         if isDraw {
             return String(
                 format: NSLocalizedString("Draw by %@!", comment: "Game over message: Draw by {Method}!"),
@@ -61,8 +71,7 @@ struct GameOverWindow: View {
         ZStack {
             Color.black.opacity(0.0001) //annoyingly cant get this to be completely clear
                 .edgesIgnoringSafeArea(.all)
-                .onTapGesture {
-                    presentationMode.wrappedValue.dismiss()}
+                .onTapGesture(perform: close)
                 
             //the visible card
             VStack() {
@@ -86,7 +95,7 @@ struct GameOverWindow: View {
                     
                 Button(action: {
                     completion("viewBoard")
-                    presentationMode.wrappedValue.dismiss()
+                    close()
                 }) {
                     Text("View Board")
                         .font(.system(.title, design: .serif).weight(.semibold))
@@ -98,11 +107,12 @@ struct GameOverWindow: View {
                 }
                 .crossPlatformHoverEffect()
                 .padding(5)
+                .accessibilityIdentifier(A11y.GameOver.viewBoard)
 
                 if !isOnlineMultiplayer {
                     Button(action: {
                         completion("rematch")
-                        presentationMode.wrappedValue.dismiss()
+                        close()
                     }) {
                         Text("Rematch")
                             .font(.system(.title, design: .serif).weight(.semibold))
@@ -114,6 +124,7 @@ struct GameOverWindow: View {
                     }
                     .crossPlatformHoverEffect()
                     .padding(5)
+                    .accessibilityIdentifier(A11y.GameOver.rematch)
                 }
             }
             .padding()
@@ -122,5 +133,9 @@ struct GameOverWindow: View {
             .shadow(radius: 10)
             .padding(.horizontal, 40)
         }
+    }
+
+    private func close() {
+        if let onClose { onClose() } else { presentationMode.wrappedValue.dismiss() }
     }
 }

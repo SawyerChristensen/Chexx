@@ -297,7 +297,7 @@ struct MainMenuView: View {
                                     .padding(.bottom, 20)
                                     .scaleEffect(0.9)*/
                                 
-                                NavigationLink(destination: GameView(isPassAndPlay: true, startNewGame: true).onAppear {
+                                NavigationLink(destination: GameScreen(setup: .passAndPlay(resume: false)).onAppear {
                                     audioManager.stopBackgroundMusic()
                                 }) {
                                     Text("New Game")
@@ -310,8 +310,9 @@ struct MainMenuView: View {
                                 }
                                 .crossPlatformHoverEffect()
                                 .padding(8)
+                                .accessibilityIdentifier(A11y.Menu.newGame)
                                 
-                                NavigationLink(destination: GameView(isPassAndPlay: true).onAppear {
+                                NavigationLink(destination: GameScreen(setup: .passAndPlay(resume: true)).onAppear {
                                     audioManager.stopBackgroundMusic()
                                 }) {
                                     Text("Resume")
@@ -324,6 +325,7 @@ struct MainMenuView: View {
                                 }
                                 .crossPlatformHoverEffect()
                                 .padding(8)
+                                .accessibilityIdentifier(A11y.Menu.resumeGame)
                             }
                             
                         }
@@ -365,7 +367,7 @@ struct MainMenuView: View {
                                     .accessibilityIdentifier(A11y.Menu.passAndPlay)
 
                                 } else {
-                                    NavigationLink(destination: GameView(isPassAndPlay: true).onAppear {
+                                    NavigationLink(destination: GameScreen(setup: .passAndPlay(resume: true)).onAppear {
                                         audioManager.stopBackgroundMusic()
                                     }) {
                                         Text("Pass & Play")

@@ -18,6 +18,7 @@ public enum A11y {
         public static let playAsPicker = "menu.playAsPicker"
         public static let newGame = "menu.newGame"
         public static let resumeGame = "menu.resumeGame"
+        public static let levelPicker = "menu.levelPicker"
     }
 
     public enum Game {
@@ -26,6 +27,13 @@ public enum A11y {
         public static let board = "game.board"
         public static let back = "game.back"
         public static let moveHistory = "game.moveHistory"
+        /// The line above the board: check, the CPU thinking, the result.
+        public static let status = "game.status"
+    }
+
+    public enum GameOver {
+        public static let viewBoard = "gameOver.viewBoard"
+        public static let rematch = "gameOver.rematch"
     }
 
     public enum Board {
