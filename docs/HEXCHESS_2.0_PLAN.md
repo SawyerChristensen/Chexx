@@ -481,14 +481,14 @@ Messages between two devices, and how dragging a piece feels.
 
 ## 10. Decisions for Sawyer
 
-D1 is decided. The rest use the default unless you say otherwise.
+D1 and D4 are decided. The rest use the default unless you say otherwise.
 
 | | Decision | Default |
 | --- | --- | --- |
 | **D1** | `main` is at 1.3.2 (May); `app-rewrite` is 246 commits ahead and marked 1.5.0. Ship 1.5 first, or fold it all into 2.0? | **Decided: skip 1.5, go to 2.0.** Plan a longer TestFlight, since 2.0 now carries those commits too. |
 | **D2** | Package boundaries and variant type (sections 4, 5) | As written |
 | **D3** | Adopt Gliński's official double-step rule? Every old game still replays. | **Yes** |
-| **D4** | SwiftUI board | **Yes, if the phase 5 trial feels right** |
+| **D4** | SwiftUI board | **Decided: yes.** On an iPhone 17 on 2026-12-02 it felt the same as SpriteKit, ran at 100–120 updates a second with no gap over 17 ms, and settled at 40 MB in Messages. Tuning waits for 2.0's structure. |
 | **D5** | Rules for Mathewson's and Christensen's | Needed from you, after phase 9 |
 | **D6** | How long to support 1.x players online | Six months after 2.0, then require an update |
 | **D7** | iOS minimum (now 17) | Keep 17 |
@@ -505,7 +505,7 @@ D1 is decided. The rest use the default unless you say otherwise.
 | 2 — HexChessCore | **done.** Perft 1–4 correct. The 200 saved 1.x games replay to the same board, move list, checks, promotions and result; random games differ from 1.x only by bugs 2 and 6. Playing in place and playing afresh agree in four variants, three of them invented for the tests. Run with `./scripts/test.sh --kit`. |
 | 3 — HexChessFormats | **done.** `SavedGame` reads every shipped save and writes format 2; `HexPgnV1`, `OnlineMoves` and `MessageLink` give 1.x's bytes back for all 200 games. A game keeps the rules revision it began under, and older ones are replayed without legality checks. Online and iMessage formats for other variants wait until there is one (phase 9). |
 | 4 — HexChessEngine, command line | **done.** Beat 1.x's Extra Hard 200–0, and, since bug 9 makes that a weak test, beat a scratch copy of 1.x with bug 9 repaired **96–0 with 3 draws** (0.1 s a move against its 3 s). 60 of 60 mates in one at every depth tried (1–4). The search is proven to run off the main thread; the test fails when forced onto it. 3.5 million positions a second on this Mac. Not done: a Linux or WebAssembly build, because no Swift SDK for either is installed here. Not tried on an iPhone. |
-| 5 — HexChessUI board | **in progress.** `BoardView` is playable in previews and in `BoardPlayground`, which measures drag smoothness and memory. Its tiles are accessibility elements (`A11y.Board.tile("f5")`), and a throwaway XCUITest host tapped, dragged, turned the board and promoted. Promotion is picked on the board. The app opens the playground when launched with `-boardTrial game`, and six app UI tests (`BoardTrialUITests`) tap, drag, refuse, turn, promote and undo on it. Debug builds of the iMessage extension have a Board trial button. Not done: the iPhone trial below, which needs Sawyer. |
+| 5 — HexChessUI board | **done (2026-12-02).** `BoardView` is playable in previews and in `BoardPlayground`, which measures drag smoothness and memory. Its tiles are accessibility elements (`A11y.Board.tile("f5")`), and a throwaway XCUITest host tapped, dragged, turned the board and promoted. Promotion is picked on the board. The app opens the playground when launched with `-boardTrial game`, and six app UI tests (`BoardTrialUITests`) tap, drag, refuse, turn, promote and undo on it. Debug builds of the iMessage extension have a Board trial button. The iPhone trial below passed, so D4 is yes: the SwiftUI board replaces SpriteKit. |
 | Folders | **done (2026-12-02).** One package at the top (`Package.swift`, sources in `HexChessKit/`), every test in `Tests/`, no `Apps/` or `Packages/`. The app is grouped by feature (section 6), with no loose files; six oversized files were split, with no logic changes. `Shared/` and `Legacy/` are what is left of 1.x. 103 package, 165 unit and 14 UI tests pass; iOS, macOS, iMessage and widget builds succeed. |
 
 ### The phase 5 trial (Sawyer)
