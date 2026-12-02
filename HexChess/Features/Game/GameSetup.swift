@@ -1,25 +1,45 @@
+import Foundation
 import HexChessCore
+import HexChessEngine
 import HexChessFormats
+import enum HexChessKit.SettingsKey
 
 /// How a game screen begins: which mode, and whether it carries on the game kept for that mode.
+///
+/// `resume` carries on the saved game if there is one. Otherwise any saved game is thrown away, as
+/// starting a new game always has.
 enum GameSetup: Hashable {
-    /// - Parameter resume: carry on the saved game if there is one. Otherwise any saved game is
-    ///   thrown away, as starting a new game always has.
     case passAndPlay(resume: Bool)
+    /// Against the CPU, with the side and level last chosen in the menu. A resumed game keeps the
+    /// side and level it began with; a 1.x game, which recorded no level, takes the chosen one.
+    case cpu(resume: Bool)
 
     /// The game to show, with everything that reacts to it.
     @MainActor
-    func makeController(saves: SavedGames = .live) -> GameController {
+    func makeController(saves: SavedGames = .live, defaults: UserDefaults = .standard) -> GameController {
         switch self {
         case .passAndPlay(let resume):
-            let mode = PassAndPlayMode()
             let saved = resume ? saves.load(.passAndPlay, legacyOpponent: .passAndPlay) : nil
-            return start(mode, saved, saves)
+            return start(PassAndPlayMode(), saved, saves, defaults)
+
+        case .cpu(let resume):
+            var person: Side = defaults.string(forKey: SettingsKey.singlePlayerHumanColor.name) == "black"
+                ? .black : .white
+            var level = defaults.string(forKey: SettingsKey.cpuLevel.name).flatMap(CPULevel.withID) ?? .medium
+            let saved = resume
+                ? saves.load(.singlePlayer, legacyOpponent: .cpu(side: person.opponent, level: level.id)) : nil
+            if case .cpu(let side, let id)? = saved?.opponent {
+                person = side.opponent
+                level = CPULevel.withID(id) ?? level
+            }
+            return start(CPUMode(person: person, level: level), saved, saves, defaults)
         }
     }
 
     @MainActor
-    private func start(_ mode: any GameMode, _ saved: SavedGame?, _ saves: SavedGames) -> GameController {
+    private func start(
+        _ mode: any GameMode, _ saved: SavedGame?, _ saves: SavedGames, _ defaults: UserDefaults
+    ) -> GameController {
         let variant = Variant.glinski
         var game = Game(variant)
         var rulesRevision = variant.rulesRevision
@@ -32,7 +52,7 @@ enum GameSetup: Hashable {
         if let slot = mode.saveSlot, saved == nil || game.outcome != nil {
             saves.delete(slot)
         }
-        let reactions = GameReactions.all(for: mode, rulesRevision: rulesRevision, saves: saves)
+        let reactions = GameReactions.all(for: mode, rulesRevision: rulesRevision, saves: saves, defaults: defaults)
         return GameController(game: game, mode: mode, reactions: reactions)
     }
 }

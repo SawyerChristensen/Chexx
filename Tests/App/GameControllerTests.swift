@@ -179,6 +179,16 @@ final class GameControllerTests: XCTestCase {
         XCTAssertEqual(mode.held, [])
     }
 
+    func testTheModeStopsThinkingWhenTheGameEnds() {
+        let mode = ScriptedMode(players: Players(white: .person, black: .person))
+        let (controller, _) = controller(mode)
+
+        for move in TestGames.whiteMatesInNine { controller.play(move) }
+
+        XCTAssertNotNil(controller.game.outcome)
+        XCTAssertEqual(mode.stops, 1, "a CPU pondering the person's mating move would otherwise run on")
+    }
+
     func testPassAndPlayTurnsTheBoardToWhoeverIsToMove() {
         let (controller, _) = controller(PassAndPlayMode())
         XCTAssertEqual(controller.orientation, .white)

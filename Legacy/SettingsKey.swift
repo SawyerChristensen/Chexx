@@ -30,6 +30,8 @@ public enum SettingsKey: String, CaseIterable, Sendable {
 
     /// The side the player takes against the CPU. A `PieceColor` raw value.
     case singlePlayerHumanColor
+    /// How hard the CPU plays. A `CPULevel` id from `HexChessEngine`.
+    case cpuLevel
     /// Set the first time an online game is entered; gates the online onboarding.
     case hasEnteredOnlineGame
     /// The online game to offer "resume" for, cleared when that game ends.

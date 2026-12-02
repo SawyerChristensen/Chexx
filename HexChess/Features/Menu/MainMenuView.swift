@@ -252,7 +252,10 @@ struct MainMenuView: View {
                                 }
                                 .padding(8)
 
-                                NavigationLink(destination: GameView(isVsCPU: true, startNewGame: true, cpuColor: (PieceColor(rawValue: singlePlayerHumanColor) ?? .white).opponent).onAppear {
+                                CPULevelPicker()
+                                    .padding(8)
+
+                                NavigationLink(destination: GameScreen(setup: .cpu(resume: false)).onAppear {
                                     audioManager.stopBackgroundMusic()
                                 }) {
                                     Text("New Game")
@@ -268,7 +271,7 @@ struct MainMenuView: View {
                                 .accessibilityIdentifier(A11y.Menu.newGame)
 
                                 if hasSavedSinglePlayerGame {
-                                    NavigationLink(destination: GameView(isVsCPU: true).onAppear {
+                                    NavigationLink(destination: GameScreen(setup: .cpu(resume: true)).onAppear {
                                         audioManager.stopBackgroundMusic()
                                     }) {
                                         Text("Resume")
