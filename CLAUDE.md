@@ -45,6 +45,15 @@ After a UI run: `xcrun simctl shutdown all`. Simulator poster extensions otherwi
 several cores. If you kill a UI run mid-flight it orphans `/usr/libexec/testmanagerd`,
 which is worth killing too.
 
+**"PosterBoard quit unexpectedly" on the Mac means a simulator is broken; fix it at once.** Sawyer
+sees every one of those notices, and they come every few seconds. PosterBoard is the simulator's
+wallpaper process. Its crash reports (`~/Library/Logs/DiagnosticReports/PosterBoard-*.ips`) name
+the device in `coalitionName`. In December 2026 the test iPhone's poster database was damaged and
+PosterBoard crashed on every start (`-[PRPosterDescriptor _initWithPath:]`). The fix: shut the
+device down, then rename its `data/Library/Application Support/PRBPosterExtensionDataStore` under
+`~/Library/Developer/CoreSimulator/Devices/<udid>/`, and PosterBoard builds a fresh one. If that
+is not enough, `xcrun simctl erase <udid>`. Leave no simulator booted that you are not using.
+
 ## In-flight work: HexChess 2.0
 
 **Read `docs/HEXCHESS_2.0_PLAN.md` first.** It has the design, the phases, what must not break,
