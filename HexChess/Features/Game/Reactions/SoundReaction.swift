@@ -1,5 +1,6 @@
 import Foundation
 import HexChessCore
+import HexChessUI
 import enum HexChessKit.SettingsKey
 
 /// A click for each move, a chime for check, and a fanfare or a sigh at the end.
@@ -7,7 +8,7 @@ import enum HexChessKit.SettingsKey
 final class SoundReaction: GameReaction {
     private let players: Players
     private let defaults: UserDefaults
-    private let audio = AudioManager()
+    private let sounds = SoundEffects()
 
     init(players: Players, defaults: UserDefaults = .standard) {
         self.players = players
@@ -21,13 +22,13 @@ final class SoundReaction: GameReaction {
 
         switch event {
         case .moved:
-            audio.playSoundEffect(fileName: "piece_move", fileType: "caf")
+            sounds.play(.move)
         case .check:
-            audio.playSoundEffect(fileName: "check", fileType: "caf")
+            sounds.play(.check)
         case .ended(let outcome):
             // A draw sounds like a loss, as it always has.
             let won = outcome.winner.map { players[$0] == .person } ?? false
-            audio.playSoundEffect(fileName: won ? "game_win" : "game_loss", fileType: "mp3")
+            sounds.play(won ? .win : .loss)
         }
     }
 }

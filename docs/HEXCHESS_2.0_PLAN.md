@@ -181,7 +181,6 @@ Chexx/                             repository root (to be renamed HexChess, last
 │  ├─ Support/                     helpers, Fixtures/ (from 1.x), Oracle/ (1.x frozen)
 │  ├─ App/                         the app's unit tests (Xcode)
 │  └─ AppUI/                       XCUITest (Xcode)
-├─ Shared/                         temporary: 1.x code built into the app and iMessage (gone in phase 7)
 ├─ Legacy/                         temporary: the 1.x HexChessKit framework (gone in phase 8)
 ├─ Backend/                        functions, firestore.rules
 ├─ docs/                           this plan and its history

@@ -1,5 +1,6 @@
 import HexChessCore
 import HexChessFormats
+import HexChessUI
 import Observation
 
 /// The game on screen in Messages. Shows the last move of the bubble that was opened being played,
@@ -18,7 +19,7 @@ final class MessagesGameModel {
 
     @ObservationIgnored private let send: (MessageGame) -> Void
     @ObservationIgnored let rematch: () -> Void
-    @ObservationIgnored private let effects = AudioManager()
+    @ObservationIgnored private let sounds = SoundEffects()
 
     init(_ thread: MessageGame, send: @escaping (MessageGame) -> Void, rematch: @escaping () -> Void) {
         self.thread = thread
@@ -40,7 +41,7 @@ final class MessagesGameModel {
     func revealLastMove() {
         guard isBehind else { return }
         shown = thread.game
-        effects.playSoundEffect(fileName: "piece_move", fileType: "caf")
+        sounds.play(.move)
         afterMove(byThisDevice: false)
     }
 
@@ -63,7 +64,7 @@ final class MessagesGameModel {
     func play(_ move: Move) {
         guard canMove, let events = thread.play(move) else { return }
         shown = thread.game
-        effects.playSoundEffect(fileName: "piece_move", fileType: "caf")
+        sounds.play(.move)
         HapticManager.playImpact(style: .medium)
         send(thread)
         // Only a win made here is counted, so opening the bubble again never counts it twice.
@@ -82,7 +83,7 @@ final class MessagesGameModel {
                 showsResult = shown.outcome != nil
             }
         } else if shown.position.isInCheck {
-            effects.playSoundEffect(fileName: "check", fileType: "caf")
+            sounds.play(.check)
             HapticManager.playNotification(type: .warning)
         }
     }

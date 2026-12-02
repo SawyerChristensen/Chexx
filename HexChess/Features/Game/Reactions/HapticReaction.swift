@@ -1,4 +1,5 @@
 import HexChessCore
+import HexChessUI
 
 /// A tap when a piece someone here moved lands, a buzz for check, and a cheer for a win.
 ///

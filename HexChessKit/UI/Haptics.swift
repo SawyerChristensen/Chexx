@@ -1,28 +1,22 @@
-//
-//  AppHelpers.swift
-//  HexChess
-//
-//  Created by Sawyer Christensen on 1/21/26.
-//
-
 #if canImport(UIKit)
 import UIKit
 #elseif os(macOS)
 import AppKit
 #endif
 
-struct HapticManager {
-    // Platform-agnostic mirrors of UIKit's feedback enums, since UIImpactFeedbackGenerator/
-    // UINotificationFeedbackGenerator don't exist on native macOS (only under Mac Catalyst).
-    enum ImpactStyle {
+/// A tap or a buzz. On a Mac, which has no haptic engine for these, a trackpad click instead.
+@MainActor
+public enum HapticManager {
+    public enum ImpactStyle: Sendable {
         case light, medium, heavy, soft, rigid
     }
 
-    enum NotificationType {
+    public enum NotificationType: Sendable {
         case success, warning, error
     }
 
-    static func playImpact(style: ImpactStyle) { //standard feedback (like if a piece is placed down)
+    /// A piece put down.
+    public static func playImpact(style: ImpactStyle) {
         #if canImport(UIKit)
         let generator = UIImpactFeedbackGenerator(style: style.uiKitStyle)
         generator.prepare()
@@ -32,7 +26,8 @@ struct HapticManager {
         #endif
     }
 
-    static func playNotification(type: NotificationType) { //can be used to alert the user to an invalid move
+    /// Check, a win, or a move the rules refuse.
+    public static func playNotification(type: NotificationType) {
         #if canImport(UIKit)
         let generator = UINotificationFeedbackGenerator()
         generator.prepare()
@@ -47,11 +42,11 @@ struct HapticManager {
 private extension HapticManager.ImpactStyle {
     var uiKitStyle: UIImpactFeedbackGenerator.FeedbackStyle {
         switch self {
-        case .light: return .light
-        case .medium: return .medium
-        case .heavy: return .heavy
-        case .soft: return .soft
-        case .rigid: return .rigid
+        case .light: .light
+        case .medium: .medium
+        case .heavy: .heavy
+        case .soft: .soft
+        case .rigid: .rigid
         }
     }
 }
@@ -59,9 +54,9 @@ private extension HapticManager.ImpactStyle {
 private extension HapticManager.NotificationType {
     var uiKitType: UINotificationFeedbackGenerator.FeedbackType {
         switch self {
-        case .success: return .success
-        case .warning: return .warning
-        case .error: return .error
+        case .success: .success
+        case .warning: .warning
+        case .error: .error
         }
     }
 }

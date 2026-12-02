@@ -10,7 +10,6 @@
 		0114AB59DBA8338FD109B1F6 /* HexChessCore in Frameworks */ = {isa = PBXBuildFile; productRef = 536EBF7162477311C64264F4 /* HexChessCore */; };
 		04133465B3E1FE15C7614196 /* Pieces.xcassets (for the 1.x boards) in Resources */ = {isa = PBXBuildFile; fileRef = 12D7C69C5C10DAEDD6A2DDC0 /* Pieces.xcassets (for the 1.x boards) */; };
 		045048E65C0BE061A09541B8 /* HexChessEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 066E7F42FDE144EEFA2E0053 /* HexChessEngine */; };
-		04632FA62CE085F18FEF238D /* HexChessKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A436258502BA30CBB3B1BB8 /* HexChessKit.framework */; };
 		1F3141613A2DC802067B890E /* HexChessUI in Frameworks */ = {isa = PBXBuildFile; productRef = 657115CDEB05F480305B1A65 /* HexChessUI */; };
 		29DFDBF56CFD872C53982F0F /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C7017F2C885574833D4FBA47 /* SwiftUI.framework */; };
 		308EE4D5FBCF3C2DBB2155BF /* HexChessWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FFC0E00B8CA0DCC2329C086D /* HexChessWidgets.appex */; platformFilters = (ios, ipados, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -41,13 +40,6 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		5B58E2E5D0539034003B6E25 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = BE76A9A42C2A2602009113B4 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = EEF466D22CF2142879671EE2;
-			remoteInfo = HexChessKit;
-		};
 		BE7D04BC2E5A77D7000920FC /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = BE76A9A42C2A2602009113B4 /* Project object */;
@@ -200,17 +192,6 @@
 			path = HexChessWidgets;
 			sourceTree = "<group>";
 		};
-		B01EBFE1B4DAD32264496178 /* Shared */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-			);
-			explicitFileTypes = {
-			};
-			explicitFolders = (
-			);
-			path = Shared;
-			sourceTree = "<group>";
-		};
 		BE7D04B32E5A77D6000920FC /* HexChessMessages */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -298,7 +279,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				BE7D04B22E5A77D6000920FC /* Messages.framework in Frameworks */,
-				04632FA62CE085F18FEF238D /* HexChessKit.framework in Frameworks */,
 				1F3141613A2DC802067B890E /* HexChessUI in Frameworks */,
 				F6D40F2EADEA58067F0E9422 /* HexChessCore in Frameworks */,
 				8955A8A8F14394C7562BE995 /* HexChessFormats in Frameworks */,
@@ -322,7 +302,6 @@
 				BE8B84BC3006D41C00A55F49 /* TO DO.md */,
 				29F55D15014FB291C4040ECD /* TO DO_agent.md */,
 				8DE778F4F4E5437F3565E14C /* TO DO_human.md */,
-				B01EBFE1B4DAD32264496178 /* Shared */,
 				4E4F99FC22DEB03B2BA52EC4 /* HexChess */,
 				BE7D04B32E5A77D6000920FC /* HexChessMessages */,
 				BE7D04B02E5A77D6000920FC /* Frameworks */,
@@ -421,7 +400,6 @@
 			);
 			fileSystemSynchronizedGroups = (
 				4E4F99FC22DEB03B2BA52EC4 /* HexChess */,
-				B01EBFE1B4DAD32264496178 /* Shared */,
 			);
 			name = HexChess;
 			packageProductDependencies = (
@@ -445,10 +423,8 @@
 			buildRules = (
 			);
 			dependencies = (
-				2F5C661D848A7E5BA1EABCD8 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				B01EBFE1B4DAD32264496178 /* Shared */,
 				BE7D04B32E5A77D6000920FC /* HexChessMessages */,
 			);
 			name = HexChessMessages;
@@ -704,12 +680,6 @@
 			);
 			target = F49DA73CF7F3AA7239DD8C63 /* HexChessWidgets */;
 			targetProxy = EBE3AB62BC4C25092C657D27 /* PBXContainerItemProxy */;
-		};
-		2F5C661D848A7E5BA1EABCD8 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			name = HexChessKit;
-			target = EEF466D22CF2142879671EE2 /* HexChessKit */;
-			targetProxy = 5B58E2E5D0539034003B6E25 /* PBXContainerItemProxy */;
 		};
 		5C396B12D8C27F9A1512C74F /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;

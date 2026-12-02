@@ -18,7 +18,7 @@ HexChess/            the app: App/ Features/ Services/ Design/ Platform/ Resourc
 HexChessMessages/    iMessage extension
 HexChessWidgets/     Live Activity
 Tests/               Core/ Engine/ Formats/ UI/ Support/ (package), App/ AppUI/ (Xcode)
-Shared/  Legacy/     1.x code still in use; temporary, deleted in phases 7 and 8
+Legacy/              1.x rules still used by the app's online play; deleted in phase 8
 Backend/  docs/  scripts/
 ```
 
@@ -73,7 +73,7 @@ is history: it explains how 1.x works, and its unfinished phases are superseded.
 - `Tests/Support/Oracle` is 1.x's rules and CPU, frozen, for those tests and matches. Don't fix it.
 - **Two things are called HexChessKit.** The folder `HexChessKit/` is the 2.0 package. The Xcode
   framework target `HexChessKit`, which the app gets with `import HexChessKit`, is the 1.x rules and
-  lives in `Legacy/`. It goes away as the app moves over; don't add to it, or to `Shared/`.
+  lives in `Legacy/`. It goes away as the app moves over; don't add to it.
 - **The project was called Chexx.** The bundle ids (`SawyerChristensen.Chexx…`), the GitHub repo and
   the folder still are. Never change the bundle ids: they are the app's identity on the App Store, in
   Game Center, Firebase and Messages.
@@ -102,15 +102,15 @@ is history: it explains how 1.x works, and its unfinished phases are superseded.
   `GameReactionTests`. Save files are named by `SaveSlot`, not string literals.
 - User-defaults keys are `SettingsKey` cases. Use
   `@AppStorage(SettingsKey.foo.name)` and `UserDefaults.standard.bool(for: .foo)`.
-- The 1.x rules live in the **`HexChessKit` framework** (`Legacy/`), which the app
-  embeds and the extension links. Anything in there is `public` or it is invisible to both;
-  a struct also needs an explicit `public init`, since a memberwise one is internal.
+- The 1.x rules live in the **`HexChessKit` framework** (`Legacy/`), which only the app
+  embeds and links now; the iMessage app stopped in phase 7. Anything in there is `public` or
+  the app cannot see it; a struct also needs an explicit `public init`, since a memberwise one
+  is internal.
 - `HexChessKit` ships **no resources and no localized strings**, on purpose. A framework
-  must not reach for `Bundle.main` — under the extension that is the extension. Use
-  `Bundle.kit`. Moving anything that localizes needs the string catalog split first, which
-  is why `PieceNames` and `PromotionWindow` live in `Shared/` (built into both the app and
-  the extension) rather than in the framework. New code that localizes goes in `HexChessKit/UI`,
-  whose strings are its own (`Bundle.module`).
+  must not reach for `Bundle.main`; use `Bundle.kit`. Code shared by the app and its extensions
+  goes in `HexChessKit/UI`, with its strings and files (`Bundle.module`): the board, the piece
+  pictures, `SoundEffects`, `HapticManager`, `WaveText`. The app and the iMessage app each have
+  their own `Localizable.xcstrings` for their own strings.
 - **Every folder is a synchronized folder, so no source file needs a `project.pbxproj`
   edit** — add it to the right folder on disk and it builds. Which folder depends on which
   targets need it, because a synchronized folder's membership is per-target and the rule
@@ -121,7 +121,6 @@ is history: it explains how 1.x works, and its unfinished phases are superseded.
   | `HexChess/` | the app alone |
   | `HexChessMessages/`, `HexChessWidgets/` | that extension alone |
   | `HexChessKit/UI/` | more than one of the app, its extensions and the UI tests (then it must be `public`) |
-  | `Shared/` | the app **and** the iMessage extension — 1.x code only, don't add to it |
   | `Legacy/` | the 1.x framework — don't add to it |
 
   The package folders (`HexChessKit/`, `Tests/Core` and so on) are not synchronized folders at
@@ -152,9 +151,16 @@ is history: it explains how 1.x works, and its unfinished phases are superseded.
   had either extension. Every test stayed green; Messages simply never listed the app.
   `AppBundleTests` now fails if that comes back; after changing them, look in the iPhone build's
   `HexChess.app/PlugIns` too.
-- `GameScene` and `MGameScene` still share **38 identically-named functions**. That is
-  source duplication, not shared target membership, and deleting it needs a real device:
-  there are no tests for the iMessage extension at all.
+- **The iMessage app plays on 2.0** (phase 7). `MessagesViewController` turns what Messages
+  hands it into a `MessageGame` (`HexChessFormats`), which reads and writes the bubbles' links in
+  1.x's format, so people on 1.x still play against it; `MessagesGameView` shows it on `BoardView`
+  and `MessagesGameModel` plays the moves. `MessageGameTests` replays recorded 1.x games bubble by
+  bubble. **The iOS 27 simulator cannot test bubbles**: Messages never calls `willBecomeActive` on
+  a bubble's instance there, so bubbles stay blank and tapping one does nothing, for 1.x's code
+  too. Only two real phones can.
+- **After files move in or out of `HexChessKit/UI/Resources`, build clean once.** An incremental
+  build kept the app's old copy of HexChessUI's bundle when the sounds moved there: the game was
+  silent and only `AppBundleTests` noticed. Product ▸ Clean Build Folder fixes it.
 - The domain is typed, as of Phase 2: `PieceColor`, `PieceType`, `Square` and `Move` live
   in `Legacy/Domain.swift`, and the rules are `static` members of `MoveGenerator`
   (`Legacy/MoveGenerator.swift`, formerly `PieceRules.swift`).
