@@ -161,7 +161,7 @@
 			path = Legacy;
 			sourceTree = "<group>";
 		};
-		2E2DFAAB24181E38AB4EFA94 /* Tests/App */ = {
+		2E2DFAAB24181E38AB4EFA94 /* App */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 			);
@@ -169,7 +169,7 @@
 			};
 			explicitFolders = (
 			);
-			path = Tests/App;
+			path = App;
 			sourceTree = "<group>";
 		};
 		4E4F99FC22DEB03B2BA52EC4 /* HexChess */ = {
@@ -219,7 +219,7 @@
 			path = HexChessMessages;
 			sourceTree = "<group>";
 		};
-		CB1C826E4CAA8313E3108FFA /* Tests/AppUI */ = {
+		CB1C826E4CAA8313E3108FFA /* AppUI */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 			);
@@ -227,7 +227,7 @@
 			};
 			explicitFolders = (
 			);
-			path = Tests/AppUI;
+			path = AppUI;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -319,8 +319,7 @@
 				BE7D04B02E5A77D6000920FC /* Frameworks */,
 				BE76A9AD2C2A2602009113B4 /* Products */,
 				6ED7513729EA8D3CFDB64CD1 /* HexChessWidgets */,
-				2E2DFAAB24181E38AB4EFA94 /* Tests/App */,
-				CB1C826E4CAA8313E3108FFA /* Tests/AppUI */,
+				F3B99E8F3551FE8DA8FD9FC9 /* Tests */,
 				0FB6E3CA32289F6C37045439 /* Legacy */,
 				12D7C69C5C10DAEDD6A2DDC0 /* Pieces.xcassets (for the 1.x boards) */,
 			);
@@ -351,6 +350,15 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+		F3B99E8F3551FE8DA8FD9FC9 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				2E2DFAAB24181E38AB4EFA94 /* App */,
+				CB1C826E4CAA8313E3108FFA /* AppUI */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXHeadersBuildPhase section */
@@ -378,7 +386,7 @@
 				5C396B12D8C27F9A1512C74F /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				2E2DFAAB24181E38AB4EFA94 /* Tests/App */,
+				2E2DFAAB24181E38AB4EFA94 /* App */,
 			);
 			name = HexChessTests;
 			productName = HexChessTests;
@@ -453,7 +461,7 @@
 				F3098D74A38D5C575D16687C /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				CB1C826E4CAA8313E3108FFA /* Tests/AppUI */,
+				CB1C826E4CAA8313E3108FFA /* AppUI */,
 			);
 			name = HexChessUITests;
 			packageProductDependencies = (
