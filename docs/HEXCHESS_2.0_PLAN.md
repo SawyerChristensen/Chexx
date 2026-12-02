@@ -535,8 +535,10 @@ SpriteKit renderer behind the same `BoardView`. About 20 minutes, with the iPhon
 second switched between 60 and 120 mid-drag. Nothing was asking the ProMotion screen for 120 while
 a piece moved, so `FrameRateRequest` now does, only while a finger is on the board. Second run, the
 same day: 100 to 120. That is the screen held at 120. The figure counts the drag's updates, and a
-finger moving slowly skips a frame now and then because it has not moved. Still to read: the longest
-gap, how it feels next to the App Store version, and step 3.
+finger moving slowly skips a frame now and then because it has not moved. The longest gap read 8 to
+17 ms: one frame at 120 Hz is 8.3 ms, so at worst a single frame went by without an update, and
+nothing near a visible hitch (30). Still to hear: how it feels next to the App Store version, and
+step 3.
 
 **For phase 6.** Opening the old game screen logs SwiftUI's *"Modifying state during view update"*:
 `GameScene.didMove(to:)` reports its status text to `GameView`'s state while `AdaptiveSpriteView`
