@@ -1,23 +1,17 @@
-//
-//  GameOverView.swift
-//  HexChess
-//
-//  Created by Sawyer Christensen on 1/16/25.
-//
-
 import SwiftUI
-import HexChessKit
+import HexChessUI
 
 struct MessagesGameOverWindow: View {
     var winner: String
     var method: String
     /// Draws have no winner; `winner` is ignored when this is true.
     var isDraw: Bool = false
-    var completion: (String) -> Void //why do we need this?
-    
-    @AppStorage(SettingsKey.backgroundMusicEnabled.name) private var backgroundMusicEnabled = true
+    /// "viewBoard" or "rematch".
+    var completion: (String) -> Void
+    /// Takes the window away. Tapping outside it does too.
+    var close: () -> Void
+
     @Environment(\.colorScheme) var colorScheme
-    @Environment(\.presentationMode) var presentationMode
     
     /// A draw has no winner, so the usual "{colour} wins by {method}" line doesn't apply and a
     /// separate string is needed rather than passing an empty winner.
@@ -49,8 +43,7 @@ struct MessagesGameOverWindow: View {
         ZStack {
             Color.black.opacity(0.0001) //annoyingly cant get this to be completely clear
                 .edgesIgnoringSafeArea(.all)
-                .onTapGesture {
-                    presentationMode.wrappedValue.dismiss()}
+                .onTapGesture(perform: close)
                 
             //the visible card
             VStack() {
@@ -65,7 +58,7 @@ struct MessagesGameOverWindow: View {
                     
                 Button(action: {
                     completion("viewBoard")
-                    presentationMode.wrappedValue.dismiss()
+                    close()
                 }) {
                     Text("View Board")
                         .font(.system(.title, design: .serif).weight(.semibold))
@@ -79,7 +72,7 @@ struct MessagesGameOverWindow: View {
                     
                 Button(action: {
                     completion("rematch")
-                    presentationMode.wrappedValue.dismiss()
+                    close()
                 }) {
                     Text("Rematch")
                         .font(.system(.title, design: .serif).weight(.semibold))

@@ -67,21 +67,6 @@ struct GameScreen: View {
 }
 
 extension Outcome {
-    /// The winner as the string catalog names a side, or nil for a draw.
-    var winnerName: String? {
-        winner.map { $0 == .white ? "white" : "black" }
-    }
-
-    /// How the game ended, as the string catalog names it.
-    var methodName: String {
-        switch self {
-        case .checkmate: "Checkmate"
-        case .stalemate: "Stalemate"
-        case .quietMoveLimit: "Fifty-Move Rule"
-        case .repetition: "Threefold Repetition"
-        }
-    }
-
     /// For example "White wins by Checkmate!".
     var resultText: String {
         GameOverWindow.resultText(winner: winnerName ?? "", method: methodName, isDraw: winner == nil)

@@ -20,6 +20,7 @@
 		60F23E62C82642B3A374EBD7 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1BAD7814AF114864DBE58241 /* Foundation.framework */; };
 		68038A4466C44B85898CF764 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 1C4B1598D7EC5A5B3044B9A3 /* FirebaseMessaging */; };
 		7FAD4433D0F6BD95FD218448 /* HexChessKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 1A436258502BA30CBB3B1BB8 /* HexChessKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		8955A8A8F14394C7562BE995 /* HexChessFormats in Frameworks */ = {isa = PBXBuildFile; productRef = A7B0C2FC319144D0FD3106D4 /* HexChessFormats */; };
 		98D53A11B1ED6C3A5869E6A7 /* Pieces.xcassets (for the 1.x boards) in Resources */ = {isa = PBXBuildFile; fileRef = 12D7C69C5C10DAEDD6A2DDC0 /* Pieces.xcassets (for the 1.x boards) */; };
 		BE091A452CC11FF800C1A3EC /* FirebaseAnalyticsWithoutAdIdSupport in Frameworks */ = {isa = PBXBuildFile; productRef = BE091A442CC11FF800C1A3EC /* FirebaseAnalyticsWithoutAdIdSupport */; };
 		BE091A472CC11FF800C1A3EC /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = BE091A462CC11FF800C1A3EC /* FirebaseAuth */; };
@@ -36,6 +37,7 @@
 		D6E687E74FF9F99A1EB716B8 /* HexChessUI in Frameworks */ = {isa = PBXBuildFile; productRef = 5D5D77C6ADAA0F029ECA493F /* HexChessUI */; };
 		E5090ED1531D50E480997F33 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1BAD7814AF114864DBE58241 /* Foundation.framework */; };
 		F439D62688F8C656579D4FAC /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1BAD7814AF114864DBE58241 /* Foundation.framework */; };
+		F6D40F2EADEA58067F0E9422 /* HexChessCore in Frameworks */ = {isa = PBXBuildFile; productRef = 5FAF18778FB4AB2241FDFE1A /* HexChessCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -128,21 +130,21 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		3FA44FEA36C9F4F7C1533B3F /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		3FA44FEA36C9F4F7C1533B3F /* Exceptions for "HexChessWidgets" folder in "HexChessWidgets" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
 			target = F49DA73CF7F3AA7239DD8C63 /* HexChessWidgets */;
 		};
-		BE7D04C22E5A77D7000920FC /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		BE7D04C22E5A77D7000920FC /* Exceptions for "HexChessMessages" folder in "HexChessMessages" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
 			target = BE7D04AE2E5A77D6000920FC /* HexChessMessages */;
 		};
-		CEDB27AF0000FD1F1129C22F /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		CEDB27AF0000FD1F1129C22F /* Exceptions for "HexChess" folder in "HexChess" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Resources/Info.plist,
@@ -152,13 +154,86 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		0FB6E3CA32289F6C37045439 /* Legacy */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Legacy; sourceTree = "<group>"; };
-		2E2DFAAB24181E38AB4EFA94 /* App */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = App; sourceTree = "<group>"; };
-		4E4F99FC22DEB03B2BA52EC4 /* HexChess */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (CEDB27AF0000FD1F1129C22F /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = HexChess; sourceTree = "<group>"; };
-		6ED7513729EA8D3CFDB64CD1 /* HexChessWidgets */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3FA44FEA36C9F4F7C1533B3F /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = HexChessWidgets; sourceTree = "<group>"; };
-		B01EBFE1B4DAD32264496178 /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Shared; sourceTree = "<group>"; };
-		BE7D04B32E5A77D6000920FC /* HexChessMessages */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (BE7D04C22E5A77D7000920FC /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = HexChessMessages; sourceTree = "<group>"; };
-		CB1C826E4CAA8313E3108FFA /* AppUI */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = AppUI; sourceTree = "<group>"; };
+		0FB6E3CA32289F6C37045439 /* Legacy */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Legacy;
+			sourceTree = "<group>";
+		};
+		2E2DFAAB24181E38AB4EFA94 /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		4E4F99FC22DEB03B2BA52EC4 /* HexChess */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				CEDB27AF0000FD1F1129C22F /* Exceptions for "HexChess" folder in "HexChess" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = HexChess;
+			sourceTree = "<group>";
+		};
+		6ED7513729EA8D3CFDB64CD1 /* HexChessWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				3FA44FEA36C9F4F7C1533B3F /* Exceptions for "HexChessWidgets" folder in "HexChessWidgets" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = HexChessWidgets;
+			sourceTree = "<group>";
+		};
+		B01EBFE1B4DAD32264496178 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		BE7D04B32E5A77D6000920FC /* HexChessMessages */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				BE7D04C22E5A77D7000920FC /* Exceptions for "HexChessMessages" folder in "HexChessMessages" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = HexChessMessages;
+			sourceTree = "<group>";
+		};
+		CB1C826E4CAA8313E3108FFA /* AppUI */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = AppUI;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -225,6 +300,8 @@
 				BE7D04B22E5A77D6000920FC /* Messages.framework in Frameworks */,
 				04632FA62CE085F18FEF238D /* HexChessKit.framework in Frameworks */,
 				1F3141613A2DC802067B890E /* HexChessUI in Frameworks */,
+				F6D40F2EADEA58067F0E9422 /* HexChessCore in Frameworks */,
+				8955A8A8F14394C7562BE995 /* HexChessFormats in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -377,6 +454,8 @@
 			name = HexChessMessages;
 			packageProductDependencies = (
 				657115CDEB05F480305B1A65 /* HexChessUI */,
+				5FAF18778FB4AB2241FDFE1A /* HexChessCore */,
+				A7B0C2FC319144D0FD3106D4 /* HexChessFormats */,
 			);
 			productName = HexChessMessages;
 			productReference = BE7D04AF2E5A77D6000920FC /* HexChessMessages.appex */;
@@ -1258,6 +1337,11 @@
 			package = F0F1F98C6B8F8E79F2DC0433 /* XCLocalSwiftPackageReference "." */;
 			productName = HexChessUI;
 		};
+		5FAF18778FB4AB2241FDFE1A /* HexChessCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F0F1F98C6B8F8E79F2DC0433 /* XCLocalSwiftPackageReference "." */;
+			productName = HexChessCore;
+		};
 		657115CDEB05F480305B1A65 /* HexChessUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = F0F1F98C6B8F8E79F2DC0433 /* XCLocalSwiftPackageReference "." */;
@@ -1267,6 +1351,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = F0F1F98C6B8F8E79F2DC0433 /* XCLocalSwiftPackageReference "." */;
 			productName = HexChessUI;
+		};
+		A7B0C2FC319144D0FD3106D4 /* HexChessFormats */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F0F1F98C6B8F8E79F2DC0433 /* XCLocalSwiftPackageReference "." */;
+			productName = HexChessFormats;
 		};
 		BE091A442CC11FF800C1A3EC /* FirebaseAnalyticsWithoutAdIdSupport */ = {
 			isa = XCSwiftPackageProductDependency;

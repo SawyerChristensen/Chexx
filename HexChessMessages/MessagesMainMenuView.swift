@@ -1,10 +1,3 @@
-//
-//  MessagesMainMenu.swift
-//  HexChess
-//
-//  Created by Sawyer Christensen on 8/25/25.
-//
-
 import SwiftUI
 import Messages
 
@@ -12,9 +5,6 @@ struct MessagesMainMenuView: View {
     @Environment(\.colorScheme) var colorScheme
     @ObservedObject var viewModel: MenuViewModel
     var onStartGame: () -> Void
-    /// Debug builds only: opens the new SwiftUI board, to watch its memory while the window
-    /// resizes (phase 5 of the 2.0 plan). Goes with this file in phase 7.
-    var onBoardTrial: (() -> Void)? = nil
     @State private var winCount = 0
     
     var body: some View {
@@ -98,17 +88,6 @@ struct MessagesMainMenuView: View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         .background(Color(uiColor: .systemBackground))
-        .overlay(alignment: .topTrailing) { boardTrialButton }
-    }
-
-    @ViewBuilder private var boardTrialButton: some View {
-        #if DEBUG
-        if let onBoardTrial {
-            Button(action: onBoardTrial) { Text(verbatim: "Board trial") }
-                .font(.caption)
-                .padding(8)
-        }
-        #endif
     }
 }
 
