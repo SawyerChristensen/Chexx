@@ -63,9 +63,7 @@ struct MainMenuView: View {
         // every platform, and is the non-deprecated replacement besides.
         NavigationStack {
             GeometryReader { geometry in
-                let screenHeight = geometry.size.height
-                let screenWidth = geometry.size.width
-                let maxScreenDimension = max(screenHeight, screenWidth)
+                let maxScreenDimension = max(geometry.size.height, geometry.size.width)
                 
                 // MARK: - Main Menu Stack
                 ZStack {
@@ -74,26 +72,7 @@ struct MainMenuView: View {
                     
                     VStack {
                         
-                        if screenWidth > screenHeight { //landscape orientation!
-                            
-                            Image("king_stencil")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(height: 136)
-                                .padding(.top, 31)
-                                .colorInvertIfDarkMode(colorScheme: colorScheme)
-
-                        } else { //portrait orientation!
-
-                            Image("king_stencil")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(height: 136)
-                                .padding(.top, 136)
-                                .colorInvertIfDarkMode(colorScheme: colorScheme)
-                                //.shadow(color: .white, radius: 5, x: 0, y: 0)
-                                //.overlay(colorScheme == .dark ? Color.accentColor .blendMode(.darken) : Color.white .blendMode(.darken)) //try to do nothing if light mode
-                        }
+                        menuLogo(height: geometry.size.height)
                         
                         //WaveText(text: "Hex Chess", fontSize: maxScreenDimension * 0.07)
                         PulsingTitleText(
@@ -705,6 +684,34 @@ struct MainMenuView: View {
         })
     }
     
+    /// The king at the top of the menu, and the gap above it, in a menu `height` points tall.
+    ///
+    /// The gap depends on the height alone, never on which way round the window is (a Mac window can
+    /// be any shape) or on which submenu is showing, so the logo stays put when one opens. It centres
+    /// the main menu: as much space above the logo as below the last button. Under the title the
+    /// leftover height is shared by three spacers, two of them below the buttons, so the space below
+    /// is two thirds of `height - gap - mainMenuHeight`; making that equal to the gap gives
+    /// `gap = 2 × (height - mainMenuHeight) / 5`. It stays between 31 points and 136, which a phone
+    /// about 800 points tall reaches; from there, extra height goes to the spacers below.
+    ///
+    /// The logo is laid out before everything else, so in a window too short for a submenu it
+    /// shrinks, rather than the buttons under it being squeezed.
+    private func menuLogo(height: CGFloat) -> some View {
+        Image("king_stencil")
+            .resizable()
+            .scaledToFit()
+            .frame(maxHeight: 136)
+            .colorInvertIfDarkMode(colorScheme: colorScheme)
+            .padding(.top, min(136, max(31, 2 * (height - Self.mainMenuHeight) / 5)))
+            .layoutPriority(1)
+    }
+
+    /// The main menu's height with every spacer at its smallest, from the top of the logo to the
+    /// bottom of its last button: the logo, the title, three buttons, and the space the stack puts
+    /// between them. Measured on macOS; iOS draws these fixed-size fonts the same. Adding a button to
+    /// the main menu means adding 87 here (a button and the space above it), or it sits off centre.
+    private static let mainMenuHeight: CGFloat = 464
+
     /// One of the four icons across the top of the menu.
     ///
     /// Extracted because four inline chains of six modifiers each pushed `body` past the Swift
