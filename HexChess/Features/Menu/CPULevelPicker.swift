@@ -1,7 +1,6 @@
 import HexChessEngine
 import HexChessUI
 import SwiftUI
-import enum HexChessKit.SettingsKey
 
 /// How hard the CPU plays, under the side picker in the single-player menu. Remembered between
 /// games; Medium until chosen.

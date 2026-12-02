@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import HexChessKit
 
 struct TutorialSheet: View {
     @Environment(\.dismiss) private var dismiss

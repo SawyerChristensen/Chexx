@@ -14,11 +14,9 @@
 		29DFDBF56CFD872C53982F0F /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C7017F2C885574833D4FBA47 /* SwiftUI.framework */; };
 		308EE4D5FBCF3C2DBB2155BF /* HexChessWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FFC0E00B8CA0DCC2329C086D /* HexChessWidgets.appex */; platformFilters = (ios, ipados, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		3B8DE26684F95BB281A3F1DC /* HexChessUI in Frameworks */ = {isa = PBXBuildFile; productRef = 8C0128669CC98480969B7BB0 /* HexChessUI */; };
-		4867F886FB6ACD1344203A0A /* HexChessKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A436258502BA30CBB3B1BB8 /* HexChessKit.framework */; };
 		5865B355C278ED98D989E2E8 /* HexChessFormats in Frameworks */ = {isa = PBXBuildFile; productRef = 59CE620779A22DD598EC986A /* HexChessFormats */; };
 		60F23E62C82642B3A374EBD7 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1BAD7814AF114864DBE58241 /* Foundation.framework */; };
 		68038A4466C44B85898CF764 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 1C4B1598D7EC5A5B3044B9A3 /* FirebaseMessaging */; };
-		7FAD4433D0F6BD95FD218448 /* HexChessKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 1A436258502BA30CBB3B1BB8 /* HexChessKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		8955A8A8F14394C7562BE995 /* HexChessFormats in Frameworks */ = {isa = PBXBuildFile; productRef = A7B0C2FC319144D0FD3106D4 /* HexChessFormats */; };
 		98D53A11B1ED6C3A5869E6A7 /* Pieces.xcassets (for the 1.x boards) in Resources */ = {isa = PBXBuildFile; fileRef = 12D7C69C5C10DAEDD6A2DDC0 /* Pieces.xcassets (for the 1.x boards) */; };
 		BE091A452CC11FF800C1A3EC /* FirebaseAnalyticsWithoutAdIdSupport in Frameworks */ = {isa = PBXBuildFile; productRef = BE091A442CC11FF800C1A3EC /* FirebaseAnalyticsWithoutAdIdSupport */; };
@@ -54,13 +52,6 @@
 			remoteGlobalIDString = BE76A9AB2C2A2602009113B4;
 			remoteInfo = HexChess;
 		};
-		DF8048A549DB992210BAD47A /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = BE76A9A42C2A2602009113B4 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = EEF466D22CF2142879671EE2;
-			remoteInfo = HexChessKit;
-		};
 		E0A3DCA0332A1B7ABEEA2F28 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = BE76A9A42C2A2602009113B4 /* Project object */;
@@ -78,17 +69,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		645EB0B3602DB3E77A104DF0 /* Embed Frameworks */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 10;
-			files = (
-				7FAD4433D0F6BD95FD218448 /* HexChessKit.framework in Embed Frameworks */,
-			);
-			name = "Embed Frameworks";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		BE7D04BF2E5A77D7000920FC /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -105,7 +85,6 @@
 
 /* Begin PBXFileReference section */
 		12D7C69C5C10DAEDD6A2DDC0 /* Pieces.xcassets (for the 1.x boards) */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; name = "Pieces.xcassets (for the 1.x boards)"; path = HexChessKit/UI/Resources/Pieces.xcassets; sourceTree = "<group>"; };
-		1A436258502BA30CBB3B1BB8 /* HexChessKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = HexChessKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		1BAD7814AF114864DBE58241 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		29F55D15014FB291C4040ECD /* TO DO_agent.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "TO DO_agent.md"; sourceTree = "<group>"; };
 		5CFEADDBCC440480DE9DC570 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
@@ -146,17 +125,6 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		0FB6E3CA32289F6C37045439 /* Legacy */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-			);
-			explicitFileTypes = {
-			};
-			explicitFolders = (
-			);
-			path = Legacy;
-			sourceTree = "<group>";
-		};
 		2E2DFAAB24181E38AB4EFA94 /* App */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -238,14 +206,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		585919958ADEEF8D039BEB1C /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				E5090ED1531D50E480997F33 /* Foundation.framework in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		5A6F8E6802D1E1E9F01BEDFD /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -266,7 +226,6 @@
 				BE091A4B2CC11FF800C1A3EC /* FirebaseDynamicLinks in Frameworks */,
 				BE091A522CC12A1800C1A3EC /* GoogleSignIn in Frameworks */,
 				68038A4466C44B85898CF764 /* FirebaseMessaging in Frameworks */,
-				4867F886FB6ACD1344203A0A /* HexChessKit.framework in Frameworks */,
 				D6E687E74FF9F99A1EB716B8 /* HexChessUI in Frameworks */,
 				0114AB59DBA8338FD109B1F6 /* HexChessCore in Frameworks */,
 				045048E65C0BE061A09541B8 /* HexChessEngine in Frameworks */,
@@ -308,7 +267,6 @@
 				BE76A9AD2C2A2602009113B4 /* Products */,
 				6ED7513729EA8D3CFDB64CD1 /* HexChessWidgets */,
 				F3B99E8F3551FE8DA8FD9FC9 /* Tests */,
-				0FB6E3CA32289F6C37045439 /* Legacy */,
 				12D7C69C5C10DAEDD6A2DDC0 /* Pieces.xcassets (for the 1.x boards) */,
 			);
 			sourceTree = "<group>";
@@ -321,7 +279,6 @@
 				FFC0E00B8CA0DCC2329C086D /* HexChessWidgets.appex */,
 				87A1F346A31BA8F3345F46B2 /* HexChessTests.xctest */,
 				A920AD77AA666F6C98A3BB3E /* HexChessUITests.xctest */,
-				1A436258502BA30CBB3B1BB8 /* HexChessKit.framework */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -348,16 +305,6 @@
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
-
-/* Begin PBXHeadersBuildPhase section */
-		6889420413A172FBA57463C3 /* Headers */ = {
-			isa = PBXHeadersBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXHeadersBuildPhase section */
 
 /* Begin PBXNativeTarget section */
 		69C40A37B7F92F61213CFF6C /* HexChessTests */ = {
@@ -389,14 +336,12 @@
 				BE76A9A92C2A2602009113B4 /* Frameworks */,
 				BE76A9AA2C2A2602009113B4 /* Resources */,
 				BE7D04BF2E5A77D7000920FC /* Embed Foundation Extensions */,
-				645EB0B3602DB3E77A104DF0 /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				BE7D04BD2E5A77D7000920FC /* PBXTargetDependency */,
 				2B36F163E861FA5934E00453 /* PBXTargetDependency */,
-				BC560D29E55E9337DEECCB8A /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				4E4F99FC22DEB03B2BA52EC4 /* HexChess */,
@@ -460,27 +405,6 @@
 			productName = HexChessUITests;
 			productReference = A920AD77AA666F6C98A3BB3E /* HexChessUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
-		};
-		EEF466D22CF2142879671EE2 /* HexChessKit */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = D3BAEEB46BB6329C8D6B3321 /* Build configuration list for PBXNativeTarget "HexChessKit" */;
-			buildPhases = (
-				6889420413A172FBA57463C3 /* Headers */,
-				03736E28D061EC8073E8C025 /* Sources */,
-				585919958ADEEF8D039BEB1C /* Frameworks */,
-				503A4390F49E808F02196307 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			fileSystemSynchronizedGroups = (
-				0FB6E3CA32289F6C37045439 /* Legacy */,
-			);
-			name = HexChessKit;
-			productName = HexChessKit;
-			productReference = 1A436258502BA30CBB3B1BB8 /* HexChessKit.framework */;
-			productType = "com.apple.product-type.framework";
 		};
 		F49DA73CF7F3AA7239DD8C63 /* HexChessWidgets */ = {
 			isa = PBXNativeTarget;
@@ -573,20 +497,12 @@
 				F49DA73CF7F3AA7239DD8C63 /* HexChessWidgets */,
 				69C40A37B7F92F61213CFF6C /* HexChessTests */,
 				E924FAB27609C03B4281FE56 /* HexChessUITests */,
-				EEF466D22CF2142879671EE2 /* HexChessKit */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		3B72D6A60A75CDACFD719AC2 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		503A4390F49E808F02196307 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -626,13 +542,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		03736E28D061EC8073E8C025 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		1F8E3DE8A322B8315762580A /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -687,12 +596,6 @@
 			target = BE76A9AB2C2A2602009113B4 /* HexChess */;
 			targetProxy = E0A3DCA0332A1B7ABEEA2F28 /* PBXContainerItemProxy */;
 		};
-		BC560D29E55E9337DEECCB8A /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			name = HexChessKit;
-			target = EEF466D22CF2142879671EE2 /* HexChessKit */;
-			targetProxy = DF8048A549DB992210BAD47A /* PBXContainerItemProxy */;
-		};
 		BE7D04BD2E5A77D7000920FC /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			platformFilters = (
@@ -711,40 +614,6 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		2216B8BCC9048AD1EC09D972 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEFINES_MODULE = YES;
-				DYLIB_COMPATIBILITY_VERSION = 1;
-				DYLIB_CURRENT_VERSION = 1;
-				DYLIB_INSTALL_NAME_BASE = "@rpath";
-				GENERATE_INFOPLIST_FILE = YES;
-				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = SawyerChristensen.HexChessKit;
-				PRODUCT_NAME = HexChessKit;
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
-				SUPPORTS_MACCATALYST = NO;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				VALIDATE_PRODUCT = YES;
-				VERSIONING_SYSTEM = "apple-generic";
-				VERSION_INFO_PREFIX = "";
-			};
-			name = Release;
-		};
 		45E0542883B313353C1D959A /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1149,39 +1018,6 @@
 			};
 			name = Release;
 		};
-		E3468659F9D4ACE46ACDD7EC /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEFINES_MODULE = YES;
-				DYLIB_COMPATIBILITY_VERSION = 1;
-				DYLIB_CURRENT_VERSION = 1;
-				DYLIB_INSTALL_NAME_BASE = "@rpath";
-				GENERATE_INFOPLIST_FILE = YES;
-				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = SawyerChristensen.HexChessKit;
-				PRODUCT_NAME = HexChessKit;
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
-				SUPPORTS_MACCATALYST = NO;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				VERSIONING_SYSTEM = "apple-generic";
-				VERSION_INFO_PREFIX = "";
-			};
-			name = Debug;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1226,15 +1062,6 @@
 			buildConfigurations = (
 				D34341A5A788D566314F0356 /* Release */,
 				50CDAD1C980456A92347738E /* Debug */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		D3BAEEB46BB6329C8D6B3321 /* Build configuration list for PBXNativeTarget "HexChessKit" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				2216B8BCC9048AD1EC09D972 /* Release */,
-				E3468659F9D4ACE46ACDD7EC /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

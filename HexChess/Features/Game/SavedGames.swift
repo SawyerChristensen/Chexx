@@ -1,7 +1,6 @@
 import Foundation
 import HexChessCore
 import HexChessFormats
-import func HexChessKit.getDocumentsDirectory
 
 /// The games in progress the app keeps between launches, one for each mode played on this device.
 ///
@@ -23,7 +22,7 @@ struct SavedGames: Sendable {
     let directory: URL
 
     /// Documents, or a folder of its own there while UI tests run.
-    static var live: SavedGames { SavedGames(directory: getDocumentsDirectory()) }
+    static var live: SavedGames { SavedGames(directory: AppEnvironment.documentsDirectory) }
 
     func exists(_ slot: SaveSlot) -> Bool {
         FileManager.default.fileExists(atPath: url(slot).path)

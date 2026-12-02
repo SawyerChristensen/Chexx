@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import HexChessKit
 import HexChessUI
 import UserNotifications
 

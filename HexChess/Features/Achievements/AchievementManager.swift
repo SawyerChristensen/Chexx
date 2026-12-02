@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import HexChessKit
 
 struct Achievement: Identifiable, Codable {
     let id: String          // "hex_machina"

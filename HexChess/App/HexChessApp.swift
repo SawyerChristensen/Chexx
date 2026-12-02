@@ -1,5 +1,4 @@
 import SwiftUI
-import HexChessKit
 import HexChessUI
 
 @main

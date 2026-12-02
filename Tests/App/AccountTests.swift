@@ -1,5 +1,4 @@
 import Foundation
-import HexChessKit
 import XCTest
 @testable import HexChess
 

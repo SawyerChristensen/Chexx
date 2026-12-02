@@ -1,5 +1,4 @@
 import UserNotifications
-import HexChessKit
 
 #if canImport(UIKit)
 import UIKit

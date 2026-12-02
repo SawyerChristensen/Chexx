@@ -1,0 +1,82 @@
+import Foundation
+import HexChessCore
+import HexChessEngine
+import HexChessFormats
+
+/// How this process was launched, and what that changes.
+///
+/// XCUITest drives the real app, and in normal operation launching it configures Firebase, signs
+/// in anonymously, authenticates Game Center, registers for push, and reads and writes saved games
+/// in the Documents directory. None of that belongs in a test: it needs a network, the results are
+/// not repeatable, and it would leave real saves and a real anonymous account behind.
+///
+/// `-uiTesting` turns all of it off, and so does hosting the unit tests. `AppComposition` reads
+/// `isOffline` once and builds in-memory stand-ins; nothing else needs to ask.
+enum AppEnvironment {
+
+    enum LaunchArgument: String, CaseIterable {
+        /// Offline mode: no Firebase, no Game Center, no push, saves kept away from real ones.
+        case uiTesting = "-uiTesting"
+        /// Remove anything a previous test run saved before this launch reads it.
+        case resetSavedGames = "-uiTestingResetSavedGames"
+        /// Start the main menu with a resumable single-player game already on disk.
+        case seedSinglePlayerGame = "-uiTestingSeedSinglePlayerGame"
+    }
+
+    /// Whether this process was launched by the UI tests.
+    static let isUITesting = contains(.uiTesting)
+
+    /// No Firebase, no Game Center, no push: under UI test, and while the app hosts the unit tests,
+    /// so that no test reads or writes the real Firebase project. `AppComposition` builds in-memory
+    /// stand-ins instead, and never configures Firebase.
+    static let isOffline = isUITesting || isHostingUnitTests
+
+    /// XCTest sets this in the app it injects the unit tests into.
+    private static let isHostingUnitTests =
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+
+    static func contains(_ argument: LaunchArgument) -> Bool {
+        ProcessInfo.processInfo.arguments.contains(argument.rawValue)
+    }
+
+    /// Where saved games are kept: Documents, or under UI test a folder of its own there, so a test
+    /// run can never read or overwrite a real player's saves.
+    static var documentsDirectory: URL {
+        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        guard isUITesting else { return documents }
+        let isolated = documents.appendingPathComponent("UITesting", isDirectory: true)
+        try? FileManager.default.createDirectory(at: isolated, withIntermediateDirectories: true)
+        return isolated
+    }
+
+    /// Applies whatever launch state the tests asked for. Called once, at launch.
+    ///
+    /// Reset runs before seeding, since reset empties the directory the seed writes into.
+    static func prepareForUITestingIfNeeded() {
+        guard isUITesting else { return }
+        if contains(.resetSavedGames) { resetSavedState() }
+        if contains(.seedSinglePlayerGame) { seedResumableSinglePlayerGame() }
+    }
+
+    private static func resetSavedState() {
+        let directory = documentsDirectory
+        let contents = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+        for url in contents ?? [] {
+            try? FileManager.default.removeItem(at: url)
+        }
+        // Every key the app owns, and only those, so nothing else on the simulator is touched.
+        for key in SettingsKey.allCases {
+            UserDefaults.standard.removeObject(for: key)
+        }
+    }
+
+    /// A game against the CPU at the opening position, so a test can resume one without playing
+    /// first. Written before the menu looks for it.
+    private static func seedResumableSinglePlayerGame() {
+        let variant = Variant.glinski
+        SavedGames(directory: documentsDirectory).save(
+            SavedGame(variant: variant.id, rulesRevision: variant.rulesRevision, moves: [],
+                      opponent: .cpu(side: .black, level: CPULevel.medium.id), savedAt: Date()),
+            to: .singlePlayer)
+    }
+}

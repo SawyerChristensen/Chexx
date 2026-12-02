@@ -1,7 +1,6 @@
 import Foundation
 import HexChessCore
 import HexChessUI
-import enum HexChessKit.SettingsKey
 
 /// A click for each move, a chime for check, and a fanfare or a sigh at the end.
 @MainActor

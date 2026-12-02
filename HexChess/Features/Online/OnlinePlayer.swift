@@ -1,5 +1,4 @@
 import Foundation
-import HexChessKit
 import Observation
 
 /// The person on this device, as online play needs them.

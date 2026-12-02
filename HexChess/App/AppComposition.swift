@@ -1,6 +1,5 @@
 import FirebaseCore
 import Foundation
-import HexChessKit
 import SwiftUI
 
 /// The long-lived objects the app runs on, built once at launch and handed to the views. Nothing

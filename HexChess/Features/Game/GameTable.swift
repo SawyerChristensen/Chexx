@@ -1,7 +1,6 @@
 import HexChessCore
 import HexChessUI
 import SwiftUI
-import enum HexChessKit.SettingsKey
 
 /// The board, the line above it and the moves so far. Beside the board in a wide window, above it
 /// in a tall one.

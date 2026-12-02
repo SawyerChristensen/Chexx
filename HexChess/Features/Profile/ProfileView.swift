@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import HexChessKit
 import GoogleSignInSwift
 import AuthenticationServices
 

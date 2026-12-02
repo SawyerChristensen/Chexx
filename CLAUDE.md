@@ -3,8 +3,7 @@
 Glinski's hexagonal chess for iOS and macOS. SwiftUI shell, SpriteKit board, Firebase
 for accounts and online play, Game Center for achievements and the leaderboard.
 
-Targets: `HexChess` (app), `HexChessKit` (the 1.x rules framework, in `Legacy/`),
-`HexChessMessages` (iMessage extension), `HexChessWidgets` (Live Activity),
+Targets: `HexChess` (app), `HexChessMessages` (iMessage extension), `HexChessWidgets` (Live Activity),
 `HexChessTests` (unit, in `Tests/App/`), `HexChessUITests` (XCUITest, in `Tests/AppUI/`).
 Beside them, the Swift package at the top (`Package.swift`) builds the 2.0 modules from
 `HexChessKit/`.
@@ -18,7 +17,6 @@ HexChess/            the app: App/ Features/ Services/ Design/ Platform/ Resourc
 HexChessMessages/    iMessage extension
 HexChessWidgets/     Live Activity
 Tests/               Core/ Engine/ Formats/ UI/ Support/ (package), App/ AppUI/ (Xcode)
-Legacy/              1.x rules still used by the app's online play; deleted in phase 8
 Backend/  docs/  scripts/
 ```
 
@@ -60,8 +58,9 @@ is not enough, `xcrun simctl erase <udid>`. Leave no simulator booted that you a
 and a progress log in section 11. Work lives on the `app-rewrite` branch. `docs/REFACTOR_PLAN.md`
 is history: it explains how 1.x works, and its unfinished phases are superseded.
 
-- New rules, CPU and save formats: `HexChessKit/Core`, `Engine` and `Formats`, not yet used by the
-  app. `HexChessCore` (rules) and `HexChessEngine` (CPU) import nothing, not even Foundation.
+- Rules, CPU and save formats: `HexChessKit/Core`, `Engine` and `Formats`, which the app and the
+  iMessage app play on. `HexChessCore` (rules) and `HexChessEngine` (CPU) import nothing, not even
+  Foundation.
   `HexChessFormats` reads and writes saves, online games and iMessage links. Test them with
   `./scripts/test.sh --kit` (which is `swift test` from the top of the repository).
 - `HexChessKit/UI` is the SwiftUI board (`BoardView`) and what the app shares with its extensions:
@@ -71,9 +70,6 @@ is history: it explains how 1.x works, and its unfinished phases are superseded.
   same node count means the same play, so a speed-up must not change it. `hexchess match` plays it
   against 1.x.
 - `Tests/Support/Oracle` is 1.x's rules and CPU, frozen, for those tests and matches. Don't fix it.
-- **Two things are called HexChessKit.** The folder `HexChessKit/` is the 2.0 package. The Xcode
-  framework target `HexChessKit`, which the app gets with `import HexChessKit`, is the 1.x rules and
-  lives in `Legacy/`. It goes away as the app moves over; don't add to it.
 - **The project was called Chexx.** The bundle ids (`SawyerChristensen.Chexx…`), the GitHub repo and
   the folder still are. Never change the bundle ids: they are the app's identity on the App Store, in
   Game Center, Firebase and Messages.
@@ -86,31 +82,33 @@ is history: it explains how 1.x works, and its unfinished phases are superseded.
   haptics, saves, achievements, review prompt. `GameSetup` builds one from the menu's choices.
   Games in progress are `SavedGames`, under 1.x's file names, written in format 2. Adding a mode
   is a file in `Modes/`; adding a reaction is a file in `Reactions/`, and neither edits the other.
-- **Online still runs on 1.x's `GameScene`**, which plays nothing else now. `GameSession`
-  (`GameSession.swift`) owns its position and is the only thing that plays a move on it;
-  `apply(_:)` returns `[SessionEvent]` (not `GameEvent`: a type in the app hides
-  `HexChessCore`'s of the same name) and the scene reacts. It still replaces `session.state`
-  wholesale through a `gameState` passthrough. Phase 8 deletes both.
-- Achievements are `AchievementID` cases, not string pairs. Use
-  `AchievementManager.shared.unlock(_:)`, which also reports to Game Center; don't call
-  `unlockAchievement(withID:)` and `reportAchievement(identifier:)` separately.
-- There is **one** `AuthViewModel`, and its `init` is private so it stays that way. There
-  used to be two (`MainMenuView`'s `@StateObject` and `AuthViewModel.shared`), agreeing
-  only via shared `UserDefaults` keys.
-- `GameScene` and the reactions take achievements and review prompting as an injected
-  `GameServices`, defaulting to `.live`. Tests pass spies instead — see `GameServicesTests` and
-  `GameReactionTests`. Save files are named by `SaveSlot`, not string literals.
-- User-defaults keys are `SettingsKey` cases. Use
-  `@AppStorage(SettingsKey.foo.name)` and `UserDefaults.standard.bool(for: .foo)`.
-- The 1.x rules live in the **`HexChessKit` framework** (`Legacy/`), which only the app
-  embeds and links now; the iMessage app stopped in phase 7. Anything in there is `public` or
-  the app cannot see it; a struct also needs an explicit `public init`, since a memberwise one
-  is internal.
-- `HexChessKit` ships **no resources and no localized strings**, on purpose. A framework
-  must not reach for `Bundle.main`; use `Bundle.kit`. Code shared by the app and its extensions
-  goes in `HexChessKit/UI`, with its strings and files (`Bundle.module`): the board, the piece
-  pictures, `SoundEffects`, `HapticManager`, `WaveText`. The app and the iMessage app each have
-  their own `Localizable.xcstrings` for their own strings.
+- **Online runs on 2.0 too** (phase 8), against players still on 1.x. `OnlineMenu` asks the
+  `OnlineLobby` for an `OnlineMatch` (make a game, join one by its code, resume, or be paired by the
+  matchmaking function); `OnlineMode` waits on the match for the opponent's moves, and
+  `OnlineReaction` sends ours and settles the rating and the game's deletion. The server is an
+  `OnlineServer`: `FirestoreServer` live, `InMemoryServer` in tests and under UI test.
+  `OnlineGameDocument` reads and writes `games/{code}` exactly as 1.x does, and the opponent's moves
+  are played on trust (`Game.playing(trusting:)`), since 1.x allows a few moves 2.0 does not.
+  `OnlineTests` plays whole games between two devices, and against a simulated 1.x.
+- **No singletons.** `AppComposition` (`HexChess/App/`) builds the `Account`, `AchievementManager`,
+  `GameCenterManager`, review prompts, quick actions and `OnlineLobby` once, and hands them to the
+  views through the environment (`composed(by:)`). The app delegate owns it. Add a long-lived
+  object there, not as a `static let shared`.
+- **`AppComposition` is the only place that chooses Firebase.** Offline — under UI test and while the
+  app hosts the unit tests (`AppEnvironment.isOffline`) — Firebase is never configured, and it
+  builds `OfflineAccountBackend` and `InMemoryServer` instead of `FirebaseAccountBackend` and
+  `FirestoreServer`. So nothing but those two live types may call `Auth.auth()` or
+  `Firestore.firestore()`, and no test reaches the real project.
+- `Account` is the player on this device: profile, rating, signing in and out, behind an
+  `AccountBackend`. There is one, and it keeps 1.x's user-defaults keys.
+- Achievements are `AchievementID` cases, not string pairs. Use `unlock(_:)` on the injected
+  `AchievementService` (the `AchievementManager`), which also reports to Game Center.
+- The reactions take achievements and review prompting as a `GameServices`, which `GameScreen` reads
+  from the environment. Tests pass spies instead — see `GameReactionTests`. Save files are named by
+  `SaveSlot`, not string literals.
+- User-defaults keys are `SettingsKey` cases (`HexChess/App/SettingsKey.swift`). Use
+  `@AppStorage(SettingsKey.foo.name)` and `UserDefaults.standard.bool(for: .foo)`. Their names are
+  1.x's, so settings, the profile and the game to resume survive the update.
 - **Every folder is a synchronized folder, so no source file needs a `project.pbxproj`
   edit** — add it to the right folder on disk and it builds. Which folder depends on which
   targets need it, because a synchronized folder's membership is per-target and the rule
@@ -121,7 +119,6 @@ is history: it explains how 1.x works, and its unfinished phases are superseded.
   | `HexChess/` | the app alone |
   | `HexChessMessages/`, `HexChessWidgets/` | that extension alone |
   | `HexChessKit/UI/` | more than one of the app, its extensions and the UI tests (then it must be `public`) |
-  | `Legacy/` | the 1.x framework — don't add to it |
 
   The package folders (`HexChessKit/`, `Tests/Core` and so on) are not synchronized folders at
   all: `Package.swift` lists them, and a new file in one simply builds from the command line. An Xcode
@@ -158,24 +155,12 @@ is history: it explains how 1.x works, and its unfinished phases are superseded.
   bubble. **The iOS 27 simulator cannot test bubbles**: Messages never calls `willBecomeActive` on
   a bubble's instance there, so bubbles stay blank and tapping one does nothing, for 1.x's code
   too. Only two real phones can.
+- **Build clean once after pulling phase 8.** It deleted the 1.x framework that was also called
+  `HexChessKit`, but an old build folder still holds its module, and a stray
+  `import enum HexChessKit.SettingsKey` compiles against it and makes every key ambiguous.
 - **After files move in or out of `HexChessKit/UI/Resources`, build clean once.** An incremental
   build kept the app's old copy of HexChessUI's bundle when the sounds moved there: the game was
   silent and only `AppBundleTests` noticed. Product ▸ Clean Build Folder fixes it.
-- The domain is typed, as of Phase 2: `PieceColor`, `PieceType`, `Square` and `Move` live
-  in `Legacy/Domain.swift`, and the rules are `static` members of `MoveGenerator`
-  (`Legacy/MoveGenerator.swift`, formerly `PieceRules.swift`).
-  The live check detector is `MoveGenerator.isKingInCheck`.
-- **Their raw values are load-bearing.** `PieceColor`/`PieceType` raw values are the old
-  strings, and `Square` encodes as its algebraic text, so saves written by shipped
-  versions still decode. Don't rename a case without a migration.
-- **`Square.algebraic` is computed, not stored, on purpose.** The CPU search creates
-  millions of squares per move; storing a `String` would put a heap allocation in each
-  one. Notation belongs at the edges — save files, SpriteKit node names, the move list.
-- `GameState.status()` returns a typed `GameStatus`; `isGameOver() -> (Bool, String)` is
-  gone. A terminal status becomes a `GameOutcome` via `outcome(sideToMove:)`, which also
-  owns the Elo score for the result and the game-over window's method name.
-- Still stringly: `GameState.gameStatus` ("ongoing"/"ended", effectively write-only) and
-  the 19 raw `UserDefaults` keys. Phase 4 owns those.
 - Editing `project.pbxproj` is scriptable with the `xcodeproj` ruby gem (installed), which
   is far safer than hand-editing. Xcode reloads the project when you do, so expect a
   reindex. Xcode 27 also rewrites the file in its own layout whenever it saves (each synchronized
@@ -185,11 +170,10 @@ is history: it explains how 1.x works, and its unfinished phases are superseded.
 
 ## Language modes differ per target
 
-The package's modules and the `HexChessKit` framework (`Legacy/`) build in the **Swift 6
-language mode**; the app and its extensions are still Swift 5.
-That is deliberate and is fine — a language mode is per module. Keep the framework strictly
-concurrency-clean (it has no suppressions and no `@unchecked` today), and don't "fix" a
-Swift 6 error there by weakening it. Phase 7 in `docs/REFACTOR_PLAN.md` lists exactly what the
+The package's modules build in the **Swift 6 language mode**; the app and its extensions are still
+Swift 5. That is deliberate and is fine — a language mode is per module. Keep the package strictly
+concurrency-clean (it has no suppressions and no `@unchecked` today), and don't "fix" a Swift 6
+error there by weakening it. Phase 7 in `docs/REFACTOR_PLAN.md` lists exactly what the
 app target needs before it can follow.
 
 ## The CPU search runs off the main thread — keep it that way
@@ -222,26 +206,18 @@ sources before it reaches ours.
   from `HexChessUI`), never by visible text — every menu string is localized.
 - UI tests launch the app with `-uiTesting`, which skips Firebase, Game Center and push,
   and isolates saved games to a Documents subfolder. See `AppEnvironment`.
-- **Anything that reaches `Auth.auth()` or `Firestore.firestore()` must check
-  `AppEnvironment.isUITesting` first**, or it traps the moment a UI test reaches it.
-  `AchievementManager` was missing that guard twice: in its `init`, which crashed the app in
-  Phase 4 the instant it stopped being reached lazily, and in `unlock`, which crashed the first
-  UI test to earn an achievement (2.0, phase 6). A green unit run will not catch this: the unit
-  tests host the app with Firebase configured.
-- The 1.x board's hexagons are SKNodes and **cannot** be reached from XCUITest; interaction
-  with it belongs in unit tests against `GameScene`. The new `BoardView` can be tapped: each
-  tile is an accessibility element, `A11y.Board.tile("f5")`. Launching with `-boardTrial game`
+- **Nothing outside `FirebaseAccountBackend` and `FirestoreServer` may reach `Auth.auth()` or
+  `Firestore.firestore()`.** Firebase is not configured offline, so such a call traps the moment a
+  test reaches it; `AchievementManager` did that twice in 1.x. Put new server work behind
+  `AccountBackend` or `OnlineServer`, with an in-memory version for tests.
+- The board (`BoardView`) can be tapped from XCUITest: each tile is an accessibility element, `A11y.Board.tile("f5")`. Launching with `-boardTrial game`
   (or `promoting`) opens `BoardPlayground` in place of the menu; `BoardTrialUITests` does, and so
   does the **HexChess Board Trial** scheme, which runs a Release build for trying it on an iPhone.
-  Pass & Play and the CPU are on the new board, so `GameUITests` plays whole games from the menu;
-  the move list's accessibility value is every move in notation, the same in every language.
-- `./scripts/test.sh` perft baselines pin move generation: depth 1 = 51 (matches the
-  published Glinski figure), depth 2 = 2586 (measured). A change to either means move
-  generation changed — treat it as a bug in your change, not a baseline to update.
-- Two characterization tests pin behaviour that is **wrong on purpose**: resuming a saved
-  game resets the 50-move clock and repetition history, and the decoder leaves derived
-  state stale. Don't "fix" them while refactoring; that's a separate change with its own
-  test update.
+  `GameUITests` plays whole games from the menu; the move list's accessibility value is every move
+  in notation, the same in every language. `OnlineUITests` makes a game on the in-memory server.
+- `PerftTests` (`./scripts/test.sh --kit`) pins move generation: depth 1 = 51 (the published
+  Gliński figure), depth 2 = 2586, depth 3 = 137,858. A change to any means move generation
+  changed — treat it as a bug in your change, not a baseline to update.
 
 ## Project conventions
 

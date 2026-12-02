@@ -1,6 +1,5 @@
 import XCTest
 import HexChessUI
-import HexChessKit
 
 /// Shared setup for the UI tests.
 ///

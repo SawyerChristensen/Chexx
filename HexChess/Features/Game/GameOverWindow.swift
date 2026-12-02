@@ -7,7 +7,6 @@
 
 import SwiftUI
 import HexChessUI
-import enum HexChessKit.SettingsKey
 
 struct GameOverWindow: View {
     var winner: String

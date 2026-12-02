@@ -1,7 +1,6 @@
 import AuthenticationServices
 import CryptoKit
 import Foundation
-import HexChessKit
 
 /// The player on this device: who the server knows them as, and the profile the app shows.
 ///

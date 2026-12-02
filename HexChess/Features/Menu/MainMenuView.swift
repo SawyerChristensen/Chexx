@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import HexChessKit
 import HexChessUI
 #if canImport(UIKit)
 import UIKit
@@ -527,13 +526,11 @@ struct MainMenuView: View {
     }
 
     func checkForSavedSinglePlayerGame() {
-        let url = getDocumentsDirectory().appendingPathComponent("currentSinglePlayer")
-        hasSavedSinglePlayerGame = FileManager.default.fileExists(atPath: url.path)
+        hasSavedSinglePlayerGame = SavedGames.live.exists(.singlePlayer)
     }
 
     func checkForSavedPassAndPlayGame() {
-        let url = getDocumentsDirectory().appendingPathComponent("currentPassAndPlay")
-        hasSavedPassAndPlayGame = FileManager.default.fileExists(atPath: url.path)
+        hasSavedPassAndPlayGame = SavedGames.live.exists(.passAndPlay)
     }
     
 }

@@ -2,7 +2,6 @@ import Foundation
 import HexChessCore
 import HexChessEngine
 import HexChessFormats
-import enum HexChessKit.SettingsKey
 
 /// How a game screen begins: which mode, and whether it carries on the game kept for that mode.
 ///

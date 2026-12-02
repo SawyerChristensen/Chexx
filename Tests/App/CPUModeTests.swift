@@ -3,7 +3,6 @@ import HexChessCore
 import HexChessEngine
 import HexChessFormats
 import XCTest
-import enum HexChessKit.SettingsKey
 @testable import HexChess
 
 /// Playing the CPU: the menu's choices reaching the game, and the board staying alive while the
