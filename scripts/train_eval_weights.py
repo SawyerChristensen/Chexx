@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Trains a small linear piece-square-table (PST) evaluation function for GameCPU offline,
-using the self-play dataset produced by HexChessTests/SelfPlayGenerator.swift +
+using the self-play dataset produced by Tests/App/SelfPlayGenerator.swift +
 TrainingDataExtractor.swift (see ~/HexChessCollection/ChexxSelfPlayDataset.md).
 
 No external ML framework — plain gradient descent over a table of

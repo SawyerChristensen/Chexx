@@ -1,0 +1,48 @@
+import HexChessCore
+
+/// What UI tests call the controls they drive. Never shown, and never translated.
+///
+/// Shared by the app and its UI tests, so a renamed identifier is a compile error in the tests
+/// rather than a test that silently stops finding its button. Identifiers rather than labels
+/// because every label is translated: a test keyed on "Single Player" fails in Dutch.
+public enum A11y {
+    public enum Menu {
+        public static let title = "menu.title"
+        public static let singlePlayer = "menu.singlePlayer"
+        public static let passAndPlay = "menu.passAndPlay"
+        public static let online = "menu.online"
+        public static let settings = "menu.settings"
+        public static let profile = "menu.profile"
+        public static let tutorial = "menu.tutorial"
+        public static let leaderboard = "menu.leaderboard"
+        public static let playAsPicker = "menu.playAsPicker"
+        public static let newGame = "menu.newGame"
+        public static let resumeGame = "menu.resumeGame"
+    }
+
+    public enum Game {
+        /// 1.x's SpriteKit board as a whole. Its hexagons are not reachable from UI tests;
+        /// `Board`'s tiles are.
+        public static let board = "game.board"
+        public static let back = "game.back"
+        public static let moveHistory = "game.moveHistory"
+    }
+
+    public enum Board {
+        public static let board = "board"
+        /// For example "tile.f5".
+        public static func tile(_ name: String) -> String { "tile.\(name)" }
+        /// For example "promotion.queen".
+        public static func promotion(_ kindName: String) -> String { "promotion.\(kindName)" }
+    }
+
+    public enum Sheet {
+        public static let settings = "sheet.settings"
+    }
+
+    public enum Settings {
+        public static let highlightToggle = "settings.highlight"
+        public static let soundEffectsToggle = "settings.soundEffects"
+        public static let backgroundMusicToggle = "settings.backgroundMusic"
+    }
+}

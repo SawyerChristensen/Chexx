@@ -27,7 +27,7 @@ import sys
 
 def swift_sources():
     src = ""
-    for pattern in ("Apps/**/*.swift",):
+    for pattern in ("HexChess/**/*.swift",):
         for path in glob.glob(pattern, recursive=True):
             src += io.open(path, encoding="utf-8").read()
     return src

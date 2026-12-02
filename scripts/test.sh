@@ -41,31 +41,27 @@ while [ $# -gt 0 ]; do
     esac
 done
 
+# The package at the top of the repository: rules, formats, CPU and the shared SwiftUI.
 # Built for release because the deepest move count takes half a minute otherwise.
 # A source file over 400 lines is two subjects in one file.
 run_kit() {
+    echo "── HexChessKit ──────────────────────────────────────────"
     local long
-    long="$(find Packages/*/Sources -name '*.swift' -exec wc -l {} + | awk '$2 != "total" && $1 > 400')"
+    long="$(find HexChessKit -name '*.swift' -exec wc -l {} + | awk '$2 != "total" && $1 > 400')"
     if [ -n "$long" ]; then
         echo "Over 400 lines:" >&2
         echo "$long" >&2
         return 1
     fi
-    run_package HexChessKit -c release && run_package HexChessUI
-}
-
-run_package() {
-    local package="$1"; shift
-    echo "── $package ──────────────────────────────────────────"
-    local log="/tmp/hexchess-$package.log" status=0
-    (cd "Packages/$package" && swift test "$@") >"$log" 2>&1 || status=$?
+    local log=/tmp/hexchess-kit.log status=0
+    swift test -c release >"$log" 2>&1 || status=$?
     grep -E "error:.* |recorded an issue|Test run with" "$log" || true
     # Each test target reports its own total, so one passing says nothing about the others.
     [ "$status" = 0 ] && grep -q "Test run with [1-9]" "$log" && ! grep -q "Test run with .* failed" "$log"
 }
 
 if [ "$RUN_KIT" = 1 ]; then
-    run_kit || { echo "Package tests failed." >&2; exit 1; }
+    run_kit || { echo "HexChessKit failed." >&2; exit 1; }
     [ "$RUN_UNIT$RUN_UI" = 00 ] && exit 0
 fi
 

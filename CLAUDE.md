@@ -3,9 +3,29 @@
 Glinski's hexagonal chess for iOS and macOS. SwiftUI shell, SpriteKit board, Firebase
 for accounts and online play, Game Center for achievements and the leaderboard.
 
-Targets: `HexChess` (app), `HexChessKit` (framework: the rules core, shared with the
-extension), `HexChessMessages` (iMessage extension), `HexChessWidgets` (Live Activity),
-`HexChessTests` (unit), `HexChessUITests` (XCUITest).
+Targets: `HexChess` (app), `HexChessKit` (the 1.x rules framework, in `Legacy/`),
+`HexChessMessages` (iMessage extension), `HexChessWidgets` (Live Activity),
+`HexChessTests` (unit, in `Tests/App/`), `HexChessUITests` (XCUITest, in `Tests/AppUI/`).
+Beside them, the Swift package at the top (`Package.swift`) builds the 2.0 modules from
+`HexChessKit/`.
+
+## Where things are
+
+```
+Package.swift        the HexChessKit package: Core, Engine, Formats, UI, CommandLine
+HexChessKit/         its sources, one folder per module
+HexChess/            the app: App/ Features/ Services/ Design/ Platform/ Resources/
+HexChessMessages/    iMessage extension
+HexChessWidgets/     Live Activity
+Tests/               Core/ Engine/ Formats/ UI/ Support/ (package), App/ AppUI/ (Xcode)
+Shared/  Legacy/     1.x code still in use; temporary, deleted in phases 7 and 8
+Backend/  docs/  scripts/
+```
+
+The app is grouped by feature (`Features/Game`, `Online`, `Profile`, `Achievements`, `Menu`);
+a feature folder holds its views, logic and models together. `Services/` is for long-lived
+objects that talk to the outside world. No Swift file sits loose at the top of `HexChess/`,
+and no folder holds a single file. `docs/HEXCHESS_2.0_PLAN.md` section 6 has the full rules.
 
 ## Running the tests
 
@@ -27,26 +47,31 @@ which is worth killing too.
 
 ## In-flight work: HexChess 2.0
 
-**Read `HEXCHESS_2.0_PLAN.md` first.** It has the design, the phases, what must not break, and a
-progress log in section 11. Work lives on the `app-rewrite` branch. `REFACTOR_PLAN.md` is history:
-it explains how 1.x works, and its unfinished phases are superseded.
+**Read `docs/HEXCHESS_2.0_PLAN.md` first.** It has the design, the phases, what must not break,
+and a progress log in section 11. Work lives on the `app-rewrite` branch. `docs/REFACTOR_PLAN.md`
+is history: it explains how 1.x works, and its unfinished phases are superseded.
 
-- New rules, CPU and save formats: `Packages/HexChessKit`, not yet used by the app.
-  `HexChessCore` (rules) and `HexChessEngine` (CPU) import nothing, not even Foundation.
+- New rules, CPU and save formats: `HexChessKit/Core`, `Engine` and `Formats`, not yet used by the
+  app. `HexChessCore` (rules) and `HexChessEngine` (CPU) import nothing, not even Foundation.
   `HexChessFormats` reads and writes saves, online games and iMessage links. Test them with
-  `./scripts/test.sh --kit`.
-- After touching the CPU: `swift run -c release hexchess bench` there. The same node count means the
-  same play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
-- `Oracle/HexChess1x` is 1.x's rules and CPU, frozen, for those tests and matches. Don't fix it.
-- `HexChessKit/` at the top level is the 1.x framework. It goes away as the app moves over; don't
-  add to it.
+  `./scripts/test.sh --kit` (which is `swift test` from the top of the repository).
+- `HexChessKit/UI` is the SwiftUI board (`BoardView`) and what the app shares with its extensions:
+  `A11y` identifiers, piece names, the Live Activity attributes, the piece images. The app, the
+  widget and the UI tests link it. Anything in it is `public` or the app cannot see it.
+- After touching the CPU: `swift run -c release hexchess bench` from the top of the repository. The
+  same node count means the same play, so a speed-up must not change it. `hexchess match` plays it
+  against 1.x.
+- `Tests/Support/Oracle` is 1.x's rules and CPU, frozen, for those tests and matches. Don't fix it.
+- **Two things are called HexChessKit.** The folder `HexChessKit/` is the 2.0 package. The Xcode
+  framework target `HexChessKit`, which the app gets with `import HexChessKit`, is the 1.x rules and
+  lives in `Legacy/`. It goes away as the app moves over; don't add to it, or to `Shared/`.
 - **The project was called Chexx.** The bundle ids (`SawyerChristensen.Chexx…`), the GitHub repo and
   the folder still are. Never change the bundle ids: they are the app's identity on the App Store, in
   Game Center, Firebase and Messages.
 
 ## Things worth knowing before you edit
 
-- `GameSession` (`Apps/HexChess/Game Logic/GameSession.swift`) owns the position and is the only
+- `GameSession` (`HexChess/Features/Game/GameSession.swift`) owns the position and is the only
   thing that plays a move on it. `apply(_:)` returns `[GameEvent]`; the scene reacts.
   Rules, outcome arithmetic and achievement conditions are testable without SpriteKit —
   see `GameSessionTests`, `GameOutcomeTests`, `AchievementRulesTests`.
@@ -65,14 +90,15 @@ it explains how 1.x works, and its unfinished phases are superseded.
   `GameServicesTests`. Save files are named by `SaveSlot`, not string literals.
 - User-defaults keys are `SettingsKey` cases. Use
   `@AppStorage(SettingsKey.foo.name)` and `UserDefaults.standard.bool(for: .foo)`.
-- The rules core lives in the **`HexChessKit` framework** (`HexChessKit/`), which the app
+- The 1.x rules live in the **`HexChessKit` framework** (`Legacy/`), which the app
   embeds and the extension links. Anything in there is `public` or it is invisible to both;
   a struct also needs an explicit `public init`, since a memberwise one is internal.
 - `HexChessKit` ships **no resources and no localized strings**, on purpose. A framework
   must not reach for `Bundle.main` — under the extension that is the extension. Use
   `Bundle.kit`. Moving anything that localizes needs the string catalog split first, which
-  is why `PieceNames` and `PromotionWindow` live in `Apps/Shared/` (built into both the app and
-  the extension) rather than in the framework.
+  is why `PieceNames` and `PromotionWindow` live in `Shared/` (built into both the app and
+  the extension) rather than in the framework. New code that localizes goes in `HexChessKit/UI`,
+  whose strings are its own (`Bundle.module`).
 - **Every folder is a synchronized folder, so no source file needs a `project.pbxproj`
   edit** — add it to the right folder on disk and it builds. Which folder depends on which
   targets need it, because a synchronized folder's membership is per-target and the rule
@@ -80,16 +106,17 @@ it explains how 1.x works, and its unfinished phases are superseded.
 
   | Put it in | if it is built by |
   | --- | --- |
-  | `Apps/HexChess/` | the app alone |
-  | `Apps/Shared/` | the app **and** the iMessage extension |
-  | `Apps/LiveActivity/` | the app **and** the widget |
-  | `Tests/TestSupport/` | the app **and** the UI tests |
-  | `HexChessKit/` | the framework (then it must be `public`) |
+  | `HexChess/` | the app alone |
+  | `HexChessMessages/`, `HexChessWidgets/` | that extension alone |
+  | `HexChessKit/UI/` | more than one of the app, its extensions and the UI tests (then it must be `public`) |
+  | `Shared/` | the app **and** the iMessage extension — 1.x code only, don't add to it |
+  | `Legacy/` | the 1.x framework — don't add to it |
 
-  Adding a shared file to `Apps/HexChess/` instead of `Apps/Shared/` will not fail the build — the
-  extension will just quietly stop seeing it. Exception lists exist only for files a build
-  setting points at and that must not ship as resources: each target's `Info.plist`, plus
-  `HexChess.entitlements`.
+  The package folders (`HexChessKit/`, `Tests/Core` and so on) are not synchronized folders at
+  all: `Package.swift` lists them, and a new file in one simply builds. Adding a shared file to
+  `HexChess/` will not fail the build — the extension will just quietly not see it. Exception
+  lists exist only for files a build setting points at and that must not ship as resources:
+  `HexChess/Resources/Info.plist` and `HexChess.entitlements`, and each extension's `Info.plist`.
 - **`MainMenuView.body` sits right at the Swift type-checker's limit.** Adding four inline
   modifier chains to it was enough to produce *"the compiler is unable to type-check this
   expression in reasonable time"*, pointing at a line nowhere near the change. If you hit
@@ -107,8 +134,8 @@ it explains how 1.x works, and its unfinished phases are superseded.
   source duplication, not shared target membership, and deleting it needs a real device:
   there are no tests for the iMessage extension at all.
 - The domain is typed, as of Phase 2: `PieceColor`, `PieceType`, `Square` and `Move` live
-  in `HexChessKit/Domain.swift`, and the rules are `static` members of `MoveGenerator`
-  (`HexChessKit/MoveGenerator.swift`, formerly `Apps/HexChess/Game Logic/PieceRules.swift`).
+  in `Legacy/Domain.swift`, and the rules are `static` members of `MoveGenerator`
+  (`Legacy/MoveGenerator.swift`, formerly `PieceRules.swift`).
   The live check detector is `MoveGenerator.isKingInCheck`.
 - **Their raw values are load-bearing.** `PieceColor`/`PieceType` raw values are the old
   strings, and `Square` encodes as its algebraic text, so saves written by shipped
@@ -127,10 +154,11 @@ it explains how 1.x works, and its unfinished phases are superseded.
 
 ## Language modes differ per target
 
-`HexChessKit` builds in the **Swift 6 language mode**; everything else is still Swift 5.
+The package's modules and the `HexChessKit` framework (`Legacy/`) build in the **Swift 6
+language mode**; the app and its extensions are still Swift 5.
 That is deliberate and is fine — a language mode is per module. Keep the framework strictly
 concurrency-clean (it has no suppressions and no `@unchecked` today), and don't "fix" a
-Swift 6 error there by weakening it. Phase 7 in `REFACTOR_PLAN.md` lists exactly what the
+Swift 6 error there by weakening it. Phase 7 in `docs/REFACTOR_PLAN.md` lists exactly what the
 app target needs before it can follow.
 
 ## The CPU search runs off the main thread — keep it that way
@@ -177,8 +205,8 @@ sources before it reaches ours.
 ## Test conventions
 
 - UI tests address controls by **accessibility identifier** (`A11y` in
-  `AccessibilityIdentifiers.swift`, compiled into both the app and the UI test target),
-  never by visible text — every menu string is localized.
+  `HexChessKit/UI/AccessibilityIdentifiers.swift`, which the app and the UI tests both get
+  from `HexChessUI`), never by visible text — every menu string is localized.
 - UI tests launch the app with `-uiTesting`, which skips Firebase, Game Center and push,
   and isolates saved games to a Documents subfolder. See `AppEnvironment`.
 - **Any singleton whose `init` touches `Auth.auth()` or `Firestore.firestore()` must check
@@ -186,9 +214,9 @@ sources before it reaches ours.
   UI test. `AchievementManager` was missing that guard and crashed the app in Phase 4 the
   instant it stopped being reached lazily. A green unit run will not catch this: the unit
   tests host the app with Firebase configured.
-- Individual board hexagons are SKNodes and **cannot** be reached from XCUITest. Board
-  interaction belongs in unit tests against `GameScene`. The one end-to-end flow that
-  needs no board tap is starting a game as Black, which makes the CPU open.
+- The 1.x board's hexagons are SKNodes and **cannot** be reached from XCUITest; interaction
+  with it belongs in unit tests against `GameScene`. The new `BoardView` can be tapped: each
+  tile is an accessibility element, `A11y.Board.tile("f5")`.
 - `./scripts/test.sh` perft baselines pin move generation: depth 1 = 51 (matches the
   published Glinski figure), depth 2 = 2586 (measured). A change to either means move
   generation changed — treat it as a bug in your change, not a baseline to update.
