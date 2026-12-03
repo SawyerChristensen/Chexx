@@ -94,8 +94,8 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   the same actor and is cancelled before each move and when the game ends.
 - **Swift 6, with the main actor as the default.** The app, the iMessage app and the widget build in
   the Swift 6 language mode with `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, set per target
-  (project-wide it breaks the Firebase SDK's own sources). The package is Swift 6 too; the test
-  targets are Swift 5. There is no `@preconcurrency`, `@unchecked Sendable` or
+  (project-wide it breaks the Firebase SDK's own sources). The package is Swift 6 too; the Xcode
+  test targets and the frozen 1.x oracle are Swift 5. There is no `@preconcurrency`, `@unchecked Sendable` or
   `nonisolated(unsafe)`; don't fix an error by adding one. **SDK callbacks:** a closure that
   main-actor code hands to an SDK is assumed to run on the main actor, and the app stops if the SDK
   calls it from another thread. No test reaches these; only a phone does. Prefer the SDK's `async`
