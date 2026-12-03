@@ -1,227 +1,200 @@
 # HexChess
 
-Glinski's hexagonal chess for iOS and macOS. SwiftUI shell, SpriteKit board, Firebase
-for accounts and online play, Game Center for achievements and the leaderboard.
+Hexagonal chess (Gliński's, and McCooey's) for iPhone, iPad and Mac, version 2.0. A SwiftUI app
+on a Swift package that holds the rules, the CPU, the save formats and the board. Firebase for
+accounts and online play, Game Center for achievements, an iMessage app and a Live Activity.
 
-Targets: `HexChess` (app), `HexChessMessages` (iMessage extension), `HexChessWidgets` (Live Activity),
-`HexChessTests` (unit, in `Tests/App/`), `HexChessUITests` (XCUITest, in `Tests/AppUI/`).
-Beside them, the Swift package at the top (`Package.swift`) builds the 2.0 modules from
-`HexChessKit/`.
+Targets in `HexChess.xcodeproj`: `HexChess` (the app), `HexChessMessages` (iMessage app),
+`HexChessWidgets` (Live Activity), `HexChessTests` (unit, `Tests/App/`), `HexChessUITests`
+(XCUITest, `Tests/AppUI/`). `Package.swift` at the top builds the modules in `HexChessKit/`.
 
 ## Where things are
 
 ```
-Package.swift        the HexChessKit package: Core, Engine, Formats, UI, CommandLine
-HexChessKit/         its sources, one folder per module
+Package.swift        the HexChessKit package
+HexChessKit/         Core (rules), Engine (CPU), Formats (saves, online, iMessage links),
+                     UI (BoardView and what the app shares with its extensions),
+                     CommandLine (the `hexchess` tool), Plugins (VariantCatalog)
 HexChess/            the app: App/ Features/ Services/ Design/ Platform/ Resources/
-HexChessMessages/    iMessage extension
+HexChessMessages/    iMessage app
 HexChessWidgets/     Live Activity
 Tests/               Core/ Engine/ Formats/ UI/ Support/ (package), App/ AppUI/ (Xcode)
-Backend/  docs/  scripts/
+Backend/             firestore.rules and the Cloud Functions
+docs/  scripts/
 ```
 
-The app is grouped by feature (`Features/Game`, `Online`, `Profile`, `Achievements`, `Menu`);
-a feature folder holds its views, logic and models together. `Services/` is for long-lived
-objects that talk to the outside world. No Swift file sits loose at the top of `HexChess/`,
-and no folder holds a single file. `docs/HEXCHESS_2.0_PLAN.md` section 6 has the full rules.
+The app is grouped by feature (`Features/Game`, `Online`, `Menu`, `Profile`, `Achievements`); a
+feature folder holds its views, logic and models. `Services/` holds long-lived objects that talk
+to the outside world. No Swift file sits loose at the top of `HexChess/`, no folder holds a single
+file, and a source file stays under 400 lines (`test.sh --kit` checks the package's).
+`docs/HEXCHESS_2.0_PLAN.md` has the design, what must not break, and in section 11 the progress
+log and the checks only a person with phones can do.
 
 ## Running the tests
 
 ```
 ./scripts/test.sh          # unit
 ./scripts/test.sh --ui     # UI
-./scripts/test.sh --kit    # the 2.0 rules, formats and CPU: 15 seconds, no simulator
+./scripts/test.sh --kit    # the package: rules, formats, CPU, board; no simulator
 ./scripts/test.sh --all    # everything
 ```
 
-Use the script, not a bare `xcodebuild test`. A `-destination` whose name/OS pair does
-not exist makes xcodebuild print the device list and **exit 0** — a broken command that
-looks like a passing run. The script resolves a concrete simulator UDID first and greps
-for `** TEST SUCCEEDED **` rather than trusting the exit status.
+Use the script, not a bare `xcodebuild test`. A `-destination` whose name/OS pair does not exist
+makes xcodebuild print the device list and **exit 0**: a broken command that looks like a pass.
+The script resolves a real simulator first and looks for `** TEST SUCCEEDED **`.
 
-After a UI run: `xcrun simctl shutdown all`. Simulator poster extensions otherwise pin
-several cores. If you kill a UI run mid-flight it orphans `/usr/libexec/testmanagerd`,
-which is worth killing too.
+The script does not build for the Mac or the extensions. Before calling a change done, also run:
 
-**"PosterBoard quit unexpectedly" on the Mac means a simulator is broken; fix it at once.** Sawyer
-sees every one of those notices, and they come every few seconds. PosterBoard is the simulator's
-wallpaper process. Its crash reports (`~/Library/Logs/DiagnosticReports/PosterBoard-*.ips`) name
-the device in `coalitionName`. In December 2026 the test iPhone's poster database was damaged and
-PosterBoard crashed on every start (`-[PRPosterDescriptor _initWithPath:]`). The fix: shut the
-device down, then rename its `data/Library/Application Support/PRBPosterExtensionDataStore` under
-`~/Library/Developer/CoreSimulator/Devices/<udid>/`, and PosterBoard builds a fresh one. If that
+```
+xcodebuild build -project HexChess.xcodeproj -scheme HexChess -destination 'platform=macOS,arch=arm64' -skipPackagePluginValidation
+xcodebuild build -project HexChess.xcodeproj -scheme HexChessMessages -destination 'generic/platform=iOS Simulator' -skipPackagePluginValidation
+xcodebuild build -project HexChess.xcodeproj -scheme HexChessWidgets -destination 'generic/platform=iOS Simulator' -skipPackagePluginValidation
+```
+
+After a UI run: `xcrun simctl shutdown all`. Booted simulators pin several cores. Killing a UI run
+mid-flight orphans `/usr/libexec/testmanagerd`; kill that too.
+
+**"PosterBoard quit unexpectedly" on the Mac means a simulator is broken: fix it at once.** Sawyer
+sees every one of those notices, every few seconds. PosterBoard is the simulator's wallpaper
+process; its crash reports (`~/Library/Logs/DiagnosticReports/PosterBoard-*.ips`) name the device
+in `coalitionName`. The fix that worked (December 2026, `-[PRPosterDescriptor _initWithPath:]`):
+shut the device down and rename its `data/Library/Application Support/PRBPosterExtensionDataStore`
+under `~/Library/Developer/CoreSimulator/Devices/<udid>/`; PosterBoard builds a fresh one. If that
 is not enough, `xcrun simctl erase <udid>`. Leave no simulator booted that you are not using.
 
-## In-flight work: HexChess 2.0
+After touching the CPU: `swift run -c release hexchess bench`. The same node count means the same
+play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
 
-**Read `docs/HEXCHESS_2.0_PLAN.md` first.** It has the design, the phases, what must not break,
-and a progress log in section 11. Work lives on the `app-rewrite` branch. `docs/REFACTOR_PLAN.md`
-is history: it explains how 1.x works, and its unfinished phases are superseded.
+## Things that break quietly
 
-- Rules, CPU and save formats: `HexChessKit/Core`, `Engine` and `Formats`, which the app and the
-  iMessage app play on. `HexChessCore` (rules) and `HexChessEngine` (CPU) import nothing, not even
-  Foundation.
-  `HexChessFormats` reads and writes saves, online games and iMessage links. Test them with
-  `./scripts/test.sh --kit` (which is `swift test` from the top of the repository).
-- `HexChessKit/UI` is the SwiftUI board (`BoardView`) and what the app shares with its extensions:
-  `A11y` identifiers, piece names, the Live Activity attributes, the piece images. The app, the
-  widget and the UI tests link it. Anything in it is `public` or the app cannot see it.
-- After touching the CPU: `swift run -c release hexchess bench` from the top of the repository. The
-  same node count means the same play, so a speed-up must not change it. `hexchess match` plays it
-  against 1.x.
-- `Tests/Support/Oracle` is 1.x's rules and CPU, frozen, for those tests and matches. Don't fix it.
-- **The project was called Chexx.** The bundle ids (`SawyerChristensen.Chexx…`), the GitHub repo and
-  the folder still are. Never change the bundle ids: they are the app's identity on the App Store, in
-  Game Center, Firebase and Messages.
-
-## Things worth knowing before you edit
-
-- **Pass & Play and the CPU run on 2.0.** `GameScreen` (`HexChess/Features/Game/`) shows a
-  `GameController`, which plays a `HexChessCore` `Game`, asks its `GameMode` (`Modes/`) for the
-  moves nobody here makes, and hands each `GameEvent` to the reactions in `Reactions/`: sound,
-  haptics, saves, achievements, review prompt. `GameSetup` builds one from the menu's choices.
-  Games in progress are `SavedGames`, under 1.x's file names, written in format 2. Adding a mode
-  is a file in `Modes/`; adding a reaction is a file in `Reactions/`, and neither edits the other.
-- **Online runs on 2.0 too** (phase 8), against players still on 1.x. `OnlineMenu` asks the
-  `OnlineLobby` for an `OnlineMatch` (make a game, join one by its code, resume, or be paired by the
-  matchmaking function); `OnlineMode` waits on the match for the opponent's moves, and
-  `OnlineReaction` sends ours and settles the rating and the game's deletion. The server is an
-  `OnlineServer`: `FirestoreServer` live, `InMemoryServer` in tests and under UI test.
-  `OnlineGameDocument` reads and writes `games/{code}` exactly as 1.x does, and the opponent's moves
-  are played on trust (`Game.playing(trusting:)`), since 1.x allows a few moves 2.0 does not.
-  `OnlineTests` plays whole games between two devices, and against a simulated 1.x.
-- **No singletons.** `AppComposition` (`HexChess/App/`) builds the `Account`, `AchievementManager`,
-  `GameCenterManager`, review prompts, quick actions and `OnlineLobby` once, and hands them to the
-  views through the environment (`composed(by:)`). The app delegate owns it. Add a long-lived
-  object there, not as a `static let shared`.
-- **`AppComposition` is the only place that chooses Firebase.** Offline — under UI test and while the
-  app hosts the unit tests (`AppEnvironment.isOffline`) — Firebase is never configured, and it
-  builds `OfflineAccountBackend` and `InMemoryServer` instead of `FirebaseAccountBackend` and
-  `FirestoreServer`. So nothing but those two live types may call `Auth.auth()` or
-  `Firestore.firestore()`, and no test reaches the real project.
-- `Account` is the player on this device: profile, rating, signing in and out, behind an
-  `AccountBackend`. There is one, and it keeps 1.x's user-defaults keys.
-- Achievements are `AchievementID` cases, not string pairs. Use `unlock(_:)` on the injected
-  `AchievementService` (the `AchievementManager`), which also reports to Game Center.
-- The reactions take achievements and review prompting as a `GameServices`, which `GameScreen` reads
-  from the environment. Tests pass spies instead — see `GameReactionTests`. Save files are named by
-  `SaveSlot`, not string literals.
-- User-defaults keys are `SettingsKey` cases (`HexChess/App/SettingsKey.swift`). Use
-  `@AppStorage(SettingsKey.foo.name)` and `UserDefaults.standard.bool(for: .foo)`. Their names are
-  1.x's, so settings, the profile and the game to resume survive the update.
-- **Every folder is a synchronized folder, so no source file needs a `project.pbxproj`
-  edit** — add it to the right folder on disk and it builds. Which folder depends on which
-  targets need it, because a synchronized folder's membership is per-target and the rule
-  here is **one folder per membership set, so no exception lists**:
+- **Never change the bundle ids.** The project was called Chexx, and the bundle ids
+  (`SawyerChristensen.Chexx…`), the GitHub repository and the folder still are. They are the app's
+  identity on the App Store, in Game Center, Firebase and Messages.
+- **1.x players and data must keep working.** Saved games keep 1.x's file names (`SaveSlot`), and
+  `SavedGame` reads every format 1.x wrote. User-defaults keys are `SettingsKey` cases with 1.x's
+  names (`@AppStorage(SettingsKey.foo.name)`). Online games (`OnlineGameDocument`) and iMessage
+  links (`MessageGame`) are written byte for byte as 1.x writes them, and the opponent's moves are
+  played on trust (`Game.playing(trusting:)`), since 1.x allows a few moves 2.0 does not.
+  `Tests/Support/Fixtures` holds what 1.x produced; `Tests/Support/Oracle` is 1.x's rules and CPU,
+  frozen. Don't fix the oracle.
+- **Only `FirebaseAccountBackend` and `FirestoreServer` touch Firebase.** `AppComposition` is the
+  one place that chooses: offline (`AppEnvironment.isOffline`: under UI test, and while the app
+  hosts the unit tests) Firebase is never configured, and it builds `OfflineAccountBackend` and
+  `InMemoryServer` instead. A call to `Auth.auth()` or `Firestore.firestore()` anywhere else
+  traps the moment a test reaches it. New server work goes behind `AccountBackend` or
+  `OnlineServer`, with an in-memory version for tests. No test, script or simulator run may reach
+  the real project.
+- **No singletons.** `AppComposition` (`HexChess/App/`) builds the long-lived objects once and
+  `composed(by:)` hands them to the views through the environment. Add one there, not as a
+  `static let shared`.
+- **The CPU thinks off the main thread.** `HexChessEngine`'s `CPUPlayer` is an actor;
+  `CPUMode` awaits it. Don't call the engine synchronously or wrap it in anything that searches on
+  the caller's thread: every test still passes, and the board freezes for up to two seconds.
+  `CPUModeTests.testTheMainThreadKeepsRunningWhileTheCPUThinks` is the guard. Pondering runs on
+  the same actor and is cancelled before each move and when the game ends.
+- **Swift 6, with the main actor as the default.** The app, the iMessage app and the widget build in
+  the Swift 6 language mode with `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, set per target
+  (project-wide it breaks the Firebase SDK's own sources). The package is Swift 6 too; the test
+  targets are Swift 5. There is no `@preconcurrency`, `@unchecked Sendable` or
+  `nonisolated(unsafe)`; don't fix an error by adding one. **SDK callbacks:** a closure that
+  main-actor code hands to an SDK is assumed to run on the main actor, and the app stops if the SDK
+  calls it from another thread. No test reaches these; only a phone does. Prefer the SDK's `async`
+  method. Otherwise make the closure `@Sendable` and hop with `Task { @MainActor in … }` (as
+  `GameCenterManager`, `NotificationManager` and `AppDelegate` do), or rely on a callback the SDK
+  documents as main-queue and say so in a comment (`FirestoreServer`'s listeners).
+- **A variant is one file and one string.** Add `HexChessKit/Core/Variants/<Name>.swift` and the
+  `variant_<id>` string in `HexChessKit/UI/Resources/Localizable.xcstrings`; nothing else. The
+  VariantCatalog build plugin (`HexChessKit/Plugins/`) writes `Variant.all` from that folder while
+  Core builds, and `VariantCatalogTests` fails if anything else that ships names a variant. Never
+  write `if variant == …`. Xcode asks once to *Trust & Enable* the plugin; command-line builds pass
+  `-skipPackagePluginValidation`.
+- **The menu must fit under its logo.** `MenuNavigationUITests.testTheTallestSubmenuFitsUnderTheLogo`
+  opens the tallest menu page (single player, with a game to resume) and fails if the logo shrinks
+  or the back button leaves the screen. The Mac window's minimum, 420 × 750 (`HexChessApp`), is
+  sized for that page. Making any menu page taller means checking both; adding a main-menu button
+  means updating `MainMenuView.mainMenuHeight`. The logo's gap depends on the window's height
+  alone: no orientation or width-against-height checks.
+- **The extensions reach a phone only through a platform filter.** The HexChess target's two
+  `Embed Foundation Extensions` entries and two target dependencies carry
+  `platformFilters = (ios, ipados)`, which keeps them out of the Mac build. For three months in 2026
+  they read `ipados` alone, no iPhone build had either extension, and every test stayed green.
+  `AppBundleTests` fails if that comes back. After a project change, look in the iPhone build's
+  `HexChess.app/PlugIns`: `HexChessMessages.appex` and `HexChessWidgets.appex` must both be there.
+- **Always build for the Mac.** A synchronized folder builds everything in it for every platform
+  the target supports. The two storyboards are iOS-only and are kept out of the Mac build by
+  `EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*] = *.storyboard`; without it the Mac build fails while
+  every iOS build and test passes.
+- **Which folder a file goes in.** Every folder of the Xcode project is a synchronized folder, so a
+  new source file needs no `project.pbxproj` edit. Membership is per target, one folder per
+  membership set, and no exception lists:
 
   | Put it in | if it is built by |
   | --- | --- |
   | `HexChess/` | the app alone |
   | `HexChessMessages/`, `HexChessWidgets/` | that extension alone |
-  | `HexChessKit/UI/` | more than one of the app, its extensions and the UI tests (then it must be `public`) |
+  | `HexChessKit/UI/` | more than one of the app, its extensions and the UI tests (then it is `public`) |
 
-  The package folders (`HexChessKit/`, `Tests/Core` and so on) are not synchronized folders at
-  all: `Package.swift` lists them, and a new file in one simply builds from the command line. An Xcode
-  that is already open does not see it: it keeps the file list it read when it opened the project, and
-  fails with *"Cannot find '…' in scope"*. Clean Build Folder does not help; quitting Xcode (⌘Q) and
-  reopening does. Tell Sawyer whenever you add one. Adding a shared file to
-  `HexChess/` will not fail the build — the extension will just quietly not see it. Exception
-  lists exist only for files a build setting points at and that must not ship as resources:
-  `HexChess/Resources/Info.plist` and `HexChess.entitlements`, and each extension's `Info.plist`.
-- **`MainMenuView.body` sits right at the Swift type-checker's limit.** Adding four inline
-  modifier chains to it was enough to produce *"the compiler is unable to type-check this
-  expression in reasonable time"*, pointing at a line nowhere near the change. If you hit
-  that, do not simplify the thing you just added — move a chunk of `body` into a `private
-  func ... -> some View`, which is type-checked on its own. `menuIcon(_:side:)` exists for
-  exactly this reason. The error only appeared on the macOS build here, so see the next point.
-- **Always build for macOS before trusting a project change.** A synchronized folder builds
-  everything in it for every platform the target supports, and this app supports Mac. The
-  two storyboards are iOS-only and are kept out of the Mac build by
-  `EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*] = *.storyboard` on the HexChess target — delete that
-  and the Mac build fails with `iOS storyboards do not support target device type "mac"`
-  while every iOS build and both test suites stay green. `./scripts/test.sh` does **not**
-  cover this; `xcodebuild build -scheme HexChess -destination 'platform=macOS,arch=arm64'` does.
-- **The iMessage app and the Live Activity reach a phone only through a platform filter.** The
-  HexChess target copies both extensions in, and its two `Embed Foundation Extensions` entries and
-  two target dependencies carry `platformFilters = (ios, ipados)`, which keeps them out of the Mac
-  build. From September to December 2026 they read `ipados` alone, and no iPhone or simulator build
-  had either extension. Every test stayed green; Messages simply never listed the app.
-  `AppBundleTests` now fails if that comes back; after changing them, look in the iPhone build's
-  `HexChess.app/PlugIns` too.
-- **The iMessage app plays on 2.0** (phase 7). `MessagesViewController` turns what Messages
-  hands it into a `MessageGame` (`HexChessFormats`), which reads and writes the bubbles' links in
-  1.x's format, so people on 1.x still play against it; `MessagesGameView` shows it on `BoardView`
-  and `MessagesGameModel` plays the moves. `MessageGameTests` replays recorded 1.x games bubble by
-  bubble. **The iOS 27 simulator cannot test bubbles**: Messages never calls `willBecomeActive` on
-  a bubble's instance there, so bubbles stay blank and tapping one does nothing, for 1.x's code
-  too. Only two real phones can.
-- **Build clean once after pulling phase 8.** It deleted the 1.x framework that was also called
-  `HexChessKit`, but an old build folder still holds its module, and a stray
-  `import enum HexChessKit.SettingsKey` compiles against it and makes every key ambiguous.
+  A shared file put in `HexChess/` does not fail the build: the extension just never sees it.
+  Exception lists exist only for files a build setting points at: `HexChess/Resources/Info.plist`,
+  `HexChess.entitlements` and each extension's `Info.plist`.
+- **After adding a file to a package folder, Sawyer must quit Xcode with ⌘Q and reopen it.** The
+  package folders (`HexChessKit/`, `Tests/Core` and so on) are not synchronized folders. A new file
+  builds from the command line at once, but an open Xcode keeps its old file list and fails with
+  *"Cannot find '…' in scope"*; Clean Build Folder does not help. Tell him every time.
 - **After files move in or out of `HexChessKit/UI/Resources`, build clean once.** An incremental
-  build kept the app's old copy of HexChessUI's bundle when the sounds moved there: the game was
-  silent and only `AppBundleTests` noticed. Product ▸ Clean Build Folder fixes it.
-- Editing `project.pbxproj` is scriptable with the `xcodeproj` ruby gem (installed), which
-  is far safer than hand-editing. Xcode reloads the project when you do, so expect a
-  reindex. Xcode 27 also rewrites the file in its own layout whenever it saves (each synchronized
-  folder on one line), and the gem writes the older layout back: a diff of a hundred lines after
-  either can be layout alone. Run `git status` before you edit it — an open Xcode may have saved
-  changes since the last commit, and they are not yours to discard.
+  build kept the app's old copy of HexChessUI's bundle, and the game went silent; only
+  `AppBundleTests` noticed.
+- **Edit `project.pbxproj` only with the `xcodeproj` ruby gem** (installed), never by hand. Run
+  `git status` first: an open Xcode may have saved changes that are not yours to discard. Xcode
+  rewrites the file in its own layout when it saves and the gem writes the older one back, so a
+  diff of a hundred lines can be layout alone. Expect Xcode to reindex.
+- **A view's `body` fits on one screen.** If the compiler says it *"is unable to type-check this
+  expression in reasonable time"* (it points at a line nowhere near the cause, and the Mac build is
+  likeliest to hit it), move a chunk of `body` into a `private func … -> some View`; don't simplify
+  what you just added.
+- **The simulator cannot test iMessage bubbles.** On iOS 27, Messages never activates a bubble's
+  view there, so bubbles stay blank and do nothing when tapped. Only two real phones can test them.
 
-## Language modes differ per target
+## How the app is built
 
-The package's modules build in the **Swift 6 language mode**; the app and its extensions are still
-Swift 5. That is deliberate and is fine — a language mode is per module. Keep the package strictly
-concurrency-clean (it has no suppressions and no `@unchecked` today), and don't "fix" a Swift 6
-error there by weakening it. Phase 7 in `docs/REFACTOR_PLAN.md` lists exactly what the
-app target needs before it can follow.
-
-## The CPU search runs off the main thread — keep it that way
-
-The CPU is `HexChessEngine`'s `CPUPlayer`, an actor, so its search cannot run on the main thread:
-`CPUMode.opponentMove` awaits it from the main actor and the search runs elsewhere. Running on the
-wrong thread costs nothing visible in a test: the move played is the same, so every other test
-passes either way, and the only symptom is a board that freezes for up to two seconds while Extra
-Hard thinks. `CPUModeTests.testTheMainThreadKeepsRunningWhileTheCPUThinks` is the guard: it times
-the main thread while Extra Hard thinks, and a one-second stall there fails it.
-
-- Don't call the engine synchronously from the app, and don't wrap `CPUPlayer` in anything that
-  runs its search on the caller's thread.
-- Anything new handed to the search must be `Sendable` for real. The package modules are Swift 6,
-  so the compiler checks what crosses into them.
-- Pondering runs on the same actor. `CPUMode` cancels it before asking for a move, and the
-  controller stops the mode when a game ends or is left, so a ponder never outlives its game.
-
-To check concurrency work without flipping the language mode, set
-`SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` **and** `SWIFT_STRICT_CONCURRENCY = complete` on the
-HexChess target only — Swift 5 reports them as warnings. `complete` on its own reports nothing
-whatsoever, so it is not a useful check and is deliberately not enabled in the project. Set it
-per-target, not on the xcodebuild command line: project-wide it breaks the Firebase SDK's own
-sources before it reaches ours.
+- **Games.** `GameScreen` (`HexChess/Features/Game/`) shows a `GameController`, which plays a
+  `HexChessCore` `Game`, asks its `GameMode` (`Modes/`: pass and play, CPU, online) for the moves
+  nobody on this device makes, and hands each `GameEvent` to the reactions in `Reactions/`:
+  sound, haptics, saves, achievements, review prompt, online, Live Activity. `GameSetup` builds
+  one from the menu's choices. A new mode is a file in `Modes/`, a new reaction a file in
+  `Reactions/`, and neither edits the other. The reactions reach achievements and the review
+  prompt through `GameServices` in the environment; tests pass spies (`GameReactionTests`).
+- **Online.** `OnlineLobby` makes, joins, resumes and matchmakes; an `OnlineMatch` is one game;
+  `OnlineMode` and `OnlineReaction` plug it into the controller. The server is an `OnlineServer`:
+  `FirestoreServer` live, `InMemoryServer` in tests. `OnlineTests` plays whole games between two
+  devices, and against a simulated 1.x.
+- **iMessage.** `MessagesViewController` turns what Messages hands it into a `MessageGame`;
+  `MessagesGameView` shows it on `BoardView` and `MessagesGameModel` plays the moves.
+- `Account` is the player on this device (profile, rating, sign-in) behind an `AccountBackend`.
+- Achievements are `AchievementID` cases; `unlock(_:)` on the injected `AchievementManager` also
+  reports to Game Center.
+- `HexChessCore` and `HexChessEngine` import nothing, not even Foundation. Anything in
+  `HexChessKit/UI` that the app uses must be `public`.
 
 ## Test conventions
 
-- UI tests address controls by **accessibility identifier** (`A11y` in
-  `HexChessKit/UI/AccessibilityIdentifiers.swift`, which the app and the UI tests both get
-  from `HexChessUI`), never by visible text — every menu string is localized.
-- UI tests launch the app with `-uiTesting`, which skips Firebase, Game Center and push,
-  and isolates saved games to a Documents subfolder. See `AppEnvironment`.
-- **Nothing outside `FirebaseAccountBackend` and `FirestoreServer` may reach `Auth.auth()` or
-  `Firestore.firestore()`.** Firebase is not configured offline, so such a call traps the moment a
-  test reaches it; `AchievementManager` did that twice in 1.x. Put new server work behind
-  `AccountBackend` or `OnlineServer`, with an in-memory version for tests.
-- The board (`BoardView`) can be tapped from XCUITest: each tile is an accessibility element, `A11y.Board.tile("f5")`. Launching with `-boardTrial game`
-  (or `promoting`) opens `BoardPlayground` in place of the menu; `BoardTrialUITests` does, and so
-  does the **HexChess Board Trial** scheme, which runs a Release build for trying it on an iPhone.
-  `GameUITests` plays whole games from the menu; the move list's accessibility value is every move
-  in notation, the same in every language. `OnlineUITests` makes a game on the in-memory server.
-- `PerftTests` (`./scripts/test.sh --kit`) pins move generation: depth 1 = 51 (the published
-  Gliński figure), depth 2 = 2586, depth 3 = 137,858. A change to any means move generation
-  changed — treat it as a bug in your change, not a baseline to update.
+- UI tests find controls by accessibility identifier (`A11y`, in
+  `HexChessKit/UI/AccessibilityIdentifiers.swift`), never by visible text: every string is
+  localized. Each board tile is an element, `A11y.Board.tile("f5")`, and the move list's
+  accessibility value is every move in notation.
+- UI tests launch with `-uiTesting`: no Firebase, Game Center or push, and saved games in their own
+  folder (`AppEnvironment`). `-boardTrial game` (or `promoting`) opens `BoardPlayground` instead of
+  the menu, as does the **HexChess Board Trial** scheme, a Release build for trying the board on an
+  iPhone.
+- `PerftTests` pins move generation: 51, 2,586, 137,858 and 7,282,418 positions at depths 1 to 4
+  (51 is Gliński's published figure). If one changes, your change broke move generation; don't
+  update the number.
 
 ## Project conventions
 
-- `TO DO.md` is the roadmap; `TO DO_agent.md` / `TO DO_human.md` split open tasks by who
-  does them. Auto-dev works top to bottom and never starts anything under 💡 Ideas.
+- `TO DO.md` is the roadmap; `TO DO_agent.md` and `TO DO_human.md` split open tasks by who does
+  them. Auto-dev works top to bottom and never starts anything under 💡 Ideas.
+- When Sawyer has to do something (on a phone, in Xcode, in App Store Connect), say it in plain
+  words, step by step.
 - End commit messages with:
   `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`
