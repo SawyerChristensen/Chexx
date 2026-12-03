@@ -1,15 +1,16 @@
 import HexChessUI
 import SwiftUI
 
-/// The home screen's tabs. Puzzles join them once there are puzzles to play.
+/// The home screen's tabs.
 enum HomeTab: CaseIterable, Identifiable {
-    case play, learn, profile
+    case play, puzzles, learn, profile
 
     var id: Self { self }
 
     var title: LocalizedStringKey {
         switch self {
         case .play: "Play"
+        case .puzzles: "Puzzles"
         case .learn: "Learn"
         case .profile: "Profile"
         }
@@ -18,6 +19,7 @@ enum HomeTab: CaseIterable, Identifiable {
     func symbol(selected: Bool) -> String {
         switch self {
         case .play: selected ? "crown.fill" : "crown"
+        case .puzzles: selected ? "puzzlepiece.fill" : "puzzlepiece"
         case .learn: selected ? "book.closed.fill" : "book.closed"
         case .profile: selected ? "person.crop.circle.fill" : "person.crop.circle"
         }
@@ -26,6 +28,7 @@ enum HomeTab: CaseIterable, Identifiable {
     var accessibilityIdentifier: String {
         switch self {
         case .play: A11y.Tab.play
+        case .puzzles: A11y.Tab.puzzles
         case .learn: A11y.Tab.learn
         case .profile: A11y.Tab.profile
         }
