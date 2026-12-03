@@ -1,0 +1,5008 @@
+[
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 310,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rh9 Ba4 Bc3 Bd9 Nh6 Pc8 Pd8 Pe7 Pg6 Pg7 Ph8 Pi8",
+      "white" : "Kg1 Qe4 Re2 Rh1 Bf3 Bg8 Ng2 Pc1 Pd2 Pe5 Pf4 Ph2 Pi4"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxe4"
+    ],
+    "solutionMoves" : [
+      "c3-e4"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 3,
+      "ply" : 31,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 4
+    },
+    "gain" : 444,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Bd5 Be5 Nh6 Pc8 Pd8 Pe7 Pg6 Pg7 Ph8 Pi8",
+      "white" : "Kg1 Qa4 Rf2 Rh1 Bf3 Bh9 Ng2 Pc1 Pd4 Pf5 Ph3 Pi5"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxe5"
+    ],
+    "solutionMoves" : [
+      "h9-e5"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 3,
+      "ply" : 52,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 752,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qg7 Re10 Rh9 Bb3 Bf10 Ng9 Nh8 Pc8 Pd8 Pe8 Pf8 Pg8 Ph6 Pi8",
+      "white" : "Kh2 Qg4 Rd1 Rh1 Bf1 Bg1 Bl4 Ne2 Ng2 Pc3 Pd2 Pe4 Pf4 Pg3 Ph3 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qxg7",
+      "Bxd1",
+      "Nxd1"
+    ],
+    "solutionMoves" : [
+      "g4-g7",
+      "b3-d1",
+      "g2-d1"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 7,
+      "ply" : 20,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 1,
+      "depth" : 1
+    },
+    "gain" : 432,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg8 Qf6 Ri3 Rk5 Bd9 Nl4 Pc6 Pf7 Ph5 Pi7",
+      "white" : "Kg2 Rb4 Bc5 Bh8 Na2 Ne2 Pc3 Pe5 Pf5 Pi2"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxf6"
+    ],
+    "solutionMoves" : [
+      "h8-f6"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 7,
+      "ply" : 110,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 492,
+    "goal" : "material",
+    "position" : {
+      "black" : "Ke10 Re9 Rh9 Bl6 Ne6 Nh4 Pc8 Pd8 Pe8 Pf8 Ph5 Ph8 Pi8",
+      "white" : "Kg1 Qf3 Rd1 Rh1 Bf1 Bl1 Ne2 Pc1 Pd4 Pe5 Pf4 Pg5 Ph3 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Nxf3"
+    ],
+    "solutionMoves" : [
+      "h4-f3"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 21,
+      "ply" : 29,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 2
+    },
+    "gain" : 1042,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qf4 Rd9 Rh9 Bf9 Bg2 Nd6 Ng9 Pc8 Pd8 Pe6 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Ke1 Qg4 Rg1 Bh2 Pc1 Pd5 Pe3 Pg5 Ph5 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxh5",
+      "Kd1",
+      "Bxg4"
+    ],
+    "solutionMoves" : [
+      "f9-h5",
+      "e1-d1",
+      "h5-g4"
+    ],
+    "source" : {
+      "black" : "extraHard",
+      "game" : 23,
+      "ply" : 27,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 422,
+    "goal" : "material",
+    "position" : {
+      "black" : "Ke9 Qe10 Bd9 Bf9 Ng7 Pc6 Pd8 Pe8 Pf8 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rf11 Rh1 Bf2 Bf3 Nd4 Ng2 Pc1 Pd2 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Rxe10+"
+    ],
+    "solutionMoves" : [
+      "f11-e10"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 25,
+      "ply" : 16,
+      "seed" : 1,
+      "white" : "extraHard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 402,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qd6 Rd9 Rg9 Bf9 Bf10 Bl4 Ne7 Ni5 Pc8 Pd8 Pe8 Pf8 Pg8 Ph8 Pi6",
+      "white" : "Kg1 Qe1 Rd5 Re2 Bc1 Bf2 Bf3 Ni3 Pc3 Pd2 Pe3 Pf4 Pg3 Ph4 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxi3+"
+    ],
+    "solutionMoves" : [
+      "f9-i3"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 29,
+      "ply" : 25,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 596,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rh9 Bf9 Bf10 Bf11 Ne7 Ne9 Pc8 Pe8 Pf8 Pg6 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Bd8 Bf1 Bf2 Ne2 Ng2 Pc3 Pd2 Pe3 Pf4 Pg3 Ph2 Pi2"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxe10+"
+    ],
+    "solutionMoves" : [
+      "d8-e10"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 31,
+      "ply" : 8,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 722,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qh5 Rh7 Bf10 Bl4 Nf7 Pc8 Pe8 Pf8 Pg6 Ph8 Pi7",
+      "white" : "Kg1 Rd3 Rf3 Bd1 Ne2 Nf5 Pc3 Pe3 Pf4 Pg4 Ph2 Pi2"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "gxh5"
+    ],
+    "solutionMoves" : [
+      "g4-h5"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 31,
+      "ply" : 34,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 444,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rh9 Bf9 Bf10 Bh7 Nf4 Ng7 Pc8 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kf1 Qe2 Rh1 Bf2 Bf3 Bk5 Pc1 Pd2 Pe3 Pg3 Ph2 Pi2"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Nxh1"
+    ],
+    "solutionMoves" : [
+      "f4-h1"
+    ],
+    "source" : {
+      "black" : "extraHard",
+      "game" : 33,
+      "ply" : 13,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 2
+    },
+    "gain" : 456,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kh9 Qe7 Ra6 Bf10 Bk6 Bl5 Nk5 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg2 Qg5 Re2 Rh3 Bd4 Bd5 Na3 Pc3 Pe4 Pf4 Pg3 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Ql2+",
+      "Kf1",
+      "Rxg5"
+    ],
+    "solutionMoves" : [
+      "e7-l2",
+      "g2-f1",
+      "a6-g5"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 39,
+      "ply" : 39,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 476,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kh9 Qf7 Ra6 Bf10 Bk6 Bl5 Nk5 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg2 Qg5 Re2 Rh3 Bd4 Bd5 Na3 Pc3 Pe4 Pf4 Pg3 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qxa6"
+    ],
+    "solutionMoves" : [
+      "g5-a6"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 39,
+      "ply" : 40,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 888,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qd2 Re10 Rh9 Bf10 Bf11 Ne9 Ni6 Pc8 Pd6 Pe8 Pf8 Pg8 Ph6 Pi8",
+      "white" : "Kg2 Qc3 Rf3 Rh1 Bf2 Bh3 Ng4 Pc2 Pd5 Pe3 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qxd2"
+    ],
+    "solutionMoves" : [
+      "c3-d2"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 41,
+      "ply" : 22,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 634,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rh9 Bg8 Bh1 Bi3 Ne7 Ne9 Pc8 Pd8 Pe8 Pf8 Ph8 Pi8",
+      "white" : "Kg1 Qf2 Rd1 Be3 Bf1 Bf3 Ng2 Nh2 Pc1 Pd4 Pe5 Pf4 Pg3 Pg6 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxf2"
+    ],
+    "solutionMoves" : [
+      "h1-f2"
+    ],
+    "source" : {
+      "black" : "extraHard",
+      "game" : 43,
+      "ply" : 15,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 322,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qf10 Rh7 Rl2 Be9 Bf9 Ng9 Pb3 Pd4 Pd7 Pf5 Pf8",
+      "white" : "Ki1 Qc3 Rd3 Re2 Bh4 Na6 Pc1 Pe5 Ph3 Ph6"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qxl2+"
+    ],
+    "solutionMoves" : [
+      "c3-l2"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 53,
+      "ply" : 72,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 980,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qi4 Bg9 Ne7 Pf8",
+      "white" : "Ki1 Qb3 Rd3 Re1 Bh4 Nd7 Pc1 Pe5 Ph3"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "hxi4"
+    ],
+    "solutionMoves" : [
+      "h3-i4"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 53,
+      "ply" : 90,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 912,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf10 Qg3 Rh9 Bf11 Nd7 Ng9 Pd8 Pe5 Pf8 Pg8 Ph8 Pi6",
+      "white" : "Kf1 Qe2 Rb1 Rh1 Bc8 Bg1 Nf2 Ng2 Pb4 Pd2 Pe4 Pf4 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qxg3"
+    ],
+    "solutionMoves" : [
+      "e2-g3"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 61,
+      "ply" : 30,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 612,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kb7 Rd9 Rh9 Be8 Nd4 Pc6 Pd6 Pf8 Pg8 Ph8 Pi6",
+      "white" : "Kf2 Qe2 Rf5 Ng7 Pc2 Pe7 Pf4 Pg3 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Nxe2"
+    ],
+    "solutionMoves" : [
+      "d4-e2"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 81,
+      "ply" : 67,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 688,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kb6 Rd9 Rg9 Be8 Nd4 Pc6 Pf8 Pg8 Ph8 Pi6",
+      "white" : "Kf2 Qe4 Rf5 Nd6 Pc2 Pe7 Pf4 Pg3 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Nc1+",
+      "Kh1",
+      "Nxe4"
+    ],
+    "solutionMoves" : [
+      "d4-c1",
+      "f2-h1",
+      "c1-e4"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 81,
+      "ply" : 71,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 604,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rh9 Bd2 Bf10 Bf11 Ne7 Ne9 Pc7 Pd8 Pe8 Pf7 Pg8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Bf2 Bi4 Nd4 Pc1 Pd3 Pe3 Pf4 Pg4 Ph2 Pi2"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxe1+"
+    ],
+    "solutionMoves" : [
+      "d2-e1"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 85,
+      "ply" : 15,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "goal" : "mate",
+    "mateIn" : 1,
+    "position" : {
+      "black" : "Ke10 Rb4 Rh2 Bd9 Bg3 Bh8 Ph6 Pi6",
+      "white" : "Kg1 Qa1 Bi8 Pe5 Pe6 Pf4"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qe9#"
+    ],
+    "solutionMoves" : [
+      "a1-e9"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 87,
+      "ply" : 132,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 500,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf11 Rf4 Ri3 Pd7 Pe2 Pf7",
+      "white" : "Kk4 Re7 Pg7 Ph4 Pi4"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Kxi3"
+    ],
+    "solutionMoves" : [
+      "k4-i3"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 101,
+      "ply" : 142,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 888,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rg9 Bd6 Bf9 Bh1 Ne9 Pc8 Pd7 Pf8 Pg6 Ph8 Pi8",
+      "white" : "Kg1 Qd1 Ba1 Bf3 Bi7 Pc1 Pe4 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxd1"
+    ],
+    "solutionMoves" : [
+      "h1-d1"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 111,
+      "ply" : 23,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 908,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg9 Qh5 Re10 Bc5 Nc6 Nk7 Pc8 Pd8 Pf8 Pi6 Pi7",
+      "white" : "Kd2 Qe4 Rd1 Re2 Bi4 Ng7 Pd5 Pe5 Pg5 Ph2 Pi2"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Nb3+",
+      "Kb1",
+      "Nxe4"
+    ],
+    "solutionMoves" : [
+      "c6-b3",
+      "d2-b1",
+      "b3-e4"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 115,
+      "ply" : 55,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 2
+    },
+    "gain" : 300,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg9 Qh5 Rf11 Ba1 Nb3 Nk7 Pc8 Pd8 Pf8 Pi6 Pi7",
+      "white" : "Kd2 Qe4 Rd1 Rf3 Bi4 Nk6 Pd5 Pe5 Pg5 Ph2 Pi2"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Rxb3"
+    ],
+    "solutionMoves" : [
+      "f3-b3"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 115,
+      "ply" : 60,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 344,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Ql5 Re9 Ri6 Bd7 Bh9 Ne7 Pd8 Pe4 Pe8 Pf8 Pg8 Ph6",
+      "white" : "Kg1 Qd3 Rd1 Rh2 Bf2 Bh3 Pc3 Pe3 Pf4 Pg3 Pg7 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qxd7"
+    ],
+    "solutionMoves" : [
+      "d3-d7"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 117,
+      "ply" : 32,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 486,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qf9 Re10 Rh9 Bf10 Bk3 Na4 Nh6 Pc8 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qe2 Rd1 Rh1 Bd3 Be7 Bf2 Ng2 Pc1 Pd2 Pe5 Pf4 Pg6 Ph3 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxf9+"
+    ],
+    "solutionMoves" : [
+      "e7-f9"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 121,
+      "ply" : 20,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 5
+    },
+    "gain" : 360,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg9 Rh9 Bf10 Bg6 Na4 Ni3 Pc8 Pd8 Pe8 Pf8 Pg7 Ph8 Pi8",
+      "white" : "Kg1 Qe2 Rf1 Rh1 Bc4 Bd4 Be10 Ng2 Pc1 Pd2 Pe5 Pf4 Ph3 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Nxh1"
+    ],
+    "solutionMoves" : [
+      "i3-h1"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 121,
+      "ply" : 31,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 928,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf11 Bd9 Bg10 Bh4 Nc6 Pd8 Pg7 Ph8 Pi8",
+      "white" : "Kg1 Qg6 Bf6 Pc1 Pd2 Pe4 Pf4 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxg6"
+    ],
+    "solutionMoves" : [
+      "h4-g6"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 129,
+      "ply" : 39,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 672,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf10 Rd5 Bc3 Bc5 Ne5 Nh3 Pd4 Pf8 Pg7 Ph8 Pi8",
+      "white" : "Ke2 Rc8 Bf9 Pf4 Pg5"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxd5"
+    ],
+    "solutionMoves" : [
+      "f9-d5"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 137,
+      "ply" : 70,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 628,
+    "goal" : "material",
+    "position" : {
+      "black" : "Ki7 Qg9 Ba1 Bi4 Nh3 Nk5 Pc7 Pe8 Pf7",
+      "white" : "Kh1 Qk1 Rl6 Bi6 Pc1 Pe4 Pf4 Pg3 Pi3"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Rl5+",
+      "Kxi6",
+      "Rxg9"
+    ],
+    "solutionMoves" : [
+      "l6-l5",
+      "i7-i6",
+      "l5-g9"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 141,
+      "ply" : 94,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 548,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kk6 Rg8 Bc4 Bi3 Pc7 Pd6",
+      "white" : "Ki2 Qg7 Bb2 Pc3 Pd5 Pf4 Ph3"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qxg8"
+    ],
+    "solutionMoves" : [
+      "g7-g8"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 147,
+      "ply" : 94,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 500,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf9 Rf1 Bd4 Nc8 Pe6 Pi8",
+      "white" : "Kh1 Rb1 Bf7 Bg3 Pc3 Pf5 Pg4 Ph5 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Rxf1"
+    ],
+    "solutionMoves" : [
+      "b1-f1"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 151,
+      "ply" : 104,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 502,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf9 Rf1 Bd4 Nc8 Pe6 Pi8",
+      "white" : "Ki2 Rb1 Bf7 Bg3 Pc3 Pf5 Pg4 Ph5 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Rxb1"
+    ],
+    "solutionMoves" : [
+      "f1-b1"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 151,
+      "ply" : 105,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 500,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qh6 Rd9 Rh9 Bd1 Bf3 Bf10 Ne7 Pc8 Pd8 Pe8 Pf8 Pg8 Ph8 Pi6",
+      "white" : "Kg2 Qe1 Bf1 Bf2 Ne2 Ng7 Pc1 Pd3 Pf4 Pg3 Ph2 Ph4"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxe1"
+    ],
+    "solutionMoves" : [
+      "f3-e1"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 157,
+      "ply" : 31,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 452,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rh9 Bf9 Bf10 Bf11 Nh1 Pc8 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Bf1 Bf2 Bf3 Ne7 Pc1 Pd2 Pe5 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Nxd9+"
+    ],
+    "solutionMoves" : [
+      "e7-d9"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 159,
+      "ply" : 8,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "goal" : "mate",
+    "mateIn" : 1,
+    "position" : {
+      "black" : "Kg10 Rd9 Bf10 Bf11 Ng9 Pc7 Pd8 Pe7 Pf8 Ph8 Pi6",
+      "white" : "Kg1 Qe1 Re2 Rh3 Bf2 Bf3 Nd6 Ng5 Pd2 Pd5 Pe3 Pf4 Pg3 Pi1 Pi4"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Nxf8#"
+    ],
+    "solutionMoves" : [
+      "g5-f8"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 167,
+      "ply" : 24,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 392,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rh9 Bf2 Bf9 Bf10 Ne9 Nh6 Pc8 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kf3 Qe1 Rd1 Bf1 Bk7 Ne2 Nk1 Pc3 Pd2 Pe3 Pf4 Pg3 Ph2 Pi3"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxd1"
+    ],
+    "solutionMoves" : [
+      "f2-d1"
+    ],
+    "source" : {
+      "black" : "extraHard",
+      "game" : 189,
+      "ply" : 9,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 4
+    },
+    "gain" : 696,
+    "goal" : "material",
+    "position" : {
+      "black" : "Ke10 Qi4 Rd9 Bg7 Pc7 Pd6 Pf8 Ph8 Pi6",
+      "white" : "Kg1 Qc3 Rg3 Bf5 Nf7 Pc1 Pd2 Pe3 Pf4 Ph2 Pi3"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Rxg7"
+    ],
+    "solutionMoves" : [
+      "g3-g7"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 193,
+      "ply" : 38,
+      "seed" : 1,
+      "white" : "extraHard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 384,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qg7 Rk1 Bd7 Bf10 Nd5 Pc6 Pe8 Pf8 Pg8 Ph8 Pi6",
+      "white" : "Kg1 Qf3 Rd1 Rh1 Bb2 Bd8 Be3 Pc1 Pd3 Pe5 Pf4 Pg3 Pg5 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxh8+",
+      "Qxh8",
+      "Rxh8"
+    ],
+    "solutionMoves" : [
+      "d8-h8",
+      "g7-h8",
+      "h1-h8"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 207,
+      "ply" : 28,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 4
+    },
+    "gain" : 344,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe6 Rd9 Rg9 Bd7 Be8 Bk4 Ng7 Ni6 Pc8 Pd5 Pg8 Ph8 Pi8",
+      "white" : "Kh1 Rd1 Bf2 Bf3 Bf4 Nf5 Nh6 Pc1 Pd2 Pe3 Ph3 Pi3"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "gxh6"
+    ],
+    "solutionMoves" : [
+      "g8-h6"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 213,
+      "ply" : 43,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 3
+    },
+    "gain" : 436,
+    "goal" : "material",
+    "position" : {
+      "black" : "Ki8 Rg9 Ba2 Bf10 Bl4 Nf7 Pc5 Pe8 Pg7 Ph6 Pi6",
+      "white" : "Kf1 Qc2 Rd1 Rh1 Bd4 Bf3 Bg2 Na6 Nc7 Pc1 Pd2 Pf5 Pg3 Ph2 Pi3"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxg9+"
+    ],
+    "solutionMoves" : [
+      "d4-g9"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 233,
+      "ply" : 42,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 376,
+    "goal" : "material",
+    "position" : {
+      "black" : "Ke10 Qf6 Rg9 Be7 Pd5 Pe8 Pf8 Ph8 Pi6",
+      "white" : "Kg1 Qe5 Rg2 Bc3 Bf2 Bg8 Pe3 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "dxc3",
+      "Qxf6",
+      "Bxf6"
+    ],
+    "solutionMoves" : [
+      "d5-c3",
+      "e5-f6",
+      "e7-f6"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 249,
+      "ply" : 43,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "goal" : "mate",
+    "mateIn" : 1,
+    "position" : {
+      "black" : "Kh9 Qi4 Bg6 Nc3 Nc4 Pc7 Pd6 Pg5 Ph8 Pi7",
+      "white" : "Ke8 Qc6 Nf7 Pc1 Pd3 Ph2"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Qf10#"
+    ],
+    "solutionMoves" : [
+      "i4-f10"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 251,
+      "ply" : 95,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 304,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe7 Bg6 Nc3 Nc4 Pc7 Pd6 Ph8 Pi7",
+      "white" : "Kd8 Qd5 Nf7 Pc1 Pd3 Pg4"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qxe7+"
+    ],
+    "solutionMoves" : [
+      "d5-e7"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 251,
+      "ply" : 102,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 538,
+    "goal" : "material",
+    "position" : {
+      "black" : "Ke10 Qd9 Rf9 Rg10 Be8 Pc5 Pd8 Pf8 Pg5 Ph5 Ph8",
+      "white" : "Kd2 Qc2 Rb7 Rh2 Bf1 Bg3 Nd4 Ne4 Pc4 Pe3 Ph6"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Qxb7"
+    ],
+    "solutionMoves" : [
+      "d9-b7"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 253,
+      "ply" : 59,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 440,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qi2 Re10 Rh9 Be7 Bf10 Bk3 Ne9 Pc6 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Ba3 Be3 Bf3 Nf5 Ng2 Pc1 Pd2 Pe5 Pf4 Pg5 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxi2"
+    ],
+    "solutionMoves" : [
+      "e3-i2"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 259,
+      "ply" : 16,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 596,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rh9 Be8 Bf6 Nc3 Ng9 Pc8 Pd8 Pe6 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qd1 Rh1 Bf1 Bf2 Bf3 Ng2 Nh5 Pc1 Pd2 Pe3 Pf4 Pg3 Ph2 Pi3"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Nxd1+"
+    ],
+    "solutionMoves" : [
+      "c3-d1"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 263,
+      "ply" : 17,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 312,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rh9 Be8 Bh5 Nc3 Ng9 Pc8 Pd8 Pe6 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qd1 Rh1 Bf1 Bf2 Bf3 Ng2 Pc1 Pd2 Pe3 Pf4 Pg3 Ph2 Pi3"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "dxc3"
+    ],
+    "solutionMoves" : [
+      "d2-c3"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 263,
+      "ply" : 18,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 484,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rg9 Bf9 Bf11 Bh6 Ne9 Ni5 Pc7 Pd8 Pe6 Pf7 Ph8 Pi8",
+      "white" : "Kg1 Qe2 Rd1 Rh1 Bf1 Bf2 Bf3 Nb1 Ni3 Pc1 Pd4 Pe3 Pg3 Pg6 Ph4 Pi2"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Nxh6"
+    ],
+    "solutionMoves" : [
+      "i3-h6"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 277,
+      "ply" : 16,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 956,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qh5 Rd9 Re7 Bf11 Bk4 Ne9 Ng8 Pc7 Pd8 Pf7 Ph8",
+      "white" : "Ke1 Qe4 Rh1 Bf2 Bh2 Bi7 Nb1 Pc1 Pe3 Pe6 Pg4 Pg6 Ph4 Pi2"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Qxe4"
+    ],
+    "solutionMoves" : [
+      "h5-e4"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 277,
+      "ply" : 35,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 322,
+    "goal" : "material",
+    "position" : {
+      "black" : "Ke10 Qa2 Rf9 Bf10 Bk3 Bk4 Ng5 Pc8 Pe8 Pf7 Pf8 Ph8 Pi8",
+      "white" : "Kg2 Qf3 Re1 Rh2 Bf1 Bf2 Nd4 Ni3 Pc3 Pd2 Pe5 Pf4 Ph4 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "fxg5"
+    ],
+    "solutionMoves" : [
+      "f4-g5"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 281,
+      "ply" : 36,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 612,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rh9 Bd5 Bf10 Bf11 Ng9 Pc8 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qf3 Rd1 Rh1 Bf1 Bf2 Bg4 Ng2 Pc1 Pd2 Pe5 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxf3+"
+    ],
+    "solutionMoves" : [
+      "d5-f3"
+    ],
+    "source" : {
+      "black" : "extraHard",
+      "game" : 285,
+      "ply" : 7,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 688,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg9 Re10 Bb7 Bh7 Nc5 Pd6 Pf5 Pg8 Ph8 Pi8",
+      "white" : "Kh1 Re6 Bf2 Ng6 Pd2 Pd4 Pf4 Pg5 Ph4 Pi2"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Rxe10+"
+    ],
+    "solutionMoves" : [
+      "e6-e10"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 293,
+      "ply" : 70,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 624,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rh9 Be8 Bf11 Bk7 Ne7 Ne9 Pc8 Pd8 Pe6 Pf8 Pg8 Ph7 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Be2 Bf2 Nh4 Pc1 Pd2 Pe3 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxe1+"
+    ],
+    "solutionMoves" : [
+      "k7-e1"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 299,
+      "ply" : 15,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 438,
+    "goal" : "material",
+    "position" : {
+      "black" : "Ke10 Re7 Bg9 Bi1 Nd2 Ni3 Pc7 Pd8 Pf8 Ph3 Ph7 Pi8",
+      "white" : "Kf2 Rd1 Rk6 Bh1 Pd4 Pe3 Pe6 Pg3 Ph2"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Rxg9+"
+    ],
+    "solutionMoves" : [
+      "k6-g9"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 299,
+      "ply" : 58,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 4
+    },
+    "gain" : 344,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qf9 Rd9 Rh9 Bh5 Nd6 Pc8 Pd8 Pe6 Pe8 Pg6 Ph6 Pi8",
+      "white" : "Kg1 Qf3 Rg2 Rg3 Be4 Ng4 Pc1 Pd4 Pe3 Pf4 Pg5 Ph2 Ph3"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Nxe4"
+    ],
+    "solutionMoves" : [
+      "d6-e4"
+    ],
+    "source" : {
+      "black" : "extraHard",
+      "game" : 307,
+      "ply" : 25,
+      "seed" : 1,
+      "white" : "extraHard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 304,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kd9 Qc5 Bh7 Pc6 Pd8 Pe8 Pg7 Ph8 Pi5",
+      "white" : "Kg1 Qg5 Rd4 Bc3 Bd7 Pc4 Pd2 Pe3 Pi3"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxd7"
+    ],
+    "solutionMoves" : [
+      "h7-d7"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 309,
+      "ply" : 51,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 400,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qg6 Rd9 Rl2 Ne7 Pd8 Pe8 Pf8 Ph4",
+      "white" : "Kg2 Qf6 Rg3 Bf2 Pc1 Pe3 Pf4 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "hxg3"
+    ],
+    "solutionMoves" : [
+      "h4-g3"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 325,
+      "ply" : 53,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 472,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Rg6 Rg8 Ne7 Pd8 Pe8 Pf8",
+      "white" : "Kf3 Bg3 Pc1 Pe3 Pf4 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Rxg3+"
+    ],
+    "solutionMoves" : [
+      "g6-g3"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 325,
+      "ply" : 59,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 1,
+      "depth" : 1
+    },
+    "gain" : 584,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Ql1 Rf9 Rh9 Bf11 Bk5 Ng7 Ng9 Pc6 Pd8 Pe6 Pf8 Pg8 Pi6 Pi8",
+      "white" : "Kl4 Rl3 Bf2 Bl5 Ng2 Pc2 Pd2 Pe3 Pf4 Pg5 Ph4 Pi2"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Rxl1"
+    ],
+    "solutionMoves" : [
+      "l3-l1"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 329,
+      "ply" : 42,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 4
+    },
+    "gain" : 328,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rh9 Bd7 Be7 Bf10 Nd6 Pc8 Pd8 Pe8 Pf8 Pg8 Ph8 Pi6",
+      "white" : "Kg1 Qc4 Rd2 Rh1 Bd3 Be4 Bf2 Ng4 Pc1 Pe3 Pe5 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Nxe4"
+    ],
+    "solutionMoves" : [
+      "d6-e4"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 335,
+      "ply" : 17,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 452,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf10 Qd6 Rd9 Rh9 Be6 Bi4 Ng9 Ni6 Pc8 Pd8 Pe7 Pf8 Pg6 Ph8 Pk5",
+      "white" : "Kf1 Qb1 Rd4 Rh1 Bf2 Bg7 Ng2 Pc3 Pe3 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Rxd6"
+    ],
+    "solutionMoves" : [
+      "d4-d6"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 337,
+      "ply" : 38,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 2
+    },
+    "gain" : 302,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf10 Qk1 Rd7 Ri8 Bb5 Nf7 Ni6 Pc8 Pe6 Pe7 Ph8 Pk5",
+      "white" : "Kg2 Qf1 Rh1 Bf2 Ng6 Pc3 Pe3 Pg3 Ph2 Pi2"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Rxk1"
+    ],
+    "solutionMoves" : [
+      "h1-k1"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 337,
+      "ply" : 58,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 572,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf11 Qe9 Rd9 Bf9 Bf10 Bl1 Ne7 Pc7 Pd8 Pe8 Pg8 Ph8 Pi7",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Bd7 Bf1 Bk7 Ng2 Ni6 Pc1 Pd2 Pe3 Pf4 Pg5 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxe9+"
+    ],
+    "solutionMoves" : [
+      "d7-e9"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 343,
+      "ply" : 18,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 736,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qf9 Re6 Rh9 Bd9 Be7 Bi5 Ne9 Pc5 Pd7 Pe8 Pf8 Pg6 Ph6 Pi6",
+      "white" : "Kf3 Rf1 Rg4 Bd4 Bd8 Bk2 Nd2 Pc1 Pd3 Pe3 Pf4 Pg5 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxf9+"
+    ],
+    "solutionMoves" : [
+      "d8-f9"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 345,
+      "ply" : 50,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 4
+    },
+    "gain" : 320,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kh8 Qh7 Rk5 Pe6 Pg6",
+      "white" : "Kf1 Rb2 Re9 Bc3 Bh3 Pc2 Pd3 Pe3 Pf4 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Qxe9"
+    ],
+    "solutionMoves" : [
+      "h7-e9"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 345,
+      "ply" : 135,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 4
+    },
+    "gain" : 412,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rh9 Ba1 Bc4 Bf9 Pc8 Pd8 Pe6 Pf8 Pg6 Ph8 Pi8",
+      "white" : "Kh2 Re1 Ri1 Bb1 Bf1 Bf2 Ni3 Pc1 Pd4 Pe3 Pf4 Pg3 Ph3 Pk2"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxb1+"
+    ],
+    "solutionMoves" : [
+      "f9-b1"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 355,
+      "ply" : 21,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 4
+    },
+    "gain" : 320,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rh9 Ba1 Bc4 Be7 Pc8 Pd8 Pe6 Pf8 Pg6 Ph8 Pi8",
+      "white" : "Kh2 Re1 Ri1 Bb1 Bf1 Bf2 Ni3 Pc1 Pd4 Pe3 Pf4 Pg4 Ph3 Pk2"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxb1+"
+    ],
+    "solutionMoves" : [
+      "e7-b1"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 355,
+      "ply" : 23,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 518,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kh7 Rb6 Rd9 Bf10 Bf11 Nc5 Pc8 Pe5 Pf8 Pg5 Ph4 Ph8",
+      "white" : "Kg1 Qc6 Rd1 Rg2 Bf2 Nd4 Ne6 Pc1 Pd2 Pe3 Pf7 Pg3 Pi2"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Rxc6"
+    ],
+    "solutionMoves" : [
+      "b6-c6"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 361,
+      "ply" : 65,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 320,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf9 Rd6 Rl5 Be6 Bf7 Pc7 Pe5 Pf8 Ph2 Ph6",
+      "white" : "Kf1 Rg2 Rh4 Bd1 Nc5 Nd4 Pc2 Pe3 Pe4 Pi2"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Nxf7"
+    ],
+    "solutionMoves" : [
+      "c5-f7"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 361,
+      "ply" : 110,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 596,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rh9 Bf9 Bf10 Bl1 Ne9 Nh6 Pc8 Pe8 Pf8 Pg6 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Bd8 Bf1 Bf2 Ne2 Ng2 Pc1 Pd4 Pe3 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxe10+"
+    ],
+    "solutionMoves" : [
+      "d8-e10"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 363,
+      "ply" : 6,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 612,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rh9 Bf9 Bf10 Bl1 Ne9 Ni4 Pc8 Pe8 Pf8 Pg6 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Ba2 Bf1 Bf2 Ne2 Ng2 Pc1 Pd4 Pe3 Pf4 Pg5 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxe10+"
+    ],
+    "solutionMoves" : [
+      "a2-e10"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 363,
+      "ply" : 10,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 4
+    },
+    "gain" : 408,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kh9 Bf11 Bg8 Ng9 Pc8 Pd8 Pe8 Pf6 Pf8 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Be5 Bf2 Bf9 Ne7 Pc1 Pd2 Pe3 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qh5",
+      "Nf7",
+      "Bxf7"
+    ],
+    "solutionMoves" : [
+      "e1-h5",
+      "g9-f7",
+      "e5-f7"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 367,
+      "ply" : 22,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 376,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kd3 Qc1 Bf5 Bf7 Pe8 Pg5",
+      "white" : "Kf3 Rc7 Ph6"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Rxc1"
+    ],
+    "solutionMoves" : [
+      "c7-c1"
+    ],
+    "source" : {
+      "black" : "extraHard",
+      "game" : 375,
+      "ply" : 114,
+      "seed" : 1,
+      "white" : "extraHard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 592,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rh9 Bf10 Bf11 Bh5 Ne9 Ng9 Pc8 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Be2 Bf2 Bh2 Ng2 Pc1 Pd2 Pe3 Pf4 Pg3 Ph4 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxe1+"
+    ],
+    "solutionMoves" : [
+      "h5-e1"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 377,
+      "ply" : 7,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 604,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kh9 Qe10 Rd9 Bf10 Bh7 Nb3 Pc8 Pd6 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Bf2 Bf3 Nc7 Ne2 Pc1 Pd2 Pe3 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Nxe10+"
+    ],
+    "solutionMoves" : [
+      "c7-e10"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 379,
+      "ply" : 12,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 3
+    },
+    "gain" : 320,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Bf10 Bf11 Ng9 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Bd5 Bf2 Bh9 Nc5 Ne2 Pc1 Pd2 Pe3 Pe5 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Kxh9"
+    ],
+    "solutionMoves" : [
+      "g10-h9"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 383,
+      "ply" : 11,
+      "seed" : 1,
+      "white" : "extraHard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 644,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf10 Qf9 Rd9 Bf11 Ng9 Pd8 Pe7 Pf8 Pg8 Ph7 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Bf2 Bh5 Ne4 Nf5 Pc1 Pd2 Pe3 Pe5 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxf9"
+    ],
+    "solutionMoves" : [
+      "h5-f9"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 383,
+      "ply" : 20,
+      "seed" : 1,
+      "white" : "extraHard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 800,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rh9 Bf10 Bf11 Bg4 Ng9 Pc8 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Bb7 Be2 Bf2 Nk5 Pc1 Pd4 Pe3 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxe1+"
+    ],
+    "solutionMoves" : [
+      "g4-e1"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 387,
+      "ply" : 11,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 785,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qd4 Bb5 Na3 Pc4 Pc5 Pf8 Pg7 Ph8 Pi4",
+      "white" : "Kf3 Rf5 Bb6 Pc3 Pd2 Pe3 Pf7 Ph7 Pi2"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "exd4"
+    ],
+    "solutionMoves" : [
+      "e3-d4"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 391,
+      "ply" : 112,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 612,
+    "goal" : "material",
+    "position" : {
+      "black" : "Ke9 Qd5 Bf9 Pc8 Pd8 Pf8 Pg6 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Be8 Bf2 Bf3 Nc4 Pc1 Pd4 Pe3 Pf4 Pg5 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxd5"
+    ],
+    "solutionMoves" : [
+      "f3-d5"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 395,
+      "ply" : 26,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 596,
+    "goal" : "material",
+    "position" : {
+      "black" : "Ke9 Bh2 Pc8 Pd8 Pf8 Pg6 Ph8 Pi8",
+      "white" : "Kg2 Qf3 Rd3 Rh1 Bf2 Bf7 Nc4 Pc1 Pd4 Pe4 Pf4 Pg5 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxf3"
+    ],
+    "solutionMoves" : [
+      "h2-f3"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 395,
+      "ply" : 35,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 584,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf11 Qb7 Rg10 Bi5 Pc8 Pd7 Pe8 Pi7",
+      "white" : "Kg2 Qe2 Rd1 Rh1 Bf2 Bk2 Bk7 Nd9 Nf7 Pc1 Pd2 Pe3 Pf4 Pf5 Ph2 Pi3"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Nxg10"
+    ],
+    "solutionMoves" : [
+      "d9-g10"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 409,
+      "ply" : 34,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 688,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rh9 Be7 Bi5 Ne9 Nl4 Pc8 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Bf2 Bf10 Bh5 Ng2 Ng4 Pc1 Pd2 Pe3 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxe10+"
+    ],
+    "solutionMoves" : [
+      "h5-e10"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 415,
+      "ply" : 12,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 608,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qf9 Be7 Bf11 Ne9 Nl4 Pc8 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Bf2 Bg7 Bh9 Ng2 Ng4 Pc1 Pd2 Pe3 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxf9+"
+    ],
+    "solutionMoves" : [
+      "g7-f9"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 415,
+      "ply" : 16,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 620,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf11 Rd9 Bb2 Be9 Bh5 Nd8 Pc7 Pd5 Pe7 Pf8 Ph6",
+      "white" : "Kf1 Qd3 Rd1 Rh1 Bf2 Bh8 Bk5 Ng6 Pc2 Pd2 Pe5 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxd3+"
+    ],
+    "solutionMoves" : [
+      "b2-d3"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 421,
+      "ply" : 35,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 1000,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kd9 Qc4 Rh9 Pd8 Pe7 Pf8 Pg6 Ph8 Pi7",
+      "white" : "Kg1 Qe2 Rd1 Rh1 Bf3 Nd6 Pc1 Pc5 Pe3 Pf4 Pg5 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qxc4"
+    ],
+    "solutionMoves" : [
+      "e2-c4"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 425,
+      "ply" : 48,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 328,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rf9 Rg9 Bc4 Bd5 Bf11 Nc3 Nc5 Pc8 Pd8 Pe7 Pf7 Pg8 Ph8 Pi8",
+      "white" : "Kf2 Qa5 Rd1 Rh1 Be1 Be2 Bg3 Ng2 Pc1 Pd2 Pe3 Pf4 Pg4 Ph4 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "dxc3"
+    ],
+    "solutionMoves" : [
+      "d2-c3"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 439,
+      "ply" : 26,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 1016,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kh9 Qf5 Ra4 Bc2 Pc6 Pe5 Pe6 Pi6",
+      "white" : "Kg1 Re4 Rf1 Bc4 Be10 Nh6 Pc3 Pd3 Pi3"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Qxe4+"
+    ],
+    "solutionMoves" : [
+      "f5-e4"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 439,
+      "ply" : 107,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 672,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rh7 Rh9 Bd7 Bf10 Ng9 Pc8 Pd8 Pe8 Pg6 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rf8 Rh1 Bf1 Bf2 Bh5 Ne2 Ne4 Pc1 Pc3 Pe3 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxe10+"
+    ],
+    "solutionMoves" : [
+      "h5-e10"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 441,
+      "ply" : 10,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 1008,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kd9 Qg9 Re7 Rf6 Pe6 Pf8 Pg6 Ph5",
+      "white" : "Kg1 Qi7 Rh3 Bc5 Pc1 Pe5 Pf4 Pg3 Ph4 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qxg9"
+    ],
+    "solutionMoves" : [
+      "i7-g9"
+    ],
+    "source" : {
+      "black" : "extraHard",
+      "game" : 443,
+      "ply" : 58,
+      "seed" : 1,
+      "white" : "extraHard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 604,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kh8 Qd6 Rd9 Rf9 Bd7 Bf10 Bh5 Nf7 Ng7 Pe5 Pg5 Pg8 Ph6 Pi8",
+      "white" : "Kk2 Bc4 Bk3 Ng2 Pc1 Pe4 Pf4 Ph2"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxd6"
+    ],
+    "solutionMoves" : [
+      "c4-d6"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 449,
+      "ply" : 52,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 492,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Re6 Bc8 Nk5 Pc7 Pe8 Pf6 Pg6 Ph7 Pi6",
+      "white" : "Kg1 Qe5 Rd1 Re3 Bd4 Bf10 Nd5 Pc2 Pc3 Pf4 Pg3 Ph2 Pi3"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Rxe5"
+    ],
+    "solutionMoves" : [
+      "e6-e5"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 453,
+      "ply" : 67,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 2
+    },
+    "gain" : 317,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kd8 Rc3 Bi2 Pc6 Pf5 Pg4 Ph7 Pi6",
+      "white" : "Kg2 Qg5 Re2 Rf3 Be8 Nk5 Pc4 Pf4 Pi4"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Rxf3+",
+      "Rxf3",
+      "gxf3"
+    ],
+    "solutionMoves" : [
+      "c3-f3",
+      "e2-f3",
+      "g4-f3"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 453,
+      "ply" : 119,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 878,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf11 Qg7 Rd9 Ri8 Bf9 Bf10 Nc6 Nd7 Pc8 Pd6 Pd8 Pg8 Ph6 Pi5",
+      "white" : "Kg1 Qg5 Rd3 Rh3 Bf3 Pc1 Pd5 Pe4 Pf4 Ph2 Pi3"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "hxg5"
+    ],
+    "solutionMoves" : [
+      "h6-g5"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 455,
+      "ply" : 47,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 604,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf11 Qg7 Rd9 Ri8 Bf9 Bf10 Nd7 Nf7 Pc8 Pd6 Pd8 Pg8 Ph6 Pi5",
+      "white" : "Kg1 Qg4 Rd3 Rh3 Bf3 Pc1 Pd5 Pe4 Pf4 Ph2 Pi3"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Nxg4"
+    ],
+    "solutionMoves" : [
+      "f7-g4"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 455,
+      "ply" : 49,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 416,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qd6 Rd8 Rh9 Be8 Bh7 Bi6 Pc6 Pe6 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kf1 Qc5 Rd5 Ri2 Bd3 Bh1 Pc3 Pd2 Pf4 Pg5 Ph4 Pi3"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "cxd5"
+    ],
+    "solutionMoves" : [
+      "c6-d5"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 461,
+      "ply" : 49,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 590,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg8 Nf10 Pg7",
+      "white" : "Kb2 Qc8 Bb6"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Nxc8"
+    ],
+    "solutionMoves" : [
+      "f10-c8"
+    ],
+    "source" : {
+      "black" : "extraHard",
+      "game" : 469,
+      "ply" : 125,
+      "seed" : 1,
+      "white" : "extraHard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 368,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf10 Rd8 Bd5 Pc8 Pd7 Pe6 Pf8 Pg6 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rg2 Bb7 Bg3 Bi7 Nd3 Ni3 Pc1 Pd2 Pe5 Pf4 Pg5 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxd5"
+    ],
+    "solutionMoves" : [
+      "b7-d5"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 471,
+      "ply" : 36,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 320,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rg5 Be9 Bf9 Bf10 Ne7 Nk5 Pc6 Pd8 Pe8 Pf7 Pg8 Ph6 Pi8",
+      "white" : "Kg1 Qf6 Re2 Rh1 Bf2 Bf3 Ne4 Ng4 Pc1 Pd4 Pe3 Pf4 Pg3 Ph5 Pi3"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "fxg5"
+    ],
+    "solutionMoves" : [
+      "f4-g5"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 489,
+      "ply" : 26,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 392,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf11 Qf10 Rg9 Be2 Be9 Bf6 Nh9 Pc6 Pd8 Pe8 Pg6 Ph6 Pk5",
+      "white" : "Kg1 Rd2 Rh1 Bd9 Bf2 Bi6 Nf8 Pc3 Pd4 Pe3 Pf4 Pg5 Ph2 Pi5"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxf10"
+    ],
+    "solutionMoves" : [
+      "d9-f10"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 497,
+      "ply" : 42,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 409,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf11 Rg2 Bb2 Ne5 Pd8 Pe8 Pg6",
+      "white" : "Kd1 Ra1 Ra2 Be3 Bg8 Pc6 Pd4 Pf4 Pg5 Ph2 Pi5"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Rf3+",
+      "Ke1",
+      "Rxe3+"
+    ],
+    "solutionMoves" : [
+      "g2-f3",
+      "d1-e1",
+      "f3-e3"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 497,
+      "ply" : 83,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "goal" : "mate",
+    "mateIn" : 1,
+    "position" : {
+      "black" : "Kl6 Qe10 Rb7 Be7 Bf11 Bi4 Ne9 Pc7 Pd8 Pe8 Pf8 Ph8 Pi7",
+      "white" : "Kg1 Qf1 Ra1 Rh1 Bf2 Bf3 Nh6 Pc3 Pd3 Pe3 Pf4 Pg4 Pg6 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qxi4#"
+    ],
+    "solutionMoves" : [
+      "f1-i4"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 499,
+      "ply" : 34,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 744,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kl6 Qh5 Rc8 Be7 Bf11 Ne9 Pc7 Pd8 Pe8 Pf8 Ph8 Pi7",
+      "white" : "Kg1 Rf1 Bf2 Bf3 Nk3 Pc3 Pd3 Pe3 Pf4 Pg4 Pg6 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "gxh5"
+    ],
+    "solutionMoves" : [
+      "g4-h5"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 499,
+      "ply" : 40,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 304,
+    "goal" : "material",
+    "position" : {
+      "black" : "Ke9 Qi3 Rk2 Rk3 Bb3 Bd9 Pd7 Pe8 Ph6 Pi8",
+      "white" : "Kh1 Qb7 Rf8 Rh2 Bf2 Ng7 Pc1 Pd2 Pe3 Pg3"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Kxf8"
+    ],
+    "solutionMoves" : [
+      "e9-f8"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 501,
+      "ply" : 61,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 500,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kd9 Qd7 Rk3 Bg8 Pd5 Ph6 Pi6",
+      "white" : "Ki2 Qh4 Rh1 Rh2 Bf2 Pc3 Pd2 Pe3 Pg4"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qxk3"
+    ],
+    "solutionMoves" : [
+      "h4-k3"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 501,
+      "ply" : 84,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 1,
+      "depth" : 1
+    },
+    "gain" : 572,
+    "goal" : "material",
+    "position" : {
+      "black" : "Ke10 Qe8 Rd9 Rh9 Bd7 Bf9 Bf10 Ng9 Pc8 Pd8 Pe6 Pf8 Pg8 Ph5 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Bc6 Be5 Bf2 Nf6 Pc1 Pd2 Pe3 Pf4 Pg5 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Nxe8"
+    ],
+    "solutionMoves" : [
+      "f6-e8"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 505,
+      "ply" : 16,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 410,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qf9 Rd9 Rg6 Bd7 Be8 Pc8 Pe6 Pf6 Pf8 Pg7 Ph7 Pi4",
+      "white" : "Kg1 Qi6 Rf3 Rh1 Bf2 Nh4 Pc1 Pd2 Pe3 Pf4 Pg3 Ph2 Pi3"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Rxi6"
+    ],
+    "solutionMoves" : [
+      "g6-i6"
+    ],
+    "source" : {
+      "black" : "extraHard",
+      "game" : 509,
+      "ply" : 39,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 554,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg7 Qd1",
+      "white" : "Ki7 Pg4 Ph8"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "h9=Q"
+    ],
+    "solutionMoves" : [
+      "h8-h9=queen"
+    ],
+    "source" : {
+      "black" : "extraHard",
+      "game" : 527,
+      "ply" : 104,
+      "seed" : 1,
+      "white" : "extraHard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 3
+    },
+    "gain" : 308,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe9 Rd9 Rh9 Be4 Bf10 Bh7 Nf7 Ni6 Pc6 Pd8 Pe8 Pf8 Pg6 Ph8",
+      "white" : "Kg1 Qc4 Rf3 Rh1 Bf2 Bh3 Ng2 Pc1 Pd4 Pe3 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Nxe4"
+    ],
+    "solutionMoves" : [
+      "g2-e4"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 535,
+      "ply" : 18,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 486,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kh8 Rf9 Rl5 Pd5 Pd6 Pg5",
+      "white" : "Kc1 Rd3 Be3 Pd4 Pe7 Ph2 Ph7 Pi3"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "exf9"
+    ],
+    "solutionMoves" : [
+      "e7-f9"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 535,
+      "ply" : 114,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 596,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe9 Rh9 Bd7 Bf9 Bf10 Ne7 Pc8 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Re2 Rh1 Bf2 Bf3 Nd4 Nf7 Pc1 Pd2 Pe3 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Nxe9"
+    ],
+    "solutionMoves" : [
+      "f7-e9"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 545,
+      "ply" : 12,
+      "seed" : 1,
+      "white" : "extraHard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 768,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qd6 Rb3 Bc4 Bf9 Nc6 Nh6 Pc7 Pd7 Pg8 Ph8 Pi6",
+      "white" : "Ke3 Rg1 Ri5 Nc8 Ne2 Pc3 Pd4 Ph2 Pi2"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Nxd6"
+    ],
+    "solutionMoves" : [
+      "c8-d6"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 549,
+      "ply" : 66,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 370,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Be5 Bf6 Nc6 Pc7 Pd5 Pg7 Ph7 Pi6",
+      "white" : "Ke3 Ri4 Na4 Ne2 Pc3 Pd4 Ph4 Pi3"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxi4"
+    ],
+    "solutionMoves" : [
+      "e5-i4"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 549,
+      "ply" : 91,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 574,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kh9 Qd6 Rh6 Pc8 Pe6 Pe8 Pf8 Pg8",
+      "white" : "Ke2 Qc4 Rd1 Rh3 Bg3 Pc1 Pd3 Pd5 Pf4"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Rxh3"
+    ],
+    "solutionMoves" : [
+      "h6-h3"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 551,
+      "ply" : 77,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 1,
+      "depth" : 3
+    },
+    "gain" : 484,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg9 Re6 Rg8 Be8 Nd6 Pc8 Pd8 Pf7 Pf8 Ph8 Pi6",
+      "white" : "Kh1 Rg4 Ri3 Bd2 Bd3 Pc1 Pf4 Ph2"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Rxg4",
+      "Rxe6",
+      "Rk1+",
+      "Kg3",
+      "fxe6"
+    ],
+    "solutionMoves" : [
+      "g8-g4",
+      "i3-e6",
+      "g4-k1",
+      "h1-g3",
+      "f8-e6"
+    ],
+    "source" : {
+      "black" : "extraHard",
+      "game" : 553,
+      "ply" : 59,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 518,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg9 Rg4 Be8 Nd6 Pc8 Pd8 Pf7 Pf8 Ph8 Pi6",
+      "white" : "Kh1 Re6 Bd2 Bd3 Pc1 Pf4 Ph2"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Rk1+",
+      "Kg3",
+      "fxe6"
+    ],
+    "solutionMoves" : [
+      "g4-k1",
+      "h1-g3",
+      "f8-e6"
+    ],
+    "source" : {
+      "black" : "extraHard",
+      "game" : 553,
+      "ply" : 61,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 3
+    },
+    "gain" : 300,
+    "goal" : "material",
+    "position" : {
+      "black" : "Ke10 Qe8 Re9 Rh9 Be7 Bf7 Ne6 Ng7 Pb6 Pd8 Pe5 Pg8 Ph8 Pi8",
+      "white" : "Kf2 Qe1 Ra1 Rk1 Bf3 Bh3 Nd4 Pc5 Pf6 Ph4 Pi2"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxh3"
+    ],
+    "solutionMoves" : [
+      "f7-h3"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 555,
+      "ply" : 45,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 608,
+    "goal" : "material",
+    "position" : {
+      "black" : "Ke10 Qc8 Rd9 Rg7 Bc1 Nc4 Pc5 Pd8 Pe5 Pg8 Pi8",
+      "white" : "Ke1 Rf11 Bd5 Pi2"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Kxf11"
+    ],
+    "solutionMoves" : [
+      "e10-f11"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 555,
+      "ply" : 79,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 316,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rh8 Be3 Bf9 Bg8 Nc6 Ng9 Pc8 Pd8 Pe8 Pf8 Pg7 Ph6 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Be2 Bf2 Bf3 Ng4 Nh4 Pc3 Pd3 Pe4 Pf4 Pg3 Ph2 Pi3"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxe3"
+    ],
+    "solutionMoves" : [
+      "f2-e3"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 597,
+      "ply" : 20,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 656,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qg8 Re10 Rh6 Bf9 Bg6 Nd4 Pc7 Pd8 Pe8 Pf8 Pg7 Pi8",
+      "white" : "Kg1 Qe2 Rg2 Bf2 Bf3 Nk3 Pc3 Pd5 Pe4 Pf4 Pg3 Ph2 Pi3"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Nxe2"
+    ],
+    "solutionMoves" : [
+      "d4-e2"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 597,
+      "ply" : 39,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 376,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Bf9 Bg8 Bh1 Nd4 Nh6 Pc8 Pd8 Pe8 Pf8 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Bf3 Bh9 Ng2 Pc1 Pd2 Pe5 Pf4 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxg8"
+    ],
+    "solutionMoves" : [
+      "h9-g8"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 603,
+      "ply" : 18,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 424,
+    "goal" : "material",
+    "position" : {
+      "black" : "Ke9 Qe7 Bd8 Pc8 Pd7 Pe6 Ph5",
+      "white" : "Kg1 Qe4 Rg9 Bi4 Bi5 Pc1 Pd2 Pe3 Pf4 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Rg8+",
+      "Qxg8+",
+      "Bxg8"
+    ],
+    "solutionMoves" : [
+      "g9-g8",
+      "e7-g8",
+      "i4-g8"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 617,
+      "ply" : 44,
+      "seed" : 1,
+      "white" : "extraHard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 547,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kb3 Qd2 Bb4 Pc4 Pg6 Pg8",
+      "white" : "Kk2 Rc8 Bg1 Pd8 Pg5 Ph3 Pi3"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "d9=Q"
+    ],
+    "solutionMoves" : [
+      "d8-d9=queen"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 631,
+      "ply" : 156,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 2
+    },
+    "gain" : 462,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg7 Qe10 Rd7 Rh9 Bc6 Bd9 Bk6 Nh4 Pc8 Pe8 Pf8 Pg8 Pi8",
+      "white" : "Kg1 Qf3 Rd1 Be6 Bf1 Bk4 Nf5 Nl5 Pc1 Pd4 Pg3 Ph2 Pi3"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Kf9",
+      "gxh4",
+      "Bxf3+"
+    ],
+    "solutionMoves" : [
+      "g7-f9",
+      "g3-h4",
+      "c6-f3"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 645,
+      "ply" : 37,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 388,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kd7 Rd3 Bg9 Bi3 Pc6 Pe6 Pf7 Pi7",
+      "white" : "Kf2 Ra1 Pc1 Ph5"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "cxd3"
+    ],
+    "solutionMoves" : [
+      "c1-d3"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 645,
+      "ply" : 152,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 804,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qc4 Rh9 Bd4 Bd8 Pc8 Pd6 Pf7 Pf8 Pg6 Ph8 Pi8",
+      "white" : "Ke1 Qb6 Rh2 Bf3 Pc3 Pd2 Pe4 Pf4 Pg4 Ph5 Pi3"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qxd8+"
+    ],
+    "solutionMoves" : [
+      "b6-d8"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 651,
+      "ply" : 44,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 3
+    },
+    "gain" : 492,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf11 Qc4 Rh9 Bd4 Pc8 Pd6 Pf7 Pf8 Pg6 Ph8 Pi8",
+      "white" : "Ke1 Qd8 Rh2 Bf3 Pc3 Pd2 Pe4 Pf4 Pg4 Ph5 Pi3"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qd9+",
+      "Kg9",
+      "Qe8+",
+      "Kh7",
+      "Qxh9"
+    ],
+    "solutionMoves" : [
+      "d8-d9",
+      "f11-g9",
+      "d9-e8",
+      "g9-h7",
+      "e8-h9"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 651,
+      "ply" : 46,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 434,
+    "goal" : "material",
+    "position" : {
+      "black" : "Ke9 Qf7 Rg9 Ri2 Bc6 Be6 Pc7 Pd8 Pf3 Pf6 Pg6 Ph7",
+      "white" : "Kc1 Rg2 Bf2 Pc3 Pd2 Pg5 Ph5 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "gxf7"
+    ],
+    "solutionMoves" : [
+      "g5-f7"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 653,
+      "ply" : 88,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 1196,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf9 Qg4 Be7 Bf10 Bh4 Pc8 Pe8 Pf8 Pg8 Ph7 Pi8",
+      "white" : "Ke2 Qh3 Rc1 Bc7 Pc3 Pd2 Pf4 Pg5 Pi3"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Qxh3+"
+    ],
+    "solutionMoves" : [
+      "g4-h3"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 661,
+      "ply" : 61,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 588,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe9 Rd9 Rh9 Bf9 Bf10 Bf11 Nd4 Ng7 Pc8 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qe2 Rd1 Rh1 Be3 Bf1 Bf3 Nh4 Pc1 Pd2 Pe5 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Nxe2"
+    ],
+    "solutionMoves" : [
+      "d4-e2"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 665,
+      "ply" : 9,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 498,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Rg6 Bd7 Pc8 Pf8",
+      "white" : "Ke1 Rg8 Bg5 Bh2 Pc3 Pd3"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Rxg8"
+    ],
+    "solutionMoves" : [
+      "g6-g8"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 665,
+      "ply" : 109,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 736,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe8 Re9 Rh9 Bf9 Bf10 Bh1 Nh6 Pc8 Pd8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qa6 Bf2 Bf3 Pc2 Pd2 Pe5 Pf5 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Qxa6"
+    ],
+    "solutionMoves" : [
+      "e8-a6"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 667,
+      "ply" : 25,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 384,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rh8 Bf9 Bf10 Bf11 Nc5 Nh4 Pc8 Pd8 Pe8 Pf8 Pg6 Ph6 Pi8",
+      "white" : "Kg1 Qd3 Rd1 Rh1 Bf1 Bf2 Bk7 Nb5 Pc1 Pd2 Pe3 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Nxd3"
+    ],
+    "solutionMoves" : [
+      "c5-d3"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 671,
+      "ply" : 19,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 488,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kh9 Nf4 Pc6 Pg8 Ph8 Pi6",
+      "white" : "Kh2 Qk4 Rg5 Bf7 Ni3 Pc1 Pd2 Pe3 Pg3 Ph4 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "ixk4"
+    ],
+    "solutionMoves" : [
+      "i6-k4"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 681,
+      "ply" : 49,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 664,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qk5 Rd9 Rh9 Bc6 Bf10 Ng4 Ng9 Pc8 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kd1 Qe2 Nc3 Pc1 Pd2 Pe3 Pf4 Pg3 Ph3 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Nxe2"
+    ],
+    "solutionMoves" : [
+      "g4-e2"
+    ],
+    "source" : {
+      "black" : "extraHard",
+      "game" : 693,
+      "ply" : 23,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 5
+    },
+    "gain" : 304,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Rf9 Bf10 Bf11 Bi3 Nh2 Pc6 Pd7 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qe4 Rd1 Bf2 Bi4 Pc2 Pd4 Pf5 Pg3 Ph4 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qxi3"
+    ],
+    "solutionMoves" : [
+      "e4-i3"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 697,
+      "ply" : 30,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 332,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kk7 Re2 Ni5 Pe7 Pg6 Ph7 Pi8",
+      "white" : "Kd6 Qe6 Bd4 Bk2 Pc3 Pg5 Ph6 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Rxe6+"
+    ],
+    "solutionMoves" : [
+      "e2-e6"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 697,
+      "ply" : 83,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 360,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg9 Qe10 Rd9 Rh9 Bf9 Bf10 Bf11 Ne9 Ni3 Pc8 Pd8 Pe8 Pg6 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Bf1 Bf2 Bf3 Ne2 Nf8 Pc1 Pd2 Pe3 Pf4 Pg5 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Nxd9+"
+    ],
+    "solutionMoves" : [
+      "f8-d9"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 699,
+      "ply" : 8,
+      "seed" : 1,
+      "white" : "extraHard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 720,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kh7 Qe10 Rh9 Bf9 Bf10 Bf11 Ne9 Ni3 Pc8 Pd8 Pe8 Pg6 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Bf1 Bf2 Bf3 Nd9 Ne2 Pc1 Pd2 Pe3 Pf4 Pg5 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "hxi3+"
+    ],
+    "solutionMoves" : [
+      "h2-i3"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 699,
+      "ply" : 10,
+      "seed" : 1,
+      "white" : "extraHard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 612,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf10 Re9 Rg6 Bf11 Ne2 Pc8 Pd7 Pe6 Pf7 Pf8 Pi3",
+      "white" : "Kg1 Rg3 Bi7 Pc4 Pd2 Pe3 Pf4 Pg7 Pi2"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Rxg3+"
+    ],
+    "solutionMoves" : [
+      "g6-g3"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 701,
+      "ply" : 51,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "goal" : "mate",
+    "mateIn" : 1,
+    "position" : {
+      "black" : "Ke8 Qf9 Ri7 Bc8 Bk7 Nd5 Ne6 Pc6 Pd7 Pe7 Pf8 Ph4 Ph7 Pi5",
+      "white" : "Ke1 Qg7 Rb6 Rg2 Bh5 Ng4 Pc4 Pd3 Pf4 Pg5 Ph3 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qf7#"
+    ],
+    "solutionMoves" : [
+      "g7-f7"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 703,
+      "ply" : 74,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 832,
+    "goal" : "material",
+    "position" : {
+      "black" : "Ke8 Ba4 Bg7 Nd9 Ne2 Pc6 Pd7 Pe7 Pg6 Ph4 Ph6 Pi5",
+      "white" : "Kk1 Qi3 Rl4 Pd3 Ph3 Pi2"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qxg7+"
+    ],
+    "solutionMoves" : [
+      "i3-g7"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 703,
+      "ply" : 126,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 668,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe1 Rd9 Rh9 Bf9 Bf10 Bf11 Ne7 Ne9 Pc8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kf4 Rd1 Rg1 Bf2 Nc5 Pc1 Pd3 Pe3 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Qxg1"
+    ],
+    "solutionMoves" : [
+      "e1-g1"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 709,
+      "ply" : 23,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 320,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rf9 Rh9 Bd5 Bf10 Bf11 Nd6 Nf7 Pc8 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Be4 Bf1 Bf2 Nb1 Ng2 Pc1 Pd2 Pe3 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxd5"
+    ],
+    "solutionMoves" : [
+      "e4-d5"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 715,
+      "ply" : 8,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 320,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qg7 Rc6 Rf9 Bd9 Bg9 Nd6 Pc7 Pd8 Pe7 Pf8 Pg8 Ph8 Pi6",
+      "white" : "Kf1 Qe1 Rf3 Rh1 Bc3 Bd3 Bf2 Nb1 Nf7 Pc1 Pd5 Pe3 Pf4 Pg5 Ph4 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Rxc3"
+    ],
+    "solutionMoves" : [
+      "c6-c3"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 715,
+      "ply" : 31,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 3
+    },
+    "gain" : 304,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qc7 Re9 Ri6 Bf9 Bf10 Bf11 Ng9 Ni8 Pc8 Pd8 Pe7 Pg6 Pg8 Ph8",
+      "white" : "Kg1 Qe1 Rd1 Rg3 Bf2 Bh3 Nf5 Nh4 Pc1 Pd2 Pe5 Pf4 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Nxi6"
+    ],
+    "solutionMoves" : [
+      "h4-i6"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 721,
+      "ply" : 24,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "goal" : "mate",
+    "mateIn" : 1,
+    "position" : {
+      "black" : "Kg10 Qb5 Re9 Bf9 Bf10 Bf11 Ng9 Ni8 Pc8 Pd8 Pe7 Pg6 Pg8 Ph8",
+      "white" : "Kg1 Qe1 Rd1 Rg3 Bf2 Bh3 Nf5 Ni6 Pc1 Pd2 Pe5 Pf4 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Nf8#"
+    ],
+    "solutionMoves" : [
+      "i6-f8"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 721,
+      "ply" : 26,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 2
+    },
+    "goal" : "mate",
+    "mateIn" : 2,
+    "position" : {
+      "black" : "Ki7 Qh5 Bc1 Bk3 Pc7 Pd6 Pe8 Pg7 Ph8 Pi5",
+      "white" : "Kg1 Qe1 Rf11 Bf2 Bg4 Pc2 Pd4 Pe4 Pf4 Ph3 Pi4"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Qk1+",
+      "Bh1",
+      "Qxh1#"
+    ],
+    "solutionMoves" : [
+      "h5-k1",
+      "f2-h1",
+      "k1-h1"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 723,
+      "ply" : 61,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 1468,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kh9 Qd1 Bc8 Be8 Nf1 Pg6 Ph7 Pi5",
+      "white" : "Kc2 Qe7 Rc6 Bk4 Pd5 Pe4 Pi4"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Kxd1"
+    ],
+    "solutionMoves" : [
+      "c2-d1"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 723,
+      "ply" : 128,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 564,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rh9 Bc3 Bf10 Bf11 Ne6 Ne9 Pc8 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rh1 Bf2 Bf3 Bk5 Pc1 Pd2 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Nxf4+",
+      "Kf1",
+      "Nxe1"
+    ],
+    "solutionMoves" : [
+      "e6-f4",
+      "g1-f1",
+      "f4-e1"
+    ],
+    "source" : {
+      "black" : "extraHard",
+      "game" : 743,
+      "ply" : 9,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 2
+    },
+    "goal" : "mate",
+    "mateIn" : 2,
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Bc3 Bf10 Bf11 Nd1 Ne9 Pc8 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kh1 Bf2 Bf3 Bh9 Pc1 Pd2 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bk3+",
+      "i2",
+      "Qk1#"
+    ],
+    "solutionMoves" : [
+      "f11-k3",
+      "i1-i2",
+      "e10-k1"
+    ],
+    "source" : {
+      "black" : "extraHard",
+      "game" : 743,
+      "ply" : 19,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 332,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rg9 Bf10 Bf11 Bg7 Ne9 Pc8 Pd8 Pe6 Pf8 Pg6 Ph8 Pi8",
+      "white" : "Kf2 Qe1 Rd1 Rh1 Bb5 Bf6 Nb1 Nk4 Pc1 Pd2 Pe3 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Rxb5"
+    ],
+    "solutionMoves" : [
+      "g9-b5"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 745,
+      "ply" : 15,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 402,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kh9 Rd9 Rg9 Be10 Bf10 Bf11 Ne9 Pc8 Pd8 Pe6 Pg4 Ph8 Pi8",
+      "white" : "Kf2 Qe1 Rf3 Rh1 Bf6 Bh6 Nb1 Pc1 Pd2 Pe3 Pf5 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "gxf3"
+    ],
+    "solutionMoves" : [
+      "g4-f3"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 745,
+      "ply" : 27,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 336,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qh1 Rf8 Rh8 Bd8 Bk6 Pc6 Pd5 Pe7 Ph6 Pi8",
+      "white" : "Kk2 Re6 Rk4 Be3 Pc2 Pd4 Pf6 Pg7"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "gxh8+"
+    ],
+    "solutionMoves" : [
+      "g7-h8"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 757,
+      "ply" : 96,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 2,
+      "depth" : 2
+    },
+    "gain" : 348,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf9 Qi2 Rb7 Nd6 Pd7 Pe6 Pf7 Ph7 Pi7",
+      "white" : "Kg1 Qc4 Rg10 Rk3 Ba4 Be2 Pc3 Pd2 Pe5 Pf4 Ph4 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Kxg10"
+    ],
+    "solutionMoves" : [
+      "f9-g10"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 761,
+      "ply" : 73,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 412,
+    "goal" : "material",
+    "position" : {
+      "black" : "Ke10 Rf3 Ri6 Bf9 Ng7 Pc5 Pc6 Pe6 Pf8 Pg8 Ph5 Pi8",
+      "white" : "Kg1 Rc4 Bg3 Ng2 Pc3 Pd2 Pe5 Pf4 Ph4 Pi2"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Rxg3"
+    ],
+    "solutionMoves" : [
+      "f3-g3"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 769,
+      "ply" : 61,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 592,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe7 Rd9 Rh9 Bf9 Bf10 Bf11 Nd8 Ng7 Pc8 Pd7 Pe5 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qf5 Rd1 Rh1 Bf1 Bf2 Bi3 Ne2 Ng2 Pc3 Pd2 Pe3 Pf4 Pg5 Ph3 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Nxf5"
+    ],
+    "solutionMoves" : [
+      "g7-f5"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 771,
+      "ply" : 13,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 624,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf11 Qb5 Rd9 Rh9 Bf9 Bf10 Bg9 Nd8 Ng7 Pc8 Pd7 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qe4 Rd1 Rh1 Bf1 Bf2 Bi3 Ng2 Ng4 Pc3 Pd2 Pe3 Pe5 Pg5 Ph3 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxb5"
+    ],
+    "solutionMoves" : [
+      "f1-b5"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 771,
+      "ply" : 20,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 312,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qi3 Rd9 Rh9 Be7 Bf10 Nc1 Pc8 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kf1 Qb1 Re5 Bf3 Bg2 Bh1 Pc3 Pd2 Pe3 Pf4 Pg3 Ph4"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Nxf3"
+    ],
+    "solutionMoves" : [
+      "c1-f3"
+    ],
+    "source" : {
+      "black" : "extraHard",
+      "game" : 781,
+      "ply" : 23,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 886,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Rg9 Bf9 Bg8 Ng2 Pc7 Pe7 Pe8 Pf8 Pg7 Ph8 Pi8",
+      "white" : "Kg1 Qd1 Bg4 Pc3 Pf4 Ph2 Pi3"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Nxd1+"
+    ],
+    "solutionMoves" : [
+      "g2-d1"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 801,
+      "ply" : 61,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 416,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qf9 Rh9 Rk1 Bf10 Ng9 Pc8 Pd6 Pe7 Pf8 Pg7 Ph8 Pi8",
+      "white" : "Kg2 Qf1 Re1 Bb1 Bf2 Bh3 Ng5 Pc1 Pd2 Pe4 Pf4 Pg4 Ph2"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Rxf1"
+    ],
+    "solutionMoves" : [
+      "k1-f1"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 811,
+      "ply" : 37,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 590,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qf9 Rh7 Rh9 Bi4 Ng9 Pc8 Pd6 Pe7 Pf8 Pg6 Ph8 Pi8",
+      "white" : "Kf3 Qf1 Rd1 Bb1 Bf2 Ne3 Pc1 Pd4 Pe4 Pf4 Pg4 Ph2"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxf1"
+    ],
+    "solutionMoves" : [
+      "i4-f1"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 811,
+      "ply" : 45,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 912,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf11 Qf9 Rh9 Bf10 Bg9 Ne9 Pc8 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qc3 Rd1 Rg2 Bf1 Bf2 Bf3 Nf5 Pc1 Pd4 Pe5 Pf4 Pg3 Pi1 Pi3"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qxf9"
+    ],
+    "solutionMoves" : [
+      "c3-f9"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 819,
+      "ply" : 18,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 302,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf11 Qe10 Rd9 Rh9 Bc6 Bd7 Bf10 Nb2 Ng9 Pc4 Pc8 Pe6 Pg8 Ph8 Pi8",
+      "white" : "Ke1 Qa1 Rd2 Ri1 Bg4 Nf8 Ng2 Pc2 Pd4 Pf4 Pg3 Ph2"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Nxe10"
+    ],
+    "solutionMoves" : [
+      "f8-e10"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 821,
+      "ply" : 36,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "goal" : "mate",
+    "mateIn" : 1,
+    "position" : {
+      "black" : "Kf11 Qe10 Rh9 Bb7 Bd7 Bf10 Nb2 Ng9 Pc4 Pc8 Pe6 Pg8 Ph8 Pi8",
+      "white" : "Ke1 Qd9 Rd2 Ri1 Bg4 Nf8 Ng2 Pc2 Pd4 Pf4 Pg3 Ph2"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qxe10#"
+    ],
+    "solutionMoves" : [
+      "d9-e10"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 821,
+      "ply" : 40,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 300,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qk2 Rc2 Ri8 Bf11 Bi6 Bk5 Nh1 Nh6 Pc6 Pd8 Ph8",
+      "white" : "Kf2 Rd1 Rg2 Bf5 Na6 Pc1 Pd2 Pe3 Pf4 Pg6 Pi3"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Rxk2"
+    ],
+    "solutionMoves" : [
+      "g2-k2"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 823,
+      "ply" : 68,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 310,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Re9 Rk7 Bf10 Ng7 Pc8 Pe8 Pf8 Pg8 Ph8 Pi5",
+      "white" : "Ki2 Qc4 Rh2 Bd8 Bi4 Pc3 Pd4 Pe3 Pf4 Pg3 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Rxd8"
+    ],
+    "solutionMoves" : [
+      "e9-d8"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 827,
+      "ply" : 35,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 300,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Rh9 Bf9 Nf3 Ng9 Pc8 Pd8 Pg6 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Rh1 Bf2 Ng2 Pc1 Pd4 Pe4 Pg3 Pg5 Ph3 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Kxf3"
+    ],
+    "solutionMoves" : [
+      "g1-f3"
+    ],
+    "source" : {
+      "black" : "extraHard",
+      "game" : 829,
+      "ply" : 22,
+      "seed" : 1,
+      "white" : "extraHard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 556,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qb3 Rd9 Rh9 Bd5 Bf10 Bh7 Pd8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg2 Qf3 Rf1 Rh1 Bf2 Bh3 Pc3 Pd2 Pe6 Pf4 Pf5 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxf3"
+    ],
+    "solutionMoves" : [
+      "d5-f3"
+    ],
+    "source" : {
+      "black" : "medium",
+      "game" : 831,
+      "ply" : 29,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 624,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe7 Rd7 Rf9 Ba4 Bf10 Ng7 Ng9 Pc6 Pd5 Pe8 Pf8 Pg8 Ph8 Pi6",
+      "white" : "Kg2 Qk1 Rf1 Rg1 Bf2 Bg4 Bk5 Pc1 Pd4 Pe3 Pf4 Pg3 Ph2 Pi4"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxe7"
+    ],
+    "solutionMoves" : [
+      "g4-e7"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 837,
+      "ply" : 38,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 602,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qe10 Rd9 Rh9 Bf3 Bf10 Bk3 Nb7 Nh6 Pc8 Pd8 Pe8 Pf5 Pf8 Ph8 Pi8",
+      "white" : "Kg2 Qe1 Rc1 Bf1 Bf2 Pc2 Pd3 Pe3 Pf4 Pg4 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bxe1"
+    ],
+    "solutionMoves" : [
+      "f3-e1"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 843,
+      "ply" : 17,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 504,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf11 Rh9 Ri5 Be10 Bf10 Bk3 Nd7 Pc8 Pd6 Pf6 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rf3 Bf1 Bh1 Bh5 Ni7 Pc3 Pd2 Pe3 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxk3"
+    ],
+    "solutionMoves" : [
+      "h1-k3"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 847,
+      "ply" : 26,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 396,
+    "goal" : "material",
+    "position" : {
+      "black" : "Ke10 Rh9 Ri5 Bg8 Nd7 Pc8 Pd6 Pf6 Ph8 Pi8",
+      "white" : "Kg1 Qe1 Rd1 Rf3 Bf1 Bk3 Ng6 Pc3 Pd2 Pe3 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxi5"
+    ],
+    "solutionMoves" : [
+      "k3-i5"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 847,
+      "ply" : 32,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 424,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kf11 Qe10 Ra2 Rh9 Bf9 Bf10 Bg6 Nd7 Ne7 Pc8 Pd5 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qc2 Re2 Rh1 Bf2 Bf3 Bh3 Ng4 Pc1 Pd3 Pe3 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Rxc2"
+    ],
+    "solutionMoves" : [
+      "a2-c2"
+    ],
+    "source" : {
+      "black" : "hard",
+      "game" : 853,
+      "ply" : 25,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 336,
+    "goal" : "material",
+    "position" : {
+      "black" : "Ke10 Qc5 Rd7 Rh9 Bf5 Bf10 Ne4 Pc6 Pe6 Pf8 Pg8 Ph8 Pi7",
+      "white" : "Ke1 Qc2 Bf1 Bf2 Nl2 Pc3 Pd6 Pf4 Pg5 Pi1 Pi3"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Bxc5"
+    ],
+    "solutionMoves" : [
+      "f2-c5"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 855,
+      "ply" : 50,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 345,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kd8 Rb4 Rk3 Nb2 Pc6 Pe5 Pf5",
+      "white" : "Kd2 Bl6 Ng5 Pc4 Pf4 Ph7 Pi3"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Nxk3"
+    ],
+    "solutionMoves" : [
+      "g5-k3"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 855,
+      "ply" : 122,
+      "seed" : 1,
+      "white" : "easy"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 1088,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Qc6 Bf10 Pc8 Pd6 Pe7 Pf8 Pg8 Ph7 Pi7",
+      "white" : "Kg1 Qa5 Rd1 Rh1 Bf1 Bf2 Ng9 Nh4 Pc1 Pd2 Pe3 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qxc6",
+      "g6",
+      "Nxe7"
+    ],
+    "solutionMoves" : [
+      "a5-c6",
+      "g8-g6",
+      "g9-e7"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 859,
+      "ply" : 28,
+      "seed" : 1,
+      "white" : "hard"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 2
+    },
+    "gain" : 596,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kg10 Rd9 Rg9 Bf9 Bf10 Bf11 Ne9 Nh6 Pc6 Pd8 Pe8 Pf8 Pg8 Ph8 Pi8",
+      "white" : "Kg1 Qe4 Rd1 Rd3 Bf2 Bh3 Nd4 Nh4 Pc1 Pd2 Pe5 Pf4 Pg3 Ph2 Pi1"
+    },
+    "sideToMove" : "black",
+    "solution" : [
+      "Bd5",
+      "Ng5",
+      "Bxe4+"
+    ],
+    "solutionMoves" : [
+      "f9-d5",
+      "d4-g5",
+      "d5-e4"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 869,
+      "ply" : 17,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  },
+  {
+    "difficulty" : {
+      "decoys" : 0,
+      "depth" : 1
+    },
+    "gain" : 436,
+    "goal" : "material",
+    "position" : {
+      "black" : "Kh9 Rb7 Bd5 Bf10 Bk3 Nb4 Pd7 Pe8 Pg7 Pi7",
+      "white" : "Kg1 Qc6 Rd1 Rf4 Bd6 Bg6 Pc1 Pd2 Pf5 Pg3 Ph2"
+    },
+    "sideToMove" : "white",
+    "solution" : [
+      "Qxd5"
+    ],
+    "solutionMoves" : [
+      "c6-d5"
+    ],
+    "source" : {
+      "black" : "easy",
+      "game" : 869,
+      "ply" : 54,
+      "seed" : 1,
+      "white" : "medium"
+    },
+    "variant" : "mccooey"
+  }
+]

@@ -38,6 +38,9 @@ extension Main {
         let seed = options.number("seed", 1)
         let maxGames = options.number("games", 1_000)
         let threads = options.number("threads", ProcessInfo.processInfo.activeProcessorCount)
+        let named = options.text("variant", "")
+        let variants = named.isEmpty ? Variant.all : Variant.withID(Variant.ID(rawValue: named)).map { [$0] } ?? []
+        guard !variants.isEmpty else { return log("No variant is called \(named).") }
         let clock = ContinuousClock()
         let started = clock.now
 
@@ -53,7 +56,9 @@ extension Main {
                 guard nextGame < maxGames else { return }
                 let index = nextGame
                 nextGame += 1
-                group.addTask { (index, await mine(game: index, seed: seed, depth: depth)) }
+                group.addTask {
+                    (index, await mine(game: index, of: variants, seed: seed, depth: depth))
+                }
             }
             for _ in 0..<max(1, threads) { startNext() }
             for await (index, mined) in group {
@@ -103,8 +108,8 @@ extension Main {
 
     /// Plays one game and looks for a puzzle in each position of it. Each game's variant, levels
     /// and moves follow from its number and the seed.
-    private static func mine(game index: Int, seed: Int, depth: Int) async -> GameMined {
-        let variant = Variant.all[index % Variant.all.count]
+    private static func mine(game index: Int, of variants: [Variant], seed: Int, depth: Int) async -> GameMined {
+        let variant = variants[index % variants.count]
         var random = SeededGenerator(seed: UInt64(seed) &* 1_000_003 &+ UInt64(index))
         let white = miningLevels.randomElement(using: &random)!
         let black = miningLevels.randomElement(using: &random)!
