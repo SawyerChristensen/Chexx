@@ -20,8 +20,8 @@ final class GameUITests: HexChessUITestCase {
     @MainActor
     func testAPassAndPlayGameIsPlayedToCheckmateAndARematchStartsAgain() {
         let app = launchApp()
-        require(app.buttons[A11y.Menu.passAndPlay], "the Pass & Play button")
-        app.buttons[A11y.Menu.passAndPlay].tap()
+        openPassAndPlay(in: app)
+        app.buttons[A11y.Menu.newGame].tap()
         require(tile("f5", in: app), "the board")
 
         var played: [String] = []
@@ -70,7 +70,30 @@ final class GameUITests: HexChessUITestCase {
         waitForMoves(matching: #"\S+"#, in: relaunched)
     }
 
+    /// Another variant is chosen in the menu like a level. McCooey's is the second.
+    @MainActor
+    func testAVariantChosenInTheMenuIsTheOnePlayed() {
+        let app = launchApp()
+        openPassAndPlay(in: app)
+        require(app.segmentedControls[A11y.Menu.variantPicker], "the variant picker")
+        app.segmentedControls[A11y.Menu.variantPicker].buttons.element(boundBy: 1).tap()
+        app.buttons[A11y.Menu.newGame].tap()
+        require(tile("c1", in: app), "the board")
+
+        // A pawn's first move. In Gliński's game a rook stands on c1, behind a pawn.
+        tap("c1", then: "c3", in: app)
+
+        waitForMoves("c3", in: app)
+    }
+
     // MARK: - Helpers
+
+    @MainActor
+    private func openPassAndPlay(in app: XCUIApplication) {
+        require(app.buttons[A11y.Menu.passAndPlay], "the Pass & Play button")
+        app.buttons[A11y.Menu.passAndPlay].tap()
+        require(app.buttons[A11y.Menu.newGame], "the New Game button")
+    }
 
     @MainActor
     private func openSinglePlayer(in app: XCUIApplication) {

@@ -94,6 +94,7 @@ final class VariantChoiceTests: XCTestCase {
             XCTAssertEqual(EarnedAchievements.forWinning(stalemate, in: variant, players: againstCPU).isEmpty, !isWin)
             XCTAssertEqual(stalemate.resultText(in: variant).hasPrefix("Draw"), !isWin, "\(variant.id)")
         }
+        XCTAssertEqual(Outcome.stalemate(by: .black).resultText(in: .mccooey), "Draw by Stalemate!")
         XCTAssertEqual(Outcome.stalemate(by: .black).resultText(in: .glinski), "Black wins by Stalemate!")
     }
 
