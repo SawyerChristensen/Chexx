@@ -1,5 +1,7 @@
-import XCTest
+import HexChessCore
 import HexChessUI
+import UIKit
+import XCTest
 
 /// What the built app carries inside it, checked on the app these tests run in.
 ///
@@ -30,6 +32,24 @@ final class AppBundleTests: XCTestCase {
             let names = Set(files.map { ($0 as NSString).deletingPathExtension })
             for sound in SoundEffects.Sound.allCases {
                 XCTAssert(names.contains(sound.rawValue), "\(host.lastPathComponent) has no \(sound.rawValue)")
+            }
+        }
+    }
+
+    /// The pieces are drawn from HexChessUI's bundle too. Until phase 9 the app and the iMessage
+    /// app also carried a copy of the same pictures for the 1.x boards, which nothing read.
+    func testTheAppAndTheIMessageAppCarryEveryPiecePicture() throws {
+        let app = Bundle.main.bundleURL
+        let plugIns = try XCTUnwrap(Bundle.main.builtInPlugInsURL)
+        let names = Set(Variant.all.flatMap(\.pieces).map(\.name))
+        for host in [app, plugIns.appending(path: "HexChessMessages.appex")] {
+            let bundle = try XCTUnwrap(Bundle(url: host.appending(path: "HexChessKit_HexChessUI.bundle")))
+            for side in ["white", "black"] {
+                for name in names {
+                    XCTAssertNotNil(
+                        UIImage(named: "\(side)_\(name)", in: bundle, with: nil),
+                        "\(host.lastPathComponent) has no \(side)_\(name)")
+                }
             }
         }
     }

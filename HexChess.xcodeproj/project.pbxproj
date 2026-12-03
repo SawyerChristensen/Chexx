@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		0114AB59DBA8338FD109B1F6 /* HexChessCore in Frameworks */ = {isa = PBXBuildFile; productRef = 536EBF7162477311C64264F4 /* HexChessCore */; };
-		04133465B3E1FE15C7614196 /* Pieces.xcassets (for the 1.x boards) in Resources */ = {isa = PBXBuildFile; fileRef = 12D7C69C5C10DAEDD6A2DDC0 /* Pieces.xcassets (for the 1.x boards) */; };
 		045048E65C0BE061A09541B8 /* HexChessEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 066E7F42FDE144EEFA2E0053 /* HexChessEngine */; };
 		1F3141613A2DC802067B890E /* HexChessUI in Frameworks */ = {isa = PBXBuildFile; productRef = 657115CDEB05F480305B1A65 /* HexChessUI */; };
 		29DFDBF56CFD872C53982F0F /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C7017F2C885574833D4FBA47 /* SwiftUI.framework */; };
@@ -18,7 +17,6 @@
 		60F23E62C82642B3A374EBD7 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1BAD7814AF114864DBE58241 /* Foundation.framework */; };
 		68038A4466C44B85898CF764 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 1C4B1598D7EC5A5B3044B9A3 /* FirebaseMessaging */; };
 		8955A8A8F14394C7562BE995 /* HexChessFormats in Frameworks */ = {isa = PBXBuildFile; productRef = A7B0C2FC319144D0FD3106D4 /* HexChessFormats */; };
-		98D53A11B1ED6C3A5869E6A7 /* Pieces.xcassets (for the 1.x boards) in Resources */ = {isa = PBXBuildFile; fileRef = 12D7C69C5C10DAEDD6A2DDC0 /* Pieces.xcassets (for the 1.x boards) */; };
 		BE091A452CC11FF800C1A3EC /* FirebaseAnalyticsWithoutAdIdSupport in Frameworks */ = {isa = PBXBuildFile; productRef = BE091A442CC11FF800C1A3EC /* FirebaseAnalyticsWithoutAdIdSupport */; };
 		BE091A472CC11FF800C1A3EC /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = BE091A462CC11FF800C1A3EC /* FirebaseAuth */; };
 		BE091A492CC11FF800C1A3EC /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = BE091A482CC11FF800C1A3EC /* FirebaseCrashlytics */; };
@@ -32,7 +30,6 @@
 		C87E7CCA5D9185DEFC65F365 /* HexChessUI in Frameworks */ = {isa = PBXBuildFile; productRef = 0245434C4891669ECDD5927E /* HexChessUI */; };
 		D619B801D7F938EB0D3CF838 /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 83FD982D63F19C77EB8F3F87 /* ActivityKit.framework */; };
 		D6E687E74FF9F99A1EB716B8 /* HexChessUI in Frameworks */ = {isa = PBXBuildFile; productRef = 5D5D77C6ADAA0F029ECA493F /* HexChessUI */; };
-		E5090ED1531D50E480997F33 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1BAD7814AF114864DBE58241 /* Foundation.framework */; };
 		F439D62688F8C656579D4FAC /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1BAD7814AF114864DBE58241 /* Foundation.framework */; };
 		F6D40F2EADEA58067F0E9422 /* HexChessCore in Frameworks */ = {isa = PBXBuildFile; productRef = 5FAF18778FB4AB2241FDFE1A /* HexChessCore */; };
 /* End PBXBuildFile section */
@@ -84,7 +81,6 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		12D7C69C5C10DAEDD6A2DDC0 /* Pieces.xcassets (for the 1.x boards) */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; name = "Pieces.xcassets (for the 1.x boards)"; path = HexChessKit/UI/Resources/Pieces.xcassets; sourceTree = "<group>"; };
 		1BAD7814AF114864DBE58241 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		29F55D15014FB291C4040ECD /* TO DO_agent.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "TO DO_agent.md"; sourceTree = "<group>"; };
 		5CFEADDBCC440480DE9DC570 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
@@ -267,7 +263,6 @@
 				BE76A9AD2C2A2602009113B4 /* Products */,
 				6ED7513729EA8D3CFDB64CD1 /* HexChessWidgets */,
 				F3B99E8F3551FE8DA8FD9FC9 /* Tests */,
-				12D7C69C5C10DAEDD6A2DDC0 /* Pieces.xcassets (for the 1.x boards) */,
 			);
 			sourceTree = "<group>";
 		};
@@ -520,7 +515,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				98D53A11B1ED6C3A5869E6A7 /* Pieces.xcassets (for the 1.x boards) in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -528,7 +522,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				04133465B3E1FE15C7614196 /* Pieces.xcassets (for the 1.x boards) in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
