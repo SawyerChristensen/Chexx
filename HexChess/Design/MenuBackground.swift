@@ -9,6 +9,11 @@ struct MenuBackground: View {
         colorScheme == .dark ? .platformSystemGray6 : .white
     }
 
+    /// The pale accent under the menu's pickers and text fields.
+    static func track(_ colorScheme: ColorScheme) -> Color {
+        Color.accentColor.opacity(colorScheme == .dark ? 0.18 : 0.13)
+    }
+
     var body: some View {
         Self.color(colorScheme)
     }

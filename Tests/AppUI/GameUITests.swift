@@ -44,7 +44,7 @@ final class GameUITests: HexChessUITestCase {
     func testTheCPUAnswersAMove() {
         let app = launchApp()
         openSinglePlayer(in: app)
-        app.segmentedControls[A11y.Menu.levelPicker].buttons.element(boundBy: 0).tap()  // Easy
+        element(A11y.Menu.levelPicker, in: app).buttons.element(boundBy: 0).tap()  // Easy
         app.buttons[A11y.Menu.newGame].tap()
         require(tile("f5", in: app), "the board")
 
@@ -57,7 +57,7 @@ final class GameUITests: HexChessUITestCase {
     func testAGameAgainstTheCPUIsResumedAfterARelaunch() {
         let app = launchApp()
         openSinglePlayer(in: app)
-        app.segmentedControls[A11y.Menu.playAsPicker].buttons.element(boundBy: 1).tap()  // Black
+        element(A11y.Menu.playAsPicker, in: app).buttons.element(boundBy: 1).tap()  // Black
         app.buttons[A11y.Menu.newGame].tap()
         waitForMoves(matching: #"\S+"#, in: app)  // the CPU opens, which saves the game
         app.buttons[A11y.Game.back].tap()
@@ -75,8 +75,8 @@ final class GameUITests: HexChessUITestCase {
     func testAVariantChosenInTheMenuIsTheOnePlayed() {
         let app = launchApp()
         openPassAndPlay(in: app)
-        require(app.segmentedControls[A11y.Menu.variantPicker], "the variant picker")
-        app.segmentedControls[A11y.Menu.variantPicker].buttons.element(boundBy: 1).tap()
+        require(element(A11y.Menu.variantPicker, in: app), "the variant picker")
+        element(A11y.Menu.variantPicker, in: app).buttons.element(boundBy: 1).tap()
         app.buttons[A11y.Menu.newGame].tap()
         require(tile("c1", in: app), "the board")
 

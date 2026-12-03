@@ -12,11 +12,9 @@ struct VariantPicker: View {
     var body: some View {
         if Variant.all.count > 1 {
             MenuOption("Variant") {
-                Picker("Variant", selection: $variant) {
-                    ForEach(Variant.all) { Text($0.localizedName).tag($0.id.rawValue) }
+                MenuPicker(selection: $variant, options: Variant.all.map(\.id.rawValue)) { id in
+                    Text(Variant.withID(Variant.ID(rawValue: id))?.localizedName ?? id)
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
                 .accessibilityIdentifier(A11y.Menu.variantPicker)
             }
         }

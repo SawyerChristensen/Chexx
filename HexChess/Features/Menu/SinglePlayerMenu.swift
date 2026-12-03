@@ -10,31 +10,31 @@ struct SinglePlayerMenu: View {
 
     /// The side the person takes against the CPU.
     @AppStorage(SettingsKey.singlePlayerHumanColor.name) private var side = "white"
+    @Environment(\.menuScale) private var scale
 
     var body: some View {
-        VStack(spacing: 28) {
-            VStack(spacing: 18) {
+        VStack(spacing: 28 * scale) {
+            VStack(spacing: 18 * scale) {
                 VariantPicker()
 
                 MenuOption("Play as") {
-                    Picker("Play as", selection: $side) {
-                        Text("white").tag("white")
-                        Text("black").tag("black")
+                    MenuPicker(selection: $side, options: ["white", "black"]) { side in
+                        side == "white" ? Text("white") : Text("black")
                     }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
                     .accessibilityIdentifier(A11y.Menu.playAsPicker)
                 }
 
                 CPULevelPicker()
             }
+            .fadesAsPageLeaves()
 
-            VStack(spacing: 12) {
+            VStack(spacing: 12 * scale) {
                 NavigationLink(destination: GameScreen(setup: .cpu(resume: false)).onAppear(perform: onPlay)) {
                     MenuButtonLabel("New Game")
                 }
                 .crossPlatformHoverEffect()
                 .accessibilityIdentifier(A11y.Menu.newGame)
+                .morphs(as: .singlePlayer)
 
                 if hasSavedGame {
                     NavigationLink(destination: GameScreen(setup: .cpu(resume: true)).onAppear(perform: onPlay)) {
@@ -42,6 +42,7 @@ struct SinglePlayerMenu: View {
                     }
                     .crossPlatformHoverEffect()
                     .accessibilityIdentifier(A11y.Menu.resumeGame)
+                    .fadesAsPageLeaves()
                 }
             }
         }

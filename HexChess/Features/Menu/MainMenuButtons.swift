@@ -11,8 +11,10 @@ struct MainMenuButtons: View {
     /// Called as a game opens, to stop the menu's music.
     let onPlay: () -> Void
 
+    @Environment(\.menuScale) private var scale
+
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 26 * scale) {
             // The submenu holds the side picker, so it opens even without a saved game.
             Button {
                 open(.singlePlayer)
@@ -21,25 +23,27 @@ struct MainMenuButtons: View {
             }
             .crossPlatformHoverEffect()
             .accessibilityIdentifier(A11y.Menu.singlePlayer)
+            .morphs(as: .singlePlayer)
 
-            HStack(spacing: 12) {
+            HStack(spacing: 12 * scale) {
                 passAndPlay
+                    .morphs(as: .passAndPlay)
 
                 Button {
                     open(.online)
                 } label: {
-                    MenuButtonLabel("Online", size: .regular, style: .outlined, width: nil)
+                    MenuButtonLabel("Online", size: .regular, style: .outlined)
                 }
                 .crossPlatformHoverEffect()
                 .accessibilityIdentifier(A11y.Menu.online)
+                .morphs(as: .online)
             }
-            .frame(width: MenuButtonLabel.width)
         }
     }
 
     @ViewBuilder
     private var passAndPlay: some View {
-        let label = MenuButtonLabel("Pass & Play", size: .regular, style: .outlined, width: nil)
+        let label = MenuButtonLabel("Pass & Play", size: .regular, style: .outlined)
         if PassAndPlayMenu.offersAChoice(hasSavedGame: hasSavedPassAndPlayGame) {
             Button {
                 open(.passAndPlay)

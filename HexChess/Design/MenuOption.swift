@@ -10,13 +10,15 @@ struct MenuOption<Control: View>: View {
         self.control = control()
     }
 
+    @Environment(\.menuScale) private var scale
+
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 6 * scale) {
             Text(title)
-                .font(.system(size: 15, weight: .medium, design: .serif))
+                .font(.system(size: 18 * scale, weight: .medium, design: .serif))
                 .foregroundStyle(.secondary)
             control
-                .frame(width: MenuButtonLabel.width)
+                .frame(maxWidth: .infinity)
         }
     }
 }

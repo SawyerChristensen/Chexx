@@ -212,6 +212,7 @@ struct TutorialSheet: View {
 
             }
             .padding()
+            .fontDesign(.serif)
         }
         .scrollBounceBehavior(.basedOnSize)
 

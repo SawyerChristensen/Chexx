@@ -9,11 +9,9 @@ struct CPULevelPicker: View {
 
     var body: some View {
         MenuOption("Level") {
-            Picker("Level", selection: $level) {
-                ForEach(CPULevel.all) { Text(Self.name(of: $0)).tag($0.id) }
+            MenuPicker(selection: $level, options: CPULevel.all.map(\.id)) { id in
+                Text(Self.name(of: CPULevel.all.first { $0.id == id } ?? .medium))
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
             .accessibilityIdentifier(A11y.Menu.levelPicker)
         }
     }

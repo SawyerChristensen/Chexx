@@ -53,11 +53,13 @@ final class MenuNavigationUITests: HexChessUITestCase {
 
         require(app.buttons[A11y.Menu.newGame], "the New Game button")
         XCTAssertTrue(
-            app.segmentedControls[A11y.Menu.playAsPicker].exists,
+            element(A11y.Menu.playAsPicker, in: app).exists,
             "expected the play-as-white-or-black picker"
         )
-        XCTAssertTrue(app.segmentedControls[A11y.Menu.levelPicker].exists, "expected the CPU level picker")
-        XCTAssertTrue(app.segmentedControls[A11y.Menu.variantPicker].exists, "expected the variant picker")
+        XCTAssertTrue(
+            element(A11y.Menu.levelPicker, in: app).exists, "expected the CPU level picker")
+        XCTAssertTrue(
+            element(A11y.Menu.variantPicker, in: app).exists, "expected the variant picker")
     }
 
     /// With no saved game, the submenu offers New Game and nothing to resume.
@@ -140,7 +142,8 @@ final class MenuNavigationUITests: HexChessUITestCase {
         require(app.buttons[A11y.Menu.passAndPlay], "the Pass & Play button")
         app.buttons[A11y.Menu.passAndPlay].tap()
         require(app.buttons[A11y.Menu.newGame], "the New Game button")
-        XCTAssertTrue(app.segmentedControls[A11y.Menu.variantPicker].exists, "expected the variant picker")
+        XCTAssertTrue(
+            element(A11y.Menu.variantPicker, in: app).exists, "expected the variant picker")
         XCTAssertFalse(app.buttons[A11y.Menu.resumeGame].exists, "nothing to resume on a fresh install")
         app.buttons[A11y.Menu.newGame].tap()
 

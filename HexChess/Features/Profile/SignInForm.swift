@@ -2,49 +2,38 @@ import AuthenticationServices
 import GoogleSignInSwift
 import SwiftUI
 
-/// The profile page while nobody is signed in: email and password, Google, or Apple.
+/// The profile page while nobody is signed in: email and password, Google, or Apple. In the
+/// menu's look: its serif, fields on the pickers' track, and its buttons, all of it times
+/// `menuScale`.
 struct SignInForm: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.menuScale) private var scale
     @EnvironmentObject private var account: Account
     @FocusState private var focus: ProfileField?
 
     @State private var password = ""
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 14 * scale) {
             Text("Login")
-                .font(.largeTitle)
-                .fontWeight(.medium)
-                .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.bottom, 10)
+                .font(.system(size: 34 * scale, weight: .semibold, design: .serif))
+                .padding(.bottom, 10 * scale)
 
-            HStack {
-                TextField("Email", text: $account.email)
-                    .crossPlatformTextInputAutocapitalization(.never)
-                    .disableAutocorrection(true)
-                    .padding()
-                    .background(Color.platformSystemGray5)
-                    .cornerRadius(12)
-                    .focused($focus, equals: .email)
-                    .submitLabel(.next) //show "next" on the keyboard
-                    .onSubmit {
-                        self.focus = .password // Move to password field when "Next" is pressed
-                    }
-            }
+            TextField("Email", text: $account.email)
+                .crossPlatformTextInputAutocapitalization(.never)
+                .disableAutocorrection(true)
+                .menuField()
+                .focused($focus, equals: .email)
+                .submitLabel(.next) // "Next" on the keyboard, which moves to the password
+                .onSubmit { focus = .password }
 
-            HStack {
-                SecureField("Password", text: $password)
-                    .crossPlatformTextInputAutocapitalization(.never)
-                    .disableAutocorrection(true)
-                    .padding()
-                    .background(Color.platformSystemGray5)
-                    .cornerRadius(12)
-                    .focused($focus, equals: .password)
-                    .submitLabel(.go) // Show "Go" on the keyboard
-                    .onSubmit {
-                        account.signIn(email: account.email, password: password) // Call login function when "Go" is pressed
-                    }
-            }
+            SecureField("Password", text: $password)
+                .crossPlatformTextInputAutocapitalization(.never)
+                .disableAutocorrection(true)
+                .menuField()
+                .focused($focus, equals: .password)
+                .submitLabel(.go) // "Go" on the keyboard, which signs in
+                .onSubmit { account.signIn(email: account.email, password: password) }
 
             if !account.errorMessage.isEmpty {
                 Button(action: {
@@ -58,63 +47,62 @@ struct SignInForm: View {
             }
 
             emailButtons
+                .padding(.top, 6 * scale)
 
-            HStack {
+            HStack(spacing: 12 * scale) {
                 VStack { Divider() }
                 Text("or")
+                    .font(.system(size: 17 * scale, design: .serif))
+                    .foregroundStyle(.secondary)
                 VStack { Divider() }
             }
-            .padding(.bottom, 10)
+            .padding(.vertical, 8 * scale)
 
             googleButton
             appleButton
         }
+        .frame(maxWidth: MenuButtonLabel.width * scale)
     }
 
     private var emailButtons: some View {
-        HStack {
-            Button(action: { account.signIn(email: account.email, password: password) }) {
-                Text("Sign In")
-                    .padding()
-                    .background(Color.platformSystemGray4)
-                    .foregroundColor(.white)
-                    .cornerRadius(12)
+        HStack(spacing: 12 * scale) {
+            Button {
+                account.signIn(email: account.email, password: password)
+            } label: {
+                MenuButtonLabel("Sign In", size: .regular)
             }
             .crossPlatformHoverEffect()
-            .padding()
 
-            Button(action: { account.register(email: account.email, password: password) }) {
-                Text("Register")
-                    .padding()
-                    .background(Color.platformSystemGray4)
-                    .foregroundColor(.white)
-                    .cornerRadius(12)
+            Button {
+                account.register(email: account.email, password: password)
+            } label: {
+                MenuButtonLabel("Register", size: .regular, style: .outlined)
             }
             .crossPlatformHoverEffect()
-            .padding()
         }
     }
 
+    /// As tall as Apple's and the same shape, the logo beside the words as Apple's is; white with a
+    /// grey edge (dark in dark mode), as Google asks.
     private var googleButton: some View {
-        Button(action: {
-            Task {
-                await account.signInWithGoogle()
+        Button {
+            Task { await account.signInWithGoogle() }
+        } label: {
+            HStack(spacing: 10 * scale) {
+                Image("google_logo")
+                    .resizable()
+                    .frame(width: 24 * scale, height: 24 * scale)
+                Text("Sign in with Google")
+                    .font(.system(size: 19 * scale, weight: .medium))
             }
-        }) {
-            Text("Sign in with Google")
-                .fontWeight(.medium)
-                .foregroundColor(colorScheme == .dark ? .white : .black)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                .background(alignment: .leading) {
-                    Image("google_logo")
-                        .resizable()
-                        .frame(width: 32, height: 32, alignment: .center)
-                }
+            .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
+            .frame(maxWidth: .infinity)
+            .frame(height: 50 * scale)
+            .background(Capsule().fill(colorScheme == .dark ? Color.black : Color.white))
+            .overlay(Capsule().strokeBorder(Color.secondary.opacity(0.5), lineWidth: 1))
+            .contentShape(Capsule())
         }
         .crossPlatformHoverEffect()
-        .padding(.vertical, 10)
-        .buttonStyle(.bordered) //gives rounded edges
     }
 
     private var appleButton: some View {
@@ -125,7 +113,7 @@ struct SignInForm: View {
         }
         .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
         .id(colorScheme) //this forces swiftui to switch the button color scheme when the user changes the scheme
-        .frame(height: 50)
+        .frame(height: 50 * scale)
         .clipShape(Capsule()) //also gives rounded edges
     }
 

@@ -21,10 +21,13 @@ struct OnlineMenu: View {
     @State private var search: Task<Void, Never>?
     @State private var error: String?
 
+    @Environment(\.menuScale) private var scale
+
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 26 * scale) {
             if lobby.hasGameToResume {
                 menuButton("Resume", A11y.Online.resume, action: resume)
+                    .morphs(as: .online)
             }
             menuButton(
                 "Random Match", A11y.Online.randomMatch,
@@ -32,14 +35,15 @@ struct OnlineMenu: View {
                 style: lobby.hasGameToResume ? .outlined : .filled,
                 action: findRandomMatch
             )
+            .morphs(as: lobby.hasGameToResume ? nil : .online)
             .sheet(isPresented: $showsSearch, onDismiss: stopSearching) {
                 RandomMatchSheet(onCancel: { showsSearch = false })
                     .presentationDetents([.medium])
                     .presentationDragIndicator(.visible)
             }
-            HStack(spacing: 12) {
+            HStack(spacing: 12 * scale) {
                 menuButton(
-                    "Create Game", A11y.Online.create, size: .regular, style: .outlined, width: nil,
+                    "Create Game", A11y.Online.create, size: .regular, style: .outlined,
                     action: create
                 )
                 .sheet(isPresented: $showsCode, onDismiss: discardUnplayedGame) {
@@ -51,7 +55,7 @@ struct OnlineMenu: View {
                     .presentationDetents([.medium])
                     .presentationDragIndicator(.visible)
                 }
-                menuButton("Join Game", A11y.Online.joinGame, size: .regular, style: .outlined, width: nil) {
+                menuButton("Join Game", A11y.Online.joinGame, size: .regular, style: .outlined) {
                     showsJoin = true
                 }
                 .sheet(isPresented: $showsJoin) {
@@ -60,7 +64,7 @@ struct OnlineMenu: View {
                         .presentationDragIndicator(.visible)
                 }
             }
-            .frame(width: MenuButtonLabel.width)
+            .fadesAsPageLeaves()
         }
         .alert("Error", isPresented: Binding { error != nil } set: { if !$0 { error = nil } }) {
             Button("OK") {}
@@ -136,10 +140,10 @@ struct OnlineMenu: View {
     private func menuButton(
         _ title: LocalizedStringKey, _ identifier: String,
         size: MenuButtonLabel.Size = .large, style: MenuButtonLabel.Style = .filled,
-        width: CGFloat? = MenuButtonLabel.width, action: @escaping () -> Void
+        action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            MenuButtonLabel(title, size: size, style: style, width: width)
+            MenuButtonLabel(title, size: size, style: style)
         }
         .crossPlatformHoverEffect()
         .accessibilityIdentifier(identifier)

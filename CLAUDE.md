@@ -113,8 +113,12 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   title or Resume is off screen or behind the tab bar. `PlayTab` scrolls a page that does not fit
   rather than squeezing it, so a page that grew too tall still looks fine and only that test
   notices. The Mac window's minimum, 420 × 750 (`HexChessApp`), is sized for that page. Making any
-  Play page taller means checking both. The menu's buttons and pickers share one width,
-  `MenuButtonLabel.width`; each page has one filled button and the rest outlined.
+  Play page taller means checking both. The menu's buttons and pickers fill the width offered, up
+  to `MenuButtonLabel.width`, and every button is `MenuButtonLabel.height` tall; each page has one
+  filled button and the rest outlined. Every size on a Play page is a phone's times `menuScale`
+  (`MenuScale`: 1 on a phone and a small Mac window, up to 1.6 on an iPad), so a new size there
+  multiplies by it too. A choice is a `MenuPicker`, not a segmented `Picker`, whose text stays
+  small.
 - **The extensions reach a phone only through a platform filter.** The HexChess target's two
   `Embed Foundation Extensions` entries and two target dependencies carry
   `platformFilters = (ios, ipados)`, which keeps them out of the Mac build. For three months in 2026
@@ -170,7 +174,11 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   one tab at a time (Play, Learn, Profile) on `MenuBackground`, with `HomeTabBar` along the
   bottom. The bar is drawn by hand, not `TabView`, so a game pushed onto the stack covers it and
   the Mac gets the same bar. Every tab starts with a `HomeTopBar`, whose right end is the settings
-  gear. The Play tab (`Features/Menu/PlayTab`) swaps the main menu for a submenu in place.
+  gear. The Play tab (`Features/Menu/PlayTab`) swaps the main menu for a submenu in place; the
+  logo sits over the buttons where the space is upright and beside them where it is wide (an iPad
+  on its side, most Mac windows). Opening a page, the rest of the old one fades and the button
+  pressed turns into the new page's filled button (`MenuMorph`): a page marks its filled button
+  `morphs(as:)` and everything else `fadesAsPageLeaves()`.
 - **Games.** `GameScreen` (`HexChess/Features/Game/`) shows a `GameController`, which plays a
   `HexChessCore` `Game`, asks its `GameMode` (`Modes/`: pass and play, CPU, online) for the moves
   nobody on this device makes, and hands each `GameEvent` to the reactions in `Reactions/`:

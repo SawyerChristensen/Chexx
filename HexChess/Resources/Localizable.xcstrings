@@ -13549,6 +13549,12 @@
             "value" : "Glińskis Variante"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gliński's Variant"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13624,7 +13630,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Glińkski's variant"
+            "value" : "Gliński's variant"
           }
         },
         "pl" : {

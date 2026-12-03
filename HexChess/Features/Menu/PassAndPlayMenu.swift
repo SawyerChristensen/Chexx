@@ -16,16 +16,20 @@ struct PassAndPlayMenu: View {
         hasSavedGame || Variant.all.count > 1
     }
 
-    var body: some View {
-        VStack(spacing: 28) {
-            VariantPicker()
+    @Environment(\.menuScale) private var scale
 
-            VStack(spacing: 12) {
+    var body: some View {
+        VStack(spacing: 28 * scale) {
+            VariantPicker()
+                .fadesAsPageLeaves()
+
+            VStack(spacing: 12 * scale) {
                 NavigationLink(destination: GameScreen(setup: .passAndPlay(resume: false)).onAppear(perform: onPlay)) {
                     MenuButtonLabel("New Game")
                 }
                 .crossPlatformHoverEffect()
                 .accessibilityIdentifier(A11y.Menu.newGame)
+                .morphs(as: .passAndPlay)
 
                 if hasSavedGame {
                     NavigationLink(destination: GameScreen(setup: .passAndPlay(resume: true)).onAppear(perform: onPlay)) {
@@ -33,6 +37,7 @@ struct PassAndPlayMenu: View {
                     }
                     .crossPlatformHoverEffect()
                     .accessibilityIdentifier(A11y.Menu.resumeGame)
+                    .fadesAsPageLeaves()
                 }
             }
         }

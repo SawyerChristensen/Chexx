@@ -24,11 +24,28 @@ struct HomeTopBar<Leading: View, Trailing: View>: View {
             trailing
             SettingsButton()
         }
-        .font(.system(size: 26))
+        .font(.system(size: 32))
         .foregroundStyle(Color.accentColor)
         .frame(height: 44)
         .padding(.horizontal, 20)
         .padding(.top, 8)
+    }
+}
+
+/// The name of the tab or page at the left of the top bar, the same size on every tab.
+struct TopBarTitle: View {
+    let title: LocalizedStringKey
+
+    init(_ title: LocalizedStringKey) {
+        self.title = title
+    }
+
+    var body: some View {
+        Text(title)
+            .font(.system(size: 26, weight: .semibold, design: .serif))
+            .foregroundStyle(Color.primary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
     }
 }
 

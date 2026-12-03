@@ -66,10 +66,10 @@ struct HomeTabBar: View {
         } label: {
             VStack(spacing: 3) {
                 Image(systemName: tab.symbol(selected: isSelected))
-                    .font(.system(size: 22))
-                    .frame(height: 26)
+                    .font(.system(size: 28))
+                    .frame(height: 32)
                 Text(tab.title)
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.system(size: 14, weight: .medium))
             }
             .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
             .frame(maxWidth: .infinity, minHeight: 44)

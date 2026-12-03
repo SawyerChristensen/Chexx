@@ -65,12 +65,11 @@ struct HomeView: View {
         case .learn:
             VStack(spacing: 0) {
                 HomeTopBar {
-                    Text("Learn")
-                        .font(.system(size: 26, weight: .semibold, design: .serif))
-                        .foregroundStyle(Color.primary)
+                    TopBarTitle("Learn")
                 }
                 TutorialSheet(showsCloseButton: false)
                     .frame(maxWidth: 700)
+                    .wideScreenTextBump()
             }
         case .profile:
             ProfileTab()
