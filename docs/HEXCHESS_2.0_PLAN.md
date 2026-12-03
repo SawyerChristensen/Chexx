@@ -634,8 +634,12 @@ for your yes.
    Match searches for ever. Afterwards, repeat step 14 once, to check a 1.x phone still plays
    online.
 5. **App Store Connect:** create the 11 new Game Center achievements (the list is in `TO DO_human.md`,
-   under *Implement remaining achievements*), then a new version, 2.0, for iOS and one for macOS.
-   The Mac version needs Mac screenshots (`TO DO_human.md`, *App Store screenshots*).
+   under *Implement remaining achievements*). Then give them their names and descriptions in all
+   22 languages, in Terminal: `python3 scripts/upload_metadata.py --skip-version --dry-run`. If it
+   lists all 11 and none with a ⚠ ("not found"), run it again without `--dry-run`. The words are in
+   `scripts/metadata.json` under `achievements`: Claude's drafts of 2026-12-03, the same names as in
+   the app. Then make a new version, 2.0, for iOS and one for macOS. The Mac version needs Mac
+   screenshots (`TO DO_human.md`, *App Store screenshots*).
 6. **Upload.** In Xcode: pick **Any iOS Device**, Product ▸ Archive, then Distribute App ▸ App Store
    Connect. Do the same with **Any Mac** for the Mac version. The version is 2.0, build 3; if App Store Connect already has a build 3, let Xcode raise
    the number when it offers. Then, in Terminal: `python3 scripts/upload_metadata.py

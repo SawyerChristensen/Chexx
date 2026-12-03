@@ -37,17 +37,17 @@ Each `##` heading matches a feature in `TO DO.md`. Check a box when it's done an
 ## Implement remaining achievements
 - [ ] **Deploy `firestore.rules` (`firebase deploy --only firestore:rules`).** The new cross-game progress (Hexathon's win count, Hexperimenter's openings) writes an `achievementProgress` field that the rules must whitelist. **Fails quietly if skipped:** achievements still unlock locally, so testing looks fine — only surviving a reinstall breaks.
 - [ ] Create App Store Connect achievement entries for all 11 new IDs: `TacticalHexcellence`, `HexclusionZone`, `UnHexcitingFinish`, `HexceptionalMorale`, `TheGreatHexcape`, `Hexplorer`, `HexpectTheUnexpected`, `Hexhausted`, `Hexathon`, `Hexperimenter`, `SeasonedHexpert`. Mark the last four in that list plus `UnHexcitingFinish` as **secret**. Until these exist, the code reports them and Game Center silently ignores it — nothing breaks, they just don't show up.
-- [ ] Run `scripts/upload_metadata.py` once the new achievement strings are in `metadata.json`.
-- [ ] **Translate the 22 new achievement strings into the other 24 locales.** They're in `Shared/Localizable.xcstrings` with English only — the titles are puns on "hex" (Hexclusion Zone, Hexpect the Unexpected, The Great Hexcape), and inventing 24 versions of a pun would have meant shipping guesses into a live listing. Xcode's string catalog lists them as untranslated. Note the existing precedent in that file: pun titles like "Hexcalibur" are kept as-is in the Latin-script locales and only genuinely translated for ar/bn/he/hi/hy/ja/ko/ru/zh — so most of the title work is bulk copy. The descriptions ("Win 26 games") do need real translation everywhere.
+- [ ] Once the 11 achievements exist in App Store Connect, run `python3 scripts/upload_metadata.py --skip-version` (try `--dry-run` first). Their names and descriptions are in `metadata.json` now, in all 22 Game Center languages (Claude's drafts, 2026-12-03).
+- [ ] **Review the drafted translations of the 22 new achievement strings.** Claude drafted all 24 languages on 2026-12-03. They are in `HexChess/Resources/Localizable.xcstrings`, marked *Needs Review*, and ship as they are. The titles are puns on "hex", so check those most, in the languages you or a friend can read; right-click one ▸ Mark as Reviewed when it is fine.
 - [ ] **Decide: does Hexplorer count a tile as visited when *either* player moves onto it, or only you?** Implemented as either-player, with starting squares not counting until something moves onto them. Say if you want it stricter — it's a one-line change.
 - [ ] **Decide: should the older achievements be fixed to match?** Hexecutioner and Hextreme Measures currently unlock when *either* side wins by that method — so the CPU delivering a smothered-king mate can award you the achievement. Every new achievement is gated on you being the winner. Left alone rather than silently changing long-standing behaviour.
 
 ## 50-move no-capture draw rule
-- [ ] Translate three new strings in `Shared/Localizable.xcstrings`: `Draw by %@!`, `Fifty-Move Rule`, `Threefold Repetition`. English only for now.
+- [ ] Review the drafted translations of `Draw by %@!`, `Fifty-Move Rule` and `Threefold Repetition` (in `HexChess/Resources/Localizable.xcstrings` and `HexChessMessages/Localizable.xcstrings`, marked *Needs Review*). The two methods are written to fit inside "Draw by %@!", their only use.
 - [ ] Decide whether a draw should have its own sound. It currently plays the loss stinger, because there is no neutral one — which may read as "you lost" for what is actually a draw.
 
 ## Threefold repetition draw rule
-- [ ] Translate the new draw strings (shared with the 50-move rule; see that section).
+- [ ] Review the drafted draw strings (shared with the 50-move rule; see that section).
 - [ ] Decide whether a draw should have its own sound (shared with the 50-move rule; see that section).
 
 ## Check for newly added Unicode flags
