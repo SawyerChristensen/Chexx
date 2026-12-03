@@ -1,7 +1,10 @@
 /// A game: its board, its pieces, where they start, and how it ends.
 ///
-/// To add a variant, add a value of this type in a file beside this one. Nothing else in the
-/// package names a variant.
+/// To add a variant, add a file beside this one that declares it, like
+/// `public static let glinski = Variant(` in `Glinski.swift`, and a string called `variant_` and its
+/// id, its name, to HexChessUI's string catalog. The VariantCatalog plugin lists the file's variant
+/// in `Variant.all` as Core builds, and the menu offers it. Nothing else names it: no `if variant ==`
+/// anywhere. `VariantCatalogTests` holds every variant to that.
 public struct Variant: Identifiable, Sendable {
     public struct ID: RawRepresentable, Hashable, Sendable, ExpressibleByStringLiteral {
         public let rawValue: String
@@ -41,8 +44,7 @@ public struct Variant: Identifiable, Sendable {
 extension Variant {
     public func kind(withID id: PieceKind.ID) -> PieceKind? { pieces.first { $0.id == id } }
 
-    /// Every variant in the app.
-    public static let all: [Variant] = [.glinski]
+    // `all`, every variant in the app, is written by the VariantCatalog plugin.
 
     public static func withID(_ id: ID) -> Variant? { all.first { $0.id == id } }
 }

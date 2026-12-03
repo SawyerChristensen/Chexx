@@ -109,11 +109,14 @@ run_suite() {
 
     echo "── $scheme ──────────────────────────────────────────"
     set +e
+    # HexChessCore builds with the package's own VariantCatalog plugin, which a Mac that has not
+    # trusted it would otherwise stop at.
     xcodebuild test \
         -project "$PROJECT" \
         -scheme "$scheme" \
         -destination "id=$UDID" \
         -resultBundlePath "$bundle" \
+        -skipPackagePluginValidation \
         "$@" > "$log" 2>&1
     set -e
 

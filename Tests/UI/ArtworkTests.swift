@@ -3,7 +3,8 @@ import HexChessCore
 import Testing
 @testable import HexChessUI
 
-/// Every variant's pieces have a picture and a name in every language the app has.
+/// Every variant's pieces have a picture and a name in every language the app has, and so does
+/// every variant: its name is the one string a new variant adds.
 struct ArtworkTests {
     let resources = URL(filePath: #filePath)
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
@@ -26,9 +27,17 @@ struct ArtworkTests {
         let catalog = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         let strings = try #require(catalog["strings"] as? [String: [String: Any]])
         let kinds = Set(Variant.all.flatMap(\.pieces).map(\.name))
-        for key in kinds.map({ "piece_\($0)" }) + Side.allCases.map(\.name) {
+        let variants = Variant.all.map { "variant_\($0.id.rawValue)" }
+        for key in kinds.map({ "piece_\($0)" }) + Side.allCases.map(\.name) + variants {
             let languages = strings[key]?["localizations"] as? [String: Any]
             #expect(languages?.count == 25, "\(key)")
         }
+    }
+
+    @Test(arguments: Variant.all.map(\.id.rawValue))
+    func everyVariantHasAName(variantID: String) throws {
+        let variant = try #require(Variant.withID(.init(rawValue: variantID)))
+        #expect(variant.localizedName != "variant_\(variantID)", "no string called variant_\(variantID)")
+        #expect(!variant.localizedName.isEmpty)
     }
 }

@@ -24,16 +24,19 @@ struct HexChessApp: App {
                     .composed(by: app)
                     .customLabelButtonStyle()
                     #if os(macOS)
-                    // The smallest window the menu is laid out for. Its tallest screen, the online
-                    // submenu with a game to resume, fits from 680 points with the logo at full
-                    // size (see `MainMenuView.menuLogo`); the old 550 × 550 default ran it off the
-                    // bottom. It covers the game too, which shares the window.
-                    .frame(minWidth: 420, minHeight: 680)
+                    // The smallest window the menu is laid out for, with the logo at full size
+                    // (see `MainMenuView.menuLogo`); the old 550 × 550 default ran it off the
+                    // bottom. Its tallest screen was the online submenu with a game to resume, which
+                    // fits from 680 points. Since the variant picker, it is the single-player
+                    // submenu with a game to resume, 42 points taller on an iPhone, which needs 70
+                    // more (the logo's gap above takes two fifths of any extra height). It covers
+                    // the game too, which shares the window.
+                    .frame(minWidth: 420, minHeight: 750)
                     #endif
             }
         }
         #if os(macOS)
-        .defaultSize(width: 550, height: 700)
+        .defaultSize(width: 550, height: 770)
         .windowResizability(.contentMinSize)
         #endif
 

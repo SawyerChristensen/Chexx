@@ -10,10 +10,16 @@ extension Side {
     var localizedName: String { packageString(name) }
 }
 
+extension Variant {
+    /// In the player's language. A new variant needs a string called `variant_` and its id.
+    public var localizedName: String { packageString("variant_\(id.rawValue)") }
+}
+
 extension Outcome {
-    /// The winner as the app's and the iMessage app's string catalogs name a side, or nil for a draw.
-    public var winnerName: String? {
-        winner.map { $0 == .white ? "white" : "black" }
+    /// The winner as the app's and the iMessage app's string catalogs name a side, or nil for a
+    /// draw, by the scoring of `variant`.
+    public func winnerName(in variant: Variant) -> String? {
+        variant.winner(of: self).map { $0 == .white ? "white" : "black" }
     }
 
     /// How the game ended, as the app's and the iMessage app's string catalogs name it.

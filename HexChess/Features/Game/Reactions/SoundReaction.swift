@@ -26,7 +26,7 @@ final class SoundReaction: GameReaction {
             sounds.play(.check)
         case .ended(let outcome):
             // A draw sounds like a loss, as it always has.
-            let won = outcome.winner.map { players[$0] == .person } ?? false
+            let won = game.variant.winner(of: outcome).map { players[$0] == .person } ?? false
             sounds.play(won ? .win : .loss)
         }
     }

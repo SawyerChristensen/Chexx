@@ -16,7 +16,7 @@ struct HapticReaction: GameReaction {
         case .check:
             HapticManager.playNotification(type: .warning)
         case .ended(let outcome):
-            if let winner = outcome.winner, players[winner] == .person {
+            if let winner = game.variant.winner(of: outcome), players[winner] == .person {
                 HapticManager.playNotification(type: .success)
             }
         }

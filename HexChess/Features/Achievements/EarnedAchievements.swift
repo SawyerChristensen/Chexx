@@ -74,7 +74,8 @@ enum EarnedAchievements {
             }
 
         case .stalemate:
-            // Delivering stalemate wins in Gliński's game, at three quarters.
+            // For delivering it, whether the variant scores it as a win (Gliński's, at three
+            // quarters) or a draw.
             if localUserWon { earned.append(.unHexcitingFinish) }
 
         case .quietMoveLimit, .repetition:
@@ -83,9 +84,10 @@ enum EarnedAchievements {
         return earned
     }
 
-    /// Achievements for winning at all, which depend on who lost.
-    static func forWinning(_ outcome: Outcome, players: Players) -> [AchievementID] {
-        guard let winner = outcome.winner, players[winner] == .person else { return [] }
+    /// Achievements for winning at all, which depend on who lost. A stalemate is a win where the
+    /// variant scores it as one.
+    static func forWinning(_ outcome: Outcome, in variant: Variant, players: Players) -> [AchievementID] {
+        guard let winner = variant.winner(of: outcome), players[winner] == .person else { return [] }
         var earned: [AchievementID] = [.hexceptionalWin]
         switch players[winner.opponent] {
         case .cpu:

@@ -80,7 +80,7 @@ struct GameTable: View {
     @ViewBuilder
     private var statusText: some View {
         if let outcome = game.outcome {
-            Text(outcome.resultText)
+            Text(outcome.resultText(in: game.variant))
                 .font(.system(.title3, design: .serif).weight(.semibold))
                 .foregroundStyle(.white)
         } else if game.position.isInCheck {

@@ -99,7 +99,7 @@ final class CPUModeTests: XCTestCase {
     func testTheMainThreadKeepsRunningWhileTheCPUThinks() async throws {
         // Out of the opening book, where Extra Hard thinks for its full two seconds.
         let game = try Game(.glinski, replaying: Array(TestGames.whiteMatesInNine.prefix(8)))
-        let mode = CPUMode(person: .black, level: .extraHard, pace: .zero)
+        let mode = CPUMode(person: .black, level: .extraHard, variant: .glinski, pace: .zero)
         let heartbeat = Heartbeat()
 
         let started = ContinuousClock.now
@@ -113,7 +113,7 @@ final class CPUModeTests: XCTestCase {
     }
 
     func testTheCPUWaitsForThePersonsPieceToLand() async throws {
-        let mode = CPUMode(person: .black, level: .easy, pace: .milliseconds(400))
+        let mode = CPUMode(person: .black, level: .easy, variant: .glinski, pace: .milliseconds(400))
         let started = ContinuousClock.now
 
         let move = await mode.opponentMove(in: Game(.glinski))  // from the book: no thinking

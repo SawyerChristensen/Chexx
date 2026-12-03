@@ -19,7 +19,7 @@ final class CPUMode: GameMode {
     /// - Parameter pace: the least time from the person's move to the CPU's, so that the person's
     ///   piece has landed before the CPU's sets off. A reply from the opening book is otherwise
     ///   instant.
-    init(person: Side, level: CPULevel, variant: Variant = .glinski, pace: Duration = .milliseconds(350)) {
+    init(person: Side, level: CPULevel, variant: Variant, pace: Duration = .milliseconds(350)) {
         self.person = person
         self.level = level
         self.pace = pace

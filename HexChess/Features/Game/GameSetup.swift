@@ -5,8 +5,9 @@ import HexChessFormats
 
 /// How a game screen begins: which mode, and whether it carries on the game kept for that mode.
 ///
-/// `resume` carries on the saved game if there is one. Otherwise any saved game is thrown away, as
-/// starting a new game always has.
+/// `resume` carries on the saved game if there is one, in the variant it began in. Otherwise any
+/// saved game is thrown away, as starting a new game always has, and the new one is in the variant
+/// chosen in the menu.
 enum GameSetup: Hashable {
     case passAndPlay(resume: Bool)
     /// Against the CPU, with the side and level last chosen in the menu. A resumed game keeps the
@@ -23,7 +24,8 @@ enum GameSetup: Hashable {
         switch self {
         case .passAndPlay(let resume):
             let saved = resume ? saves.load(.passAndPlay, legacyOpponent: .passAndPlay) : nil
-            return start(PassAndPlayMode(), saved, services, saves, defaults)
+            let opening = Opening(saved, defaults)
+            return start(PassAndPlayMode(), opening, saved, services, saves, defaults)
 
         case .cpu(let resume):
             var person: Side = defaults.string(forKey: SettingsKey.singlePlayerHumanColor.name) == "black"
@@ -35,7 +37,9 @@ enum GameSetup: Hashable {
                 person = side.opponent
                 level = CPULevel.withID(id) ?? level
             }
-            return start(CPUMode(person: person, level: level), saved, services, saves, defaults)
+            let opening = Opening(saved, defaults)
+            let mode = CPUMode(person: person, level: level, variant: opening.game.variant)
+            return start(mode, opening, saved, services, saves, defaults)
 
         case .online(let match):
             let mode = OnlineMode(match: match)
@@ -52,25 +56,36 @@ enum GameSetup: Hashable {
         }
     }
 
+    /// The game a screen opens on: the saved one if it can be read, or a new one.
+    private struct Opening {
+        let game: Game
+        let rulesRevision: Int
+
+        init(_ saved: SavedGame?, _ defaults: UserDefaults) {
+            if let saved, let resumed = try? saved.game() {
+                game = resumed
+                rulesRevision = saved.rulesRevision
+            } else {
+                let variant = VariantPicker.chosen(in: defaults)
+                game = Game(variant)
+                rulesRevision = variant.rulesRevision
+            }
+        }
+    }
+
     @MainActor
     private func start(
-        _ mode: any GameMode, _ saved: SavedGame?, _ services: GameServices, _ saves: SavedGames,
-        _ defaults: UserDefaults
+        _ mode: any GameMode, _ opening: Opening, _ saved: SavedGame?, _ services: GameServices,
+        _ saves: SavedGames, _ defaults: UserDefaults
     ) -> GameController {
-        let variant = Variant.glinski
-        var game = Game(variant)
-        var rulesRevision = variant.rulesRevision
-        if let saved, let resumed = try? saved.game() {
-            game = resumed
-            rulesRevision = saved.rulesRevision
-        }
         // A new game replaces the old. A finished one, which a 1.x save may turn out to be under
         // 2.0's draw rules, is shown but not offered again.
-        if let slot = mode.saveSlot, saved == nil || game.outcome != nil {
+        if let slot = mode.saveSlot, saved == nil || opening.game.outcome != nil {
             saves.delete(slot)
         }
         let reactions = GameReactions.all(
-            for: mode, rulesRevision: rulesRevision, services: services, saves: saves, defaults: defaults)
-        return GameController(game: game, mode: mode, reactions: reactions)
+            for: mode, rulesRevision: opening.rulesRevision, services: services, saves: saves,
+            defaults: defaults)
+        return GameController(game: opening.game, mode: mode, reactions: reactions)
     }
 }

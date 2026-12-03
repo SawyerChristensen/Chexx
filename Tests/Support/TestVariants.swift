@@ -1,8 +1,9 @@
 import HexChessCore
 
 extension Variant {
-    /// Games that differ from Gliński's in every way a variant may. Not for playing.
-    public static let testVariants: [Variant] = [.glinski, .bishopPawns, .large, .irregular]
+    /// Every variant in the app, then games that differ from Gliński's in every way a variant may,
+    /// which are not for playing. A variant added to the app is tested with these by itself.
+    public static let testVariants: [Variant] = Variant.all + [.bishopPawns, .large, .irregular]
 
     /// Pawns that capture like bishops, and never en passant.
     public static let bishopPawns = Variant(

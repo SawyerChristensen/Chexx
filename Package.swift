@@ -9,6 +9,7 @@ import PackageDescription
 //   HexChessKit/Formats      saved games, online games and iMessage links, old and new.
 //   HexChessKit/UI           SwiftUI shared by the app and its extensions.
 //   HexChessKit/CommandLine  the `hexchess` tool: move counts, speed, CPU matches.
+//   HexChessKit/Plugins      lists the variants in Core/Variants while Core builds.
 //   Tests/<module>           each module's tests. Tests/App and Tests/AppUI belong to Xcode.
 let package = Package(
     name: "HexChessKit",
@@ -21,7 +22,15 @@ let package = Package(
         .library(name: "HexChessUI", targets: ["HexChessUI"]),
     ],
     targets: [
-        .target(name: "HexChessCore", path: "HexChessKit/Core"),
+        // Each variant is a file in Core/Variants; the plugin lists them as `Variant.all`.
+        .target(name: "HexChessCore", path: "HexChessKit/Core", plugins: ["VariantCatalog"]),
+        .plugin(
+            name: "VariantCatalog",
+            capability: .buildTool(),
+            dependencies: ["VariantCatalogWriter"],
+            path: "HexChessKit/Plugins/VariantCatalog"
+        ),
+        .executableTarget(name: "VariantCatalogWriter", path: "HexChessKit/Plugins/VariantCatalogWriter"),
         .target(name: "HexChessEngine", dependencies: ["HexChessCore"], path: "HexChessKit/Engine"),
         .target(name: "HexChessFormats", dependencies: ["HexChessCore"], path: "HexChessKit/Formats"),
         .target(

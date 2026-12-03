@@ -143,14 +143,14 @@ final class EarnedAchievementsTests: XCTestCase {
     }
 
     func testWinningEarnsHexceptionalWinAndBeatingTheCPUByCheckmateHexMachina() {
-        XCTAssertEqual(EarnedAchievements.forWinning(.checkmate(winner: .white), players: againstCPU),
+        XCTAssertEqual(EarnedAchievements.forWinning(.checkmate(winner: .white), in: .glinski, players: againstCPU),
                        [.hexceptionalWin, .hexMachina])
-        XCTAssertEqual(EarnedAchievements.forWinning(.stalemate(by: .white), players: againstCPU),
+        XCTAssertEqual(EarnedAchievements.forWinning(.stalemate(by: .white), in: .glinski, players: againstCPU),
                        [.hexceptionalWin])
-        XCTAssertEqual(EarnedAchievements.forWinning(.checkmate(winner: .white), players: passAndPlay),
+        XCTAssertEqual(EarnedAchievements.forWinning(.checkmate(winner: .white), in: .glinski, players: passAndPlay),
                        [.hexceptionalWin])
-        XCTAssertEqual(EarnedAchievements.forWinning(.checkmate(winner: .black), players: againstCPU), [])
-        XCTAssertEqual(EarnedAchievements.forWinning(.repetition, players: passAndPlay), [])
+        XCTAssertEqual(EarnedAchievements.forWinning(.checkmate(winner: .black), in: .glinski, players: againstCPU), [])
+        XCTAssertEqual(EarnedAchievements.forWinning(.repetition, in: .glinski, players: passAndPlay), [])
     }
 
     /// Online, whoever made the game plays Black and whoever joined it White, and 1.x awarded each a
@@ -158,10 +158,10 @@ final class EarnedAchievementsTests: XCTestCase {
     func testWinningOnlineEarnsWhat1xAwardedEachSeat() {
         let joinedAsWhite = Players(white: .person, black: .remote)
         let madeAsBlack = Players(white: .remote, black: .person)
-        XCTAssertEqual(EarnedAchievements.forWinning(.checkmate(winner: .white), players: joinedAsWhite),
+        XCTAssertEqual(EarnedAchievements.forWinning(.checkmate(winner: .white), in: .glinski, players: joinedAsWhite),
                        [.hexceptionalWin, .hexceededHexpectations])
-        XCTAssertEqual(EarnedAchievements.forWinning(.stalemate(by: .black), players: madeAsBlack),
+        XCTAssertEqual(EarnedAchievements.forWinning(.stalemate(by: .black), in: .glinski, players: madeAsBlack),
                        [.hexceptionalWin, .friendlyHexchange])
-        XCTAssertEqual(EarnedAchievements.forWinning(.checkmate(winner: .white), players: madeAsBlack), [])
+        XCTAssertEqual(EarnedAchievements.forWinning(.checkmate(winner: .white), in: .glinski, players: madeAsBlack), [])
     }
 }

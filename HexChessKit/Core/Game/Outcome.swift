@@ -24,4 +24,11 @@ extension Variant {
         case .quietMoveLimit, .repetition: 0.5
         }
     }
+
+    /// Who won, by this variant's scoring: nil for a draw. A stalemate has a winner in Gliński's
+    /// game and none where it scores a half each.
+    public func winner(of outcome: Outcome) -> Side? {
+        guard let side = outcome.winner, score(of: side, for: outcome) > 0.5 else { return nil }
+        return side
+    }
 }

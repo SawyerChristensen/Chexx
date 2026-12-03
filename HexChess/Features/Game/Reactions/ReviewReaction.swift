@@ -14,7 +14,7 @@ struct ReviewReaction: GameReaction {
     let reviews: any ReviewPrompting
 
     func handle(_ event: GameEvent, in game: Game) {
-        guard case .ended(let outcome) = event, let winner = outcome.winner,
+        guard case .ended(let outcome) = event, let winner = game.variant.winner(of: outcome),
               players[winner] == .person else { return }
         switch players[winner.opponent] {
         case .cpu: reviews.requestReviewAfterCPUWinIfAppropriate(in: Self.presentationContext)

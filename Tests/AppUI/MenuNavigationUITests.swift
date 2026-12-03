@@ -72,6 +72,27 @@ final class MenuNavigationUITests: HexChessUITestCase {
         require(app.buttons[A11y.Menu.resumeGame], "the Resume button for the seeded save")
     }
 
+    /// The tallest submenu, single player with a game to resume, fits under the logo at full size:
+    /// the title stays where the main menu had it, and the back button is on screen. In a window
+    /// too short for it the logo shrinks, and the title moves up.
+    @MainActor
+    func testTheTallestSubmenuFitsUnderTheLogo() {
+        let app = launchApp(resetState: true, extraArguments: ["-uiTestingSeedSinglePlayerGame"])
+        let title = app.staticTexts[A11y.Menu.title]
+        require(title, "the menu title")
+        let onTheMainMenu = title.frame
+
+        app.buttons[A11y.Menu.singlePlayer].tap()
+        require(app.buttons[A11y.Menu.resumeGame], "the Resume button for the seeded save")
+        let back = app.buttons[A11y.Menu.back]
+        require(back, "the back button")
+
+        let window = app.windows.firstMatch.frame
+        let frames = "title \(onTheMainMenu) then \(title.frame), back \(back.frame), window \(window)"
+        XCTAssertEqual(title.frame.minY, onTheMainMenu.minY, accuracy: 2, "the logo shrank: \(frames)")
+        XCTAssertLessThanOrEqual(back.frame.maxY, window.maxY, "the back button is off screen: \(frames)")
+    }
+
     @MainActor
     func testStartingAndLeavingASinglePlayerGameReturnsToTheMenu() {
         let app = launchApp()

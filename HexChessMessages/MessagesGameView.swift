@@ -48,7 +48,8 @@ struct MessagesGameView: View {
 
     private func result(_ outcome: Outcome) -> some View {
         MessagesGameOverWindow(
-            winner: outcome.winnerName ?? "", method: outcome.methodName, isDraw: outcome.winner == nil,
+            winner: outcome.winnerName(in: model.shown.variant) ?? "", method: outcome.methodName,
+            isDraw: model.shown.variant.winner(of: outcome) == nil,
             completion: { action in
                 if action == "rematch" { model.rematch() }
             },

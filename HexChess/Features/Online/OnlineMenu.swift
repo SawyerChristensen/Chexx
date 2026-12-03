@@ -8,7 +8,6 @@ struct OnlineMenu: View {
     let onPlay: () -> Void
 
     @Environment(OnlineLobby.self) private var lobby
-    @Environment(\.colorScheme) private var colorScheme
     @AppStorage(SettingsKey.hasEnteredOnlineGame.name) private var hasEnteredOnlineGame = false
 
     @State private var match: OnlineMatch?
@@ -124,13 +123,7 @@ struct OnlineMenu: View {
         _ title: LocalizedStringKey, _ identifier: String, action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            Text(title)
-                .font(.system(size: 26, weight: .semibold, design: .serif))
-                .padding()
-                .frame(minWidth: 273, maxHeight: 71)
-                .background(Color.accentColor)
-                .foregroundColor(colorScheme == .dark ? Color.platformSystemGray6 : Color.white)
-                .clipShape(HexagonEdgeRectangleShape())
+            MenuButtonLabel(title)
         }
         .crossPlatformHoverEffect()
         .padding(8)

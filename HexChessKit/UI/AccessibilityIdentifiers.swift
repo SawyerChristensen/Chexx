@@ -19,6 +19,9 @@ public enum A11y {
         public static let newGame = "menu.newGame"
         public static let resumeGame = "menu.resumeGame"
         public static let levelPicker = "menu.levelPicker"
+        public static let variantPicker = "menu.variantPicker"
+        /// The arrow under a submenu, back to the main menu.
+        public static let back = "menu.back"
     }
 
     public enum Online {

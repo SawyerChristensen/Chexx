@@ -56,8 +56,10 @@ struct GameScreen: View {
     /// Online, there is no rematch, and the change to the player's rating appears once the server
     /// has it.
     private func result(_ outcome: Outcome, of controller: GameController) -> some View {
-        GameOverWindow(
-            winner: outcome.winnerName ?? "", method: outcome.methodName, isDraw: outcome.winner == nil,
+        let variant = controller.game.variant
+        return GameOverWindow(
+            winner: outcome.winnerName(in: variant) ?? "", method: outcome.methodName,
+            isDraw: variant.winner(of: outcome) == nil,
             isOnlineMultiplayer: setup.match != nil, eloText: setup.match?.rating.text ?? "",
             completion: { action in
                 if action == "rematch" { controller.rematch() }
@@ -77,8 +79,9 @@ extension GameSetup {
 }
 
 extension Outcome {
-    /// For example "White wins by Checkmate!".
-    var resultText: String {
-        GameOverWindow.resultText(winner: winnerName ?? "", method: methodName, isDraw: winner == nil)
+    /// For example "White wins by Checkmate!", by the scoring of `variant`.
+    func resultText(in variant: Variant) -> String {
+        GameOverWindow.resultText(
+            winner: winnerName(in: variant) ?? "", method: methodName, isDraw: variant.winner(of: self) == nil)
     }
 }

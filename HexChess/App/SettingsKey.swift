@@ -32,6 +32,8 @@ enum SettingsKey: String, CaseIterable, Sendable {
     case singlePlayerHumanColor
     /// How hard the CPU plays. A `CPULevel` id from `HexChessEngine`.
     case cpuLevel
+    /// Which game a new single-player or Pass & Play game is. A `Variant` id from `HexChessCore`.
+    case variant
     /// Set the first time an online game is entered; gates the online onboarding.
     case hasEnteredOnlineGame
     /// The online game to offer "resume" for, cleared when that game ends.
