@@ -499,7 +499,7 @@ D1 and D4 are decided. The rest use the default unless you say otherwise.
 | Phase | State |
 | --- | --- |
 | 0 — Freeze 1.x | **done.** Tag `v1-final`; 1.x rules and CPU in `Tests/Support/Oracle` (tests and matches only); 200 games, 4 save files and 210 Elo results in `Tests/Support/Fixtures`, all produced by 1.x code. |
-| 1 — Rename | **done.** `HexChess.xcodeproj`, `Apps/`, `Tests/`, `Backend/`. Bundle ids, including the test bundles', unchanged; Mac, iMessage and widget builds checked. 165 unit and 14 UI tests pass. `scripts/` kept its name. **Sawyer:** install a TestFlight build over 1.x and check that a saved game, the settings and the sign-in survive. |
+| 1 — Rename | **done.** `HexChess.xcodeproj`, `Apps/`, `Tests/`, `Backend/`. Bundle ids, including the test bundles', unchanged; Mac, iMessage and widget builds checked. 165 unit and 14 UI tests pass. `scripts/` kept its name. **Sawyer:** part 5 of the 2.0 device pass below: install a TestFlight build over 1.x and check that a saved game, the settings and the sign-in survive. |
 | 2 — HexChessCore | **done.** Perft 1–4 correct. The 200 saved 1.x games replay to the same board, move list, checks, promotions and result; random games differ from 1.x only by bugs 2 and 6. Playing in place and playing afresh agree in four variants, three of them invented for the tests. Run with `./scripts/test.sh --kit`. |
 | 3 — HexChessFormats | **done.** `SavedGame` reads every shipped save and writes format 2; `HexPgnV1`, `OnlineMoves` and `MessageLink` give 1.x's bytes back for all 200 games. A game keeps the rules revision it began under, and older ones are replayed without legality checks. Online and iMessage formats for other variants wait until there is one (phase 9). |
 | 4 — HexChessEngine, command line | **done.** Beat 1.x's Extra Hard 200–0, and, since bug 9 makes that a weak test, beat a scratch copy of 1.x with bug 9 repaired **96–0 with 3 draws** (0.1 s a move against its 3 s). 60 of 60 mates in one at every depth tried (1–4). The search is proven to run off the main thread; the test fails when forced onto it. 3.5 million positions a second on this Mac. Not done: a Linux or WebAssembly build, because no Swift SDK for either is installed here. Not tried on an iPhone. |
@@ -507,70 +507,137 @@ D1 and D4 are decided. The rest use the default unless you say otherwise.
 | Folders | **done (2026-12-02).** One package at the top (`Package.swift`, sources in `HexChessKit/`), every test in `Tests/`, no `Apps/` or `Packages/`. The app is grouped by feature (section 6), with no loose files; six oversized files were split, with no logic changes. `Shared/` and `Legacy/` are what is left of 1.x. 103 package, 165 unit and 14 UI tests pass; iOS, macOS, iMessage and widget builds succeed. |
 | 6 — Pass-and-play and CPU | **done (2026-12-02).** `GameController` plays a `Game`, asks its `GameMode` (`Features/Game/Modes/`) for the moves nobody here makes, and hands each event to the reactions in `Features/Game/Reactions/`: sound, haptics, saves, achievements, review prompt. `EarnedAchievements` is 2.0's `AchievementRules`, and on every move and ending of the 200 recorded 1.x games it awards what 1.x awarded. Saves keep 1.x's file names; a 1.x game is read, continued, and written back in format 2 under the rules revision it began with. Pass & Play now runs on the new board (`GameScreen`, `GameTable`, `GameSetup`): the menu's three Pass & Play links open it, and a game in progress carries over from 1.x. Playing the CPU does too (`CPUMode`): the single-player menu has a level picker under "Play as" (Easy, Medium, Hard, Extra Hard; Medium until chosen, remembered in the new `SettingsKey.cpuLevel`, one line added to `Legacy/` so the UI tests' reset clears it). A resumed game keeps its level; a 1.x game takes the chosen one. The CPU ponders while the person thinks, never replies inside 0.35 s, and `CPUModeTests` times the main thread while Extra Hard thinks: a one-second stall there fails it. Both modes are off `GameScene`, which plays only online games now. 1.x's CPU is deleted (`GameCPU`, its learned weights, and the self-play and training tools that went with them), and the 1.x rules tests replay the 200 recorded games instead of games that CPU played at the start of every run. `GameUITests` plays a 17-move Pass & Play game to mate and a rematch by tapping tiles, and plays the CPU. That found a crash: under UI test, where Firebase is off, `AchievementManager.unlock` reached Firestore. It checks first now. 103 package, 190 unit and 21 UI tests pass; the macOS build succeeds. Not yet tried on an iPhone. |
 | Menu spacing (from phase 9) | **done early (2026-12-02).** The main menu no longer checks width against height, which made the logo jump 105 points when a Mac window became taller than wide. The gap above the logo depends on the window's height alone, between 31 and 136 points, chosen so the main menu is centred and the logo stays put when a submenu opens (`MainMenuView.menuLogo`). The Mac window has a minimum size of 420 × 680 (`HexChessApp`), which fits the tallest submenu. When phase 9 splits `MainMenuView`, keep this: no orientation checks, and update `mainMenuHeight` if the main menu gains a button. |
-| 7 — iMessage | **built; waiting on Sawyer's two-phone test (2026-12-02).** The iMessage app plays on `BoardView` over a `HexChessCore` `Game`. `MessageGame` (`HexChessFormats`) reads a bubble for the person on this device: their side (whoever invites plays Black), whose turn it is, the move they make, and the bubble to send next; `MessageBubble` is what a bubble in the transcript shows. Gliński bubbles stay in 1.x's format both ways: the recorded 1.x games, played bubble by bubble, give the links 1.x sent. One change: a draw no longer sets `over`, which 1.x reads as "the sender won" (bug 7); a 2.0 reader works draws out by replaying the moves. `MessagesGameModel` plays the moves, sounds and haptics; `MessagesViewController` only turns Messages' events into games and bubbles. `MGameScene` and `MGameView` are deleted, and so is `Shared/`: the sounds, haptics and `WaveText` are in HexChessUI, and the iMessage app has its own string catalog and no longer links 1.x's framework. The bubble pictures, the transcript view, the invitation, the menu, the "totalWins" count and the bundle ids are as they were. **The iOS 27 simulator cannot test bubbles:** Messages never activates a bubble's own view there, so bubbles are blank, for 1.x's code too. The board was checked in the simulator by opening it directly. 115 package, 191 unit and 21 UI tests pass; the macOS, iMessage and iPhone builds succeed, and the iPhone app carries both extensions. **Sawyer:** the two-phone test below. The phase is done when it passes. |
-| 8 — Online and services | **built; waiting on Sawyer's online test (2026-12-02).** Online games play on `GameController` and `BoardView`, against players still on 1.x. `OnlineServer` is the server, with `FirestoreServer` live and `InMemoryServer` for tests and UI tests. `OnlineGameDocument` reads and writes `games/{code}` exactly as 1.x does (maker Black, joiner White, 1.x's `hexPgn` bytes, the two-step delete), `OnlineLobby` makes, joins, resumes and matchmakes, and `OnlineMatch` is one game; `OnlineMode` and `OnlineReaction` plug it into the controller, and `LiveActivityReaction` tells the Lock Screen. The opponent's moves are played on trust (`Game.playing(trusting:)`), since 1.x allows a few moves 2.0 does not. Ratings change as 1.x changed them, checked against the 210 recorded results. `OnlineTests` plays whole games between two devices, and against a simulated 1.x writing its own bytes, including a late en passant only 1.x allows. `GameScene`, `GameView`, `GameSession`, `MultiplayerManager`, `AuthViewModel` and `Legacy/` (the 1.x framework) are deleted. `AppComposition` builds `Account`, achievements, Game Center, review prompts, quick actions and the lobby once and hands them down; no type of the app's has a `.shared` but the iMessage app's `WinTracker`. It is the only place that chooses Firebase: under UI test and while the app hosts the unit tests, Firebase is never configured; until now the unit tests' host signed in to the real project at every run. `Account` replaces `AuthViewModel` behind `AccountBackend`, with 1.x's user-defaults keys. Found on the way: on `app-rewrite`, 1.x's `GameScene` had not sent its own moves since refactor phase 3 (the App Store version is fine). Random Match needs the matchmaking Cloud Function, which is not deployed (TO DO_human.md). 117 package, 65 unit (92 tests of 1.x code went with it) and 23 UI tests pass; the macOS, iMessage and iPhone builds succeed, and the iPhone app carries both extensions. **Sawyer:** the online test below. The phase is done when it passes. |
-| 9 — Menu, profile, settings; McCooey | **done (2026-12-03).** **McCooey's hexagonal chess came in one commit that changes one shipping file, `HexChessKit/Core/Variants/McCooey.swift`, and one string, `variant_mccooey`** (plus its tests). `VariantCatalogTests` fails if anything else that ships names a variant, so the next one costs the same. How: the VariantCatalog build plugin (`HexChessKit/Plugins/`; SwiftPM wants each plugin part in a folder of its own, hence two one-file folders) writes `Variant.all` from the files in `Core/Variants` as Core builds. McCooey's rules: the setup from the Wikimedia Commons diagram; pawns take diagonally, as a bishop moves; the f-pawns push one, the others two from where they start; en passant as Gliński; a stalemate is a draw. No source states promotion, so it is Gliński's. Its move counts, 31 / 947 / 33,307 / 1,157,852 (depths 1–4), are published nowhere: a second generator written from the rules alone agrees, and gives every Gliński figure too; depth 1 was also counted by hand. The single-player and Pass & Play menus have a variant picker ("Gliński \| McCooey", remembered in `SettingsKey.variant`); with more than one variant, Pass & Play opens its menu instead of starting at once. A saved game keeps its variant; online and iMessage stay Gliński's. Found on the way: a stalemate that scores as a draw still counted as a win everywhere (the result, sounds, haptics, achievements, review prompt); `Variant.winner(of:)` decides now. `MainMenuView` (568 lines) and `ProfileView` (728) are split by feature, and the 224 countries are `Countries.json`, read once. A new UI test checks that the tallest menu page, single player with a game to resume, fits under a full-size logo: the picker made the logo shrink by 20–30 points on an iPhone 17 and 17e, so it lost its heading, and the Mac window's smallest size went from 420 × 680 to 420 × 750. That figure is worked out from the iPhone's measurements, not measured on a Mac. `WinTracker.shared` is `WinCount`, handed down; the one `.shared` left among the app's own types is `ImageCache.shared`. The app and the iMessage app no longer copy `Pieces.xcassets`; `AppBundleTests` checks every piece picture is in HexChessUI's bundle in both. **Swift 6:** the app, the iMessage app and the widget build in the Swift 6 language mode with `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, with no `@preconcurrency`, `@unchecked` or `nonisolated(unsafe)`; the test targets stay Swift 5. What is left is a risk at run time that no test here reaches: a callback from Firebase, Game Center, push or Messages arriving off the main thread would now stop the app. Each one either hops to the main actor itself or relies on Firestore's documented main-queue callbacks, so the phase 7 and 8 phone tests are now Swift 6 tests too. 128 package, 75 unit and 25 UI tests pass; the macOS, iMessage, widget and iPhone builds succeed, and the iPhone app carries both extensions. **`CLAUDE.md` is out of date** (the automatic permission check stopped this phase from editing it; phase 10 rewrites it): it still says the app is Swift 5, describes the old `MainMenuView`, and says nothing of the variant plugin, the menu-height test or the SDK callback rule. The hand-over note lists the lines. **Sawyer:** the phase 9 look below. |
+| 7 — iMessage | **built; waiting on Sawyer's two-phone test (2026-12-02).** The iMessage app plays on `BoardView` over a `HexChessCore` `Game`. `MessageGame` (`HexChessFormats`) reads a bubble for the person on this device: their side (whoever invites plays Black), whose turn it is, the move they make, and the bubble to send next; `MessageBubble` is what a bubble in the transcript shows. Gliński bubbles stay in 1.x's format both ways: the recorded 1.x games, played bubble by bubble, give the links 1.x sent. One change: a draw no longer sets `over`, which 1.x reads as "the sender won" (bug 7); a 2.0 reader works draws out by replaying the moves. `MessagesGameModel` plays the moves, sounds and haptics; `MessagesViewController` only turns Messages' events into games and bubbles. `MGameScene` and `MGameView` are deleted, and so is `Shared/`: the sounds, haptics and `WaveText` are in HexChessUI, and the iMessage app has its own string catalog and no longer links 1.x's framework. The bubble pictures, the transcript view, the invitation, the menu, the "totalWins" count and the bundle ids are as they were. **The iOS 27 simulator cannot test bubbles:** Messages never activates a bubble's own view there, so bubbles are blank, for 1.x's code too. The board was checked in the simulator by opening it directly. 115 package, 191 unit and 21 UI tests pass; the macOS, iMessage and iPhone builds succeed, and the iPhone app carries both extensions. **Sawyer:** part 2 of the 2.0 device pass below. The phase is done when it passes. |
+| 8 — Online and services | **built; waiting on Sawyer's online test (2026-12-02).** Online games play on `GameController` and `BoardView`, against players still on 1.x. `OnlineServer` is the server, with `FirestoreServer` live and `InMemoryServer` for tests and UI tests. `OnlineGameDocument` reads and writes `games/{code}` exactly as 1.x does (maker Black, joiner White, 1.x's `hexPgn` bytes, the two-step delete), `OnlineLobby` makes, joins, resumes and matchmakes, and `OnlineMatch` is one game; `OnlineMode` and `OnlineReaction` plug it into the controller, and `LiveActivityReaction` tells the Lock Screen. The opponent's moves are played on trust (`Game.playing(trusting:)`), since 1.x allows a few moves 2.0 does not. Ratings change as 1.x changed them, checked against the 210 recorded results. `OnlineTests` plays whole games between two devices, and against a simulated 1.x writing its own bytes, including a late en passant only 1.x allows. `GameScene`, `GameView`, `GameSession`, `MultiplayerManager`, `AuthViewModel` and `Legacy/` (the 1.x framework) are deleted. `AppComposition` builds `Account`, achievements, Game Center, review prompts, quick actions and the lobby once and hands them down; no type of the app's has a `.shared` but the iMessage app's `WinTracker`. It is the only place that chooses Firebase: under UI test and while the app hosts the unit tests, Firebase is never configured; until now the unit tests' host signed in to the real project at every run. `Account` replaces `AuthViewModel` behind `AccountBackend`, with 1.x's user-defaults keys. Found on the way: on `app-rewrite`, 1.x's `GameScene` had not sent its own moves since refactor phase 3 (the App Store version is fine). Random Match needs the matchmaking Cloud Function, which is not deployed (TO DO_human.md). 117 package, 65 unit (92 tests of 1.x code went with it) and 23 UI tests pass; the macOS, iMessage and iPhone builds succeed, and the iPhone app carries both extensions. **Sawyer:** part 3 of the 2.0 device pass below. The phase is done when it passes. |
+| 9 — Menu, profile, settings; McCooey | **done (2026-12-03).** **McCooey's hexagonal chess came in one commit that changes one shipping file, `HexChessKit/Core/Variants/McCooey.swift`, and one string, `variant_mccooey`** (plus its tests). `VariantCatalogTests` fails if anything else that ships names a variant, so the next one costs the same. How: the VariantCatalog build plugin (`HexChessKit/Plugins/`; SwiftPM wants each plugin part in a folder of its own, hence two one-file folders) writes `Variant.all` from the files in `Core/Variants` as Core builds. McCooey's rules: the setup from the Wikimedia Commons diagram; pawns take diagonally, as a bishop moves; the f-pawns push one, the others two from where they start; en passant as Gliński; a stalemate is a draw. No source states promotion, so it is Gliński's. Its move counts, 31 / 947 / 33,307 / 1,157,852 (depths 1–4), are published nowhere: a second generator written from the rules alone agrees, and gives every Gliński figure too; depth 1 was also counted by hand. The single-player and Pass & Play menus have a variant picker ("Gliński \| McCooey", remembered in `SettingsKey.variant`); with more than one variant, Pass & Play opens its menu instead of starting at once. A saved game keeps its variant; online and iMessage stay Gliński's. Found on the way: a stalemate that scores as a draw still counted as a win everywhere (the result, sounds, haptics, achievements, review prompt); `Variant.winner(of:)` decides now. `MainMenuView` (568 lines) and `ProfileView` (728) are split by feature, and the 224 countries are `Countries.json`, read once. A new UI test checks that the tallest menu page, single player with a game to resume, fits under a full-size logo: the picker made the logo shrink by 20–30 points on an iPhone 17 and 17e, so it lost its heading, and the Mac window's smallest size went from 420 × 680 to 420 × 750. That figure is worked out from the iPhone's measurements, not measured on a Mac. `WinTracker.shared` is `WinCount`, handed down; the one `.shared` left among the app's own types is `ImageCache.shared`. The app and the iMessage app no longer copy `Pieces.xcassets`; `AppBundleTests` checks every piece picture is in HexChessUI's bundle in both. **Swift 6:** the app, the iMessage app and the widget build in the Swift 6 language mode with `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, with no `@preconcurrency`, `@unchecked` or `nonisolated(unsafe)`; the test targets stay Swift 5. What is left is a risk at run time that no test here reaches: a callback from Firebase, Game Center, push or Messages arriving off the main thread would now stop the app. Each one either hops to the main actor itself or relies on Firestore's documented main-queue callbacks, so the phase 7 and 8 phone tests are now Swift 6 tests too. 128 package, 75 unit and 25 UI tests pass; the macOS, iMessage, widget and iPhone builds succeed, and the iPhone app carries both extensions. **`CLAUDE.md` is out of date** (the automatic permission check stopped this phase from editing it; phase 10 rewrites it): it still says the app is Swift 5, describes the old `MainMenuView`, and says nothing of the variant plugin, the menu-height test or the SDK callback rule. The hand-over note lists the lines. **Sawyer:** parts 1 and 4 of the 2.0 device pass below. |
+| 10 — Release | **ready; shipping waits on Sawyer (2026-12-03).** `CLAUDE.md` is rewritten from scratch for 2.0 as it is now: shorter, without the history, and with phase 9's changes (Swift 6 and the rule for SDK callbacks, a variant as one file and one string, the tallest-menu test and the Mac's 420 × 750 window). The app, the iMessage app and the widget are version 2.0, build 3 (1.3.2 on `main` is build 2). `ImageCache.shared`, the last `.shared` among the app's own types, is handed down through `AppComposition` like the rest. A draft What's New for 2.0 is in `scripts/metadata.json`, in all 22 App Store languages, replacing 1.5's macOS notice; nothing is uploaded. Release builds succeed for iPhone (both extensions in `PlugIns`, all three at 2.0 build 3) and Mac. Found: **the Mac app has no App Sandbox**, which the Mac App Store requires (its signed entitlements have none, and no push either), and 46 strings are English-only in the 23 other languages. 128 package, 78 unit and 25 UI tests pass; the macOS, iMessage, widget and iPhone builds succeed. **Sawyer:** the 2.0 device pass and *Before 2.0 ships*, below. The phase is done when 2.0 is on the App Store. |
 
-### The phase 9 look (Sawyer)
+### The 2.0 device pass (Sawyer)
 
-On the Mac first: quit Xcode with ⌘Q and reopen it (this phase added files to the package), then
-Product ▸ Clean Build Folder once. If Xcode asks about a plugin called **VariantCatalog**, choose
-**Trust & Enable**: it is this project's own, and it lists the variants. Pick **My Mac** and Run.
+Everything left that only a person with phones can check, in one sitting of about an hour and a
+half. It replaces the separate phase 7, 8 and 9 tests that were here; parts 1 to 4 need no upload.
 
-1. **The menu fits.** Make the window as small as it will go. Single Player ▸ New Game, make one
-   move, then go back to the menu. Open Single Player again (it now shows Resume). Is the king logo
-   the same size as on the first screen, and is the back arrow fully visible?
-2. **McCooey.** Single Player: the top row says Gliński and McCooey. Pick McCooey, New Game. Each side
-   has seven pawns in a V. The pawn in the middle of the V moves one step; the others can move two.
-   Go back: the menu remembers McCooey. Pass & Play now opens a small menu too, with the same row.
-3. **On the iPhone** (when doing the phase 7 and 8 tests): these builds are Swift 6, which stops the
-   app if Game Center, notifications, Firebase or Messages call back in an unexpected way. Also open
-   the Profile while signed in to Game Center (does the photo show?) and turn notifications on in
-   Settings. If the app or the iMessage app ever quits by itself, say what you had just done.
+**You need:** the Mac; the **new phone**, your iPhone, plugged into the Mac, which gets 2.0 from
+Xcode; and the **old phone**, a second iPhone that keeps Hex Chess from the App Store (1.3.2), is
+signed in to Hex Chess with a *different* account from the new phone, and can iMessage the new
+phone. Both need the internet.
 
-Report: each step yes or no, and anything that looked different from before.
+**Before you start, on the Mac**
 
-### The phase 8 test (Sawyer)
+1. Quit Xcode with ⌘Q and open it again, then Product ▸ Clean Build Folder (⇧⌘K) once.
+2. If Xcode asks about a plugin called **VariantCatalog**, choose **Trust & Enable**: it is this
+   project's own, and it lists the variants.
 
-Two phones (or a phone and a Mac) with the internet: the **old phone** keeps Hex Chess from the App
-Store, and the **new phone** gets this build from Xcode (quit Xcode with ⌘Q and reopen it, Product ▸
-Clean Build Folder once, pick the phone, Run with the HexChess scheme). Both signed in, with
-different accounts (Profile, top right of the menu); note each one's Elo rating on its profile first.
-This plays on the real server, so these are real games and real ratings.
+**Part 1: the Mac**
 
-1. **New phone makes the game.** New phone: Online ▸ Create Game. A six-letter code shows. Tap Start
-   Game. Old phone: Online ▸ Join Game, type the code, Join. The old phone plays White (at the bottom)
-   and moves first. The new phone should show the old phone's name and flag above the board, and the
-   move a moment later. About five moves each way; the pieces must stand the same on both phones.
-2. **Old phone makes the game.** The same, the other way round: the new phone joins and plays White.
-3. **Leave and come back.** In the middle of a game, leave it with the back arrow on the new phone,
-   then Online ▸ Resume. The game should come back as it was, and carry on.
-4. **Finish a game,** quickly if you like (a fool's-mate style game is fine). Both phones should say
-   the same winner, and each should show "Your ELO rating changed from … to …". Then the profiles:
-   the winner’s rating went up and the loser’s went down, by about the same amount.
+3. At the top of the Xcode window, pick the **HexChess** scheme and **My Mac**, and press Run (▶).
+4. **The menu fits.** Make the window as small as it will go. Single Player ▸ New Game, make one
+   move, then go back with the back arrow. Open Single Player again: it now shows Resume. Is the
+   king logo the same size as on the first screen, and is the back arrow fully visible?
+5. **McCooey.** In Single Player the top row says Gliński and McCooey. Pick McCooey, then New Game.
+   Each side has seven pawns in a V; the pawn in the middle of the V moves one step, the others can
+   move two. Go back: is McCooey still picked? Pass & Play now opens a small menu with the same row.
+6. Quit the app with ⌘Q.
 
-Not part of the test: **Random Match** needs the matchmaking function on the server, which has not
-been deployed yet (it is in TO DO_human.md), so it searches for ever. The App Store version has no
-Random Match either.
+**Part 2: iMessage** (the simulator cannot show bubbles; only two phones can)
 
-Report: each step yes or no, the two ratings before and after, and anything that looked different
-from the App Store version.
+7. In Xcode pick the **HexChess** scheme and the new phone, and press Run. Wait until Hex Chess
+   opens on the phone.
+8. **New phone invites.** In Messages, open a conversation with the old phone, tap + ▸ Hex Chess ▸
+   Start Game!, and send. On both phones: does the bubble show its picture?
+9. The old phone taps the bubble (it plays White, at the bottom) and moves. The new phone taps the
+   newest bubble: the move should slide in (Black at the bottom), with its sound; reply. About five
+   moves each. The pieces must stand the same on both phones.
+10. **Old phone invites.** The same the other way round: now the new phone plays White.
+11. If there is time, finish a game. Both phones agree on the winner, and the winner's Total Wins
+    (in the Hex Chess menu inside Messages) goes up by one.
 
-### The phase 7 test (Sawyer)
+**Part 3: online** (this plays on the real server: real games, real ratings)
 
-Two iPhones that can iMessage each other: the **old phone** keeps Hex Chess from the App Store, and the
-**new phone** gets this build from Xcode (quit Xcode with ⌘Q and reopen it, Product ▸ Clean Build
-Folder once, pick the phone, Run with the HexChess scheme).
+12. On each phone, open the Profile (top right of the menu) and write down its Elo rating.
+13. **New phone makes the game.** New phone: Online ▸ Create Game. A six-letter code shows; tap
+    Start Game. Old phone: Online ▸ Join Game, type the code, Join. The old phone plays White and
+    moves first. The new phone should show the old phone's name and flag above the board, and its
+    move a moment later. About five moves each; the pieces must stand the same on both phones.
+14. **Old phone makes the game.** The same the other way round: the new phone joins and plays White.
+15. **Leave and come back.** In the middle of a game, leave it with the back arrow on the new phone,
+    then Online ▸ Resume. The game comes back as it was and carries on.
+16. **Finish a game** (a quick fool's-mate style game is fine). Both phones say the same winner, and
+    each shows "Your ELO rating changed from … to …". On the profiles, the winner's rating went up
+    and the loser's down, by about the same amount.
 
-1. **New phone invites.** In Messages, + ▸ Hex Chess ▸ Start Game!, send. Both phones: does the bubble
-   show its picture? Old phone taps it (White at the bottom) and moves; new phone taps the newest bubble,
-   sees the move slide in (Black at the bottom) and replies. About five moves each way; the pieces must
-   stand the same on both phones.
-2. **Old phone invites.** The same, the other way round: the new phone plays White.
-3. **If there is time,** finish a game: both phones agree on the winner, whose Total Wins goes up by one.
+Skip Random Match for now: it needs the server's matchmaking function, which is step 4 of
+*Before 2.0 ships*.
 
-Report: each step yes or no, whether bubbles showed pictures and opened when tapped, whether moves made
-their sound, and anything that looked different from the App Store version.
+**Part 4: things only a phone shows.** 2.0 is built with Swift 6, which closes the app at once if
+Game Center, notifications, Firebase or Messages answer it in an unexpected way. No test on the
+Mac can reach those, so:
+
+17. On the new phone, signed in to Game Center: open the Profile. Does your photo show?
+18. Settings ▸ turn on Player Turn Notification, and allow notifications when asked.
+19. Single Player on Extra Hard: while the computer thinks, can you still drag a piece around
+    smoothly? When you give check, and when a game is won, do you feel a tap?
+20. All through parts 2 to 4: if Hex Chess or the iMessage app ever closes by itself, write down
+    what you had just done.
+
+**Part 5: upgrading keeps your things.** This needs a TestFlight build, so it comes after step 7 of
+*Before 2.0 ships*. Use the old phone, which still has 1.3.2.
+
+21. Before upgrading: start a Single Player game, make three or four moves, and go back to the menu
+    (Single Player now shows Resume). In Settings, turn Background Music and Show Legal Moves off.
+    Check the Profile shows your name, flag and rating. Write all of this down.
+22. In the TestFlight app, install Hex Chess 2.0. It installs over the App Store version, which is
+    the point.
+23. Open it. Single Player ▸ Resume brings back the same game, move for move. Settings still have
+    music and legal moves off. The Profile shows the same name, flag, picture and rating, without
+    signing in again.
+
+**What to report.** Each step's number with yes or no; the two Elo ratings before and after step
+16; whether bubbles showed their pictures and opened when tapped; anything that looked or sounded
+different from the App Store version; and every time an app closed by itself, with what you had
+just done. Tell any Claude session in this project: it passes the iMessage part to the phase 7
+session and the online part to the phase 8 session, which built them.
+
+### Before 2.0 ships (Sawyer)
+
+In order. Claude never uploads, deploys, merges into `main`, tags or pushes; each of those waits
+for your yes.
+
+1. **The device pass,** parts 1 to 4 above, and tell Claude the results. Anything that fails is
+   fixed before going on.
+2. **The Mac App Sandbox.** The Mac App Store refuses a Mac app without it, and it is off. Claude
+   can turn it on (with permission to use the internet); then part 1 gets one more step, signing in
+   on the Mac, which only you can try. If the Mac waits for a later version, ship the iPhone and
+   iPad app alone, and take the Mac line out of the What's New.
+3. **Words.** Read the draft "What's New" (`scripts/metadata.json`, `whats_new`, English first; the
+   other 21 languages follow it) and say yes or what to change. And decide about the 46 strings
+   that show in English in every other language: the new achievements' names and descriptions,
+   the draw messages, Random Match, Play as, the computer's levels (Level, Easy, Medium, Hard,
+   Extra Hard), Leaderboard, How to Play, the Home Screen quick actions and a few more. Claude can
+   draft translations, as it did for the What's New; the achievement names are puns, so you may
+   want to choose those yourself.
+4. **The server,** from the top of the repository, in Terminal: `firebase deploy --only
+   firestore:rules`, then `firebase deploy --only functions`. The rules let 2.0 keep achievement
+   progress; the functions do Random Match and the "your move" notifications. Without them, Random
+   Match searches for ever. Afterwards, repeat step 13 once, to check a 1.x phone still plays
+   online.
+5. **App Store Connect:** create the 11 new Game Center achievements (the list is in `TO DO_human.md`,
+   under *Implement remaining achievements*), then a new version, 2.0, for iOS (and for macOS, once
+   step 2 is done, with Mac screenshots).
+6. **Upload.** In Xcode: pick **Any iOS Device**, Product ▸ Archive, then Distribute App ▸ App Store
+   Connect. The version is 2.0, build 3; if App Store Connect already has a build 3, let Xcode raise
+   the number when it offers. Then, in Terminal: `python3 scripts/upload_metadata.py
+   --whats-new-only --version 2.0` (try `--dry-run` first).
+7. **TestFlight:** add yourself as a tester and do part 5 of the device pass. Then, with both
+   phones on 2.0: tap Random Match on both at once (they should find each other), and during that
+   game leave Hex Chess on one phone while the other moves (a "your move" notification should
+   arrive).
+8. **A longer TestFlight** (decision D1): a week or two with a few friends, on iPhone and iPad.
+9. **Submit for review.** When 2.0 is live, tell Claude to merge `app-rewrite` into `main` and tag it
+   `v2.0`; it will ask before pushing.
+
+Not blocking: D5 (the rules for Mathewson's and Christensen's variants) and D6 (how long 1.x keeps
+playing online) in section 10.
 
 ### The phase 5 trial (Sawyer)
 
