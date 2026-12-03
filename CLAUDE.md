@@ -124,6 +124,14 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   the target supports. The two storyboards are iOS-only and are kept out of the Mac build by
   `EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*] = *.storyboard`; without it the Mac build fails while
   every iOS build and test passes.
+- **The Mac app is sandboxed, with entitlements of its own.** The Mac App Store refuses a Mac app
+  without the App Sandbox. `CODE_SIGN_ENTITLEMENTS[sdk=macosx*]` points the Mac build at
+  `HexChess/Resources/HexChessMac.entitlements`: the sandbox, the internet, Sign in with Apple, Game
+  Center, and the keychain groups that Firebase and Google sign-in use on a Mac. iPhone and iPad
+  keep `HexChess.entitlements`. A capability the Mac needs goes in the Mac file too. Sawyer's Mac
+  has the App Store's iPad version installed, with the same bundle id, and a signed Mac build may
+  share its data: only Sawyer runs one there. To check the sandbox yourself, re-sign a copy with
+  another bundle id ad hoc and launch that.
 - **Which folder a file goes in.** Every folder of the Xcode project is a synchronized folder, so a
   new source file needs no `project.pbxproj` edit. Membership is per target, one folder per
   membership set, and no exception lists:
@@ -135,8 +143,8 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   | `HexChessKit/UI/` | more than one of the app, its extensions and the UI tests (then it is `public`) |
 
   A shared file put in `HexChess/` does not fail the build: the extension just never sees it.
-  Exception lists exist only for files a build setting points at: `HexChess/Resources/Info.plist`,
-  `HexChess.entitlements` and each extension's `Info.plist`.
+  The only exception lists are for the `Info.plist` files, which a build setting points at and
+  which must not be copied in as resources. Entitlements files are never copied, so need none.
 - **After adding a file to a package folder, Sawyer must quit Xcode with ⌘Q and reopen it.** The
   package folders (`HexChessKit/`, `Tests/Core` and so on) are not synchronized folders. A new file
   builds from the command line at once, but an open Xcode keeps its old file list and fails with
