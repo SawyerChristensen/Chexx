@@ -20,9 +20,16 @@ final class MessagesGameModel {
     @ObservationIgnored private let send: (MessageGame) -> Void
     @ObservationIgnored let rematch: () -> Void
     @ObservationIgnored private let sounds = SoundEffects()
+    @ObservationIgnored private let wins: WinCount
 
-    init(_ thread: MessageGame, send: @escaping (MessageGame) -> Void, rematch: @escaping () -> Void) {
+    init(
+        _ thread: MessageGame,
+        wins: WinCount,
+        send: @escaping (MessageGame) -> Void,
+        rematch: @escaping () -> Void
+    ) {
         self.thread = thread
+        self.wins = wins
         self.send = send
         self.rematch = rematch
         shown = thread.beforeLastMove
@@ -69,7 +76,7 @@ final class MessagesGameModel {
         send(thread)
         // Only a win made here is counted, so opening the bubble again never counts it twice.
         if events.contains(where: { if case .ended = $0 { true } else { false } }), thread.isWon {
-            WinTracker.shared.incrementWins()
+            wins.addWin()
             HapticManager.playNotification(type: .success)
         }
         afterMove(byThisDevice: true)

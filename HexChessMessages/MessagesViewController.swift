@@ -18,6 +18,7 @@ class MessagesViewController: MSMessagesAppViewController {
     /// The game on screen, if one is.
     private var table: MessagesGameModel?
     private let settling = PresentationSettling()
+    private let wins = WinCount(defaults: .standard)
     private var transcriptHeight: CGFloat = 200 //fallback until the transcript bubble measures itself
 
     override func contentSizeThatFits(_ size: CGSize) -> CGSize { //only asked within a transcript instance
@@ -116,7 +117,7 @@ class MessagesViewController: MSMessagesAppViewController {
         let viewModel = MenuViewModel(presentationStyle: presentationStyle)
         self.menuViewModel = viewModel
 
-        let menuView = MessagesMainMenuView(viewModel: viewModel) { [weak self] in
+        let menuView = MessagesMainMenuView(viewModel: viewModel, wins: wins) { [weak self] in
             self?.createGame(conversation: conversation)
         }
         presentView(UIHostingController(rootView: menuView))
@@ -125,6 +126,7 @@ class MessagesViewController: MSMessagesAppViewController {
     private func presentGame(_ game: MessageGame) {
         let model = MessagesGameModel(
             game,
+            wins: wins,
             send: { [weak self] in self?.send($0) },
             rematch: { [weak self] in self?.requestRematch() })
         table = model

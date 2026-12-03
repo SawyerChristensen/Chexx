@@ -4,6 +4,7 @@ import Messages
 struct MessagesMainMenuView: View {
     @Environment(\.colorScheme) var colorScheme
     @ObservedObject var viewModel: MenuViewModel
+    let wins: WinCount
     var onStartGame: () -> Void
     @State private var winCount = 0
     
@@ -81,7 +82,7 @@ struct MessagesMainMenuView: View {
                 }
             }
             .onAppear {
-                self.winCount = WinTracker.shared.getWinCount() }
+                self.winCount = wins.count }
             // The button's height is fixed and the iMessage compact view has very little vertical
             // room, so accessibility sizes are honoured up to a point and then capped rather than
             // allowed to clip the label.
@@ -136,24 +137,5 @@ class MenuViewModel: ObservableObject {
 
     init(presentationStyle: MSMessagesAppPresentationStyle) {
         self.presentationStyle = presentationStyle
-    }
-}
-
-class WinTracker {
-    static let shared = WinTracker()
-    private let winsKey = "totalWins"
-
-    func getWinCount() -> Int {
-        return UserDefaults.standard.integer(forKey: winsKey)
-    }
-    
-    func incrementWins() {
-        var currentWins = getWinCount()
-        currentWins += 1
-        UserDefaults.standard.set(currentWins, forKey: winsKey)
-    }
-    
-    func resetWins() {
-        UserDefaults.standard.removeObject(forKey: winsKey)
     }
 }
