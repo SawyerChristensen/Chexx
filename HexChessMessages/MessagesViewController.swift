@@ -186,7 +186,8 @@ class MessagesViewController: MSMessagesAppViewController {
         message.summaryText = NSLocalizedString("Let's Play Hex Chess!", comment: "1st iMessage summary text")
         message.url = try? MessageGame.invitation(from: conversation.localParticipantIdentifier.uuidString).url()
 
-        conversation.insert(message) { error in
+        // Messages may answer off the main thread; `@Sendable` keeps Swift 6 from assuming otherwise.
+        conversation.insert(message) { @Sendable error in
             if let error = error {
                 print("Error inserting message: \(error.localizedDescription)")
             }
@@ -203,7 +204,8 @@ class MessagesViewController: MSMessagesAppViewController {
         message.summaryText = summary(of: game.game)
         message.url = url
 
-        conversation.send(message) { error in
+        // Messages may answer off the main thread; `@Sendable` keeps Swift 6 from assuming otherwise.
+        conversation.send(message) { @Sendable error in
             if let error = error {
                 print("Failed to send move: \(error)")
             }

@@ -12,6 +12,7 @@ import AppKit
 // requestReview(in:) only stamps that key once it has decided to actually present the review
 // sheet — which requires a real, non-nil presentation context, so the 2nd-win test pulls one
 // from the running test host app rather than passing nil like the other two cases.
+@MainActor
 final class ReviewRequestManagerTests: XCTestCase {
     private let cpuWinCountKey = "reviewPromptCPUWinCount"
     private let lastRequestDateKey = "reviewPromptLastRequestDate"

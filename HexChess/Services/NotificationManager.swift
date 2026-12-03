@@ -10,7 +10,8 @@ import AppKit
 // notification registration. The resulting APNs device token is stored per-user
 // in Firestore so a Cloud Function can later push opponent-move alerts.
 struct NotificationManager {
-    static func requestAuthorization(completion: @escaping (Bool) -> Void) {
+    /// `completion` runs on the main actor, whichever thread the system answers on.
+    static func requestAuthorization(completion: @escaping @MainActor @Sendable (Bool) -> Void) {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
             Task { @MainActor in
                 if granted {
@@ -25,10 +26,12 @@ struct NotificationManager {
         }
     }
 
-    static func authorizationStatus(completion: @escaping (UNAuthorizationStatus) -> Void) {
+    /// `completion` runs on the main actor, whichever thread the system answers on.
+    static func authorizationStatus(completion: @escaping @MainActor @Sendable (UNAuthorizationStatus) -> Void) {
         UNUserNotificationCenter.current().getNotificationSettings { settings in
+            let status = settings.authorizationStatus
             Task { @MainActor in
-                completion(settings.authorizationStatus)
+                completion(status)
             }
         }
     }

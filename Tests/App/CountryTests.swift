@@ -2,6 +2,7 @@ import XCTest
 @testable import HexChess
 
 /// The countries a player can represent, read from `Countries.json` in the app.
+@MainActor
 final class CountryTests: XCTestCase {
 
     /// The 224 that 1.x listed in code, so nobody's chosen country has gone missing.

@@ -94,22 +94,7 @@ struct MenuCornerButtons: View {
         }
         .padding()
         .background(colorScheme == .dark ? Color.platformSystemGray6 : Color.white)
-        .onAppear {
-            #if canImport(UIKit)
-            NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { _ in
-                isKeyboardVisible = true
-            }
-            NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { _ in
-                isKeyboardVisible = false
-            }
-            #endif
-        }
-        .onDisappear {
-            #if canImport(UIKit)
-            NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillShowNotification, object: nil)
-            NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillHideNotification, object: nil)
-            #endif
-        }
+        .tracksKeyboard($isKeyboardVisible)
     }
 
     private var leaderboardPage: some View {

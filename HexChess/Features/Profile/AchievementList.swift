@@ -1,7 +1,4 @@
 import SwiftUI
-#if canImport(UIKit)
-import UIKit
-#endif
 
 /// The achievements on the profile page, each with a star once earned. Hidden while the keyboard
 /// is up, so the display name being edited stays in view.
@@ -38,22 +35,8 @@ struct AchievementList: View {
         }
         .onAppear {
             achievementManager.loadUserAchievements()
-
-            #if canImport(UIKit)
-            NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { _ in
-                isKeyboardVisible = true
-            }
-            NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { _ in
-                isKeyboardVisible = false
-            }
-            #endif
         }
-        .onDisappear {
-            #if canImport(UIKit)
-            NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillShowNotification, object: nil)
-            NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillHideNotification, object: nil)
-            #endif
-        }
+        .tracksKeyboard($isKeyboardVisible)
     }
 
     private func row(_ achievement: Achievement) -> some View {

@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct HexagonEdgeRectangleShape: Shape {
+nonisolated struct HexagonEdgeRectangleShape: Shape {
     func path(in rect: CGRect) -> Path {
         let width = rect.size.width
         let height = rect.size.height

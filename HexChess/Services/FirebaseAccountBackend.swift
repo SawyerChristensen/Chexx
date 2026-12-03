@@ -70,7 +70,7 @@ final class FirebaseAccountBackend: AccountBackend {
         let guest = currentGuest
         do {
             let result = try await auth.signIn(withEmail: email, password: password)
-            await delete(guest)
+            await deleteGuest(guest)
             return AccountUser(result.user)
         } catch let error as NSError {
             switch AuthErrorCode(rawValue: error.code) {
@@ -141,13 +141,14 @@ final class FirebaseAccountBackend: AccountBackend {
     private func signIn(with credential: AuthCredential) async throws -> AccountUser {
         let guest = currentGuest
         let result = try await auth.signIn(with: credential)
-        await delete(guest)
+        await deleteGuest(guest)
         return AccountUser(result.user)
     }
 
-    private func delete(_ guest: User?) async {
-        guard let guest else { return }
-        do { try await guest.delete() } catch { print("Error deleting old anonymous user: \(error)") }
+    /// Deletes the guest this device was before signing in. Takes the user as `sending`: Firebase's
+    /// `User` is not marked safe to share, and `delete()` runs it off the main actor.
+    private func deleteGuest(_ guest: sending User?) async {
+        do { try await guest?.delete() } catch { print("Error deleting old anonymous user: \(error)") }
     }
 }
 

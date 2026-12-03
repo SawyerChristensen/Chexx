@@ -10,7 +10,7 @@ import HexChessUI
 
 /// A single flat-top hexagon, matching the six-point geometry used by the
 /// board's SpriteKit tiles (see `HexagonNode.createHexagonPath`).
-private struct HexagonTile: Shape {
+private nonisolated struct HexagonTile: Shape {
     func path(in rect: CGRect) -> Path {
         let center = CGPoint(x: rect.midX, y: rect.midY)
         let radius = min(rect.width, rect.height) / 2

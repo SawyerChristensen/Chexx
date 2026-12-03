@@ -71,10 +71,13 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate {
     }
 
     // called whenever FCM (re)generates the registration token used to target this device
-    // from a Cloud Function via the Firebase Admin SDK
-    func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
+    // from a Cloud Function via the Firebase Admin SDK. Firebase does not promise the main thread,
+    // so this is nonisolated and hops there itself.
+    nonisolated func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
         guard let fcmToken else { return }
-        composition.account.setMessagingToken(fcmToken)
+        Task { @MainActor in
+            composition.account.setMessagingToken(fcmToken)
+        }
     }
 
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
@@ -137,8 +140,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, MessagingDelegate {
     }
 
     // called whenever FCM (re)generates the registration token used to target this device
-    // from a Cloud Function via the Firebase Admin SDK
-    func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
+    // from a Cloud Function via the Firebase Admin SDK. Firebase does not promise the main thread,
+    // so this is nonisolated and hops there itself.
+    nonisolated func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
         guard let fcmToken else { return }
         Task { @MainActor in
             composition.account.setMessagingToken(fcmToken)

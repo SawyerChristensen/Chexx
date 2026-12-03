@@ -42,32 +42,31 @@ final class GameCenterManager: NSObject, ObservableObject {
         // this class already no-ops gracefully when the player isn't authenticated.
         if AppEnvironment.isOffline { return }
 
-        localPlayer.authenticateHandler = { [weak self] gcAuthVC, error in
-            guard let self = self else { return }
-
-            //if let error = error {
-                //print("Game Center authentication error: \(error.localizedDescription)")
-            //    return
-            //}
-
-            if let gcAuthVC = gcAuthVC, let presenter = presentingViewController {
-                // Present the Game Center authentication view controller
-                #if canImport(UIKit)
-                presenter.present(gcAuthVC, animated: true, completion: nil)
-                #elseif os(macOS)
-                presenter.presentAsSheet(gcAuthVC)
-                #endif
-            } else if self.localPlayer.isAuthenticated {
-                //print("Game Center: Player already authenticated.")
-            } else {
-                //print("Game Center: Player not authenticated and no login UI available.")
+        // GameKit does not promise the main thread for this, so the handler hops there itself.
+        localPlayer.authenticateHandler = { @Sendable [weak self] gcAuthVC, _ in
+            Task { @MainActor in
+                self?.finishAuthenticating(showing: gcAuthVC, from: presentingViewController)
             }
-
-            self.hasCompletedInitialAuthenticationAttempt = true
-            let callbacks = self.pendingAuthenticationCallbacks
-            self.pendingAuthenticationCallbacks.removeAll()
-            callbacks.forEach { $0() }
         }
+    }
+
+    private func finishAuthenticating(
+        showing gcAuthVC: PresentingViewController?,
+        from presenter: PresentingViewController?
+    ) {
+        if let gcAuthVC, let presenter {
+            // Present the Game Center authentication view controller
+            #if canImport(UIKit)
+            presenter.present(gcAuthVC, animated: true, completion: nil)
+            #elseif os(macOS)
+            presenter.presentAsSheet(gcAuthVC)
+            #endif
+        }
+
+        hasCompletedInitialAuthenticationAttempt = true
+        let callbacks = pendingAuthenticationCallbacks
+        pendingAuthenticationCallbacks.removeAll()
+        callbacks.forEach { $0() }
     }
     
     /// Report an achievement to Game Center.
@@ -84,7 +83,8 @@ final class GameCenterManager: NSObject, ObservableObject {
         achievement.percentComplete = percent
         achievement.showsCompletionBanner = true
         
-        GKAchievement.report([achievement]) { error in
+        // GameKit may answer off the main thread; `@Sendable` keeps Swift 6 from assuming otherwise.
+        GKAchievement.report([achievement]) { @Sendable error in
             if error != nil {
                 //print("Error reporting achievement \(identifier): \(error.localizedDescription)")
             } else {
@@ -94,8 +94,8 @@ final class GameCenterManager: NSObject, ObservableObject {
     }
     
     /// Loads the Game Center profile image (if available)
-    /// - Parameter completion: Called with the image if successful, or nil on failure
-    func loadGameCenterProfileImage(completion: @escaping (PlatformImage?) -> Void) {
+    /// - Parameter completion: Called on the main actor with the image if successful, or nil on failure
+    func loadGameCenterProfileImage(completion: @escaping @MainActor (PlatformImage?) -> Void) {
         guard localPlayer.isAuthenticated else {
             if !hasCompletedInitialAuthenticationAttempt {
                 // The async authentication handshake (started at app launch) may still be in
@@ -110,11 +110,8 @@ final class GameCenterManager: NSObject, ObservableObject {
             return
         }
 
-        localPlayer.loadPhoto(for: .normal) { image, error in
-            if error != nil {
-                //print("Game Center: Failed to load profile image: \(error.localizedDescription)")
-            }
-            completion(image)
+        Task {
+            completion(try? await GKLocalPlayer.local.loadPhoto(for: .normal))
         }
     }
     

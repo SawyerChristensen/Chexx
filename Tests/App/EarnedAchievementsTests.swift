@@ -6,6 +6,7 @@ import XCTest
 
 /// 2.0's achievement conditions, held to what 1.x awarded in 200 recorded games, and to the rules
 /// about who may earn what.
+@MainActor
 final class EarnedAchievementsTests: XCTestCase {
     private let glinski = Variant.glinski
     private let passAndPlay = Players(white: .person, black: .person)
