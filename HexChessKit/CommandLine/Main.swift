@@ -15,6 +15,11 @@ struct Main {
             How much each level, 1.x's included, gives away in a move.
         hexchess selfplay [--games 100] [--ms 50]
             Prints games as HexPgn v1, one a line, with the result for White.
+        hexchess puzzles [--count 20] [--out puzzles.json] [--depth 5] [--seed 1] [--threads 8]
+                         [--games 1000] [--show 3]
+            Plays the CPU against itself at mixed levels in every variant, keeps positions where
+            one move wins and every other is clearly worse, and writes them as JSON. --show draws
+            the first few.
 
         Run from the top of the repository with: swift run -c release hexchess ...
         """
@@ -27,6 +32,7 @@ struct Main {
         case "match": await match(options)
         case "selfplay": selfPlay(options)
         case "levels": await levels(options)
+        case "puzzles": await puzzles(options)
         default: print(usage)
         }
     }

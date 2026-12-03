@@ -8,7 +8,7 @@ import PackageDescription
 //   HexChessKit/Engine       the CPU. Imports only Core.
 //   HexChessKit/Formats      saved games, online games and iMessage links, old and new.
 //   HexChessKit/UI           SwiftUI shared by the app and its extensions.
-//   HexChessKit/CommandLine  the `hexchess` tool: move counts, speed, CPU matches.
+//   HexChessKit/CommandLine  the `hexchess` tool: move counts, speed, CPU matches, puzzles.
 //   HexChessKit/Plugins      lists the variants in Core/Variants while Core builds.
 //   Tests/<module>           each module's tests. Tests/App and Tests/AppUI belong to Xcode.
 let package = Package(
