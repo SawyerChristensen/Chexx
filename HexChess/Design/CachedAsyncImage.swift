@@ -1,22 +1,19 @@
 import SwiftUI
 import CryptoKit
 
-/// Backs profile/opponent pictures with both an in-memory cache (for the
-/// current app session) and an on-disk cache (so a fresh launch doesn't need
-/// to re-download the same picture over the network before showing it — the
-/// image loads instantly from disk instead of popping in after a network
-/// round trip, and only a URL change causes a fresh download).
+/// Profile and opponent pictures, kept in memory for this run and on disk across launches, so a
+/// fresh launch shows a picture at once instead of after a download; only a new URL downloads
+/// again. `AppComposition` makes the one the app uses and hands it to the views.
 final class ImageCache {
-    static let shared = ImageCache()
-
     private let cache = NSCache<NSURL, PlatformImage>()
     private let diskCacheDirectory: URL?
 
-    private init() {
-        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
-        diskCacheDirectory = caches?.appendingPathComponent("ImageCache", isDirectory: true)
-        if let diskCacheDirectory {
-            try? FileManager.default.createDirectory(at: diskCacheDirectory, withIntermediateDirectories: true)
+    /// `directory` is where the pictures are kept between launches; nil keeps them in memory only.
+    init(directory: URL? = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+        .appendingPathComponent("ImageCache", isDirectory: true)) {
+        diskCacheDirectory = directory
+        if let directory {
+            try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         }
     }
 
@@ -50,14 +47,20 @@ final class ImageCache {
     }
 }
 
-/// Drop-in AsyncImage replacement that keeps downloaded images in a shared
-/// in-memory cache, so profile/opponent pictures don't re-download every time
-/// their view reappears.
+extension EnvironmentValues {
+    /// Where `CachedAsyncImage` keeps pictures. Without one it downloads them every time.
+    @Entry var imageCache: ImageCache? = nil
+}
+
+/// Drop-in AsyncImage replacement that keeps downloaded images in the environment's
+/// `ImageCache`, so profile/opponent pictures don't re-download every time their view
+/// reappears.
 struct CachedAsyncImage<Content: View, Placeholder: View>: View {
     let url: URL?
     @ViewBuilder var content: (Image) -> Content
     @ViewBuilder var placeholder: () -> Placeholder
 
+    @Environment(\.imageCache) private var cache
     @State private var uiImage: PlatformImage?
 
     var body: some View {
@@ -78,7 +81,7 @@ struct CachedAsyncImage<Content: View, Placeholder: View>: View {
             uiImage = nil
             return
         }
-        if let cached = ImageCache.shared.image(for: url) {
+        if let cached = cache?.image(for: url) {
             uiImage = cached
             return
         }
@@ -102,7 +105,7 @@ struct CachedAsyncImage<Content: View, Placeholder: View>: View {
                     print("CachedAsyncImage: failed to decode image from \(url) (attempt \(attempt + 1))")
                     continue
                 }
-                ImageCache.shared.insert(downloaded, for: url)
+                cache?.insert(downloaded, for: url)
                 uiImage = downloaded
                 return
             } catch {

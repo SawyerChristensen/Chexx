@@ -14,6 +14,7 @@ final class AppComposition {
     let achievements: AchievementManager
     let gameCenter: GameCenterManager
     let quickActions = QuickActionManager()
+    let images = ImageCache()
     let lobby: OnlineLobby
     let gameServices: GameServices
 
@@ -60,5 +61,6 @@ extension View {
             .environmentObject(app.quickActions)
             .environment(app.lobby)
             .environment(\.gameServices, app.gameServices)
+            .environment(\.imageCache, app.images)
     }
 }
