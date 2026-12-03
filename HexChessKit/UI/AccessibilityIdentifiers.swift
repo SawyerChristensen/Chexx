@@ -11,17 +11,26 @@ public enum A11y {
         public static let singlePlayer = "menu.singlePlayer"
         public static let passAndPlay = "menu.passAndPlay"
         public static let online = "menu.online"
+        /// The gear at the right of every tab's top bar.
         public static let settings = "menu.settings"
+        /// The icon at the top left of the main menu, which opens the Profile tab.
         public static let profile = "menu.profile"
-        public static let tutorial = "menu.tutorial"
+        /// The trophy on the Profile tab.
         public static let leaderboard = "menu.leaderboard"
         public static let playAsPicker = "menu.playAsPicker"
         public static let newGame = "menu.newGame"
         public static let resumeGame = "menu.resumeGame"
         public static let levelPicker = "menu.levelPicker"
         public static let variantPicker = "menu.variantPicker"
-        /// The arrow under a submenu, back to the main menu.
+        /// The chevron at the top left of a submenu, back to the main menu.
         public static let back = "menu.back"
+    }
+
+    /// The home screen's tab bar.
+    public enum Tab {
+        public static let play = "tab.play"
+        public static let learn = "tab.learn"
+        public static let profile = "tab.profile"
     }
 
     public enum Online {

@@ -69,19 +69,20 @@ final class SettingsUITests: HexChessUITestCase {
     }
 
     @MainActor
-    func testTutorialSheetOpens() {
+    func testTheLearnTabShowsTheRules() {
         let app = launchApp()
 
-        require(app.buttons[A11y.Menu.tutorial], "the tutorial icon")
-        app.buttons[A11y.Menu.tutorial].tap()
+        require(app.buttons[A11y.Tab.learn], "the Learn tab")
+        app.buttons[A11y.Tab.learn].tap()
 
-        // The tutorial is a long scrolling sheet; its scroll view appearing is enough to know it
-        // presented, without pinning any of its (localized) prose.
-        require(app.scrollViews.firstMatch, "the tutorial sheet's scroll view")
+        // The rules are one long scrolling page; the Play tab going and a scroll view being there
+        // is enough to know they showed, without pinning any of their (localized) prose.
+        require(app.scrollViews.firstMatch, "the rules' scroll view")
+        XCTAssertFalse(app.buttons[A11y.Menu.singlePlayer].exists, "the Play tab should be gone")
     }
 
-    /// Signed out and offline, the profile screen should still present rather than hang waiting on
-    /// Firebase — which is exactly what `-uiTesting` is for.
+    /// Signed out and offline, the profile icon should still open the Profile tab rather than hang
+    /// waiting on Firebase — which is exactly what `-uiTesting` is for.
     @MainActor
     func testProfileOpensWhileSignedOutAndOffline() {
         let app = launchApp()
@@ -89,9 +90,9 @@ final class SettingsUITests: HexChessUITestCase {
         require(app.buttons[A11y.Menu.profile], "the profile icon")
         app.buttons[A11y.Menu.profile].tap()
 
-        // Profile presents as a full-screen cover, so the menu behind it goes away. Waiting for
-        // that is a real signal; counting buttons would pass on the menu's own buttons.
-        let menuHidden = expectation(description: "the menu is covered by the profile screen")
+        // The Profile tab takes the Play tab's place, so the menu goes away. Waiting for that is a
+        // real signal; counting buttons would pass on the menu's own buttons.
+        let menuHidden = expectation(description: "the menu is replaced by the Profile tab")
         let poll = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { timer in
             if !app.buttons[A11y.Menu.singlePlayer].isHittable {
                 timer.invalidate()
@@ -100,6 +101,6 @@ final class SettingsUITests: HexChessUITestCase {
         }
         let result = XCTWaiter.wait(for: [menuHidden], timeout: HexChessUITestCase.timeout)
         poll.invalidate()
-        XCTAssertEqual(result, .completed, "the profile screen never covered the menu")
+        XCTAssertEqual(result, .completed, "the Profile tab never replaced the menu")
     }
 }

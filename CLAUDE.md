@@ -108,12 +108,13 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   Core builds, and `VariantCatalogTests` fails if anything else that ships names a variant. Never
   write `if variant == …`. Xcode asks once to *Trust & Enable* the plugin; command-line builds pass
   `-skipPackagePluginValidation`.
-- **The menu must fit under its logo.** `MenuNavigationUITests.testTheTallestSubmenuFitsUnderTheLogo`
-  opens the tallest menu page (single player, with a game to resume) and fails if the logo shrinks
-  or the back button leaves the screen. The Mac window's minimum, 420 × 750 (`HexChessApp`), is
-  sized for that page. Making any menu page taller means checking both; adding a main-menu button
-  means updating `MainMenuView.mainMenuHeight`. The logo's gap depends on the window's height
-  alone: no orientation or width-against-height checks.
+- **A Play page must fit without scrolling.** `MenuNavigationUITests.testTheTallestSubmenuFitsOnScreen`
+  opens the tallest page (single player, with a game to resume) and fails if the back button, the
+  title or Resume is off screen or behind the tab bar. `PlayTab` scrolls a page that does not fit
+  rather than squeezing it, so a page that grew too tall still looks fine and only that test
+  notices. The Mac window's minimum, 420 × 750 (`HexChessApp`), is sized for that page. Making any
+  Play page taller means checking both. The menu's buttons and pickers share one width,
+  `MenuButtonLabel.width`; each page has one filled button and the rest outlined.
 - **The extensions reach a phone only through a platform filter.** The HexChess target's two
   `Embed Foundation Extensions` entries and two target dependencies carry
   `platformFilters = (ios, ipados)`, which keeps them out of the Mac build. For three months in 2026
@@ -165,6 +166,11 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
 
 ## How the app is built
 
+- **Home.** `HomeView` (`HexChess/Features/Home/`) is the first screen: a `NavigationStack` holding
+  one tab at a time (Play, Learn, Profile) on `MenuBackground`, with `HomeTabBar` along the
+  bottom. The bar is drawn by hand, not `TabView`, so a game pushed onto the stack covers it and
+  the Mac gets the same bar. Every tab starts with a `HomeTopBar`, whose right end is the settings
+  gear. The Play tab (`Features/Menu/PlayTab`) swaps the main menu for a submenu in place.
 - **Games.** `GameScreen` (`HexChess/Features/Game/`) shows a `GameController`, which plays a
   `HexChessCore` `Game`, asks its `GameMode` (`Modes/`: pass and play, CPU, online) for the moves
   nobody on this device makes, and hands each `GameEvent` to the reactions in `Reactions/`:

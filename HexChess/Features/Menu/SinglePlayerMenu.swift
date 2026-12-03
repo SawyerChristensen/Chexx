@@ -10,45 +10,39 @@ struct SinglePlayerMenu: View {
 
     /// The side the person takes against the CPU.
     @AppStorage(SettingsKey.singlePlayerHumanColor.name) private var side = "white"
-    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        VStack {
-            VariantPicker()
-                .padding(4)
+        VStack(spacing: 28) {
+            VStack(spacing: 18) {
+                VariantPicker()
 
-            VStack(spacing: 6) {
-                Text("Play as")
-                    .font(.system(size: 20, weight: .medium, design: .serif))
-                    .foregroundColor(colorScheme == .dark ? .white : .black)
-                Picker("Play as", selection: $side) {
-                    Text("white").tag("white")
-                    Text("black").tag("black")
+                MenuOption("Play as") {
+                    Picker("Play as", selection: $side) {
+                        Text("white").tag("white")
+                        Text("black").tag("black")
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .accessibilityIdentifier(A11y.Menu.playAsPicker)
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .frame(width: 273)
-                .accessibilityIdentifier(A11y.Menu.playAsPicker)
+
+                CPULevelPicker()
             }
-            .padding(8)
 
-            CPULevelPicker()
-                .padding(8)
-
-            NavigationLink(destination: GameScreen(setup: .cpu(resume: false)).onAppear(perform: onPlay)) {
-                MenuButtonLabel("New Game")
-            }
-            .crossPlatformHoverEffect()
-            .padding(8)
-            .accessibilityIdentifier(A11y.Menu.newGame)
-
-            if hasSavedGame {
-                NavigationLink(destination: GameScreen(setup: .cpu(resume: true)).onAppear(perform: onPlay)) {
-                    MenuButtonLabel("Resume")
+            VStack(spacing: 12) {
+                NavigationLink(destination: GameScreen(setup: .cpu(resume: false)).onAppear(perform: onPlay)) {
+                    MenuButtonLabel("New Game")
                 }
                 .crossPlatformHoverEffect()
-                .padding(8)
-                .accessibilityIdentifier(A11y.Menu.resumeGame)
+                .accessibilityIdentifier(A11y.Menu.newGame)
+
+                if hasSavedGame {
+                    NavigationLink(destination: GameScreen(setup: .cpu(resume: true)).onAppear(perform: onPlay)) {
+                        MenuButtonLabel("Resume", size: .regular, style: .outlined)
+                    }
+                    .crossPlatformHoverEffect()
+                    .accessibilityIdentifier(A11y.Menu.resumeGame)
+                }
             }
         }
     }

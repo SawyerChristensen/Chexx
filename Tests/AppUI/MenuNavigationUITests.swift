@@ -19,13 +19,29 @@ final class MenuNavigationUITests: HexChessUITestCase {
     }
 
     @MainActor
-    func testMainMenuShowsTheProfileAndSettingsIcons() {
+    func testTheHomeScreenShowsItsTabsAndIcons() {
         let app = launchApp()
 
         require(app.buttons[A11y.Menu.profile], "the profile icon")
-        XCTAssertTrue(app.buttons[A11y.Menu.leaderboard].exists, "expected a leaderboard icon")
         XCTAssertTrue(app.buttons[A11y.Menu.settings].exists, "expected a settings icon")
-        XCTAssertTrue(app.buttons[A11y.Menu.tutorial].exists, "expected a tutorial icon")
+        XCTAssertTrue(app.buttons[A11y.Tab.play].exists, "expected a Play tab")
+        XCTAssertTrue(app.buttons[A11y.Tab.learn].exists, "expected a Learn tab")
+        XCTAssertTrue(app.buttons[A11y.Tab.profile].exists, "expected a Profile tab")
+    }
+
+    /// The trophy moved from the main menu to the Profile tab.
+    @MainActor
+    func testTheLeaderboardIsOnTheProfileTab() {
+        let app = launchApp()
+
+        require(app.buttons[A11y.Tab.profile], "the Profile tab")
+        app.buttons[A11y.Tab.profile].tap()
+        require(app.buttons[A11y.Menu.leaderboard], "the leaderboard trophy")
+        XCTAssertTrue(app.buttons[A11y.Menu.settings].exists, "expected the settings icon on every tab")
+        XCTAssertFalse(app.buttons[A11y.Menu.singlePlayer].exists, "the Play tab should be gone")
+
+        app.buttons[A11y.Tab.play].tap()
+        require(app.buttons[A11y.Menu.singlePlayer], "the Single Player button, back on the Play tab")
     }
 
     @MainActor
@@ -73,25 +89,29 @@ final class MenuNavigationUITests: HexChessUITestCase {
         require(app.buttons[A11y.Menu.resumeGame], "the Resume button for the seeded save")
     }
 
-    /// The tallest submenu, single player with a game to resume, fits under the logo at full size:
-    /// the title stays where the main menu had it, and the back button is on screen. In a window
-    /// too short for it the logo shrinks, and the title moves up.
+    /// The tallest page of the Play tab, single player with a game to resume, fits between the top
+    /// bar and the tab bar without scrolling: the back button and the title at the top, Resume
+    /// clear of the tab bar. On a screen too short for it the page scrolls, and this fails.
     @MainActor
-    func testTheTallestSubmenuFitsUnderTheLogo() {
+    func testTheTallestSubmenuFitsOnScreen() {
         let app = launchApp(resetState: true, extraArguments: ["-uiTestingSeedSinglePlayerGame"])
-        let title = app.staticTexts[A11y.Menu.title]
-        require(title, "the menu title")
-        let onTheMainMenu = title.frame
-
+        require(app.buttons[A11y.Menu.singlePlayer], "the Single Player button")
         app.buttons[A11y.Menu.singlePlayer].tap()
-        require(app.buttons[A11y.Menu.resumeGame], "the Resume button for the seeded save")
+
+        let resume = app.buttons[A11y.Menu.resumeGame]
+        require(resume, "the Resume button for the seeded save")
         let back = app.buttons[A11y.Menu.back]
+        let title = app.staticTexts[A11y.Menu.title]
+        let tabBar = app.buttons[A11y.Tab.play]
         require(back, "the back button")
 
         let window = app.windows.firstMatch.frame
-        let frames = "title \(onTheMainMenu) then \(title.frame), back \(back.frame), window \(window)"
-        XCTAssertEqual(title.frame.minY, onTheMainMenu.minY, accuracy: 2, "the logo shrank: \(frames)")
-        XCTAssertLessThanOrEqual(back.frame.maxY, window.maxY, "the back button is off screen: \(frames)")
+        let frames = "back \(back.frame), title \(title.frame), resume \(resume.frame), "
+            + "tab bar \(tabBar.frame), window \(window)"
+        XCTAssertGreaterThanOrEqual(back.frame.minY, window.minY, "the back button is off screen: \(frames)")
+        XCTAssertGreaterThan(title.frame.minY, back.frame.maxY, "the title is under the top bar: \(frames)")
+        XCTAssertLessThanOrEqual(resume.frame.maxY, tabBar.frame.minY, "Resume is behind the tab bar: \(frames)")
+        XCTAssertTrue(resume.isHittable, "Resume cannot be tapped: \(frames)")
     }
 
     @MainActor

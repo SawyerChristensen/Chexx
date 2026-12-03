@@ -16,7 +16,7 @@ enum QuickAction: String {
 }
 
 // Bridges a Home Screen quick action tap (handled in AppDelegate, for both
-// cold launch and while already running) to MainMenuView, which consumes and
+// cold launch and while already running) to HomeView, which consumes and
 // clears it once handled.
 /// The Home Screen quick action the app was opened with, until the menu acts on it.
 final class QuickActionManager: ObservableObject {

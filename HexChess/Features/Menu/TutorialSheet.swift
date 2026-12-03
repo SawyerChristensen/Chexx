@@ -7,13 +7,17 @@
 
 import SwiftUI
 
+/// The rules, from the pieces' moves to the credits: the Learn tab.
 struct TutorialSheet: View {
+    /// Whether to end with a Close button, for when it is presented as a sheet.
+    var showsCloseButton = true
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
 
     /// Separate from `body` deliberately: this view is one long VStack of Text, and adding an
     /// inline button chain to a view that size risks the Swift type-checker giving up — which
-    /// is exactly what happened in `MainMenuView`.
+    /// is exactly what happened in the old main menu.
     private var closeButton: some View {
         Button(action: { dismiss() }) {
             Text("Close")
@@ -211,31 +215,13 @@ struct TutorialSheet: View {
         }
         .scrollBounceBehavior(.basedOnSize)
 
-        // iOS only. On macOS the rules open as their own window (see `HexChessApp`), which comes
-        // with a close button in its title bar and can be clicked away from, so an in-content
-        // button would just be clutter.
-        //
-        // This view used to have no way out at all on macOS: its toolbar was commented out,
-        // stub action and all, and a SwiftUI `.sheet` is an AppKit modal sheet there — clicking
-        // the window behind it does nothing. Opening the rules trapped you until you quit.
-        #if !os(macOS)
-        closeButton
-        #endif
+        if showsCloseButton {
+            closeButton
+        }
         }
         .navigationTitle("Tutorial")
     }
 }
-
-#if os(macOS)
-/// Identifies the rules window scene declared in `HexChessApp`.
-///
-/// The rules are a window on macOS rather than a sheet: a sheet is modal, so it cannot be
-/// clicked away from, and a document this long needs a close affordance that does not depend on
-/// scrolling to the end to find it.
-enum RulesWindow {
-    static let id = "rules"
-}
-#endif
 
 struct TutorialView_Previews: PreviewProvider {
     static var previews: some View {

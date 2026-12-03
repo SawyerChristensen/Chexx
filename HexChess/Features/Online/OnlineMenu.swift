@@ -1,8 +1,9 @@
 import HexChessUI
 import SwiftUI
 
-/// The online submenu: make a game and share its code, join one by its code, be paired with a
-/// stranger, or carry on the last game. Each opens the game screen once the server has the game.
+/// The online submenu: carry on the last game, be paired with a stranger, or, side by side, make a
+/// game and share its code or join one by its code. Each opens the game screen once the server has
+/// the game.
 struct OnlineMenu: View {
     /// Called as a game opens, to stop the menu's music.
     let onPlay: () -> Void
@@ -21,8 +22,26 @@ struct OnlineMenu: View {
     @State private var error: String?
 
     var body: some View {
-        VStack {
-            menuButton("Create Game", A11y.Online.create, action: create)
+        VStack(spacing: 14) {
+            if lobby.hasGameToResume {
+                menuButton("Resume", A11y.Online.resume, action: resume)
+            }
+            menuButton(
+                "Random Match", A11y.Online.randomMatch,
+                size: lobby.hasGameToResume ? .regular : .large,
+                style: lobby.hasGameToResume ? .outlined : .filled,
+                action: findRandomMatch
+            )
+            .sheet(isPresented: $showsSearch, onDismiss: stopSearching) {
+                RandomMatchSheet(onCancel: { showsSearch = false })
+                    .presentationDetents([.medium])
+                    .presentationDragIndicator(.visible)
+            }
+            HStack(spacing: 12) {
+                menuButton(
+                    "Create Game", A11y.Online.create, size: .regular, style: .outlined, width: nil,
+                    action: create
+                )
                 .sheet(isPresented: $showsCode, onDismiss: discardUnplayedGame) {
                     GameLinkSheet(code: match?.code ?? "") {
                         startsMadeGame = true
@@ -32,21 +51,16 @@ struct OnlineMenu: View {
                     .presentationDetents([.medium])
                     .presentationDragIndicator(.visible)
                 }
-            menuButton("Join Game", A11y.Online.joinGame) { showsJoin = true }
+                menuButton("Join Game", A11y.Online.joinGame, size: .regular, style: .outlined, width: nil) {
+                    showsJoin = true
+                }
                 .sheet(isPresented: $showsJoin) {
                     JoinGameSheet { code in try await play(lobby.join(code)) }
                         .presentationDetents([.medium])
                         .presentationDragIndicator(.visible)
                 }
-            menuButton("Random Match", A11y.Online.randomMatch, action: findRandomMatch)
-                .sheet(isPresented: $showsSearch, onDismiss: stopSearching) {
-                    RandomMatchSheet(onCancel: { showsSearch = false })
-                        .presentationDetents([.medium])
-                        .presentationDragIndicator(.visible)
-                }
-            if lobby.hasGameToResume {
-                menuButton("Resume", A11y.Online.resume, action: resume)
             }
+            .frame(width: MenuButtonLabel.width)
         }
         .alert("Error", isPresented: Binding { error != nil } set: { if !$0 { error = nil } }) {
             Button("OK") {}
@@ -120,13 +134,14 @@ struct OnlineMenu: View {
     }
 
     private func menuButton(
-        _ title: LocalizedStringKey, _ identifier: String, action: @escaping () -> Void
+        _ title: LocalizedStringKey, _ identifier: String,
+        size: MenuButtonLabel.Size = .large, style: MenuButtonLabel.Style = .filled,
+        width: CGFloat? = MenuButtonLabel.width, action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            MenuButtonLabel(title)
+            MenuButtonLabel(title, size: size, style: style, width: width)
         }
         .crossPlatformHoverEffect()
-        .padding(8)
         .accessibilityIdentifier(identifier)
     }
 }
