@@ -5,7 +5,12 @@ import AVFoundation
 ///
 /// A move and a check each have two voices, played in turn, because the check sound comes right
 /// after the move's and a single voice would cut one of them off.
-public final class SoundEffects {
+///
+/// The players live on this actor, off the main thread. Making, preparing and starting an
+/// `AVAudioPlayer` goes through the audio session, which can stall the thread it runs on; on the
+/// main thread Xcode reports each one as an *AVAudioSession Hang Risk*. `play` only queues the
+/// sound, so it returns at once, and the sounds play in the order they were asked for.
+public actor SoundEffects {
     public enum Sound: String, CaseIterable, Sendable {
         case move = "piece_move"
         case lightMove = "piece_move_light"
@@ -26,8 +31,31 @@ public final class SoundEffects {
     private var nextVoice: [Sound: Int] = [:]
     /// Keeps a sound that is not preloaded, the end-of-game ones, alive while it plays.
     private var oneShot: AVAudioPlayer?
+    /// The sounds `play` was asked for, in order. One task loads the players and then plays these
+    /// as they come; it ends when this object goes.
+    private let requests: AsyncStream<Sound>.Continuation
 
     public init() {
+        let (stream, requests) = AsyncStream.makeStream(of: Sound.self)
+        self.requests = requests
+        Task { [weak self] in
+            await self?.preload()
+            for await sound in stream {
+                await self?.start(sound)
+            }
+        }
+    }
+
+    deinit {
+        requests.finish()
+    }
+
+    /// Plays `sound` soon after, on this actor. Returns at once.
+    public nonisolated func play(_ sound: Sound) {
+        requests.yield(sound)
+    }
+
+    private func preload() {
         for sound in [Sound.move, .check] {
             guard let url = sound.url else { continue }
             for _ in 0..<Self.voices {
@@ -39,7 +67,7 @@ public final class SoundEffects {
         }
     }
 
-    public func play(_ sound: Sound) {
+    private func start(_ sound: Sound) {
         if let players = preloaded[sound], !players.isEmpty {
             let voice = nextVoice[sound, default: 0]
             nextVoice[sound] = voice + 1
