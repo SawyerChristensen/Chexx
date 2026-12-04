@@ -29,6 +29,7 @@ public enum A11y {
     /// The home screen's tab bar.
     public enum Tab {
         public static let play = "tab.play"
+        public static let puzzles = "tab.puzzles"
         public static let learn = "tab.learn"
         public static let profile = "tab.profile"
     }
@@ -54,6 +55,14 @@ public enum A11y {
         public static let moveHistory = "game.moveHistory"
         /// The line above the board: check, whose turn, the CPU thinking, the result.
         public static let status = "game.status"
+    }
+
+    public enum Puzzle {
+        /// The board as a whole. Its tiles are `Board.tile(_:)`.
+        public static let board = "puzzle.board"
+        /// Under the board: right, wrong or solved.
+        public static let status = "puzzle.status"
+        public static let showSolution = "puzzle.showSolution"
     }
 
     public enum GameOver {

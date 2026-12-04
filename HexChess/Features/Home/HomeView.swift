@@ -6,7 +6,7 @@ import UIKit
 import AppKit
 #endif
 
-/// The first screen: one tab at a time (play, learn, profile), with the tab bar along the bottom.
+/// The first screen: one tab at a time (play, puzzles, learn, profile), with the tab bar along the bottom.
 /// A game is pushed onto the `NavigationStack` that holds all of it, so it covers the tab bar too.
 struct HomeView: View {
     @AppStorage(SettingsKey.backgroundMusicEnabled.name) private var backgroundMusicEnabled = true
@@ -17,6 +17,7 @@ struct HomeView: View {
 
     @State private var tab = HomeTab.play
     @State private var playPage = PlayTab.Page.main
+    @State private var puzzle: PuzzleSession?
     /// While signing in on the profile tab, the keyboard takes the tab bar's place.
     @State private var isKeyboardVisible = false
 
@@ -62,6 +63,8 @@ struct HomeView: View {
         switch tab {
         case .play:
             PlayTab(page: $playPage, onPlay: audioManager.stopBackgroundMusic) { tab = .profile }
+        case .puzzles:
+            PuzzlesTab(session: $puzzle)
         case .learn:
             VStack(spacing: 0) {
                 HomeTopBar {

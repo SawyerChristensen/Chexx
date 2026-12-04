@@ -25,8 +25,26 @@ final class MenuNavigationUITests: HexChessUITestCase {
         require(app.buttons[A11y.Menu.profile], "the profile icon")
         XCTAssertTrue(app.buttons[A11y.Menu.settings].exists, "expected a settings icon")
         XCTAssertTrue(app.buttons[A11y.Tab.play].exists, "expected a Play tab")
+        XCTAssertTrue(app.buttons[A11y.Tab.puzzles].exists, "expected a Puzzles tab")
         XCTAssertTrue(app.buttons[A11y.Tab.learn].exists, "expected a Learn tab")
         XCTAssertTrue(app.buttons[A11y.Tab.profile].exists, "expected a Profile tab")
+    }
+
+    /// The day's puzzle is on the board, and asking for the solution plays it out.
+    @MainActor
+    func testThePuzzlesTabSetsTheDaysPuzzle() {
+        let app = launchApp()
+
+        require(app.buttons[A11y.Tab.puzzles], "the Puzzles tab")
+        app.buttons[A11y.Tab.puzzles].tap()
+        require(element(A11y.Puzzle.board, in: app), "the puzzle's board")
+        require(app.buttons[A11y.Puzzle.showSolution], "the Show Solution button")
+        XCTAssertTrue(app.buttons[A11y.Menu.settings].exists, "expected the settings icon on every tab")
+
+        app.buttons[A11y.Puzzle.showSolution].tap()
+        XCTAssertTrue(
+            app.buttons[A11y.Puzzle.showSolution].waitForNonExistence(timeout: HexChessUITestCase.timeout),
+            "the button should go once the solution has been played")
     }
 
     /// The trophy moved from the main menu to the Profile tab.

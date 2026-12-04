@@ -5,4 +5,5 @@ public enum FormatError: Error, Hashable, Sendable {
     case newerFormat(Int)
     case unknownVariant(String)
     case unreadableMove(String)
+    case notAPuzzleFile
 }
