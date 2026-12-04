@@ -13,9 +13,7 @@ struct PuzzlesTab: View {
     var body: some View {
         VStack(spacing: 0) {
             HomeTopBar {
-                Text("Puzzles")
-                    .font(.system(size: 26, weight: .semibold, design: .serif))
-                    .foregroundStyle(Color.primary)
+                TopBarTitle("Puzzles")
             }
             if let session {
                 GeometryReader { space in
