@@ -1,8 +1,10 @@
 import HexChessUI
 import SwiftUI
 
-/// The Play tab: the logo and the main menu's buttons, or one of their submenus under a smaller
-/// logo, with a back button in the top bar.
+/// The Play tab: the logo and the main menu's buttons, or one of their submenus, with a back
+/// button in the top bar. The logo is full size on the main menu and on Online, whose buttons are
+/// laid out like the main menu's and take their places; smaller over the longer single-player and
+/// Pass & Play pages.
 ///
 /// The logo and the buttons are one group, a fixed gap apart: the logo over the buttons where the
 /// space is upright (an iPhone, an iPad held upright), beside them where it is wide (an iPad on its
@@ -11,7 +13,7 @@ import SwiftUI
 /// middle (`VerticalAlignment.menuGroup`), since a tall group in the true middle looks low. Where a
 /// page does not fit (a short Mac window) it scrolls rather than squeezing. Where there is room
 /// (an iPad, a large Mac window) the whole group is drawn larger, by `MenuScale`. Going from page
-/// to page, the button pressed turns into the next page's main button (`MenuMorph`).
+/// to page, the buttons turn into their counterparts on the next page (`MenuMorph`).
 /// `MenuNavigationUITests.testTheTallestSubmenuFitsOnScreen` checks that the tallest page, single
 /// player with a game to resume, fits without scrolling.
 struct PlayTab: View {
@@ -26,13 +28,17 @@ struct PlayTab: View {
     let openProfile: () -> Void
 
     @EnvironmentObject private var account: Account
+    @Environment(OnlineLobby.self) private var lobby
 
     @State private var hasSavedSinglePlayerGame = false
     @State private var hasSavedPassAndPlayGame = false
     /// Where a page's buttons find the ones they turn into (`MenuMorph`).
     @Namespace private var morphs
-    /// While the page fades out ahead of the next, the page whose button stays (`MenuMorph`).
-    @State private var leaving: Page?
+    /// While the page fades out ahead of the next, the main menu buttons whose stand-ins stay
+    /// (`MenuMorph`).
+    @State private var leaving: Set<Page>?
+    /// How many pages have opened: each comes in above the one it replaces.
+    @State private var opened = 0
 
     var body: some View {
         VStack(spacing: 0) {
@@ -48,7 +54,6 @@ struct PlayTab: View {
                     logoAndButtons(sideBySide: sideBySide)
                         .environment(\.menuScale, scale)
                         .environment(\.menuMorphs, morphs)
-                        .environment(\.menuLeaving, leaving)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 16)
                         .frame(
@@ -114,18 +119,46 @@ struct PlayTab: View {
 
     // MARK: - Logo and buttons
 
-    /// Opens `next`: the page fades but for the button that stays, then that button turns into
-    /// its counterpart as the next page comes in (`MenuMorph`). The page leaving keeps the look it
-    /// had as it goes, faded, since SwiftUI no longer updates a view it is taking away.
+    /// Opens `next`: whatever on this page has no counterpart on the next fades first, then the
+    /// buttons turn into their counterparts as the next page comes in (`MenuMorph`). Between the
+    /// main menu and Online every button has one, so nothing fades first. The page leaving keeps
+    /// the look it had as it goes, faded (`asPage(_:)`).
     private func go(to next: Page) {
         guard next != page else { return }
-        withAnimation(.easeOut(duration: 0.12)) {
-            leaving = page == .main ? next : page
-        } completion: {
+        let keeps = Self.buttons(on: page).intersection(Self.buttons(on: next))
+        let open = {
             withAnimation(.snappy) {
                 page = next
+                opened += 1
                 leaving = nil
             }
+        }
+        if keeps == Self.buttons(on: page) && !showsMore(page) {
+            open()
+        } else {
+            withAnimation(.easeOut(duration: 0.12)) {
+                leaving = keeps
+            } completion: {
+                open()
+            }
+        }
+    }
+
+    /// The main menu buttons that `page` has counterparts of (`morphs(as:)`).
+    private static func buttons(on page: Page) -> Set<Page> {
+        switch page {
+        case .main, .online: [.singlePlayer, .passAndPlay, .online]
+        case .singlePlayer: [.singlePlayer]
+        case .passAndPlay: [.passAndPlay]
+        }
+    }
+
+    /// Whether `page` shows anything besides those counterparts.
+    private func showsMore(_ page: Page) -> Bool {
+        switch page {
+        case .main: false
+        case .online: lobby.hasGameToResume
+        case .singlePlayer, .passAndPlay: true
         }
     }
 
@@ -137,8 +170,9 @@ struct PlayTab: View {
     /// The logo over the buttons, or beside them. One layout that changes its arrangement, so
     /// turning an iPad keeps the buttons, and any sheet they show, as they are.
     private func logoAndButtons(sideBySide: Bool) -> some View {
-        LogoAndButtons(sideBySide: sideBySide, isMain: page == .main) {
-            MenuHeader(isMain: page == .main)
+        let isFull = page == .main || page == .online
+        return LogoAndButtons(sideBySide: sideBySide, isFull: isFull) {
+            MenuHeader(isFull: isFull)
         } buttons: {
             buttons
         }
@@ -148,24 +182,36 @@ struct PlayTab: View {
     private var buttons: some View {
         switch page {
         case .online:
-            OnlineMenu(onPlay: onPlay)
+            asPage(OnlineMenu(onPlay: onPlay))
         case .singlePlayer:
-            SinglePlayerMenu(hasSavedGame: hasSavedSinglePlayerGame, onPlay: onPlay)
+            asPage(SinglePlayerMenu(hasSavedGame: hasSavedSinglePlayerGame, onPlay: onPlay))
         case .passAndPlay:
-            PassAndPlayMenu(hasSavedGame: hasSavedPassAndPlayGame, onPlay: onPlay)
+            asPage(PassAndPlayMenu(hasSavedGame: hasSavedPassAndPlayGame, onPlay: onPlay))
         case .main:
-            MainMenuButtons(
+            asPage(MainMenuButtons(
                 hasSavedPassAndPlayGame: hasSavedPassAndPlayGame,
                 open: go(to:),
-                onPlay: onPlay)
+                onPlay: onPlay))
         }
+    }
+
+    /// A page as it comes and goes (`MenuMorph`): above the page it replaces, and on its way out
+    /// still faded as it was when it left. That is why these sit on the page itself: SwiftUI keeps
+    /// a page it is taking away as it last built it, while a value set above the pages would
+    /// still reach it, and `leaving` goes back to nil as the next page comes in.
+    private func asPage(_ page: some View) -> some View {
+        page
+            .environment(\.menuLeaving, leaving)
+            .transition(.menuPage)
+            .zIndex(Double(opened))
     }
 }
 
 /// The logo and the buttons in one layout, a gap apart that grows with `menuScale`.
 private struct LogoAndButtons<Header: View, Buttons: View>: View {
     let sideBySide: Bool
-    let isMain: Bool
+    /// The logo is full size, as on the main menu.
+    let isFull: Bool
     @ViewBuilder let header: Header
     @ViewBuilder let buttons: Buttons
 
@@ -173,8 +219,8 @@ private struct LogoAndButtons<Header: View, Buttons: View>: View {
 
     var body: some View {
         let layout = sideBySide
-            ? AnyLayout(HStackLayout(spacing: (isMain ? 72 : 56) * scale))
-            : AnyLayout(VStackLayout(spacing: (isMain ? 44 : 30) * scale))
+            ? AnyLayout(HStackLayout(spacing: (isFull ? 72 : 56) * scale))
+            : AnyLayout(VStackLayout(spacing: (isFull ? 44 : 30) * scale))
         layout {
             header
             buttons
@@ -183,9 +229,9 @@ private struct LogoAndButtons<Header: View, Buttons: View>: View {
     }
 }
 
-/// The king and the title: full size on the main menu, smaller under a submenu.
+/// The king and the title: full size on the main menu and Online, smaller over the longer pages.
 private struct MenuHeader: View {
-    let isMain: Bool
+    let isFull: Bool
 
     @Environment(\.menuScale) private var scale
     @Environment(\.colorScheme) private var colorScheme
@@ -195,10 +241,10 @@ private struct MenuHeader: View {
             Image("king_stencil")
                 .resizable()
                 .scaledToFit()
-                .frame(height: (isMain ? 136 : 72) * scale)
+                .frame(height: (isFull ? 136 : 72) * scale)
                 .colorInvertIfDarkMode(colorScheme: colorScheme)
             PulsingTitleText(
-                fontSize: (isMain ? 40 : 30) * scale,
+                fontSize: (isFull ? 40 : 30) * scale,
                 color: colorScheme == .dark ? .white : .black)
         }
     }

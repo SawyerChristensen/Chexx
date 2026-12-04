@@ -3,7 +3,8 @@ import SwiftUI
 
 /// The online submenu: carry on the last game, be paired with a stranger, or, side by side, make a
 /// game and share its code or join one by its code. Each opens the game screen once the server has
-/// the game.
+/// the game. Laid out like the main menu's buttons, whose places Random Match, Create Game and
+/// Join Game take as the page opens (`MenuMorph`).
 struct OnlineMenu: View {
     /// Called as a game opens, to stop the menu's music.
     let onPlay: () -> Void
@@ -27,7 +28,7 @@ struct OnlineMenu: View {
         VStack(spacing: 26 * scale) {
             if lobby.hasGameToResume {
                 menuButton("Resume", A11y.Online.resume, action: resume)
-                    .morphs(as: .online)
+                    .fadesAsPageLeaves()
             }
             menuButton(
                 "Random Match", A11y.Online.randomMatch,
@@ -35,7 +36,7 @@ struct OnlineMenu: View {
                 style: lobby.hasGameToResume ? .outlined : .filled,
                 action: findRandomMatch
             )
-            .morphs(as: lobby.hasGameToResume ? nil : .online)
+            .morphs(as: .singlePlayer)
             .sheet(isPresented: $showsSearch, onDismiss: stopSearching) {
                 RandomMatchSheet(onCancel: { showsSearch = false })
                     .presentationDetents([.medium])
@@ -46,6 +47,7 @@ struct OnlineMenu: View {
                     "Create Game", A11y.Online.create, size: .regular, style: .outlined,
                     action: create
                 )
+                .morphs(as: .passAndPlay)
                 .sheet(isPresented: $showsCode, onDismiss: discardUnplayedGame) {
                     GameLinkSheet(code: match?.code ?? "") {
                         startsMadeGame = true
@@ -58,13 +60,13 @@ struct OnlineMenu: View {
                 menuButton("Join Game", A11y.Online.joinGame, size: .regular, style: .outlined) {
                     showsJoin = true
                 }
+                .morphs(as: .online)
                 .sheet(isPresented: $showsJoin) {
                     JoinGameSheet { code in try await play(lobby.join(code)) }
                         .presentationDetents([.medium])
                         .presentationDragIndicator(.visible)
                 }
             }
-            .fadesAsPageLeaves()
         }
         .alert("Error", isPresented: Binding { error != nil } set: { if !$0 { error = nil } }) {
             Button("OK") {}

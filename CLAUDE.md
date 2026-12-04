@@ -176,9 +176,11 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   the Mac gets the same bar. Every tab starts with a `HomeTopBar`, whose right end is the settings
   gear. The Play tab (`Features/Menu/PlayTab`) swaps the main menu for a submenu in place; the
   logo sits over the buttons where the space is upright and beside them where it is wide (an iPad
-  on its side, most Mac windows). Opening a page, the rest of the old one fades and the button
-  pressed turns into the new page's filled button (`MenuMorph`): a page marks its filled button
-  `morphs(as:)` and everything else `fadesAsPageLeaves()`.
+  on its side, most Mac windows). Opening a page, each button with a counterpart on the new page
+  turns into it (`MenuMorph`): Single Player and Pass & Play into their pages' New Game, and all
+  three into Online's three where they stand (Online keeps the main menu's full logo, so nothing
+  moves). Whatever has no counterpart fades first. A button marks itself `morphs(as:)` with the
+  main menu button it is or stands for; everything else is `fadesAsPageLeaves()`.
 - **Games.** `GameScreen` (`HexChess/Features/Game/`) shows a `GameController`, which plays a
   `HexChessCore` `Game`, asks its `GameMode` (`Modes/`: pass and play, CPU, online) for the moves
   nobody on this device makes, and hands each `GameEvent` to the reactions in `Reactions/`:
