@@ -1,0 +1,129 @@
+# The Hex Chess online server: docs/CLOUDFLARE_PLAN.md. `npm run dev` runs it on the Mac, with D1, R2
+# and the Durable Objects kept in .wrangler/. Nothing here has been created in Cloudflare yet: the
+# database ids below are placeholders until Sawyer runs `wrangler d1 create` (plan §9.4).
+name = "hexchess-online"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+routes = [{ pattern = "hexchess.owlorchard.com", custom_domain = true }]
+
+# Workers Logs: every request and console line, kept for the dashboard.
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hexchess"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "AVATARS"
+bucket_name = "hexchess-avatars"
+
+[[durable_objects.bindings]]
+name = "GAME"
+class_name = "GameObject"
+
+[[durable_objects.bindings]]
+name = "QUEUE"
+class_name = "MatchmakingObject"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameObject", "MatchmakingObject"]
+
+# Rate limits (plan §2.6), counted per Cloudflare location: sign-ins and open routes by address,
+# everything signed in by player, and making or joining games by player. Pocket Poker uses 7101–7103
+# in the same account, so these are 72xx.
+[[ratelimits]]
+name = "LIMIT_SIGN_IN"
+namespace_id = "7201"
+simple = { limit = 60, period = 60 }
+
+[[ratelimits]]
+name = "LIMIT_OPEN"
+namespace_id = "7202"
+simple = { limit = 300, period = 60 }
+
+[[ratelimits]]
+name = "LIMIT_PLAYER"
+namespace_id = "7203"
+simple = { limit = 240, period = 60 }
+
+[[ratelimits]]
+name = "LIMIT_GAMES"
+namespace_id = "7204"
+simple = { limit = 20, period = 60 }
+
+[vars]
+BUNDLE_ID = "SawyerChristensen.Chexx"
+TEAM_ID = "4X76DT8A23"
+# The iOS app's Google client (`GIDClientID` in HexChess/Resources/Info.plist); Android's is added
+# after a comma when it comes.
+GOOGLE_CLIENT_IDS = "765529868221-pnc0moo66tpc0nt2i9o7oqd09vim3j3b.apps.googleusercontent.com"
+FIREBASE_PROJECT = "hexchess-2ca93"
+MINIMUM_CLIENT = "2.0"
+# The first two weeks (plan §5): every move is checked and each disagreement recorded, but the move
+# is played; a game with one is unrated. Set to "false" after two clean weeks.
+SHADOW_MODE = "true"
+# APNS_KEY_ID = "922G6ZL352"   # Pocket Poker's key, once plan §9.4 has checked it may send for Hex Chess
+
+[triggers]
+crons = ["17 4 * * *"]   # nightly: removes guests nobody has used for 180 days
+
+# Secrets, set by Sawyer with `wrangler secret put`, never in this file: SESSION_SECRET, APNS_KEY,
+# and later PLAY_GAMES_CLIENT_SECRET. Locally they come from .dev.vars (see .dev.vars.example),
+# along with DEV_AUTH, which production never sets: a test checks that this file doesn't.
+
+# A second Worker for TestFlight and Xcode builds (plan §9.2), with its own database and bucket.
+# Bindings and vars are not inherited, so each is repeated.
+[env.staging]
+name = "hexchess-online-staging"
+routes = [{ pattern = "hexchess-staging.owlorchard.com", custom_domain = true }]
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "hexchess-staging"
+database_id = "00000000-0000-0000-0000-000000000001"
+migrations_dir = "migrations"
+
+[[env.staging.r2_buckets]]
+binding = "AVATARS"
+bucket_name = "hexchess-avatars-staging"
+
+[[env.staging.durable_objects.bindings]]
+name = "GAME"
+class_name = "GameObject"
+
+[[env.staging.durable_objects.bindings]]
+name = "QUEUE"
+class_name = "MatchmakingObject"
+
+[[env.staging.ratelimits]]
+name = "LIMIT_SIGN_IN"
+namespace_id = "7211"
+simple = { limit = 60, period = 60 }
+
+[[env.staging.ratelimits]]
+name = "LIMIT_OPEN"
+namespace_id = "7212"
+simple = { limit = 300, period = 60 }
+
+[[env.staging.ratelimits]]
+name = "LIMIT_PLAYER"
+namespace_id = "7213"
+simple = { limit = 240, period = 60 }
+
+[[env.staging.ratelimits]]
+name = "LIMIT_GAMES"
+namespace_id = "7214"
+simple = { limit = 20, period = 60 }
+
+[env.staging.vars]
+BUNDLE_ID = "SawyerChristensen.Chexx"
+TEAM_ID = "4X76DT8A23"
+GOOGLE_CLIENT_IDS = "765529868221-pnc0moo66tpc0nt2i9o7oqd09vim3j3b.apps.googleusercontent.com"
+FIREBASE_PROJECT = "hexchess-2ca93"
+MINIMUM_CLIENT = "2.0"
+SHADOW_MODE = "true"

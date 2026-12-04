@@ -15,6 +15,9 @@ struct Main {
             How much each level, 1.x's included, gives away in a move.
         hexchess selfplay [--games 100] [--ms 50]
             Prints games as HexPgn v1, one a line, with the result for White.
+        hexchess legal [--games 200] [--seed 1] [--plies 1000] [--full no]
+            Random games with every position's legal moves, as JSON lines, for the online server's
+            port of the rules to match (Backend/cloudflare).
         hexchess puzzles [--count 20] [--out puzzles.json] [--variant glinski] [--depth 5] [--seed 1]
                          [--threads 8] [--games 1000] [--show 3]
             Plays the CPU against itself at mixed levels, in every variant or the one named, keeps
@@ -31,6 +34,7 @@ struct Main {
         case "bench": bench(depth: options.number("depth", 8))
         case "match": await match(options)
         case "selfplay": selfPlay(options)
+        case "legal": legal(options)
         case "levels": await levels(options)
         case "puzzles": await puzzles(options)
         default: print(usage)
