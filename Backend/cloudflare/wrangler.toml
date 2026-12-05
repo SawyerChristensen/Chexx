@@ -1,6 +1,6 @@
 # The Hex Chess online server: docs/CLOUDFLARE_PLAN.md. `npm run dev` runs it on the Mac, with D1, R2
-# and the Durable Objects kept in .wrangler/. Nothing here has been created in Cloudflare yet: the
-# database ids below are placeholders until Sawyer runs `wrangler d1 create` (plan §9.4).
+# and the Durable Objects kept in .wrangler/. Staging is live (2026-12-05); production is not created
+# yet, and its database id below is a placeholder until Sawyer runs `wrangler d1 create` (plan §9.4).
 name = "hexchess-online"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
