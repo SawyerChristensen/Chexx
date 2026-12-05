@@ -25,7 +25,11 @@ final class AppComposition {
         if AppEnvironment.isOffline {
             AppEnvironment.prepareForUITestingIfNeeded()
             accountBackend = AppEnvironment.offlineAccountBackend()
-            server = InMemoryServer()
+            let inMemory = InMemoryServer()
+            if AppEnvironment.contains(.seedLeaderboard) {
+                AppEnvironment.seedLeaderboard(into: inMemory, you: accountBackend.user?.id)
+            }
+            server = inMemory
             liveActivity = NoLiveActivity()
         } else {
             FirebaseApp.configure()

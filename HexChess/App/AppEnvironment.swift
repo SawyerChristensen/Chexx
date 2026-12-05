@@ -2,6 +2,7 @@ import Foundation
 import HexChessCore
 import HexChessEngine
 import HexChessFormats
+import SwiftUI
 
 /// How this process was launched, and what that changes.
 ///
@@ -21,6 +22,8 @@ enum AppEnvironment {
         case resetSavedGames = "-uiTestingResetSavedGames"
         /// Start the main menu with a resumable single-player game already on disk.
         case seedSinglePlayerGame = "-uiTestingSeedSinglePlayerGame"
+        /// Fill the in-memory server's leaderboard with made-up players, this device's among them.
+        case seedLeaderboard = "-uiTestingSeedLeaderboard"
         /// Start signed in as a player who has moved to Game Center, with a few achievements.
         case seedGameCenterProfile = "-uiTestingSeedGameCenterProfile"
         /// Start signed in as a 1.x player who has not: Google, and a name of their own choosing.
@@ -101,5 +104,46 @@ enum AppEnvironment {
             SavedGame(variant: variant.id, rulesRevision: variant.rulesRevision, moves: [],
                       opponent: .cpu(side: .black, level: CPULevel.medium.id), savedAt: Date()),
             to: .singlePlayer)
+    }
+
+    /// Sixty made-up players, and this device's guest in 45th place: enough to scroll, with the
+    /// player's own row out of sight below the first screenful on any device. Two in three have a
+    /// Game Center photo; the rest have not moved to Game Center, and show the empty hexagon.
+    static func seedLeaderboard(into server: InMemoryServer, you playerID: String?) {
+        let names = [
+            "Magda", "hexmaster", "Tomás Ribeiro", "Yuki", "Anneke de Vries", "bishop_of_bree",
+            "Leilani", "Oskar", "Priya Raman", "Matteo", "Chen Wei", "Ingrid", "Kwame",
+            "Sofía Castillo", "Rafael", "Hannah", "Juhani", "Amélie", "Dmytro", "Seo-yeon", "Liam",
+            "Zeynep", "Mateus", "Olivia", "Noah", "Fatima", "Erik", "Isabela", "Viktor", "Grace",
+        ]
+        let countries = [
+            "PL", "US", "PT", "JP", "NL", "GB", "US", "SE", "IN", "IT", "CN", "NO", "GH", "MX", "BR",
+            "DE", "FI", "FR", "UA", "KR", "IE", "TR", "", "AU", "CA", "MA", "DK", "AR", "CZ", "NZ",
+        ]
+        for rank in 0..<60 {
+            let name = names[rank % names.count] + (rank < names.count ? "" : " \(rank / names.count + 1)")
+            var fields: [String: Any] = [
+                "displayName": name,
+                "country": countries[(rank * 7) % countries.count],
+                "eloScore": 1980 - rank * 17,
+            ]
+            if rank % 3 != 2 {
+                fields["avatar"] = madeUpAvatar(initial: name.prefix(1), hue: Double(rank * 37 % 100) / 100)
+            }
+            server.putUser("seed\(rank)", fields)
+        }
+        if let playerID {
+            server.putUser(playerID, ["displayName": "Robin", "country": "CA", "eloScore": 1980 - 44 * 17 + 1])
+        }
+    }
+
+    /// A stand-in for a Game Center photo: an initial on a colour, as `Account.setAvatar` stores it.
+    private static func madeUpAvatar(initial: Substring, hue: Double) -> String? {
+        let renderer = ImageRenderer(content: Text(initial)
+            .font(.system(size: 64, weight: .semibold, design: .rounded))
+            .foregroundStyle(.white)
+            .frame(width: 128, height: 128)
+            .background(Color(hue: hue, saturation: 0.5, brightness: 0.75)))
+        return renderer.cgImage?.squareJPEG(side: 128, quality: 0.75)?.base64EncodedString()
     }
 }

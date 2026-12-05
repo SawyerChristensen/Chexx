@@ -13,9 +13,7 @@ public enum A11y {
         public static let online = "menu.online"
         /// The gear at the right of every tab's top bar.
         public static let settings = "menu.settings"
-        /// The icon at the top left of the main menu, which opens the Profile tab.
-        public static let profile = "menu.profile"
-        /// The trophy on the Profile tab.
+        /// The trophy and rating at the top left of the main menu, which open the leaderboard.
         public static let leaderboard = "menu.leaderboard"
         public static let playAsPicker = "menu.playAsPicker"
         public static let newGame = "menu.newGame"
@@ -76,6 +74,16 @@ public enum A11y {
         public static func tile(_ name: String) -> String { "tile.\(name)" }
         /// For example "promotion.queen".
         public static func promotion(_ kindName: String) -> String { "promotion.\(kindName)" }
+    }
+
+    public enum Leaderboard {
+        public static let close = "leaderboard.close"
+        /// The player's own place, pinned along the bottom while their row is out of sight.
+        public static let ownPlace = "leaderboard.ownPlace"
+        /// The player's own row in the list.
+        public static let ownRow = "leaderboard.ownRow"
+        /// Anyone else's row in the list, by place: 4 and down.
+        public static func row(_ rank: Int) -> String { "leaderboard.row.\(rank)" }
     }
 
     public enum Profile {

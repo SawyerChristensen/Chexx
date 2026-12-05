@@ -22,7 +22,7 @@ final class MenuNavigationUITests: HexChessUITestCase {
     func testTheHomeScreenShowsItsTabsAndIcons() {
         let app = launchApp()
 
-        require(app.buttons[A11y.Menu.profile], "the profile icon")
+        require(app.buttons[A11y.Menu.leaderboard], "the leaderboard button")
         XCTAssertTrue(app.buttons[A11y.Menu.settings].exists, "expected a settings icon")
         XCTAssertTrue(app.buttons[A11y.Tab.play].exists, "expected a Play tab")
         XCTAssertTrue(app.buttons[A11y.Tab.puzzles].exists, "expected a Puzzles tab")
@@ -47,16 +47,53 @@ final class MenuNavigationUITests: HexChessUITestCase {
             "the button should go once the solution has been played")
     }
 
-    /// The trophy moved from the main menu to the Profile tab.
+    /// The trophy at the top left of the main menu opens the leaderboard, and Close goes back.
     @MainActor
-    func testTheLeaderboardIsOnTheProfileTab() {
+    func testTheLeaderboardOpensFromTheMainMenu() {
+        let app = launchApp()
+
+        require(app.buttons[A11y.Menu.leaderboard], "the leaderboard button")
+        app.buttons[A11y.Menu.leaderboard].tap()
+        require(app.buttons[A11y.Leaderboard.close], "the leaderboard's Close button")
+
+        app.buttons[A11y.Leaderboard.close].tap()
+        XCTAssertTrue(
+            app.buttons[A11y.Leaderboard.close].waitForNonExistence(timeout: HexChessUITestCase.timeout),
+            "the leaderboard never closed")
+        XCTAssertTrue(app.buttons[A11y.Menu.singlePlayer].isHittable, "expected the main menu again")
+    }
+
+    /// With the player 45th of sixty, their place is pinned along the bottom of the leaderboard;
+    /// tapping it scrolls their row into sight, and the pinned copy goes.
+    @MainActor
+    func testTheLeaderboardPinsThePlayersPlaceUntilTheirRowIsInSight() {
+        let app = launchApp(extraArguments: ["-uiTestingSeedLeaderboard"])
+
+        require(app.buttons[A11y.Menu.leaderboard], "the leaderboard button")
+        app.buttons[A11y.Menu.leaderboard].tap()
+        let pinned = app.buttons[A11y.Leaderboard.ownPlace]
+        require(pinned, "the player's place, pinned along the bottom")
+        XCTAssertTrue(element(A11y.Leaderboard.row(4), in: app).exists, "expected the list to start at fourth")
+
+        pinned.tap()
+        XCTAssertTrue(
+            pinned.waitForNonExistence(timeout: HexChessUITestCase.timeout),
+            "the pinned place should go once the player's row is in sight")
+        XCTAssertTrue(element(A11y.Leaderboard.ownRow, in: app).isHittable, "expected the player's own row on screen")
+    }
+
+    /// The Profile tab has the settings, like every tab, and no longer the leaderboard.
+    @MainActor
+    func testTheProfileTabHasNoLeaderboard() {
         let app = launchApp()
 
         require(app.buttons[A11y.Tab.profile], "the Profile tab")
         app.buttons[A11y.Tab.profile].tap()
-        require(app.buttons[A11y.Menu.leaderboard], "the leaderboard trophy")
+        XCTAssertTrue(
+            app.buttons[A11y.Menu.singlePlayer].waitForNonExistence(timeout: HexChessUITestCase.timeout),
+            "the Play tab should be gone")
         XCTAssertTrue(app.buttons[A11y.Menu.settings].exists, "expected the settings icon on every tab")
-        XCTAssertFalse(app.buttons[A11y.Menu.singlePlayer].exists, "the Play tab should be gone")
+        XCTAssertFalse(app.buttons[A11y.Menu.leaderboard].exists, "the leaderboard is on the Play tab now")
 
         app.buttons[A11y.Tab.play].tap()
         require(app.buttons[A11y.Menu.singlePlayer], "the Single Player button, back on the Play tab")

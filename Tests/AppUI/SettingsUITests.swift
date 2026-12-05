@@ -81,14 +81,14 @@ final class SettingsUITests: HexChessUITestCase {
         XCTAssertFalse(app.buttons[A11y.Menu.singlePlayer].exists, "the Play tab should be gone")
     }
 
-    /// Signed out and offline, the profile icon should still open the Profile tab rather than hang
-    /// waiting on Firebase — which is exactly what `-uiTesting` is for.
+    /// Signed out and offline, the Profile tab should still open rather than hang waiting on
+    /// Firebase — which is exactly what `-uiTesting` is for.
     @MainActor
     func testProfileOpensWhileSignedOutAndOffline() {
         let app = launchApp()
 
-        require(app.buttons[A11y.Menu.profile], "the profile icon")
-        app.buttons[A11y.Menu.profile].tap()
+        require(app.buttons[A11y.Tab.profile], "the Profile tab")
+        app.buttons[A11y.Tab.profile].tap()
 
         // The Profile tab takes the Play tab's place, so the menu goes away. Waiting for that is a
         // real signal; counting buttons would pass on the menu's own buttons.
