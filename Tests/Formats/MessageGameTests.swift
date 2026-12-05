@@ -21,7 +21,7 @@ import Testing
     /// What arrives on `viewer`'s device.
     func received(_ url: URL, by viewer: String) throws -> MessageGame {
         let link = try #require(MessageLink(url: url))
-        return try #require(MessageGame(link, viewerID: viewer))
+        return try #require(MessageGame(link, viewerID: viewer, viewerSentIt: false))
     }
 
     /// A bubble as 1.x builds it (`MessagesViewController.encodeMoves` in `v1-final`).
@@ -51,6 +51,52 @@ import Testing
         #expect(theirs.game.moves.isEmpty)
     }
 
+    // MARK: - Invited from the app
+
+    /// What arrives on a device: sent from it, or from the other person.
+    func bubble(_ url: URL, sentByViewer: Bool) throws -> MessageGame {
+        let link = try #require(MessageLink(url: url))
+        // An id the bubble never names: the side comes from who sent it.
+        return try #require(MessageGame(link, viewerID: UUID().uuidString, viewerSentIt: sentByViewer))
+    }
+
+    /// The app's invitation names no id, and reads as 1.x writes a bubble.
+    @Test func anInvitationFromTheAppIsBlacksAndReadsAs1xWrites() throws {
+        let url = try #require(try MessageGame.invitationFromTheApp.url())
+        #expect(url == urlFrom1x([], blackPlayerID: MessageGame.inviter))
+
+        let sender = try bubble(url, sentByViewer: true)
+        #expect(sender.side == .black)
+        #expect(!sender.isMyTurn)
+
+        let friend = try bubble(url, sentByViewer: false)
+        #expect(friend.side == .white)
+        #expect(friend.isMyTurn)
+    }
+
+    /// Each bubble reads, on the device that sent it, as the sender's side and not their turn, and
+    /// on the other as the other side's turn. A friend on 1.x compares ids: invited, they play White.
+    @Test(arguments: [159, 98])
+    func aGameInvitedFromTheAppIsPlayedThrough(index: Int) throws {
+        let v1 = Fixtures.v1Games[index]
+        var url = try #require(try MessageGame.invitationFromTheApp.url())
+        #expect(try received(url, by: "white").side == .white)
+
+        for move in v1.moves {
+            let sent = try bubble(url, sentByViewer: true)
+            #expect(!sent.isMyTurn)
+
+            var game = try bubble(url, sentByViewer: false)
+            #expect(game.isMyTurn)
+            #expect(game.side == sent.side.opponent)
+            #expect(game.play(move) != nil)
+            url = try #require(try game.link.url())
+            #expect(MessageLink(url: url)?.blackPlayerID == MessageGame.inviter)
+        }
+        let last = try bubble(url, sentByViewer: false)
+        #expect(last.game.moves == v1.moves)
+    }
+
     @Test func aMoveOutOfTurnIsRefused() throws {
         var black = try received(urlFrom1x([]), by: "black")
         #expect(black.play(glinski.move("f5 f6")) == nil)
@@ -65,7 +111,7 @@ import Testing
     @Test func aBubbleNobodyCouldHavePlayedIsNotAGame() throws {
         // A move from an empty tile.
         let link = MessageLink(moves: [glinski.move("f6 f7")], blackPlayerID: "black")
-        #expect(MessageGame(link, viewerID: "white") == nil)
+        #expect(MessageGame(link, viewerID: "white", viewerSentIt: false) == nil)
     }
 
     @Test func theLastMoveCanBeShownBeingPlayed() throws {

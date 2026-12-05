@@ -94,14 +94,20 @@ class MessagesViewController: MSMessagesAppViewController {
             print("⚠️ Failed to decode HexPgn from message.")
             return nil
         }
-        return MessageGame(link, viewerID: conversation.localParticipantIdentifier.uuidString)
+        return MessageGame(
+            link, viewerID: conversation.localParticipantIdentifier.uuidString,
+            viewerSentIt: isFromMe(message, in: conversation))
     }
 
     /// What a bubble in the transcript shows. Worked out from that bubble alone.
     private func bubble(_ message: MSMessage, in conversation: MSConversation) -> MessageBubble? {
         guard let url = message.url, let link = MessageLink(url: url) else { return nil }
-        let isFromMe = !conversation.remoteParticipantIdentifiers.contains(message.senderParticipantIdentifier)
-        return MessageBubble(link, isFromMe: isFromMe)
+        return MessageBubble(link, isFromMe: isFromMe(message, in: conversation))
+    }
+
+    /// Sent from this device, or another of the same person's.
+    private func isFromMe(_ message: MSMessage, in conversation: MSConversation) -> Bool {
+        !conversation.remoteParticipantIdentifiers.contains(message.senderParticipantIdentifier)
     }
 
     private func show(_ game: MessageGame?) {
