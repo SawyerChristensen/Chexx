@@ -7,9 +7,12 @@ import { deviceSubject, readDeviceSecret } from "../auth/device";
 import { SignInError } from "../auth/errors";
 import { verifyFirebase } from "../auth/idtokens";
 import { issueToken } from "../auth/session";
-import { avatarKey, avatarVersion, avatarVersionPattern, deleteAvatars, isJPEG, maxAvatarBytes } from "../avatar/avatar";
+import { avatarKey, avatarVersion, avatarVersionPattern, isJPEG, maxAvatarBytes } from "../avatar/avatar";
+import { deleteAvatars } from "../avatar/bucket";
 import type { Env } from "../env";
 import { json, notFound, readBody } from "../http";
+import { legacyFor } from "../legacy/claim";
+import { signInFromToken, type LegacySignIn } from "../legacy/players";
 import { cleanName, isCountry, isGuest, isPlayerID, type Account, type Identity, type Progress } from "./model";
 import { AnotherPlayer, link, NoAccount, signIn } from "./signin";
 import { AccountStore } from "./store";
@@ -22,9 +25,13 @@ export async function session(request: Request, env: Env): Promise<Response> {
     const device: Identity = { kind: "device", subject: await deviceSubject(readDeviceSecret((body.device as { secret?: unknown } | undefined)?.secret)) };
     const proved = await checkProof(body.proof, env);
     const firebaseToken = (body.legacy as { firebaseIdToken?: unknown } | undefined)?.firebaseIdToken;
-    const legacy: Identity | undefined = firebaseToken === undefined ? undefined : { kind: "firebase", subject: (await verifyFirebase(firebaseToken, env)).sub };
+    let legacy: { uid: string; signIn: LegacySignIn } | undefined;
+    if (firebaseToken !== undefined) {
+      const person = await verifyFirebase(firebaseToken, env);
+      legacy = { uid: person.sub, signIn: signInFromToken(person.firebase ?? {}, person.email ?? null) };
+    }
     const store = new AccountStore(env.DB);
-    const answer = await signIn(store, { identity: proved.identity, device, alias: proved.alias, legacy, google: proved.google });
+    const answer = await signIn(store, { identity: proved.identity, device, alias: proved.alias, legacy, google: proved.google }, legacyFor(env));
     const { token, expires } = await issueToken(answer.player.id, env.SESSION_SECRET);
     return json({ token, expires, player: ownView(answer.player), happened: answer.happened, ...(answer.legacy ? { legacy: answer.legacy } : {}) });
   } catch (e) {
@@ -41,7 +48,7 @@ export async function addIdentity(request: Request, env: Env, player: string): P
   try {
     const proved = await checkProof(body.proof, env);
     if (!proved.identity) return json({ error: "nothingToLink" }, 400);
-    const answer = await link(new AccountStore(env.DB), player, proved.identity, proved.alias);
+    const answer = await link(new AccountStore(env.DB), player, proved.identity, proved.alias, legacyFor(env));
     // The two accounts became the other one: the app signs in as it from now on.
     const switched = answer.player.id !== player ? await issueToken(answer.player.id, env.SESSION_SECRET) : null;
     return json({ player: ownView(answer.player), happened: answer.happened, ...(switched ?? {}) });

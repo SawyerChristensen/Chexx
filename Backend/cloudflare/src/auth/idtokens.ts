@@ -18,6 +18,9 @@ export interface Person {
   name?: string;
   email?: string;
   picture?: string;
+  /** A Firebase token's own claims: the ways in its account has (`identities`), and the one it was
+   *  signed in with. The claim brings a player over by them (legacy/players.ts, `signInFromToken`). */
+  firebase?: { identities?: Record<string, unknown>; sign_in_provider?: unknown };
 }
 
 export const appleKeys = "https://appleid.apple.com/auth/keys";
@@ -44,9 +47,9 @@ export async function verifyFirebase(token: unknown, config: IdTokenConfig, now 
   const project = config.FIREBASE_PROJECT;
   const claims = await verifyIdToken(token, { jwks: firebaseKeys, issuers: [`https://securetoken.google.com/${project}`], audiences: [project] }, now, fetcher);
   if (typeof claims.auth_time === "number" && claims.auth_time - 300 > now / 1000) throw new SignInError("signed in in the future");
-  const provider = (claims.firebase as { sign_in_provider?: unknown } | undefined)?.sign_in_provider;
-  if (provider === "anonymous") throw new SignInError("a guest's sign-in");
-  return { sub: claims.sub as string, name: text(claims.name), email: text(claims.email), picture: text(claims.picture) };
+  const firebase = typeof claims.firebase === "object" && claims.firebase !== null ? (claims.firebase as NonNullable<Person["firebase"]>) : {};
+  if (firebase.sign_in_provider === "anonymous") throw new SignInError("a guest's sign-in");
+  return { sub: claims.sub as string, name: text(claims.name), email: text(claims.email), picture: text(claims.picture), firebase };
 }
 
 export async function sha256Hex(value: string): Promise<string> {

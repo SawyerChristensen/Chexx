@@ -22,6 +22,7 @@ import { createGame, gameSocket, getGame, joinGame, leaveGame, postMove, queueSo
 import { address, clientVersion, isOlder, json, limited, notFound, signInFirst, slowDown } from "./http";
 import { keptPushes } from "./push/push";
 import { sweep } from "./accounts/sweep";
+import { syncLegacy } from "./legacy/sync";
 
 // The main module exports only the handlers and the Durable Object classes: the runtime refuses to
 // start with anything else exported here.
@@ -67,9 +68,18 @@ export default {
   },
 
   /** Nightly: guests nobody has used for 180 days go, with their photos, and kept pushes over a week
-   *  old. Players with a rating stay until they delete their account. */
+   *  old. Players with a rating stay until they delete their account. Then, while `LEGACY_SYNC` is
+   *  on, 1.x players who haven't updated are brought up to date from Firestore (plan §6.3). */
   async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
-    await sweep(env, Date.now());
+    const now = Date.now();
+    // Each step's failure is logged, and doesn't keep the other from running.
+    for (const step of [() => sweep(env, now), () => syncLegacy(env, now)]) {
+      try {
+        await step();
+      } catch (e) {
+        console.error(e);
+      }
+    }
   },
 } satisfies ExportedHandler<Env>;
 

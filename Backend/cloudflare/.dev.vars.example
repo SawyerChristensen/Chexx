@@ -3,3 +3,5 @@
 SESSION_SECRET=local-development-secret-not-for-production
 # Lets anyone sign in as anyone with {"proof": {"kind": "dev", "name": "alice"}}, and opens /v1/dev/….
 DEV_AUTH=true
+# No GOOGLE_SERVICE_KEY here: without it `npm run dev` never reaches Firebase, a claim finds nothing
+# in 1.x, and the nightly sync doesn't run. Rehearse with `npm run import` instead (README).

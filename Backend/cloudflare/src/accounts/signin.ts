@@ -15,6 +15,8 @@ import {
   type Identity,
 } from "./model";
 import type { AccountStore } from "./store";
+import { noLegacy, type Legacy } from "../legacy/claim";
+import type { LegacySignIn } from "../legacy/players";
 
 export interface SignIn {
   /** The way in proved, or null to sign in with the device alone (as its guest, or whoever is
@@ -24,8 +26,9 @@ export interface SignIn {
   device: Identity;
   /** The name a Game Center (or Play Games) player goes by: their alias. */
   alias?: string;
-  /** A 1.x player's Firebase sign-in, still on the phone: `{kind: "firebase", subject: uid}`. */
-  legacy?: Identity;
+  /** A 1.x player's Firebase sign-in, still on the phone: their uid, and what the token says of
+   *  their ways in. */
+  legacy?: { uid: string; signIn: LegacySignIn };
   /** The Google account behind a Play Games player, when Play Games said. */
   google?: Identity;
 }
@@ -33,8 +36,11 @@ export interface SignIn {
 export interface Answer {
   player: Account;
   happened: Happened;
-  /** What became of the 1.x sign-in: joined, or not imported yet (phase C4 reads Firestore then). */
-  legacy?: "claimed" | "notImported";
+  /** What became of the 1.x sign-in (§6.2): "claimed", the device is on that account now and the app
+   *  signs out of Firebase; "none", 1.x has nothing of this player's to bring (no `users` document),
+   *  and the app signs out of Firebase too; "later", Firestore couldn't be read just now, so the app
+   *  keeps the Firebase sign-in and sends it again at the next launch. */
+  legacy?: "claimed" | "none" | "later";
 }
 
 /** An Apple or Google sign-in no account holds: 2.0 makes no new accounts with either (§3.6). */
@@ -42,12 +48,12 @@ export class NoAccount extends Error {}
 /** Linking a second Game Center (or Play Games) player to one account: that's a sign-in. */
 export class AnotherPlayer extends Error {}
 
-export async function signIn(store: AccountStore, request: SignIn): Promise<Answer> {
+export async function signIn(store: AccountStore, request: SignIn, legacy: Legacy = noLegacy): Promise<Answer> {
   if (request.identity && request.google) await bridgeGoogle(store, request.identity, request.google);
   let current = await store.holder(request.device);
   let claim: { happened: Happened | null; legacy: Answer["legacy"] } | null = null;
   if (request.legacy) {
-    claim = await joinLegacy(store, current, request.legacy, request.device);
+    claim = await joinLegacy(store, current, request.legacy, request.device, legacy);
     current = await store.holder(request.device);
   }
 
@@ -59,7 +65,8 @@ export async function signIn(store: AccountStore, request: SignIn): Promise<Answ
   else throw new Error(`no sign-in with ${identity.kind}`);
 
   await settle(store, step.account, identity, request.alias);
-  const player = (await store.account(step.account))!;
+  let player = (await store.account(step.account))!;
+  if (await claimIfImported(store, player, legacy)) player = (await store.account(step.account))!;
   const happened = step.happened === "signedIn" && claim?.happened ? claim.happened : step.happened;
   return { player, happened, ...(claim ? { legacy: claim.legacy } : {}) };
 }
@@ -67,7 +74,7 @@ export async function signIn(store: AccountStore, request: SignIn): Promise<Answ
 /** Adds a way in to the account signed in (`POST /v1/me/identities`). One that already leads to
  *  another account is the same person's: the two become one, by the same rules as Game Center
  *  (decision C15), so the answer may name another account. */
-export async function link(store: AccountStore, playerID: string, identity: Identity, alias?: string): Promise<Answer> {
+export async function link(store: AccountStore, playerID: string, identity: Identity, alias?: string, legacy: Legacy = noLegacy): Promise<Answer> {
   const current = await store.account(playerID);
   if (!current) throw new NoAccount();
   const holder = await store.holder(identity);
@@ -79,7 +86,9 @@ export async function link(store: AccountStore, playerID: string, identity: Iden
     step = { account: current.id, happened: "linked" };
   } else step = await oneOfTwo(store, current, holder);
   await settle(store, step.account, identity, alias);
-  return { player: (await store.account(step.account))!, happened: step.happened };
+  let player = (await store.account(step.account))!;
+  if (await claimIfImported(store, player, legacy)) player = (await store.account(step.account))!;
+  return { player, happened: step.happened };
 }
 
 /** §3.4's table, for a device proving Game Center player P (or a Play Games player, or a
@@ -136,24 +145,43 @@ async function idTokenSignIn(store: AccountStore, current: Account | null, ident
 }
 
 /** The claim on first launch (§6.2): the device joins the 1.x account its Firebase sign-in names,
- *  if the import brought it over. A guest here gives way to it; a real account here is the same
- *  person's, and the two become one. */
-async function joinLegacy(store: AccountStore, current: Account | null, legacy: Identity, device: Identity): Promise<{ happened: Happened | null; legacy: Answer["legacy"] }> {
-  const imported = await store.holder(legacy);
-  if (!imported) return { happened: null, legacy: "notImported" };
-  let kept = imported.id;
+ *  brought over from Firestore there and then if the import hasn't. A guest here gives way to it; a
+ *  real account here is the same person's, and the two become one. `claimIfImported` then brings it
+ *  up to date and marks it claimed. */
+async function joinLegacy(
+  store: AccountStore,
+  current: Account | null,
+  claim: { uid: string; signIn: LegacySignIn },
+  device: Identity,
+  legacy: Legacy,
+): Promise<{ happened: Happened | null; legacy: Answer["legacy"] }> {
+  const firebase: Identity = { kind: "firebase", subject: claim.uid };
+  let imported = await store.holder(firebase);
+  if (!imported) {
+    const brought = await legacy.bringIn(claim.uid, claim.signIn);
+    if (brought !== "done") return { happened: null, legacy: brought };
+    imported = await store.holder(firebase);
+    if (!imported) return { happened: null, legacy: "later" };
+  }
   let happened: Happened | null = null;
   if (current?.id === imported.id) happened = null;
   else if (!current) {
     await store.run([store.give(device, imported.id)]);
     happened = "switched";
-  } else {
-    const step = await oneOfTwo(store, current, imported);
-    kept = step.account;
-    happened = step.happened;
-  }
-  await store.run([store.claimed(kept)]);
+  } else happened = (await oneOfTwo(store, current, imported)).happened;
   return { happened, legacy: "claimed" };
+}
+
+/** The first time a 2.0 device lands on an account the import brought over, by whichever way in,
+ *  1.x's latest comes along (§6.2, step 4) and the account is marked claimed (step 5): 2.0 owns it
+ *  from then on, and the nightly sync leaves it alone. Whether it changed anything. */
+async function claimIfImported(store: AccountStore, account: Account, legacy: Legacy): Promise<boolean> {
+  if (account.claimed) return false;
+  const uids = account.identities.filter((i) => i.kind === "firebase").map((i) => i.subject);
+  if (!uids.length) return false;
+  for (const uid of uids) await legacy.refresh(uid);
+  await store.run([store.claimed(account.id)]);
+  return true;
 }
 
 /** A Play Games player and the Google account behind them are one person (§3.4): the bridge from

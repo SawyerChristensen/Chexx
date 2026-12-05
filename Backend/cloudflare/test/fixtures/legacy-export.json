@@ -1,0 +1,3047 @@
+{
+ "format": 1,
+ "project": "hexchess-2ca93",
+ "exported": "2026-12-05T12:00:00.000Z",
+ "counts": {
+  "signIns": 133,
+  "guests": 5,
+  "documents": 129,
+  "signInsWithoutDocument": 1,
+  "documentsWithoutSignIn": 1
+ },
+ "players": [
+  {
+   "uid": "anaApple0001",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1690000000000,
+    "email": null,
+    "apple": "001234.apple.ana",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Ana",
+    "country": "PL",
+    "rating": 1712,
+    "achievements": {
+     "hex_machina": true,
+     "hexathon": true,
+     "hexplorer": false
+    },
+    "progress": {
+     "totalWins": 41,
+     "winningOpenings": [
+      "f5",
+      "e4",
+      "f5"
+     ]
+    },
+    "photoURL": null,
+    "photo": "/9j/4IOiweD/Hj1ce5q52PcWNVRzkrHQ7w4tTGuKqcjnBiVEY4KhwN/+HTxbepm41/YVNFNykbDP7g0sS2qJqMfmBSRDYoGgv979HDtaeZi31vUUM1JxkK/O7QwrSmmIp8blBCNCYYCfvt38GzpZeJe21fQTMlFwj67N7AsqSWiHpsXkAyJBYH+evdz7GjlYd5a11PMSMVBvjq3M6wopSGeGpcTjAiFAX36dvNv6GThXdpW00/IRME9ujazL6gkoR2aFpMPiASA/Xn2cu9r5GDdWdZSz0vEQL05tjKvK6QgnRmWEo8LhAB8+XXybutn4FzZVdJOy0fAPLk1si6rJ6AcmRWSDosHg/x49XHuaudj3FjVUc5Kx0O8OLUxriqnI5wYlRGOCocDf/h08W3qZuNf2FTRTcpGwz+4NLEtqiajH5gUkQ2KBoL/e/Rw7WnmYt9b1FDNScZCvzu0MK0ppiKfG5QQjQmGAn77d/Bs6WXiXttX0EzJRcI+uzewLKkloh6bF5AMiQWB/nr3c+xo5WHeWtdTzEjFQb46tzOsKKUhnhqXE4wIhQF9+nbzb+hk4V3aVtNPyETBPbo2sy+oJKEdmhaTD4gEgP159nLva+Rg3VnWUs9LxEC9ObYyryukIJ0ZlhKPC4QAfPl18m7rZ+Bc2VXSTstHwDy5NbIuqyegHJkVkg6LB4P8ePVx7mrnY9xY1VHOSsdDvDi1Ma4qpyOcGJURjgqHA3/4dPFt6mbjX9hU0U3KRsM/uDSxLaomox+YFJENigaC/3v0cO1p5mLfW9RQzUnGQ",
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "boEmail00003",
+   "signIn": {
+    "providers": [
+     "password"
+    ],
+    "created": 1692000000000,
+    "email": "bo@example.com",
+    "apple": null,
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Bo O'Brien; --",
+    "country": "IE",
+    "rating": 1650,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "cyGoogle0002",
+   "signIn": {
+    "providers": [
+     "google.com"
+    ],
+    "created": 1691000000000,
+    "email": null,
+    "apple": null,
+    "google": "109876543210",
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Cy",
+    "country": "nl",
+    "rating": 1650,
+    "achievements": {
+     "friendly_hexchange": true
+    },
+    "progress": {},
+    "photoURL": "https://lh3.googleusercontent.com/a/cy=s200",
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "deeTeamGC004",
+   "signIn": {
+    "providers": [
+     "apple.com",
+     "gc.apple.com"
+    ],
+    "created": 1693000000000,
+    "email": null,
+    "apple": "001234.apple.dee",
+    "google": null,
+    "gameCenter": "T:_dee0123456789"
+   },
+   "document": {
+    "name": "Dee",
+    "country": "US",
+    "rating": 1500,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": "/9j/4Ji31vUUM1JxkK/O7QwrSmmIp8blBCNCYYCfvt38GzpZeJe21fQTMlFwj67N7AsqSWiHpsXkAyJBYH+evdz7GjlYd5a11PMSMVBvjq3M6wopSGeGpcTjAiFAX36dvNv6GThXdpW00/IRME9ujazL6gkoR2aFpMPiASA/Xn2cu9r5GDdWdZSz0vEQL05tjKvK6QgnRmWEo8LhAB8+XXybutn4FzZVdJOy0fAPLk1si6rJ6AcmRWSDosHg/x49XHuaudj3FjVUc5Kx0O8OLUxriqnI5wYlRGOCocDf/h08W3qZuNf2FTRTcpGwz+4NLEtqiajH5gUkQ2KBoL/e/Rw7WnmYt9b1FDNScZCvzu0MK0ppiKfG5QQjQmGAn77d/Bs6WXiXttX0EzJRcI+uzewLKkloh6bF5AMiQWB/nr3c+xo5WHeWtdTzEjFQb46tzOsKKUhnhqXE4wIhQF9+nbzb+hk4V3aVtNPyETBPbo2sy+oJKEdmhaTD4gEgP159nLva+Rg3VnWUs9LxEC9ObYyryukIJ0ZlhKPC4QAfPl18m7rZ+Bc2VXSTstHwDy5NbIuqyegHJkVkg6LB4P8ePVx7mrnY9xY1VHOSsdDvDi1Ma4qpyOcGJURjgqHA3/4dPFt6mbjX9hU0U3KRsM/uDSxLaomox+YFJENigaC/3v0cO1p5mLfW9RQzUnGQr87tDCtKaYinxuUEI0JhgJ++3fwbOll4l7bV9BMyUXCPrs3sCypJaIemxeQDIkFgf5693PsaOVh3lrXU8xIxUG+OrczrCilIZ4al",
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "eveGamePl005",
+   "signIn": {
+    "providers": [
+     "gc.apple.com",
+     "google.com"
+    ],
+    "created": 1694000000000,
+    "email": null,
+    "apple": null,
+    "google": "105555555555",
+    "gameCenter": "G:1234567890"
+   },
+   "document": {
+    "name": "Eve",
+    "country": "",
+    "rating": 1400,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "fayNoElo0006",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1695000000000,
+    "email": null,
+    "apple": "001234.apple.fay",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Fay",
+    "country": "FR",
+    "rating": null,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "guest0000001",
+   "signIn": {
+    "providers": [],
+    "created": 1700000000000,
+    "email": null,
+    "apple": null,
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "a guest",
+    "country": "",
+    "rating": 1999,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "guest0000002",
+   "signIn": {
+    "providers": [],
+    "created": 1700000000000,
+    "email": null,
+    "apple": null,
+    "google": null,
+    "gameCenter": null
+   },
+   "document": null
+  },
+  {
+   "uid": "guest0000003",
+   "signIn": {
+    "providers": [],
+    "created": 1700000000000,
+    "email": null,
+    "apple": null,
+    "google": null,
+    "gameCenter": null
+   },
+   "document": null
+  },
+  {
+   "uid": "guest0000004",
+   "signIn": {
+    "providers": [],
+    "created": 1700000000000,
+    "email": null,
+    "apple": null,
+    "google": null,
+    "gameCenter": null
+   },
+   "document": null
+  },
+  {
+   "uid": "guest0000005",
+   "signIn": {
+    "providers": [],
+    "created": 1700000000000,
+    "email": null,
+    "apple": null,
+    "google": null,
+    "gameCenter": null
+   },
+   "document": null
+  },
+  {
+   "uid": "gusPlaceh007",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1696000000000,
+    "email": null,
+    "apple": "001234.apple.gus",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "none found on hard drive",
+    "country": "none found on server",
+    "rating": 1100,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": "iVBORyBub3QgYSBqcGVn",
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "hal0NoDoc008",
+   "signIn": {
+    "providers": [
+     "google.com"
+    ],
+    "created": 1700000000000,
+    "email": null,
+    "apple": null,
+    "google": "108888888888",
+    "gameCenter": null
+   },
+   "document": null
+  },
+  {
+   "uid": "ivyDeleted09",
+   "signIn": null,
+   "document": {
+    "name": "Ivy",
+    "country": "",
+    "rating": 1800,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000001",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1700086400000,
+    "email": null,
+    "apple": "001234.apple.p1",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 1",
+    "country": "JP",
+    "rating": 937,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000002",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1700172800000,
+    "email": null,
+    "apple": "001234.apple.p2",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 2",
+    "country": "BR",
+    "rating": 974,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000003",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1700259200000,
+    "email": null,
+    "apple": "001234.apple.p3",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 3",
+    "country": "",
+    "rating": 1011,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000004",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1700345600000,
+    "email": null,
+    "apple": "001234.apple.p4",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 4",
+    "country": "DE",
+    "rating": 1048,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000005",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1700432000000,
+    "email": null,
+    "apple": "001234.apple.p5",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 5",
+    "country": "JP",
+    "rating": 1085,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000006",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1700518400000,
+    "email": null,
+    "apple": "001234.apple.p6",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 6",
+    "country": "BR",
+    "rating": 1122,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000007",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1700604800000,
+    "email": null,
+    "apple": "001234.apple.p7",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 7",
+    "country": "",
+    "rating": 1159,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000008",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1700691200000,
+    "email": null,
+    "apple": "001234.apple.p8",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 8",
+    "country": "DE",
+    "rating": 1196,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000009",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1700777600000,
+    "email": null,
+    "apple": "001234.apple.p9",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 9",
+    "country": "JP",
+    "rating": 933,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000010",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1700864000000,
+    "email": null,
+    "apple": "001234.apple.p10",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 10",
+    "country": "BR",
+    "rating": 970,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000011",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1700950400000,
+    "email": null,
+    "apple": "001234.apple.p11",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 11",
+    "country": "",
+    "rating": 1007,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000012",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1701036800000,
+    "email": null,
+    "apple": "001234.apple.p12",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 12",
+    "country": "DE",
+    "rating": 1044,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000013",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1701123200000,
+    "email": null,
+    "apple": "001234.apple.p13",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 13",
+    "country": "JP",
+    "rating": 1081,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000014",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1701209600000,
+    "email": null,
+    "apple": "001234.apple.p14",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 14",
+    "country": "BR",
+    "rating": 1118,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000015",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1701296000000,
+    "email": null,
+    "apple": "001234.apple.p15",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 15",
+    "country": "",
+    "rating": 1155,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000016",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1701382400000,
+    "email": null,
+    "apple": "001234.apple.p16",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 16",
+    "country": "DE",
+    "rating": 1192,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000017",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1701468800000,
+    "email": null,
+    "apple": "001234.apple.p17",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 17",
+    "country": "JP",
+    "rating": 929,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000018",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1701555200000,
+    "email": null,
+    "apple": "001234.apple.p18",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 18",
+    "country": "BR",
+    "rating": 966,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000019",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1701641600000,
+    "email": null,
+    "apple": "001234.apple.p19",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 19",
+    "country": "",
+    "rating": 1003,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000020",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1701728000000,
+    "email": null,
+    "apple": "001234.apple.p20",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 20",
+    "country": "DE",
+    "rating": 1040,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000021",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1701814400000,
+    "email": null,
+    "apple": "001234.apple.p21",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 21",
+    "country": "JP",
+    "rating": 1077,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000022",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1701900800000,
+    "email": null,
+    "apple": "001234.apple.p22",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 22",
+    "country": "BR",
+    "rating": 1114,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000023",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1701987200000,
+    "email": null,
+    "apple": "001234.apple.p23",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 23",
+    "country": "",
+    "rating": 1151,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000024",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1702073600000,
+    "email": null,
+    "apple": "001234.apple.p24",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 24",
+    "country": "DE",
+    "rating": 1188,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000025",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1702160000000,
+    "email": null,
+    "apple": "001234.apple.p25",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 25",
+    "country": "JP",
+    "rating": 925,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000026",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1702246400000,
+    "email": null,
+    "apple": "001234.apple.p26",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 26",
+    "country": "BR",
+    "rating": 962,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000027",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1702332800000,
+    "email": null,
+    "apple": "001234.apple.p27",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 27",
+    "country": "",
+    "rating": 999,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000028",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1702419200000,
+    "email": null,
+    "apple": "001234.apple.p28",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 28",
+    "country": "DE",
+    "rating": 1036,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000029",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1702505600000,
+    "email": null,
+    "apple": "001234.apple.p29",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 29",
+    "country": "JP",
+    "rating": 1073,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000030",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1702592000000,
+    "email": null,
+    "apple": "001234.apple.p30",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 30",
+    "country": "BR",
+    "rating": 1110,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000031",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1702678400000,
+    "email": null,
+    "apple": "001234.apple.p31",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 31",
+    "country": "",
+    "rating": 1147,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000032",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1702764800000,
+    "email": null,
+    "apple": "001234.apple.p32",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 32",
+    "country": "DE",
+    "rating": 1184,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000033",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1702851200000,
+    "email": null,
+    "apple": "001234.apple.p33",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 33",
+    "country": "JP",
+    "rating": 921,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000034",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1702937600000,
+    "email": null,
+    "apple": "001234.apple.p34",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 34",
+    "country": "BR",
+    "rating": 958,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000035",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1703024000000,
+    "email": null,
+    "apple": "001234.apple.p35",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 35",
+    "country": "",
+    "rating": 995,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000036",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1703110400000,
+    "email": null,
+    "apple": "001234.apple.p36",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 36",
+    "country": "DE",
+    "rating": 1032,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000037",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1703196800000,
+    "email": null,
+    "apple": "001234.apple.p37",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 37",
+    "country": "JP",
+    "rating": 1069,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000038",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1703283200000,
+    "email": null,
+    "apple": "001234.apple.p38",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 38",
+    "country": "BR",
+    "rating": 1106,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000039",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1703369600000,
+    "email": null,
+    "apple": "001234.apple.p39",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 39",
+    "country": "",
+    "rating": 1143,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000040",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1703456000000,
+    "email": null,
+    "apple": "001234.apple.p40",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 40",
+    "country": "DE",
+    "rating": 1180,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000041",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1703542400000,
+    "email": null,
+    "apple": "001234.apple.p41",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 41",
+    "country": "JP",
+    "rating": 917,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000042",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1703628800000,
+    "email": null,
+    "apple": "001234.apple.p42",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 42",
+    "country": "BR",
+    "rating": 954,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000043",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1703715200000,
+    "email": null,
+    "apple": "001234.apple.p43",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 43",
+    "country": "",
+    "rating": 991,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000044",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1703801600000,
+    "email": null,
+    "apple": "001234.apple.p44",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 44",
+    "country": "DE",
+    "rating": 1028,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000045",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1703888000000,
+    "email": null,
+    "apple": "001234.apple.p45",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 45",
+    "country": "JP",
+    "rating": 1065,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000046",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1703974400000,
+    "email": null,
+    "apple": "001234.apple.p46",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 46",
+    "country": "BR",
+    "rating": 1102,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000047",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1704060800000,
+    "email": null,
+    "apple": "001234.apple.p47",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 47",
+    "country": "",
+    "rating": 1139,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000048",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1704147200000,
+    "email": null,
+    "apple": "001234.apple.p48",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 48",
+    "country": "DE",
+    "rating": 1176,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000049",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1704233600000,
+    "email": null,
+    "apple": "001234.apple.p49",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 49",
+    "country": "JP",
+    "rating": 913,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000050",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1704320000000,
+    "email": null,
+    "apple": "001234.apple.p50",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 50",
+    "country": "BR",
+    "rating": 950,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000051",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1704406400000,
+    "email": null,
+    "apple": "001234.apple.p51",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 51",
+    "country": "",
+    "rating": 987,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000052",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1704492800000,
+    "email": null,
+    "apple": "001234.apple.p52",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 52",
+    "country": "DE",
+    "rating": 1024,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000053",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1704579200000,
+    "email": null,
+    "apple": "001234.apple.p53",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 53",
+    "country": "JP",
+    "rating": 1061,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000054",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1704665600000,
+    "email": null,
+    "apple": "001234.apple.p54",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 54",
+    "country": "BR",
+    "rating": 1098,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000055",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1704752000000,
+    "email": null,
+    "apple": "001234.apple.p55",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 55",
+    "country": "",
+    "rating": 1135,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000056",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1704838400000,
+    "email": null,
+    "apple": "001234.apple.p56",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 56",
+    "country": "DE",
+    "rating": 1172,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000057",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1704924800000,
+    "email": null,
+    "apple": "001234.apple.p57",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 57",
+    "country": "JP",
+    "rating": 909,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000058",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1705011200000,
+    "email": null,
+    "apple": "001234.apple.p58",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 58",
+    "country": "BR",
+    "rating": 946,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000059",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1705097600000,
+    "email": null,
+    "apple": "001234.apple.p59",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 59",
+    "country": "",
+    "rating": 983,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000060",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1705184000000,
+    "email": null,
+    "apple": "001234.apple.p60",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 60",
+    "country": "DE",
+    "rating": 1020,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000061",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1705270400000,
+    "email": null,
+    "apple": "001234.apple.p61",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 61",
+    "country": "JP",
+    "rating": 1057,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000062",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1705356800000,
+    "email": null,
+    "apple": "001234.apple.p62",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 62",
+    "country": "BR",
+    "rating": 1094,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000063",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1705443200000,
+    "email": null,
+    "apple": "001234.apple.p63",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 63",
+    "country": "",
+    "rating": 1131,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000064",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1705529600000,
+    "email": null,
+    "apple": "001234.apple.p64",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 64",
+    "country": "DE",
+    "rating": 1168,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000065",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1705616000000,
+    "email": null,
+    "apple": "001234.apple.p65",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 65",
+    "country": "JP",
+    "rating": 905,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000066",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1705702400000,
+    "email": null,
+    "apple": "001234.apple.p66",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 66",
+    "country": "BR",
+    "rating": 942,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000067",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1705788800000,
+    "email": null,
+    "apple": "001234.apple.p67",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 67",
+    "country": "",
+    "rating": 979,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000068",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1705875200000,
+    "email": null,
+    "apple": "001234.apple.p68",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 68",
+    "country": "DE",
+    "rating": 1016,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000069",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1705961600000,
+    "email": null,
+    "apple": "001234.apple.p69",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 69",
+    "country": "JP",
+    "rating": 1053,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000070",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1706048000000,
+    "email": null,
+    "apple": "001234.apple.p70",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 70",
+    "country": "BR",
+    "rating": 1090,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000071",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1706134400000,
+    "email": null,
+    "apple": "001234.apple.p71",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 71",
+    "country": "",
+    "rating": 1127,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000072",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1706220800000,
+    "email": null,
+    "apple": "001234.apple.p72",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 72",
+    "country": "DE",
+    "rating": 1164,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000073",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1706307200000,
+    "email": null,
+    "apple": "001234.apple.p73",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 73",
+    "country": "JP",
+    "rating": 901,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000074",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1706393600000,
+    "email": null,
+    "apple": "001234.apple.p74",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 74",
+    "country": "BR",
+    "rating": 938,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000075",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1706480000000,
+    "email": null,
+    "apple": "001234.apple.p75",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 75",
+    "country": "",
+    "rating": 975,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000076",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1706566400000,
+    "email": null,
+    "apple": "001234.apple.p76",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 76",
+    "country": "DE",
+    "rating": 1012,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000077",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1706652800000,
+    "email": null,
+    "apple": "001234.apple.p77",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 77",
+    "country": "JP",
+    "rating": 1049,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000078",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1706739200000,
+    "email": null,
+    "apple": "001234.apple.p78",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 78",
+    "country": "BR",
+    "rating": 1086,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000079",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1706825600000,
+    "email": null,
+    "apple": "001234.apple.p79",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 79",
+    "country": "",
+    "rating": 1123,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000080",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1706912000000,
+    "email": null,
+    "apple": "001234.apple.p80",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 80",
+    "country": "DE",
+    "rating": 1160,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000081",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1706998400000,
+    "email": null,
+    "apple": "001234.apple.p81",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 81",
+    "country": "JP",
+    "rating": 1197,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000082",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1707084800000,
+    "email": null,
+    "apple": "001234.apple.p82",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 82",
+    "country": "BR",
+    "rating": 934,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000083",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1707171200000,
+    "email": null,
+    "apple": "001234.apple.p83",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 83",
+    "country": "",
+    "rating": 971,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000084",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1707257600000,
+    "email": null,
+    "apple": "001234.apple.p84",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 84",
+    "country": "DE",
+    "rating": 1008,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000085",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1707344000000,
+    "email": null,
+    "apple": "001234.apple.p85",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 85",
+    "country": "JP",
+    "rating": 1045,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000086",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1707430400000,
+    "email": null,
+    "apple": "001234.apple.p86",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 86",
+    "country": "BR",
+    "rating": 1082,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000087",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1707516800000,
+    "email": null,
+    "apple": "001234.apple.p87",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 87",
+    "country": "",
+    "rating": 1119,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000088",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1707603200000,
+    "email": null,
+    "apple": "001234.apple.p88",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 88",
+    "country": "DE",
+    "rating": 1156,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000089",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1707689600000,
+    "email": null,
+    "apple": "001234.apple.p89",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 89",
+    "country": "JP",
+    "rating": 1193,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000090",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1707776000000,
+    "email": null,
+    "apple": "001234.apple.p90",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 90",
+    "country": "BR",
+    "rating": 930,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000091",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1707862400000,
+    "email": null,
+    "apple": "001234.apple.p91",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 91",
+    "country": "",
+    "rating": 967,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000092",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1707948800000,
+    "email": null,
+    "apple": "001234.apple.p92",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 92",
+    "country": "DE",
+    "rating": 1004,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000093",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1708035200000,
+    "email": null,
+    "apple": "001234.apple.p93",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 93",
+    "country": "JP",
+    "rating": 1041,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000094",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1708121600000,
+    "email": null,
+    "apple": "001234.apple.p94",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 94",
+    "country": "BR",
+    "rating": 1078,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000095",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1708208000000,
+    "email": null,
+    "apple": "001234.apple.p95",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 95",
+    "country": "",
+    "rating": 1115,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000096",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1708294400000,
+    "email": null,
+    "apple": "001234.apple.p96",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 96",
+    "country": "DE",
+    "rating": 1152,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000097",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1708380800000,
+    "email": null,
+    "apple": "001234.apple.p97",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 97",
+    "country": "JP",
+    "rating": 1189,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000098",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1708467200000,
+    "email": null,
+    "apple": "001234.apple.p98",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 98",
+    "country": "BR",
+    "rating": 926,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000099",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1708553600000,
+    "email": null,
+    "apple": "001234.apple.p99",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 99",
+    "country": "",
+    "rating": 963,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000100",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1708640000000,
+    "email": null,
+    "apple": "001234.apple.p100",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 100",
+    "country": "DE",
+    "rating": 1000,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000101",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1708726400000,
+    "email": null,
+    "apple": "001234.apple.p101",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 101",
+    "country": "JP",
+    "rating": 1037,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000102",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1708812800000,
+    "email": null,
+    "apple": "001234.apple.p102",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 102",
+    "country": "BR",
+    "rating": 1074,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000103",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1708899200000,
+    "email": null,
+    "apple": "001234.apple.p103",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 103",
+    "country": "",
+    "rating": 1111,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000104",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1708985600000,
+    "email": null,
+    "apple": "001234.apple.p104",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 104",
+    "country": "DE",
+    "rating": 1148,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000105",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1709072000000,
+    "email": null,
+    "apple": "001234.apple.p105",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 105",
+    "country": "JP",
+    "rating": 1185,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000106",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1709158400000,
+    "email": null,
+    "apple": "001234.apple.p106",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 106",
+    "country": "BR",
+    "rating": 922,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000107",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1709244800000,
+    "email": null,
+    "apple": "001234.apple.p107",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 107",
+    "country": "",
+    "rating": 959,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000108",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1709331200000,
+    "email": null,
+    "apple": "001234.apple.p108",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 108",
+    "country": "DE",
+    "rating": 996,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000109",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1709417600000,
+    "email": null,
+    "apple": "001234.apple.p109",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 109",
+    "country": "JP",
+    "rating": 1033,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000110",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1709504000000,
+    "email": null,
+    "apple": "001234.apple.p110",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 110",
+    "country": "BR",
+    "rating": 1070,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000111",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1709590400000,
+    "email": null,
+    "apple": "001234.apple.p111",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 111",
+    "country": "",
+    "rating": 1107,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000112",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1709676800000,
+    "email": null,
+    "apple": "001234.apple.p112",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 112",
+    "country": "DE",
+    "rating": 1144,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000113",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1709763200000,
+    "email": null,
+    "apple": "001234.apple.p113",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 113",
+    "country": "JP",
+    "rating": 1181,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000114",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1709849600000,
+    "email": null,
+    "apple": "001234.apple.p114",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 114",
+    "country": "BR",
+    "rating": 918,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000115",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1709936000000,
+    "email": null,
+    "apple": "001234.apple.p115",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 115",
+    "country": "",
+    "rating": 955,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000116",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1710022400000,
+    "email": null,
+    "apple": "001234.apple.p116",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 116",
+    "country": "DE",
+    "rating": 992,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000117",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1710108800000,
+    "email": null,
+    "apple": "001234.apple.p117",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 117",
+    "country": "JP",
+    "rating": 1029,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000118",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1710195200000,
+    "email": null,
+    "apple": "001234.apple.p118",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 118",
+    "country": "BR",
+    "rating": 1066,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000119",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1710281600000,
+    "email": null,
+    "apple": "001234.apple.p119",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 119",
+    "country": "",
+    "rating": 1103,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  },
+  {
+   "uid": "player000120",
+   "signIn": {
+    "providers": [
+     "apple.com"
+    ],
+    "created": 1710368000000,
+    "email": null,
+    "apple": "001234.apple.p120",
+    "google": null,
+    "gameCenter": null
+   },
+   "document": {
+    "name": "Player 120",
+    "country": "DE",
+    "rating": 1140,
+    "achievements": {},
+    "progress": {},
+    "photoURL": null,
+    "photo": null,
+    "created": 1709294400000
+   }
+  }
+ ]
+}

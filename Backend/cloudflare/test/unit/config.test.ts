@@ -26,7 +26,7 @@ describe("wrangler.toml", () => {
   });
 
   it("holds no secret", () => {
-    for (const secret of ["SESSION_SECRET", "APNS_KEY ", "APNS_KEY=", "PLAY_GAMES_CLIENT_SECRET"]) {
+    for (const secret of ["SESSION_SECRET", "APNS_KEY ", "APNS_KEY=", "PLAY_GAMES_CLIENT_SECRET", "GOOGLE_SERVICE_KEY", "PRIVATE KEY"]) {
       expect(lines.some((line) => line.replace(/\s+/g, " ").includes(secret)), secret).toBe(false);
     }
   });
@@ -41,7 +41,15 @@ describe("wrangler.toml", () => {
     expect([...toml.matchAll(/^SHADOW_MODE = "true"$/gm)].length).toBe(2);
   });
 
-  it("keeps .dev.vars out of git", () => {
-    expect(readFileSync(new URL("../../.gitignore", import.meta.url), "utf8").split("\n")).toContain(".dev.vars");
+  it("syncs 1.x players nightly in production only: staging imports nobody", () => {
+    const [production, staging] = toml.split("[env.staging]");
+    expect(production).toMatch(/^LEGACY_SYNC = "true"$/m);
+    expect(staging).toMatch(/^LEGACY_SYNC = "false"$/m);
+  });
+
+  it("keeps .dev.vars, and the export and import's files, out of git", () => {
+    const ignored = readFileSync(new URL("../../.gitignore", import.meta.url), "utf8").split("\n");
+    expect(ignored).toContain(".dev.vars");
+    expect(ignored).toContain("import/");
   });
 });

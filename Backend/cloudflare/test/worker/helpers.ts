@@ -5,6 +5,8 @@ import { env, exports } from "cloudflare:workers";
 import { vi } from "vitest";
 import { appleKeys, firebaseKeys, googleKeys, sha256Hex } from "../../src/auth/idtokens";
 import { base64url } from "../../src/auth/session";
+import { forgetGoogleTokens } from "../../src/google/service-account";
+import { answerGoogle, fakeFirebase, importPublicKey, type FakeFirebase } from "../fake-google";
 
 export const origin = "https://hexchess.test";
 
@@ -84,15 +86,26 @@ function decodeBase64(text: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
 }
 
-/** Answers what the Worker fetches from Apple and Google with the test's own keys; anything else
- *  fails the test, so nothing leaves the Mac. Returns the addresses fetched. */
+/** The made-up 1.x Firebase that the Worker's reads of Firestore and Identity Toolkit reach: empty
+ *  at the start of each test, for the test to fill. */
+export const google: { firebase: FakeFirebase } = { firebase: fakeFirebase() };
+let googlePublicKey: Promise<CryptoKey> | null = null;
+
+/** Answers what the Worker fetches from Apple and Google with the test's own keys, and Firebase from
+ *  `google.firebase`; anything else fails the test, so nothing leaves the Mac. Returns the addresses
+ *  fetched. */
 export function standInForTheWorld(): string[] {
   const fetched: string[] = [];
-  vi.spyOn(globalThis, "fetch").mockImplementation(async (input: RequestInfo | URL) => {
+  google.firebase = fakeFirebase();
+  forgetGoogleTokens();
+  googlePublicKey ??= importPublicKey(env.TEST_GOOGLE_PUBLIC_KEY);
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     fetched.push(url);
     if ([appleKeys, googleKeys, firebaseKeys].includes(url)) return Response.json({ keys: [(await signer()).jwk] });
     if (/^https:\/\/static\.gc\.apple\.com\//.test(url)) return new Response(decodeBase64(env.TEST_GC_CERT));
+    const answer = await answerGoogle(google.firebase, await googlePublicKey!, env.FIREBASE_PROJECT, url, init);
+    if (answer) return answer;
     throw new Error(`the test reached ${url}`);
   });
   return fetched;
@@ -117,8 +130,17 @@ export async function googleProof(sub: string) {
   return { kind: "google", idToken: await idToken({ iss: "https://accounts.google.com", aud: env.GOOGLE_CLIENT_IDS.split(",")[0], sub }) };
 }
 
-export async function firebaseToken(uid: string, provider = "apple.com") {
-  return idToken({ iss: `https://securetoken.google.com/${env.FIREBASE_PROJECT}`, aud: env.FIREBASE_PROJECT, sub: uid, auth_time: Math.floor(Date.now() / 1000) - 60, firebase: { sign_in_provider: provider } });
+/** A 1.x player's Firebase ID token. `identities` is its `firebase.identities` claim: each way in
+ *  the account has, as Firebase writes it (`{"apple.com": ["<sub>"]}`). */
+export async function firebaseToken(uid: string, provider = "apple.com", identities: Record<string, string[]> = {}, email?: string) {
+  return idToken({
+    iss: `https://securetoken.google.com/${env.FIREBASE_PROJECT}`,
+    aud: env.FIREBASE_PROJECT,
+    sub: uid,
+    auth_time: Math.floor(Date.now() / 1000) - 60,
+    ...(email ? { email } : {}),
+    firebase: { sign_in_provider: provider, identities },
+  });
 }
 
 /** Game Center's proof for `teamPlayerID`, signed the way Apple signs it, with the test's

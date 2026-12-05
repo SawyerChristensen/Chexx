@@ -2,7 +2,7 @@
 // `Tests/App/GameCenterAccountTests.swift`, now the server's, each through `POST /v1/session` with a
 // Game Center signature made with the test's certificate; decision C15 (a Google account that has an
 // account of its own is merged in, not refused); and bringing a 1.x player back with Apple, Google
-// or the claim on first launch.
+// or the claim on first launch. The claim's reads of Firestore are test/worker/legacy.test.ts's.
 
 import { env } from "cloudflare:workers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -260,9 +260,9 @@ describe("a 1.x player coming back", () => {
     expect(after).toMatchObject({ legacy: "claimed", player: { id: "uid-bo", elo: 1111, name: "Bo GC", identities: ["gamecenter"] } });
   });
 
-  it("a claim the import hasn't brought over yet says so, and signs in as usual", async () => {
+  it("a claim 1.x has nothing for (no users document) says so, and signs in as usual", async () => {
     const after = await signIn(newDevice(), { kind: "device" }, { firebaseIdToken: await firebaseToken("uid-later") });
-    expect(after).toMatchObject({ status: 200, legacy: "notImported", happened: "new", player: { guest: true } });
+    expect(after).toMatchObject({ status: 200, legacy: "none", happened: "new", player: { guest: true } });
   });
 
   it("a 1.x guest's Firebase sign-in claims nothing", async () => {

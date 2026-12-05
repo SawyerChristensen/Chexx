@@ -14,6 +14,8 @@ declare global {
       /** The stand-in Game Center certificate, DER in base64, and its private key, PEM. */
       TEST_GC_CERT: string;
       TEST_GC_KEY: string;
+      /** The public half of the stand-in service account's key (GOOGLE_SERVICE_KEY), PEM. */
+      TEST_GOOGLE_PUBLIC_KEY: string;
       /** `Tests/Support/Fixtures/v1-games.json`: each game's moves and how 1.x said it stood. */
       TEST_V1_GAMES: { hexPgn: number[]; status: string }[];
     }

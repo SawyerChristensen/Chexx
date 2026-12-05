@@ -5,14 +5,17 @@
   "scripts": {
     "dev": "wrangler dev --ip 127.0.0.1 --port 8787",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p test/unit && tsc --noEmit -p test/worker",
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p test/unit && tsc --noEmit -p test/worker && tsc --noEmit -p scripts",
     "fixtures": "scripts/fixtures.sh",
-    "fuzz": "scripts/fuzz.sh"
+    "fuzz": "scripts/fuzz.sh",
+    "export": "tsx scripts/export.ts",
+    "import": "tsx scripts/import.ts"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.10.3",
     "@cloudflare/workers-types": "^5.20261202.1",
     "@types/node": "^26.6.2",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "4.1.12",
     "wrangler": "^4.171.0"

@@ -16,6 +16,12 @@ export interface Env {
   GOOGLE_CLIENT_IDS: string;
   /** The 1.x Firebase project, whose sign-ins the claim on first launch checks. */
   FIREBASE_PROJECT: string;
+  /** The Google Cloud service account's JSON key (CLOUDFLARE_PLAN.md §9.4), a secret: the claim and
+   *  the nightly sync read 1.x's Firestore with it. Without it neither reads anything. */
+  GOOGLE_SERVICE_KEY?: string;
+  /** "true" while the nightly sync brings 1.x players who haven't updated up to date (§6.3), from the
+   *  launch-day import until D6 ends. Staging, which imports nobody, never sets it. */
+  LEGACY_SYNC?: string;
   /** The oldest app version served, as "2.0"; older ones are told to update (HTTP 426). */
   MINIMUM_CLIENT: string;
   /** Shown by `GET /v1/status` when set. */

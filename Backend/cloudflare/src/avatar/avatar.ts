@@ -21,9 +21,3 @@ export function isJPEG(bytes: Uint8Array): boolean {
 }
 
 export const avatarKey = (player: string, version: string) => `${player}/${version}.jpg`;
-
-/** Removes every photo a player has, as when the account goes. */
-export async function deleteAvatars(bucket: R2Bucket, player: string): Promise<void> {
-  const listed = await bucket.list({ prefix: `${player}/` });
-  if (listed.objects.length) await bucket.delete(listed.objects.map((o) => o.key));
-}

@@ -2,7 +2,7 @@
 // photos, and so do pushes kept for `/v1/dev/pushes` over a week old. Rated players stay until they
 // delete their account.
 
-import { deleteAvatars } from "../avatar/avatar";
+import { deleteAvatars } from "../avatar/bucket";
 import type { Env } from "../env";
 
 const day = 24 * 60 * 60 * 1000;
