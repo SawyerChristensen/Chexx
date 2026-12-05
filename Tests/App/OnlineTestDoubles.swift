@@ -1,5 +1,6 @@
 import Foundation
 import HexChessCore
+import HexChessUI
 import XCTest
 @testable import HexChess
 
@@ -22,12 +23,16 @@ final class FakeOnlinePlayer: OnlinePlayer {
 
 @MainActor
 final class SpyLiveActivity: LiveActivityReporting {
-    private(set) var started: [(gameID: String, opponentName: String)] = []
-    private(set) var updates: [String] = []
+    private(set) var started: [(gameID: String, game: LiveGame, photo: PlayerPhoto?)] = []
+    private(set) var updates: [LiveGame] = []
+    private(set) var finished: [LiveGame] = []
     private(set) var ends = 0
 
-    func start(gameID: String, opponentName: String) { started.append((gameID, opponentName)) }
-    func update(moveDescription: String) { updates.append(moveDescription) }
+    func start(gameID: String, showing game: LiveGame, photo: PlayerPhoto?) {
+        started.append((gameID, game, photo))
+    }
+    func update(_ game: LiveGame) { updates.append(game) }
+    func finish(_ game: LiveGame) { finished.append(game) }
     func end() { ends += 1 }
 }
 
@@ -59,7 +64,7 @@ final class OnlineDevice {
         let controller = GameController(
             game: game, mode: mode,
             reactions: [OnlineReaction(match: match, players: mode.players),
-                        LiveActivityReaction(match: match, players: mode.players, activity: liveActivity)])
+                        LiveActivityReaction(match: match, activity: liveActivity)])
         match.begin()
         controller.start()
         return controller

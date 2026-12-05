@@ -1,5 +1,6 @@
 import Foundation
 import HexChessCore
+import HexChessUI
 import Observation
 
 /// One online game as this device plays it: the side played here, the opponent, and the game as
@@ -68,6 +69,12 @@ final class OnlineMatch {
     }
 
     var liveActivity: any LiveActivityReporting { services.liveActivity }
+
+    /// `game` as the Lock Screen shows it: from this device's side, against the opponent.
+    func liveGame(_ game: Game) -> LiveGame {
+        LiveGame(game, playedAs: side, against: opponent?.displayName
+            ?? NSLocalizedString("Unknown Player", comment: ""))
+    }
 
     // MARK: - Playing
 
@@ -149,7 +156,13 @@ final class OnlineMatch {
             let profile = (try? await services.server.profile(of: id))
                 ?? PlayerProfile(name: seat?.name, country: seat?.country ?? "")
             opponent = profile
-            if watch != nil { services.liveActivity.start(gameID: code, opponentName: profile.displayName) }
+            // As the server last showed it; trusted, as the game screen trusts it. A game opened
+            // after it ended has nothing to follow on the Lock Screen.
+            let board = (try? Game(Self.variant, trusting: game.moves)) ?? Game(Self.variant)
+            guard watch != nil, game.status != .over, board.outcome == nil else { return }
+            // A stranger's photo is not shown, here as over the board.
+            services.liveActivity.start(
+                gameID: code, showing: liveGame(board), photo: isRandomMatch ? nil : profile.photo)
         }
     }
 

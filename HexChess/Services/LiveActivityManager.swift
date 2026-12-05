@@ -6,18 +6,24 @@
 import Foundation
 import HexChessUI
 
-/// What the Lock Screen and the Dynamic Island show of an online game in progress.
+/// What the Lock Screen and the Dynamic Island show of an online game in progress: the board,
+/// whose turn it is, the last move, and at the end the result (`LiveGame`).
 @MainActor
 protocol LiveActivityReporting: AnyObject {
-    func start(gameID: String, opponentName: String)
-    func update(moveDescription: String)
+    /// `photo` is the opponent's, or nil for a stranger from Random Match.
+    func start(gameID: String, showing game: LiveGame, photo: PlayerPhoto?)
+    func update(_ game: LiveGame)
+    /// The game is over: the result stays on the Lock Screen for a while.
+    func finish(_ game: LiveGame)
+    /// Takes it away at once.
     func end()
 }
 
 /// Shows nothing: for the Mac, tests and UI tests.
 final class NoLiveActivity: LiveActivityReporting {
-    func start(gameID: String, opponentName: String) {}
-    func update(moveDescription: String) {}
+    func start(gameID: String, showing game: LiveGame, photo: PlayerPhoto?) {}
+    func update(_ game: LiveGame) {}
+    func finish(_ game: LiveGame) {}
     func end() {}
 }
 
@@ -39,45 +45,77 @@ final class NoLiveActivity: LiveActivityReporting {
 /// `Activity` into ActivityKit's own nonisolated async methods. Neither annotation is a fix.
 ///
 /// So the handle never leaves one isolation domain: this actor requests it, updates it and ends
-/// it, and the only things crossing the boundary are strings.
+/// it, and the only things crossing the boundary are values: the game's id, a `LiveGame` and the
+/// photo's bytes.
 private actor LiveActivityStore {
     private var current: Activity<GameLiveActivityAttributes>?
+    /// The newest state, kept while a start waits for the opponent's photo, so that a move made
+    /// meanwhile is not lost.
+    private var latest: LiveGame?
+    /// Goes up at every start and end, so that a start that waited for a photo can tell that the
+    /// game it was for has since been ended or started again.
+    private var generation = 0
 
-    func start(gameId: String, opponentName: String) async {
+    /// How long a finished game's result stays on the Lock Screen.
+    private static let resultLasts: TimeInterval = 15 * 60
+
+    func start(gameId: String, showing game: LiveGame, photo: @Sendable () async -> Data?) async {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         await end()
+        await endLeftovers()
+        generation += 1
+        let mine = generation
+        latest = game
+        let picture = await photo()
+        guard generation == mine, let state = latest else { return }
+        // A photo that makes the activity too large is left out rather than the whole activity.
+        current = request(gameId: gameId, photo: picture, state: state)
+            ?? (picture == nil ? nil : request(gameId: gameId, photo: nil, state: state))
+    }
 
-        let attributes = GameLiveActivityAttributes(gameId: gameId)
-        let initialState = GameLiveActivityAttributes.ContentState(
-            opponentName: opponentName,
-            moveDescription: "Game started",
-            lastUpdated: Date()
-        )
-
+    private func request(gameId: String, photo: Data?, state: LiveGame) -> Activity<GameLiveActivityAttributes>? {
         do {
-            current = try Activity.request(
-                attributes: attributes,
-                content: .init(state: initialState, staleDate: nil)
+            return try Activity.request(
+                attributes: GameLiveActivityAttributes(gameId: gameId, opponentPhoto: photo),
+                content: .init(state: state, staleDate: nil)
             )
         } catch {
             print("Failed to start live activity: \(error.localizedDescription)")
+            return nil
         }
     }
 
-    func update(moveDescription: String) async {
+    func update(_ game: LiveGame) async {
+        latest = game
         guard let activity = current else { return }
-        let state = GameLiveActivityAttributes.ContentState(
-            opponentName: activity.content.state.opponentName,
-            moveDescription: moveDescription,
-            lastUpdated: Date()
-        )
-        await activity.update(.init(state: state, staleDate: nil))
+        await activity.update(.init(state: game, staleDate: nil))
+    }
+
+    func finish(_ game: LiveGame) async {
+        generation += 1
+        latest = nil
+        guard let activity = current else { return }
+        current = nil
+        await activity.end(
+            .init(state: game, staleDate: nil),
+            dismissalPolicy: .after(Date().addingTimeInterval(Self.resultLasts)))
     }
 
     func end() async {
+        generation += 1
+        latest = nil
         guard let activity = current else { return }
         current = nil
         await activity.end(nil, dismissalPolicy: .immediate)
+    }
+
+    /// Activities this store did not start: a game whose app was quit while it played, which
+    /// would otherwise stay on the Lock Screen for hours, never changing, or a finished game's
+    /// result once another game starts.
+    func endLeftovers() async {
+        for activity in Activity<GameLiveActivityAttributes>.activities where activity.id != current?.id {
+            await activity.end(nil, dismissalPolicy: .immediate)
+        }
     }
 }
 
@@ -85,12 +123,26 @@ private actor LiveActivityStore {
 final class LiveActivityManager: LiveActivityReporting {
     private let store = LiveActivityStore()
 
-    func start(gameID: String, opponentName: String) {
-        Task { [store] in await store.start(gameId: gameID, opponentName: opponentName) }
+    /// Made at launch, when no game is open: whatever is still on the Lock Screen is left over.
+    init() {
+        Task { [store] in await store.endLeftovers() }
     }
 
-    func update(moveDescription: String) {
-        Task { [store] in await store.update(moveDescription: moveDescription) }
+    func start(gameID: String, showing game: LiveGame, photo: PlayerPhoto?) {
+        Task { [store] in
+            await store.start(gameId: gameID, showing: game) {
+                guard let photo else { return nil }
+                return await LiveActivityPhoto.thumbnail(of: photo)
+            }
+        }
+    }
+
+    func update(_ game: LiveGame) {
+        Task { [store] in await store.update(game) }
+    }
+
+    func finish(_ game: LiveGame) {
+        Task { [store] in await store.finish(game) }
     }
 
     func end() {

@@ -52,7 +52,7 @@ enum GameSetup: Hashable {
                 for: mode, rulesRevision: OnlineMatch.variant.rulesRevision, services: services, saves: saves,
                 defaults: defaults)
                 + [OnlineReaction(match: match, players: mode.players),
-                   LiveActivityReaction(match: match, players: mode.players, activity: match.liveActivity)]
+                   LiveActivityReaction(match: match, activity: match.liveActivity)]
             match.begin()
             return GameController(game: game, mode: mode, reactions: reactions)
 

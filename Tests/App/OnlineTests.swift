@@ -1,6 +1,7 @@
 import Foundation
 import HexChessCore
 import HexChessFormats
+import HexChessUI
 import XCTest
 @testable import HexChess
 
@@ -201,6 +202,37 @@ final class OnlineTests: XCTestCase {
 
     // MARK: - Whole games
 
+    /// The Lock Screen shows a friend's Game Center photo, but a stranger's no more than the game
+    /// screen does.
+    func testTheLockScreenShowsAFriendsPhotoButNotAStrangers() async throws {
+        let photo = Data([0xFF, 0xD8, 0xFF, 0xD9])
+        let server = InMemoryServer()
+        server.putPlayer("maker", name: "Ana", photo: photo)
+        server.putPlayer("joiner", name: "Sam", photo: photo)
+        let maker = OnlineDevice("maker", on: server)
+        let joiner = OnlineDevice("joiner", on: server)
+        let made = try await maker.lobby.create()
+        _ = maker.play(made)
+        _ = joiner.play(try await joiner.lobby.join(made.code))
+        try await waitFor("the maker to see someone join") { !maker.liveActivity.started.isEmpty }
+        XCTAssertEqual(maker.liveActivity.started.map(\.photo), [.jpeg(photo)])
+
+        server.codes = ["RANDOM"]
+        let first = OnlineDevice("first", on: server)
+        let second = OnlineDevice("second", on: server)
+        server.putPlayer("first", name: "Kai", photo: photo)
+        server.putPlayer("second", name: "Lu", photo: photo)
+        let waiting = Task { try await first.lobby.findRandomMatch() }
+        try await waitFor("the first player to wait") { server.waitingInQueue == ["first"] }
+        _ = second.play(try await second.lobby.findRandomMatch())
+        _ = first.play(try await waiting.value)
+        try await waitFor("both to see their stranger") {
+            !first.liveActivity.started.isEmpty && !second.liveActivity.started.isEmpty
+        }
+        XCTAssertEqual((first.liveActivity.started + second.liveActivity.started).map(\.photo), [nil, nil])
+        XCTAssertEqual(first.liveActivity.started.first?.game.opponentName, "Lu")
+    }
+
     func testTwoDevicesPlayToMateAndTheServerRatesBoth() async throws {
         let server = InMemoryServer()
         server.putPlayer("maker", name: "Ana", country: "PL")
@@ -215,7 +247,9 @@ final class OnlineTests: XCTestCase {
         try await waitFor("the maker to see someone join") { made.opponent != nil }
         XCTAssertEqual(made.opponent?.name, "Sam")
         XCTAssertEqual(maker.achievements.unlocked, [.friendlyHexchange], "someone joined a game made here")
-        XCTAssertEqual(maker.liveActivity.started.map(\.opponentName), ["Sam"])
+        XCTAssertEqual(maker.liveActivity.started.map(\.game.opponentName), ["Sam"])
+        XCTAssertEqual(maker.liveActivity.started.first?.game.playsWhite, false)
+        XCTAssertEqual(maker.liveActivity.started.first?.game.headline, "Waiting on Sam…")
 
         try await play(TestGames.whiteMatesInNine, white: white, black: black)
 
@@ -234,11 +268,18 @@ final class OnlineTests: XCTestCase {
         XCTAssertNil(maker.lastGame.code)
         XCTAssertNil(joiner.lastGame.code)
 
-        // The Lock Screen heard each of the opponent's moves.
-        XCTAssertEqual(maker.liveActivity.updates.count, 9)
-        XCTAssertEqual(maker.liveActivity.updates.first, "Sam moved to e5")
-        XCTAssertEqual(maker.liveActivity.updates[5], "Sam captured Pawn at k7")
-        XCTAssertGreaterThan(maker.liveActivity.ends, 0)
+        // The Lock Screen saw every move but the last, by either player, then the result.
+        let shown = maker.liveActivity.updates
+        XCTAssertEqual(shown.count, 16)
+        XCTAssertEqual(shown.first?.moveLine, "Pawn to e5")
+        XCTAssertEqual(shown.first?.headline, "Your turn!")
+        XCTAssertEqual(shown[1].moveLine, "Knight to g9")
+        XCTAssertEqual(shown[1].headline, "Waiting on Sam…")
+        XCTAssertTrue(shown.contains { $0.moveLine == "Bishop took pawn on k7" })
+        XCTAssertEqual(maker.liveActivity.finished.map(\.headline), ["You lost"])
+        XCTAssertEqual(maker.liveActivity.finished.first?.endingLine, "Checkmate")
+        XCTAssertEqual(joiner.liveActivity.finished.map(\.headline), ["You won!"])
+        XCTAssertNotNil(maker.liveActivity.finished.first?.check, "the mated king")
     }
 
     /// A guest has no rating, so a game against one counts for neither player.
