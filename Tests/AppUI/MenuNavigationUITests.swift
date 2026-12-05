@@ -148,8 +148,9 @@ final class MenuNavigationUITests: HexChessUITestCase {
     }
 
     /// The tallest page of the Play tab, single player with a game to resume, fits between the top
-    /// bar and the tab bar without scrolling: the back button and the title at the top, Resume
-    /// clear of the tab bar. On a screen too short for it the page scrolls, and this fails.
+    /// bar and the tab bar without scrolling: the title clear of the top bar, and Back and Resume,
+    /// the page's last row, clear of the tab bar. On a screen too short for it the page scrolls,
+    /// and this fails.
     @MainActor
     func testTheTallestSubmenuFitsOnScreen() {
         let app = launchApp(resetState: true, extraArguments: ["-uiTestingSeedSinglePlayerGame"])
@@ -158,18 +159,33 @@ final class MenuNavigationUITests: HexChessUITestCase {
 
         let resume = app.buttons[A11y.Menu.resumeGame]
         require(resume, "the Resume button for the seeded save")
-        let back = app.buttons[A11y.Menu.back]
+        let back = app.buttons[A11y.Menu.pageBack]
         let title = app.staticTexts[A11y.Menu.title]
+        let topBar = app.buttons[A11y.Menu.back] // the corner chevron
         let tabBar = app.buttons[A11y.Tab.play]
         require(back, "the back button")
 
-        let window = app.windows.firstMatch.frame
-        let frames = "back \(back.frame), title \(title.frame), resume \(resume.frame), "
-            + "tab bar \(tabBar.frame), window \(window)"
-        XCTAssertGreaterThanOrEqual(back.frame.minY, window.minY, "the back button is off screen: \(frames)")
-        XCTAssertGreaterThan(title.frame.minY, back.frame.maxY, "the title is under the top bar: \(frames)")
+        let frames = "top bar \(topBar.frame), title \(title.frame), back \(back.frame), "
+            + "resume \(resume.frame), tab bar \(tabBar.frame)"
+        XCTAssertGreaterThan(title.frame.minY, topBar.frame.maxY, "the title is under the top bar: \(frames)")
+        XCTAssertLessThanOrEqual(back.frame.maxY, tabBar.frame.minY, "Back is behind the tab bar: \(frames)")
         XCTAssertLessThanOrEqual(resume.frame.maxY, tabBar.frame.minY, "Resume is behind the tab bar: \(frames)")
+        XCTAssertTrue(back.isHittable, "Back cannot be tapped: \(frames)")
         XCTAssertTrue(resume.isHittable, "Resume cannot be tapped: \(frames)")
+    }
+
+    /// Back is a button of the page's own, beside Resume, and goes back to the main menu.
+    @MainActor
+    func testBackLeavesASubmenuForTheMainMenu() {
+        let app = launchApp()
+        require(app.buttons[A11y.Menu.passAndPlay], "the Pass & Play button")
+        app.buttons[A11y.Menu.passAndPlay].tap()
+        require(app.buttons[A11y.Menu.pageBack], "the back button")
+
+        app.buttons[A11y.Menu.pageBack].tap()
+
+        require(app.buttons[A11y.Menu.singlePlayer], "the main menu again")
+        XCTAssertFalse(app.buttons[A11y.Menu.pageBack].exists, "the main menu has no back button")
     }
 
     @MainActor

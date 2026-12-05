@@ -22,6 +22,8 @@ public enum A11y {
         public static let variantPicker = "menu.variantPicker"
         /// The chevron at the top left of a submenu, back to the main menu.
         public static let back = "menu.back"
+        /// Back in a submenu's last row, one page back (`MenuBackButton`).
+        public static let pageBack = "menu.pageBack"
     }
 
     /// The home screen's tab bar.
@@ -33,15 +35,29 @@ public enum A11y {
     }
 
     public enum Online {
-        public static let create = "online.create"
-        public static let joinGame = "online.joinGame"
         public static let randomMatch = "online.randomMatch"
-        public static let resume = "online.resume"
-        /// The code of a game just made.
-        public static let code = "online.code"
-        public static let start = "online.start"
-        public static let codeField = "online.codeField"
+        /// Host and Join, side by side on the Online page.
+        public static let host = "online.host"
         public static let join = "online.join"
+        public static let resume = "online.resume"
+        /// Host's featured button, before it has made a game.
+        public static let gameCode = "online.gameCode"
+        /// The code of the game Host made, in Game Code's place.
+        public static let code = "online.code"
+        /// Host's iMessage button.
+        public static let messages = "online.messages"
+        /// Opens the game Host made before anyone has joined it.
+        public static let start = "online.start"
+        /// Join's featured button, before a code is typed.
+        public static let enterCode = "online.enterCode"
+        /// Where a code is typed: the slots on Join's featured button.
+        public static let codeSlots = "online.codeSlots"
+        public static let codeField = "online.codeField"
+        /// Joins the game whose code was typed.
+        public static let confirmJoin = "online.confirmJoin"
+        public static let bluetooth = "online.bluetooth"
+        /// Join's featured button while it looks for a player nearby.
+        public static let nearbyStatus = "online.nearbyStatus"
         /// The opponent's name and photo above the board.
         public static let opponent = "online.opponent"
     }
