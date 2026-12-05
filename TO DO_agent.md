@@ -271,6 +271,60 @@ Notes:
 - The strip's height is derived from the same formula as `GameScene.hexagonSize` (0.045 × the short side; board height ≈ 11·√3·hexagonSize) so it sits between the status text and the board top in portrait. It's an approximation — it hasn't been seen on a device (see the HUMAN visual check). `GameScene.publishMoveHistoryIfChanged()` is keyed on `HexPgn.count`; the `gameState` `didSet` deliberately doesn't read `oldValue` (that would copy the state on every board mutation).
 - Landscape: the board is centred and ~17 hexagon radii wide (0.045 × short side each), so the right-hand column is `width/2 − 8.5·0.045·height − 24` wide (capped at 160pt, dropped below 90pt) and 80% of the height, vertically centred. Same approximation caveat as portrait — unseen on a device.
 - Placement "above the board" still needs a real layout pass across iPhone/iPad/macOS and the iMessage extension (its own `MGameScene`/`MGameView`, much less vertical room) once the view component exists — filed as the remaining tasks above.
+- 2026-12-05, 2.0: the game is a `BoardPage` like the Puzzles tab (`GameTable`). The moves are a strip across the whole game under the top bar (back and gear), over "White to move", on every device: they start at the left, and once the newest reaches the right the oldest are pushed off the left edge, fading there. The strip appears with the game, so a resumed game opens on its newest move. There is no score sheet any more.
+
+## Game screen: a player bar over and under the board, as chess.com has
+- [ ] `PlayerBar` (`HexChess/Features/Game/`): photo, name, rating and flag at the left, room at the right for a clock (see Ideas). The opponent's bar over the board, the player's under it; in Pass & Play "White" and "Black", against the CPU the level's name. Replaces `OpponentBadge` and `NearbyOpponentBadge` above the board.
+- [ ] Whose turn it is shown in the bars (the bar to move lit, as chess.com lights the clock) rather than in the heading's "White to move"; the heading keeps check, thinking and the result.
+- [x] Move list as a strip across the top, under the top bar, as chess.com has it (see *Move history above the board*).
+- [ ] Wide and folded: the bars go at the top and bottom of the column beside the board (`BoardPageLayout`); the move strip stays across the top.
+- [ ] Pass & Play turns the board each move (`controller.orientation`): the bars swap with it.
+- [ ] UI test: the bars' names for an online game (`OnlineUITests`), by a new `A11y.Game.playerBar(_ side:)`.
+Notes:
+- chess.com's phone game screen, top to bottom: the move list as a sideways strip, the opponent's bar (photo, name, rating, flag; captured pieces under the name; clock at the right), the board, the player's bar, then a toolbar (options, chat, ‹ ›).
+- The board and what goes with it are laid out by `BoardPage` (`HexChess/Design/`), shared with the Puzzles tab: heading over the board, footer under it, or both in a column beside it. Bars that hug the board need a `BoardPage` that puts something directly over and under the board with no gap, as well as the heading; add that there, for both pages.
+- Needs 👤: approve the look on a phone before the column layout is done (see `TO DO_human.md`).
+
+## Game screen: captured pieces and material lead in the player bars
+- [ ] What each side has taken, from the `Game`'s records (or start position minus the board), grouped by kind as chess.com does: pawns, then knights, bishops, rooks, queens, small `PieceImage`s.
+- [ ] The lead, "+3", beside the side that is ahead, by the usual 1/3/3/5/9. Hex chess values differ a little (Gliński's bishop is weaker); use `HexChessEngine`'s piece values if they are public, else 1/3/3/5/9.
+- [ ] Unit test: after a known capture sequence, the lists and the lead.
+Notes:
+- Needs the player bars first.
+
+## Game screen: last move's two tiles tinted
+- [ ] A third `BoardGlow` (or a plain tint layer) under the pieces in `BoardView.turnedBoard`, on `game.lastMove?.move.from` and `.to`, in a new `BoardTheme.lastMove` (chess.com: a pale yellow-green over both tiles).
+- [ ] Off in the Puzzles tab until the solver's first move? Look at how it reads with the puzzle's own opponent replies; probably on.
+- [ ] Also in the iMessage app (`MessagesGameView` uses `BoardView`), where it says what the friend played.
+Notes:
+- `BoardPieces` already takes `lastMovedTo` for the piece's z order. `BoardTiles` is a `Canvas`; a tint there must not animate (see `BoardPieces`' `.animation(nil, value: layout)`).
+
+## Game screen: step back and forward through the moves
+- [ ] ‹ and › under the board (or in the player's bar) and the arrow keys on a Mac step through the game: the board shows that position and takes no moves; any move or the newest position brings it back.
+- [ ] Tapping a move in the strip goes to it; the shown move is highlighted there.
+- [ ] `GameController` keeps the shown ply, not `BoardView`, which holds no game state; replay `game.records` from the start position into a `Game` for the board.
+- [ ] UI test: play three moves, step back twice, the moves list's value unchanged and a tile's piece back where it was.
+
+## Game screen: coordinates on the board's edge tiles
+- [ ] Small file letters along the bottom edge tiles and rank numbers up the left, as chess.com prints them in the tile corners, in the tiles' darker colour. They turn with the board.
+- [ ] A setting, on by default? (needs 👤: on or off by default)
+Notes:
+- Replaces the Ideas line "Optional row/column labels (A–L, 1–11)". Gliński's files skip j: a b c d e f g h i k l (`hexColumns`), ranks 1–11; the notation already uses them, so the labels match the move list.
+
+## Game screen: Resign and Offer Draw online, Undo against the CPU and in Pass & Play
+- [ ] A menu at the top bar's right, beside the gear (a flag symbol, or "…"): Resign online and nearby, with a confirmation; Offer Draw online, which the opponent accepts or declines.
+- [ ] Undo against the CPU (takes back the CPU's reply and the player's move) and in Pass & Play (one move).
+- [ ] Online: a resignation and a draw offer have to reach 1.x players as something 1.x understands (`OnlineGameDocument` is written byte for byte as 1.x writes it). Look at what 1.x does when a player leaves; if it cannot show a resignation, a resignation may only be possible against 2.0 opponents.
+- [ ] Achievements and rating: a resigned game is a loss, an undone game earns no "without losing a piece" style achievements (`EarnedAchievements`).
+Notes:
+- Needs 👤: whether Undo is allowed against the CPU at all (chess.com allows takebacks against bots), and whether a game with an undo counts for achievements.
+
+## Game screen: game-over card with player names, Rematch, New Game, Review and Share
+- [ ] Rebuild `GameOverWindow` in the menu's look (`MenuButtonLabel`, `MenuBackground` card), replacing its 1.x `HexagonEdgeRectangleShape` buttons and its `completion: (String) -> Void`.
+- [ ] Names instead of colours online and nearby ("Sam wins by Checkmate!"); the rating change, as now.
+- [ ] Buttons: Rematch (CPU, Pass & Play), New Game (back to the menu page it came from), Review (the step-through mode above), Share (the moves as text, for now).
+Notes:
+- Replaces the Ideas line "Usernames instead of colors on the end-game screen".
 
 ## Whole-project folder reorganization (after both folders are blue)
 - [x] Done (2026-12-02, HexChess 2.0). The layout and its rules are in `docs/HEXCHESS_2.0_PLAN.md` section 6. It differs from the suggestion below: there is no `Models/` folder (the game's types live in the `HexChessKit` package), and the app is grouped by feature. The notes below are history.

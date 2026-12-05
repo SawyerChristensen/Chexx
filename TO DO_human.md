@@ -81,7 +81,20 @@ Each `##` heading matches a feature in `TO DO.md`. Check a box when it's done an
 ## Move history above the board in chess.com-style notation
 - [ ] **Decide the notation.** chess.com shows SAN (`Nf3`, `Qxd5+`, `O-O`), which assumes an 8×8 board and castling — neither is true here, so it has to be a hex analogue. Pick the coordinate scheme. Note this is the same decision as "Optional row/column labels (A–L, 1–11)" in Ideas; settling it once covers both.
 - [ ] Decide whether the move history appears in the iMessage extension too, or main app only (the extension has much less vertical room).
-- [ ] Check the new move-history strip (portrait, main app) on iPhone and iPad: it should sit between the status text and the top of the board, not overlap either, and scroll to the latest move. Online games have the taller opponent header, so check one of those too. Also check landscape on iPad and Mac (and iPhone): the move list should be a scrolling column to the right of the board, clear of the board edge and the safe area, following the latest move.
+- [ ] Check the moves on iPhone, iPad and the Mac (2.0 game screen, 2026-12-05): a strip under the back arrow and the gear, over "White to move". The moves start at the left; once they reach the right edge, the oldest slide off the left and fade there, and swiping right brings them back. Resume a long game: it should open on the newest move. Online games have the opponent over the heading, so check one of those too.
+
+## Game screen: a player bar over and under the board, as chess.com has
+- [ ] Say yes or no to the plan before an agent builds it: the opponent's bar (photo, name, rating, flag) right over the board, yours right under it, the moves as a strip across the top, and whose turn it is shown by lighting a bar instead of the "White to move" heading. chess.com's phone screen is the model.
+
+## Game screen: coordinates on the board's edge tiles
+- [ ] Decide: coordinates on by default, or a setting you turn on?
+
+## Game screen: Resign and Offer Draw online, Undo against the CPU and in Pass & Play
+- [ ] Decide: may a player undo a move against the CPU? (chess.com allows it against its bots.)
+- [ ] Decide: does a game with an undo still earn achievements?
+
+## Game screen: game-over card with player names, Rematch, New Game, Review and Share
+- [ ] Look at the new card on a phone once it is built, and say if it reads well.
 
 ## Whole-project folder reorganization (after both folders are blue)
 - [x] **Decide: shared folder, or a local Swift package?** Done in HexChess 2.0: a package. The rules, CPU, formats and board are `HexChessKit/`, built by the `Package.swift` at the top of the repository. Original note: You picked a folder, which is fine. Worth revisiting only because of the tvOS/visionOS idea: a folder can't stop someone adding `import UIKit` to shared code, and you'd find out when the new target fails to build. A package makes that a compile error. The folder converts to a package later without moving files twice, so there's no cost to starting with it.

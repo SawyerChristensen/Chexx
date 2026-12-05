@@ -6,6 +6,9 @@ Auto-dev works top to bottom. It never starts anything in 💡 Ideas; move an it
 
 ---
 
+text within buttons moves separately than the buttons
+
+
 ## Update 1.5 — Mac Port 💻
 - [~] Native Mac port — 👤 human
 - [~] "Now supports macOS" App Store update notice — 👤 human
@@ -83,6 +86,13 @@ Auto-dev works top to bottom. It never starts anything in 💡 Ideas; move an it
 - [~] Check for newly added Unicode flags — 🤖 agent · 👤 human
 - [~] Update the project to the most recent frameworks — 🤖 agent · 👤 human
 - [~] Move history above the board in chess.com-style notation — 🤖 agent · 👤 human
+- [ ] Game screen: a player bar over and under the board, as chess.com has — 🤖 agent · 👤 human
+- [ ] Game screen: captured pieces and material lead in the player bars — 🤖 agent
+- [ ] Game screen: last move's two tiles tinted — 🤖 agent
+- [ ] Game screen: step back and forward through the moves — 🤖 agent
+- [ ] Game screen: coordinates on the board's edge tiles — 🤖 agent · 👤 human
+- [ ] Game screen: Resign and Offer Draw online, Undo against the CPU and in Pass & Play — 🤖 agent · 👤 human
+- [ ] Game screen: game-over card with player names, Rematch, New Game, Review and Share — 🤖 agent · 👤 human
 - [~] Whole-project folder reorganization (after both folders are blue) — 👤 human
 
 ## 💡 Ideas
@@ -90,13 +100,15 @@ Auto-dev works top to bottom. It never starts anything in 💡 Ideas; move an it
 - [ ] Apple Games app multiplayer invites
 - [ ] Game Center access point as the profile icon
 - [ ] Game history in profile
-- [ ] Optional row/column labels (A–L, 1–11)
-- [ ] Usernames instead of colors on the end-game screen
 - [ ] Alternate board color schemes
 - [ ] Mirror-match option for local play (iPad)
 - [ ] Favorite opening in profile
 - [ ] Variants: Mathewson's, McCooey's, McQuay's
 - [ ] Delete storyboards
+- [ ] Timed games, with a clock in each player bar (online)
+- [ ] Premoves in online games
+- [ ] Quick chat or emotes in online games
+- [ ] Game review with the CPU: best moves, mistakes, an accuracy score
 
 ---
 
