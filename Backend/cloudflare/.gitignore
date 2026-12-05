@@ -1,0 +1,5 @@
+node_modules/
+.wrangler/
+.dev.vars
+# The export and the import's files: players' names, emails and photos. Never committed.
+import/

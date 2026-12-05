@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "lib": ["es2023", "dom"]
+  },
+  "include": [".", "../../src/rules", "../../src/games/elo.ts", "../../src/games/match.ts", "../../src/auth", "../../src/accounts/model.ts", "../../src/legacy/players.ts", "../../src/legacy/rows.ts", "../../src/legacy/firebase.ts", "../../src/google", "../../scripts", "../fake-google.ts", "../made-up-firebase.ts"]
+}
