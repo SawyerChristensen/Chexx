@@ -97,9 +97,10 @@ final class SettingsUITests: HexChessUITestCase {
         require(app.buttons[A11y.Tab.learn], "the Learn tab")
         app.buttons[A11y.Tab.learn].tap()
 
-        // The rules are one long scrolling page; the Play tab going and a scroll view being there
-        // is enough to know they showed, without pinning any of their (localized) prose.
-        require(app.scrollViews.firstMatch, "the rules' scroll view")
+        // The rules are a book; its first page being there and the Play tab going is enough to
+        // know they showed, without pinning any of their (localized) prose. `LearnUITests` turns
+        // its pages.
+        require(element(A11y.Learn.page(1), in: app), "the rules' first page")
         XCTAssertFalse(app.buttons[A11y.Menu.singlePlayer].exists, "the Play tab should be gone")
     }
 

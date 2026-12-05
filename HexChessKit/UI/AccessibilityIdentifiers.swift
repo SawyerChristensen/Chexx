@@ -123,6 +123,19 @@ public enum A11y {
         public static func achievement(_ id: String) -> String { "profile.achievement.\(id)" }
     }
 
+    /// The Learn tab: the rules, as a book.
+    public enum Learn {
+        /// A page of the rules, by its number from 1.
+        public static func page(_ number: Int) -> String { "learn.page.\(number)" }
+        /// The table of contents at the top bar's right.
+        public static let contents = "learn.contents"
+        /// A line of the table of contents, by the number of the page it turns to.
+        public static func entry(_ number: Int) -> String { "learn.entry.\(number)" }
+        /// The way back a page and the way on, at the foot of the book.
+        public static let previousPage = "learn.previousPage"
+        public static let nextPage = "learn.nextPage"
+    }
+
     public enum Settings {
         public static let highlightToggle = "settings.highlight"
         public static let lowMotionToggle = "settings.lowMotion"

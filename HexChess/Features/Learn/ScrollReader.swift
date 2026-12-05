@@ -1,0 +1,50 @@
+import SwiftUI
+
+/// The rules in one column that scrolls, as Apple's Books shows a book in Scroll (in its Themes &
+/// Settings): where the space stands upright with room for one page (`BookGeometry.scrolls`), a
+/// phone, an iPhone Duo closed, an iPad held upright or a narrow Mac window. Each page follows the
+/// one before under a rule, as the rules always looked.
+///
+/// The reader keeps its place (`bookmark`, the page at the top) when the space turns on its side
+/// and the pages are turned instead, and comes back to it; the table of contents scrolls straight
+/// to a page.
+struct ScrollReader: View {
+    /// The widest the column is drawn, a readable line.
+    let readableWidth: CGFloat
+    /// The first page on screen: where the reader is.
+    @Binding var bookmark: Int
+    /// A page the table of contents asks for; the reader scrolls to it and clears it.
+    @Binding var request: RulesPage?
+
+    /// The page at the top of the column.
+    @State private var top: Int?
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                ForEach(RulesPage.allCases) { page in
+                    RulesPageView(page: page, isPaged: false)
+                        .id(page.rawValue)
+                }
+            }
+            .scrollTargetLayout()
+            .frame(maxWidth: readableWidth)
+            .padding(BookGeometry.columnMargin)
+            .frame(maxWidth: .infinity)
+        }
+        .scrollPosition(id: $top, anchor: .top)
+        .scrollBounceBehavior(.basedOnSize)
+        .onAppear {
+            // From the pages turned on a screen on its side, the page that was up.
+            if bookmark > 0 { top = bookmark }
+        }
+        .onChange(of: top) {
+            if let top { bookmark = top }
+        }
+        .onChange(of: request) {
+            guard let request else { return }
+            self.request = nil
+            withAnimation(.smooth) { top = request.rawValue }
+        }
+    }
+}
