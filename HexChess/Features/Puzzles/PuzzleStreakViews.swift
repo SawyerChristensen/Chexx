@@ -11,7 +11,7 @@ struct StreakBadge: View {
     @AppStorage(SettingsKey.lowMotionEnabled.name) private var lowMotionEnabled = false
 
     var body: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: 7) {
             Image(systemName: "flame.fill")
                 .foregroundStyle(Color.orange)
                 .symbolEffect(.bounce, value: lowMotionEnabled ? 0 : count)
@@ -21,8 +21,9 @@ struct StreakBadge: View {
         }
         .font(.system(size: 20, weight: .bold, design: .serif))
         .monospacedDigit()
-        .padding(.horizontal, 12)
-        .frame(height: 36)
+        // Room around the flame and the number, so the capsule does not hug them.
+        .padding(.horizontal, 20)
+        .frame(height: 42)
         .background(isLit ? Color.orange.opacity(0.15) : Color.secondary.opacity(0.12), in: Capsule())
         .animation(lowMotionEnabled ? nil : .snappy, value: count)
         .accessibilityElement(children: .ignore)
@@ -44,15 +45,12 @@ struct PuzzleFinishedNote: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        VStack(spacing: 6) {
+        // The headline and, under it, when the next puzzle comes: no more, since the status over
+        // it has already said how the puzzle went.
+        VStack(spacing: 14) {
             headline
                 .font(.system(.title3, design: .serif).weight(.semibold))
                 .foregroundStyle(Color.primary)
-            if isSolved {
-                Text("Come back tomorrow to keep it going.")
-                    .font(.system(.body, design: .serif))
-                    .foregroundStyle(Color.secondary)
-            }
             if reminderEnabled || notificationsDenied {
                 countdown
             } else {
@@ -62,6 +60,8 @@ struct PuzzleFinishedNote: View {
         .multilineTextAlignment(.center)
         .lineLimit(2)
         .minimumScaleFactor(0.8)
+        // A little more room under the status ("Checkmate!") than the board's footer leaves.
+        .padding(.top, 4)
         .onAppear {
             NotificationManager.authorizationStatus { status in
                 notificationsDenied = status == .denied
