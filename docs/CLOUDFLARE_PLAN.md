@@ -276,7 +276,7 @@ crons = ["17 4 * * *"]   # nightly: removes guests nobody has used for 180 days,
                          # ends, brings 1.x players who have not updated up to date (section 6.3)
 
 # Secrets, set with `wrangler secret put`, never in this file:
-# SESSION_SECRET, APNS_KEY, GOOGLE_SERVICE_KEY, ADMIN_TOKEN
+# SESSION_SECRET, APNS_KEY, GOOGLE_SERVICE_KEY
 ```
 
 ---
@@ -910,12 +910,14 @@ ground step by step; this is the short list.
 
 1. developer.apple.com ▸ Account ▸ Certificates, Identifiers & Profiles ▸ **Keys**.
 2. Click Pocket Poker's key (Key ID `922G6ZL352`). If its Apple Push Notifications setting is not
-   limited to Pocket Poker, Hex Chess can use the same key: write that down, and skip to the next
-   heading.
+   limited to Pocket Poker, and you still have its `.p8` file (Apple lets you download it only
+   once), Hex Chess can use the same key: write that down, and skip to step 4.
 3. If it is limited: **+** ▸ name it "Hex Chess push" ▸ tick **Apple Push Notifications service
    (APNs)** ▸ Configure ▸ Sandbox & Production, and the Hex Chess app (or all topics) ▸ Save ▸
    Continue ▸ Register ▸ **Download**. It downloads only once. Keep the `.p8` file and note the
    Key ID.
+4. Tell Claude the Key ID. It goes in `wrangler.toml` as `APNS_KEY_ID`, for staging and production;
+   without it the server sends no notifications at all, and says nothing about it.
 
 **Google Cloud: a service account for the handover, the import and Android's push.**
 
@@ -928,23 +930,24 @@ ground step by step; this is the short list.
 
 **Cloudflare.** In Terminal, in `Backend/cloudflare`:
 
-1. `npx wrangler login`. A browser opens; sign in to the Cloudflare account Pocket Poker uses.
+1. `npm install`, once, then `npx wrangler login`. A browser opens; sign in to the Cloudflare
+   account Pocket Poker uses.
 2. `npx wrangler d1 create hexchess`. Paste the `database_id` it prints into `wrangler.toml` where
    it says so.
 3. `npx wrangler r2 bucket create hexchess-avatars`
 4. The secrets, one at a time; each asks for the value:
    - `npx wrangler secret put SESSION_SECRET`: paste what `openssl rand -base64 48` prints.
-   - `npx wrangler secret put APNS_KEY`: paste the whole `.p8` file.
+   - `npx wrangler secret put APNS_KEY < ~/Downloads/AuthKey_<the Key ID>.p8`
    - `npx wrangler secret put GOOGLE_SERVICE_KEY < ~/Downloads/<the JSON file>`
-   - `npx wrangler secret put ADMIN_TOKEN`: another `openssl rand -base64 48`.
    Then delete the JSON key file from Downloads and the Bin.
 5. `npx wrangler d1 migrations apply hexchess --remote`
 6. `npm run deploy`. The address `hexchess.owlorchard.com` is made by this step.
 7. Open `https://hexchess.owlorchard.com/v1/health` in a browser. It says `ok`.
 
 **Staging comes first** (phase C5, before the first TestFlight upload): the same steps with
-`--env staging` added to each `wrangler` command, a database called `hexchess-staging` and a
-bucket called `hexchess-avatars-staging` (Claude puts both names in `wrangler.toml`). Step 7's
+`--env staging` added to each `wrangler` command and to the deploy (`npm run deploy -- --env
+staging`), a database called `hexchess-staging` and a bucket called `hexchess-avatars-staging`
+(both names are in `wrangler.toml` already). Step 7's
 address is then `https://hexchess-staging.owlorchard.com/v1/health`. **Production follows** (phase
 C6, before 2.0 goes to review): steps 2 to 7 as written.
 
