@@ -10,11 +10,12 @@ import AppKit
 // notification registration. The resulting APNs device token is stored per-user
 // in Firestore so a Cloud Function can later push opponent-move alerts.
 struct NotificationManager {
-    /// `completion` runs on the main actor, whichever thread the system answers on.
+    /// `completion` runs on the main actor, whichever thread the system answers on. Offline there is
+    /// no push: the token's handler hands it to Firebase, which is not configured then.
     static func requestAuthorization(completion: @escaping @MainActor @Sendable (Bool) -> Void) {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
             Task { @MainActor in
-                if granted {
+                if granted && !AppEnvironment.isOffline {
                     #if canImport(UIKit)
                     UIApplication.shared.registerForRemoteNotifications()
                     #elseif os(macOS)

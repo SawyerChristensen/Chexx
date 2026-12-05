@@ -90,4 +90,38 @@ final class AccountTests: XCTestCase {
         XCTAssertEqual(account.elo, 1080)
         XCTAssertEqual(backend.guestSignIns, 0)
     }
+
+    // MARK: - Turn notifications
+
+    /// The server sends "your move" notifications to the token in the player's document, so the
+    /// Online Turn Notification switch works by putting this device's token there or taking it out.
+    func testThisDevicesTokenIsOnTheServerOnlyWhileTurnNotificationsAreOn() async throws {
+        let backend = FakeAccountBackend()
+        backend.user = AccountUser(id: "google", isGuest: false)
+        let account = Account(backend: backend, defaults: defaults)
+
+        // Off, as it starts: Firebase handing over the token at launch puts nothing on the server.
+        await account.setMessagingToken("this-phone")?.value
+        XCTAssertNil(backend.documents["google"]?["fcmToken"])
+
+        defaults.set(true, for: .playerTurnNotifEnabled)
+        await account.syncTurnNotifications()?.value
+        XCTAssertEqual(backend.documents["google"]?["fcmToken"] as? String, "this-phone")
+
+        defaults.set(false, for: .playerTurnNotifEnabled)
+        await account.syncTurnNotifications()?.value
+        XCTAssertNil(backend.documents["google"]?["fcmToken"], "off must stop the notifications")
+    }
+
+    /// One token per player: turning them off here must not silence the iPad that wrote its own.
+    func testTurningTurnNotificationsOffLeavesAnotherDevicesToken() async throws {
+        let backend = FakeAccountBackend()
+        backend.user = AccountUser(id: "google", isGuest: false)
+        backend.documents["google"] = ["fcmToken": "the-ipad"]
+        let account = Account(backend: backend, defaults: defaults)
+
+        await account.setMessagingToken("this-phone")?.value
+
+        XCTAssertEqual(backend.documents["google"]?["fcmToken"] as? String, "the-ipad")
+    }
 }

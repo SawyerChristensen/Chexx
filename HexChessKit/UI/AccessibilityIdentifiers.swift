@@ -107,13 +107,14 @@ public enum A11y {
         public static func achievement(_ id: String) -> String { "profile.achievement.\(id)" }
     }
 
-    public enum Sheet {
-        public static let settings = "sheet.settings"
-    }
-
     public enum Settings {
         public static let highlightToggle = "settings.highlight"
+        public static let lowMotionToggle = "settings.lowMotion"
         public static let soundEffectsToggle = "settings.soundEffects"
         public static let backgroundMusicToggle = "settings.backgroundMusic"
+        public static let turnNotificationToggle = "settings.turnNotification"
+        public static let puzzleReminderToggle = "settings.puzzleReminder"
+        /// The sheet's close button, on iPhone and iPad. The Mac's settings are a window of their own.
+        public static let close = "settings.close"
     }
 }

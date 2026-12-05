@@ -29,6 +29,11 @@ final class SettingsUITests: HexChessUITestCase {
             app.switches[A11y.Settings.backgroundMusicToggle].exists,
             "expected the Background Music toggle"
         )
+        // Usable before any online game: turning it on is what asks for permission to notify.
+        XCTAssertTrue(
+            app.switches[A11y.Settings.turnNotificationToggle].isEnabled,
+            "the Online Turn Notification toggle should be usable from the start"
+        )
     }
 
     @MainActor
@@ -44,6 +49,23 @@ final class SettingsUITests: HexChessUITestCase {
         flip(toggle)
         waitForValueChange(of: toggle, from: "1")
         XCTAssertEqual(toggle.value as? String, "0")
+    }
+
+    /// The sheet's close button must put the menu back. (The Mac's old settings sheet once had a
+    /// Close button that did nothing at all.)
+    @MainActor
+    func testTheCloseButtonDismissesTheSettings() {
+        let app = openSettings()
+
+        require(app.switches[A11y.Settings.highlightToggle], "the Show Legal Moves toggle")
+        require(app.buttons[A11y.Settings.close], "the settings' close button")
+        app.buttons[A11y.Settings.close].tap()
+
+        expectation(
+            for: NSPredicate(format: "exists == false"),
+            evaluatedWith: app.switches[A11y.Settings.highlightToggle])
+        waitForExpectations(timeout: HexChessUITestCase.timeout)
+        XCTAssertTrue(app.buttons[A11y.Menu.settings].isHittable, "the gear should be back")
     }
 
     /// A flipped setting must still be flipped after the app restarts.

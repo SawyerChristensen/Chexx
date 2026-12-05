@@ -95,9 +95,35 @@ final class Account: ObservableObject {
         update("deviceToken", to: token, rememberedAs: .deviceToken)
     }
 
-    /// The token Firebase Cloud Messaging gives this device, which the Cloud Functions send to.
-    func setMessagingToken(_ token: String) {
-        update("fcmToken", to: token, rememberedAs: .fcmToken)
+    /// The token Firebase Cloud Messaging gives this device, at every launch and whenever it
+    /// changes. Kept on the device; on the server only while the player wants turn notifications.
+    @discardableResult
+    func setMessagingToken(_ token: String) -> Task<Void, Never>? {
+        defaults.set(token, for: .fcmToken)
+        return syncTurnNotifications()
+    }
+
+    /// Makes the server match Settings ▸ Online Turn Notification. The Cloud Function sends a
+    /// player's "your move" notification to the `fcmToken` in their document: on, this device's
+    /// token goes there; off, it comes out, and the server has nowhere to send one. Only this
+    /// device's token comes out, since another of the player's devices may have put its own there
+    /// since. Also runs at every launch (`setMessagingToken`), which mends a change that failed
+    /// for want of a network.
+    @discardableResult
+    func syncTurnNotifications() -> Task<Void, Never>? {
+        guard let id = backend.user?.id, let token = defaults.string(for: .fcmToken) else { return nil }
+        let isOn = defaults.bool(for: .playerTurnNotifEnabled)
+        return Task {
+            do {
+                if isOn {
+                    try await backend.updateDocument(["fcmToken": token], of: id)
+                } else if try await backend.document(of: id)?["fcmToken"] as? String == token {
+                    try await backend.removeFields(["fcmToken"], of: id)
+                }
+            } catch {
+                print("Error updating the turn notification token: \(error.localizedDescription)")
+            }
+        }
     }
 
     /// The signed-in player's document as the server has it. Nil for nobody, or on failure.

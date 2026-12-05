@@ -105,6 +105,8 @@ protocol AccountBackend: AnyObject {
     func setDocument(_ fields: [String: Any], of id: String) async throws
     /// Changes the fields given; a dotted key reaches into a map.
     func updateDocument(_ fields: [String: Any], of id: String) async throws
+    /// Takes the fields named out of the document.
+    func removeFields(_ names: [String], of id: String) async throws
 }
 
 /// No server: one guest for the whole launch, whose documents live in memory. What the app runs on
@@ -139,6 +141,9 @@ final class OfflineAccountBackend: AccountBackend {
     func setDocument(_ fields: [String: Any], of id: String) async throws { documents[id] = fields }
     func updateDocument(_ fields: [String: Any], of id: String) async throws {
         documents[id, default: [:]].merge(fields) { $1 }
+    }
+    func removeFields(_ names: [String], of id: String) async throws {
+        for name in names { documents[id]?[name] = nil }
     }
 
     private static let offline = AccountError.other("Signing in needs the internet.")

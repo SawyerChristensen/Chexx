@@ -148,6 +148,11 @@ final class FirebaseAccountBackend: AccountBackend {
         try await users.document(id).updateData(fields)
     }
 
+    func removeFields(_ names: [String], of id: String) async throws {
+        try await users.document(id).updateData(
+            Dictionary(uniqueKeysWithValues: names.map { ($0, FieldValue.delete()) }))
+    }
+
     // MARK: - Helpers
 
     private static let nobody = AccountError.other("No one is signed in.")
