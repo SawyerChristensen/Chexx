@@ -131,7 +131,8 @@ public enum A11y {
         public static let contents = "learn.contents"
         /// A line of the table of contents, by the number of the page it turns to.
         public static func entry(_ number: Int) -> String { "learn.entry.\(number)" }
-        /// The way back a page and the way on, at the foot of the book.
+        /// The way back a page and the way on: at the foot of the book, and on the Mac in the
+        /// window's toolbar.
         public static let previousPage = "learn.previousPage"
         public static let nextPage = "learn.nextPage"
     }
