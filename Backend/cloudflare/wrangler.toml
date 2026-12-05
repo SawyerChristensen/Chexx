@@ -70,7 +70,7 @@ SHADOW_MODE = "true"
 # The nightly sync of 1.x players who haven't updated (plan §6.3). It waits for the launch-day import,
 # so it does nothing before. Set to "false" and deploy once it has run one last time after D6 ends.
 LEGACY_SYNC = "true"
-# APNS_KEY_ID = "<Key ID>"   # Hex Chess's own push key (plan §9.4); without it nothing is sent
+APNS_KEY_ID = "527UTVYU3Z"   # Hex Chess's own push key (plan §9.4); without it nothing is sent
 
 [triggers]
 crons = ["17 4 * * *"]   # nightly: removes guests nobody has used for 180 days, and, until D6 ends,
@@ -130,6 +130,7 @@ TEAM_ID = "4X76DT8A23"
 GOOGLE_CLIENT_IDS = "765529868221-pnc0moo66tpc0nt2i9o7oqd09vim3j3b.apps.googleusercontent.com"
 FIREBASE_PROJECT = "hexchess-2ca93"
 MINIMUM_CLIENT = "2.0"
+APNS_KEY_ID = "527UTVYU3Z"
 SHADOW_MODE = "true"
 # Staging imports nobody (plan §9.2): a 1.x player comes over by the claim alone, never by the sync.
 LEGACY_SYNC = "false"

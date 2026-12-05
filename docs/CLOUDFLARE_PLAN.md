@@ -921,7 +921,8 @@ never stops the other's notifications.
    Poker's key (`922G6ZL352`) instead, if its setting isn't limited to Pocket Poker and you still
    have its `.p8` file.
 4. Tell Claude the Key ID. It goes in `wrangler.toml` as `APNS_KEY_ID`, for staging and production;
-   without it the server sends no notifications at all, and says nothing about it.
+   without it the server sends no notifications at all, and says nothing about it. (Done
+   2026-12-05: Key ID `527UTVYU3Z`, its `.p8` kept in `~/HexChessCollection`.)
 
 **Google Cloud: a service account for the handover, the import and Android's push.**
 
