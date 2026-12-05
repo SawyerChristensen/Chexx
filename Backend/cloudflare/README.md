@@ -116,7 +116,9 @@ The rules (§6.1): every player keeps their Firebase uid as their id. Guests (an
 sign-in with no `users` document, and a document whose sign-in is gone (a deleted account) are left.
 An email-and-password player comes with their email but no password. Apple and Google ids come
 along, so Sign in with Apple or Google in 2.0 finds the account, and a Game Center id only if it
-starts `T:`. A document with no `eloScore` starts at 1000. A photo comes along if it is a JPEG of at
+starts `T:`. A name that is an email address (1.x named email players so) keeps only the part
+before the @; 1.x's placeholders ("none found on …") are dropped. A document with no `eloScore`
+starts at 1000. A photo comes along if it is a JPEG of at
 most 64 KB (2.0's `avatar`, else 1.x's `gameCenterPhotoBase64`); 1.x's Google photo stays a link.
 
 **Claimed** means 2.0 owns the account: the sync never touches it again. The first time any 2.0

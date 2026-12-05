@@ -146,6 +146,17 @@ describe("the import's rules (§6.1, items 4 to 7)", () => {
     expect(big).toMatchObject({ photo: null, photoLeftOut: true, photoURL: null });
   });
 
+  it("names a player 1.x named after their email address by the part before the @", async () => {
+    const named = async (name: string) =>
+      (await legacyProfile("x", { name, country: "", rating: 1000, achievements: {}, progress: {}, photoURL: null, photo: null, created: null })).name;
+    expect(await named("someone.else@example.com")).toBe("someone.else");
+    expect(await named(" bo@mail.example.co.uk ")).toBe("bo");
+    expect(await named("a.very.long.local.part.indeed@example.com")).toBe("a.very.long.local.part.indeed".slice(0, 24));
+    expect(await named("Bo @ home")).toBe("Bo @ home");
+    expect(await named("@bo")).toBe("@bo");
+    expect(await named("bo@home")).toBe("bo@home");
+  });
+
   it("reads the claim's Firebase token as the import reads a sign-in", () => {
     expect(signInFromToken({ sign_in_provider: "password", identities: { email: ["bo@example.com"] } }, "bo@example.com")).toEqual({ providers: ["password"], created: null, email: "bo@example.com", apple: null, google: null, gameCenter: null });
     expect(signInFromToken({ sign_in_provider: "apple.com", identities: { "apple.com": ["a.1"], "gc.apple.com": ["T:1"], email: ["x@y"] } }, null)).toMatchObject({ providers: ["apple.com", "gc.apple.com"], apple: "a.1", gameCenter: "T:1" });
