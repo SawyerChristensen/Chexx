@@ -2,7 +2,17 @@ import HexChessCore
 import HexChessUI
 import SwiftUI
 
-/// A game on the 2.0 board, for the modes played on this device.
+/// A game, drawn as the Puzzles tab is: the board on the home screen's background, the way back at
+/// the top left and the settings at the top right. The board and what goes with it are a
+/// `BoardPage` (`GameTable`).
+///
+/// The top bar is the tabs' own (`HomeTopBar`), the chevron where the Play tab's stands (on the Mac
+/// in the window's toolbar, whose title is taken out), and the moves so far run across the page
+/// between it and whose move it is (`GameTable`).
+///
+/// It is pushed over the menu and covers the tabs, so that it is never left running behind another:
+/// on iPhone and iPad it hides the tab bar, and on the Mac, whose tabs are in the window's toolbar,
+/// the window's stack holds the whole tab view (`HomeView`).
 ///
 /// The game begins when the screen appears, not when the menu builds the link to it, so that
 /// opening the menu never reads or deletes a saved game.
@@ -14,23 +24,30 @@ struct GameScreen: View {
     @State private var showsResult = false
     @Environment(\.dismiss) private var dismiss
 
-    static let background = Color(red: 0x26 / 255, green: 0x26 / 255, blue: 0x26 / 255)
-
     var body: some View {
         ZStack {
-            Self.background.ignoresSafeArea()
-            if let controller {
-                GameTable(controller: controller, match: setup.match, nearby: setup.nearbyMatch)
-                    .onChange(of: controller.game.outcome) { showsResult = controller.game.outcome != nil }
-                if showsResult, let outcome = controller.game.outcome {
-                    result(outcome, of: controller)
+            VStack(spacing: 0) {
+                HomeTopBar(leadingButtons: { backButton })
+                if let controller {
+                    GameTable(controller: controller, match: setup.match, nearby: setup.nearbyMatch)
+                        .onChange(of: controller.game.outcome) { showsResult = controller.game.outcome != nil }
+                } else {
+                    Spacer(minLength: 0)
                 }
             }
+            if showsResult, let controller, let outcome = controller.game.outcome {
+                result(outcome, of: controller)
+            }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background { MenuBackground().ignoresSafeArea() }
+        // Hides the system's back button and its swipe, so a game is only left on purpose.
         .navigationBarBackButtonHidden(true)
-        .toolbar {
-            ToolbarItem(placement: .platformLeading) { backButton }
-        }
+        #if os(macOS)
+        .withoutWindowTitle()
+        #else
+        .toolbar(.hidden, for: .tabBar)
+        #endif
         .onAppear(perform: begin)
         .onDisappear { controller?.stop() }
     }
@@ -43,13 +60,13 @@ struct GameScreen: View {
         controller.start()
     }
 
-    /// Hides the system's back button and its swipe, so a game is only left on purpose.
+    /// The Play tab's chevron, in its place (`MenuCornerButton`).
     private var backButton: some View {
         Button { dismiss() } label: {
-            Image(systemName: "chevron.backward")
-                .foregroundColor(.white)
+            TopBarIcon(systemName: "chevron.backward")
         }
         .crossPlatformHoverEffect()
+        .accessibilityLabel("Back")
         .accessibilityIdentifier(A11y.Game.back)
     }
 
@@ -91,3 +108,17 @@ extension Outcome {
             winner: winnerName(in: variant) ?? "", method: methodName, isDraw: variant.winner(of: self) == nil)
     }
 }
+
+#if os(macOS)
+private extension View {
+    /// No title in the window's toolbar, where the home screen has its tabs.
+    @ViewBuilder
+    func withoutWindowTitle() -> some View {
+        if #available(macOS 15, *) {
+            toolbar(removing: .title)
+        } else {
+            self
+        }
+    }
+}
+#endif

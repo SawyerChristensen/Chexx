@@ -5,7 +5,8 @@ import HexChessCore
 struct BoardLayout: Equatable {
     /// From the centre of a tile to any of its corners.
     let radius: CGFloat
-    /// The board's own size, which fits inside the size asked for.
+    /// The board's own size, which fits inside the size asked for. It keeps a tile's radius clear at
+    /// the left and the right, so the board never runs to the edge of the screen.
     let size: CGSize
     private let centers: [CGPoint]
 
@@ -14,6 +15,15 @@ struct BoardLayout: Equatable {
         radius = max(0, min(space.width / unit.size.width, space.height / unit.size.height))
         size = CGSize(width: unit.size.width * radius, height: unit.size.height * radius)
         centers = unit.centers.map { [radius] in CGPoint(x: $0.x * radius, y: $0.y * radius) }
+    }
+
+    /// The size of the largest board that fits in `space` with a tile's radius clear above and
+    /// below it, as well as the radius it keeps clear at its sides: drawn at that size, no tile is
+    /// nearer than a radius to any edge of `space`.
+    static func size(of board: BoardShape, clearOfEdgesIn space: CGSize) -> CGSize {
+        let unit = UnitBoard(board).size
+        let radius = max(0, min(space.width / unit.width, space.height / (unit.height + 2)))
+        return CGSize(width: unit.width * radius, height: unit.height * radius)
     }
 
     /// Width over height.
@@ -54,7 +64,8 @@ struct BoardLayout: Equatable {
     }
 }
 
-/// A board whose tiles have a radius of one, with its top left corner at zero.
+/// A board whose tiles have a radius of one, with its top left corner at zero, and one radius
+/// clear at each side.
 private struct UnitBoard {
     let centers: [CGPoint]
     let size: CGSize
@@ -64,8 +75,11 @@ private struct UnitBoard {
         let points = board.coordinates.map { tile in
             CGPoint(x: CGFloat(tile.q) * 1.5, y: -CGFloat(2 * tile.r + tile.q) * halfHeight)
         }
-        let left = points.map(\.x).min()! - 1
-        let right = points.map(\.x).max()! + 1
+        // The outermost tiles' side corners are one radius out from their centres.
+        let corner: CGFloat = 1
+        let margin: CGFloat = 1
+        let left = points.map(\.x).min()! - corner - margin
+        let right = points.map(\.x).max()! + corner + margin
         let top = points.map(\.y).min()! - halfHeight
         let bottom = points.map(\.y).max()! + halfHeight
         centers = points.map { CGPoint(x: $0.x - left, y: $0.y - top) }

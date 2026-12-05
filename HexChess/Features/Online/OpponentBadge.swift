@@ -1,7 +1,7 @@
 import HexChessUI
 import SwiftUI
 
-/// "Opponent:", their photo and their name with their flag, above an online game.
+/// "Opponent:", their photo and their name with their flag, over an online game's heading.
 ///
 /// A stranger from random matchmaking gets a plain figure instead of their photo.
 struct OpponentBadge: View {
@@ -18,7 +18,7 @@ struct OpponentBadge: View {
                      : "\(Country.flagEmoji(forCode: opponent.country)) \(opponent.displayName)")
                     .font(.system(.title2, design: .serif).weight(.semibold))
             }
-            .foregroundColor(.white)
+            .foregroundStyle(Color.primary)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .accessibilityElement(children: .combine)

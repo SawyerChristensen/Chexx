@@ -67,7 +67,7 @@ public enum A11y {
         public static let board = "game.board"
         public static let back = "game.back"
         public static let moveHistory = "game.moveHistory"
-        /// The line above the board: check, whose turn, the CPU thinking, the result.
+        /// The line under the board: check, the CPU or the opponent thinking, or the player's turn.
         public static let status = "game.status"
     }
 

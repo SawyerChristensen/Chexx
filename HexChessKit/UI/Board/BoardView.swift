@@ -46,6 +46,13 @@ public struct BoardView: View {
         self.onMove = onMove
     }
 
+    /// The size to draw a board of `shape` at, as large as fits in `space` with no tile nearer
+    /// than a tile's radius to any of its edges. The board keeps that much clear at its sides
+    /// itself; this leaves it above and below too.
+    public static func size(of shape: BoardShape, clearOfEdgesIn space: CGSize) -> CGSize {
+        BoardLayout.size(of: shape, clearOfEdgesIn: space)
+    }
+
     public var body: some View {
         GeometryReader { space in
             let layout = BoardLayout(game.board, fitting: space.size)

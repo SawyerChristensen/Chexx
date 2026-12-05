@@ -5,16 +5,37 @@ import Testing
 
 struct BoardLayoutTests {
     let board = Variant.glinski.board
-    let layout = BoardLayout(Variant.glinski.board, fitting: CGSize(width: 340, height: 900))
+    let layout = BoardLayout(Variant.glinski.board, fitting: CGSize(width: 380, height: 900))
 
     @Test func fillsTheSpaceWithoutOverflowing() {
-        // Eleven files: 17 tile radii wide, and eleven tiles tall.
+        // Eleven files: 17 tile radii wide and a radius clear at each side, and eleven tiles tall.
         #expect(abs(layout.radius - 20) < 0.001)
-        #expect(abs(layout.size.width - 340) < 0.001)
+        #expect(abs(layout.size.width - 380) < 0.001)
         #expect(abs(layout.size.height - 220 * 3.0.squareRoot()) < 0.001)
 
         let wide = BoardLayout(board, fitting: CGSize(width: 2000, height: 100))
         #expect(abs(wide.size.height - 100) < 0.001)
+    }
+
+    @Test func aTileRadiusIsLeftClearAtEachSide() {
+        let corners = board.allCells.flatMap { layout.hexagon(at: $0) }
+        #expect(abs(corners.map(\.x).min()! - layout.radius) < 0.001)
+        #expect(abs(corners.map(\.x).max()! - (layout.size.width - layout.radius)) < 0.001)
+        #expect(abs(corners.map(\.y).min()!) < 0.001)
+        #expect(abs(corners.map(\.y).max()! - layout.size.height) < 0.001)
+    }
+
+    @Test func clearOfEdgesLeavesARadiusAboveAndBelow() {
+        // Tall enough that the width decides: as wide as the space, a radius clear at the sides.
+        let tall = BoardLayout.size(of: board, clearOfEdgesIn: CGSize(width: 380, height: 900))
+        #expect(abs(tall.width - 380) < 0.001)
+
+        // Wide enough that the height decides: eleven tiles tall, and a radius left over each way.
+        let space = CGSize(width: 2000, height: 500)
+        let wide = BoardLayout.size(of: board, clearOfEdgesIn: space)
+        let radius = BoardLayout(board, fitting: wide).radius
+        #expect(abs(wide.height + 2 * radius - space.height) < 0.001)
+        #expect(abs(wide.height - 11 * 3.0.squareRoot() * radius) < 0.001)
     }
 
     @Test func noSpaceIsNotANegativeBoard() {
@@ -35,7 +56,8 @@ struct BoardLayoutTests {
 
     @Test func farOutsideTheBoardIsNoTile() {
         #expect(layout.cell(at: .zero) == nil)
-        #expect(layout.cell(at: CGPoint(x: 170, y: -20)) == nil)
+        #expect(layout.cell(at: CGPoint(x: 190, y: -20)) == nil)
+        #expect(layout.cell(at: CGPoint(x: 0, y: layout.size.height / 2)) == nil)
     }
 
     @Test func neighboursTouch() throws {

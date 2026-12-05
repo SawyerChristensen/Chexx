@@ -14,7 +14,7 @@ struct MessagesGameView: View {
         GeometryReader { geometry in
             ZStack {
                 Self.background.ignoresSafeArea()
-                board(width: geometry.size.width)
+                board
 
                 if model.shown.outcome == nil && model.shown.position.isInCheck {
                     Text("Check!")
@@ -37,13 +37,12 @@ struct MessagesGameView: View {
         }
     }
 
-    /// As wide as 1.x's, which left a little of the background showing at each side.
-    private func board(width: CGFloat) -> some View {
+    /// The board keeps a tile's radius of the background showing at each side itself.
+    private var board: some View {
         BoardView(
             game: model.shown, orientation: model.side, movable: model.canMove ? [model.side] : [],
             onMove: model.play
         )
-        .padding(.horizontal, width * 0.03)
     }
 
     private func result(_ outcome: Outcome) -> some View {
