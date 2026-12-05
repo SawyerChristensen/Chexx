@@ -89,7 +89,7 @@ routes = [{ pattern = "hexchess-staging.owlorchard.com", custom_domain = true }]
 [[env.staging.d1_databases]]
 binding = "DB"
 database_name = "hexchess-staging"
-database_id = "00000000-0000-0000-0000-000000000001"
+database_id = "de5713e1-74c7-42da-86a3-f205a61466af"
 migrations_dir = "migrations"
 
 [[env.staging.r2_buckets]]

@@ -937,9 +937,13 @@ never stops the other's notifications.
 
 1. `npm install`, once, then `npx wrangler login`. A browser opens; sign in to the Cloudflare
    account Pocket Poker uses.
-2. `npx wrangler d1 create hexchess`. Paste the `database_id` it prints into `wrangler.toml` where
-   it says so.
-3. `npx wrangler r2 bucket create hexchess-avatars`
+2. `npx wrangler d1 create hexchess --location wnam`. Paste the `database_id` it prints into
+   `wrangler.toml` where it says so. Without `--location`, Cloudflare puts the database where the
+   request seems to come from: staging's first went to Eastern Europe. A database cannot move
+   afterwards. Staging's is in `wnam` (western North America); production's could be `enam`, nearer
+   Europe, if most players are not American.
+3. R2 is switched on once, in the dashboard (R2 Object Storage); then
+   `npx wrangler r2 bucket create hexchess-avatars --location wnam`
 4. The secrets, one at a time; each asks for the value:
    - `npx wrangler secret put SESSION_SECRET`: paste what `openssl rand -base64 48` prints.
    - `npx wrangler secret put APNS_KEY < ~/Downloads/AuthKey_<the Key ID>.p8`
