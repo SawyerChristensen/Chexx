@@ -48,6 +48,9 @@ export interface MatchRecord {
   black: Seat;
   white: Seat | null;
   status: "waiting" | "playing" | "over";
+  /** Made by Random Match, between strangers: the app shows neither player's photo. Missing from
+   *  games stored before it was kept, which were all made with a code. */
+  random?: boolean;
   end: End | null;
   /** Shadow mode found the server's rules and an app's at odds: the game is not rated. */
   disagreed: boolean;
@@ -87,7 +90,7 @@ export class Match {
   }
 
   static waiting(id: string, code: string, black: Seat, now: number): Match {
-    return new Match({ id, code, created: now, started: null, ended: null, black, white: null, status: "waiting", end: null, disagreed: false, rated: null, ratings: null, reports: {}, lastMove: null });
+    return new Match({ id, code, created: now, started: null, ended: null, black, white: null, status: "waiting", random: false, end: null, disagreed: false, rated: null, ratings: null, reports: {}, lastMove: null });
   }
 
   colorOf(player: string): Color | null {
@@ -213,6 +216,7 @@ export class Match {
       white: r.white,
       moves: this.moves.map((m) => m.move),
       toMove: r.status === "playing" ? this.toMove : null,
+      random: r.random ?? false,
       end: r.end,
       rated: r.rated,
       ratings: r.ratings,

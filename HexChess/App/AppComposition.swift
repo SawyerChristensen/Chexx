@@ -5,9 +5,11 @@ import SwiftUI
 /// The long-lived objects the app runs on, built once at launch and handed to the views. Nothing
 /// else makes them, so there is one of each, and nothing reaches for a `.shared`.
 ///
-/// This is the one place that chooses between Firebase and the in-memory stand-ins. Offline
-/// (`AppEnvironment.isOffline`: under UI test, and while the app hosts the unit tests) Firebase is
-/// never configured, so nothing built here may reach `Auth.auth()` or `Firestore.firestore()`.
+/// This is the one place that chooses between the Hex Chess server and the in-memory stand-ins
+/// (`docs/CLOUDFLARE_PLAN.md` §7.1). Offline (`AppEnvironment.isOffline`: under UI test, and while
+/// the app hosts the unit tests) nothing reaches a network, and Firebase is never configured, so
+/// nothing built here may reach `Auth.auth()`. A Debug build launched with `-serverURL` plays on a
+/// server on this Mac instead, without Firebase, even under `-uiTesting`.
 @MainActor
 final class AppComposition {
     let account: Account
@@ -22,21 +24,24 @@ final class AppComposition {
 
     init() {
         let accountBackend: any AccountBackend
-        let server: any OnlineServer
+        let api: HexChessAPI?
         let liveActivity: any LiveActivityReporting
-        if AppEnvironment.isOffline {
+        if let local = AppEnvironment.localServerURL {
             AppEnvironment.prepareForUITestingIfNeeded()
+            // Under test, each launch is a new device: nothing is kept in the simulator's keychain.
+            api = HexChessAPI(base: local, secret: AppEnvironment.isOffline ? .inMemory() : .keychain)
+            accountBackend = WorkerAccountBackend(api: api!, legacy: NoLegacySession())
+            liveActivity = NoLiveActivity()
+        } else if AppEnvironment.isOffline {
+            AppEnvironment.prepareForUITestingIfNeeded()
+            api = nil
             accountBackend = AppEnvironment.offlineAccountBackend()
-            let inMemory = InMemoryServer()
-            if AppEnvironment.contains(.seedLeaderboard) {
-                AppEnvironment.seedLeaderboard(into: inMemory, you: accountBackend.user?.id)
-            }
-            server = inMemory
             liveActivity = NoLiveActivity()
         } else {
+            // Only for the 1.x sign-in still on the device (`FirebaseLegacySession`).
             FirebaseApp.configure()
-            accountBackend = FirebaseAccountBackend()
-            server = FirestoreServer()
+            api = HexChessAPI(base: AppEnvironment.serverURL)
+            accountBackend = WorkerAccountBackend(api: api!, legacy: FirebaseLegacySession())
             #if os(iOS)
             liveActivity = LiveActivityManager()
             #else
@@ -44,20 +49,40 @@ final class AppComposition {
             #endif
         }
 
-        account = Account(backend: accountBackend)
+        account = Account(
+            backend: accountBackend,
+            googleIDToken: api == nil || AppEnvironment.isOffline
+                ? { throw AccountError.other(String(localized: "Signing in needs the internet.")) }
+                : GoogleSignInSheet.idToken)
+        let server: any OnlineServer
+        if let api {
+            server = WorkerServer(api: api)
+        } else {
+            let inMemory = InMemoryServer()
+            if AppEnvironment.contains(.seedLeaderboard) {
+                AppEnvironment.seedLeaderboard(into: inMemory, you: accountBackend.player?.id)
+            }
+            server = inMemory.session { [weak account] in
+                account?.playerID.map { ($0, account?.isGuest ?? true) }
+            }
+        }
         gameCenter = GameCenterManager()
         achievements = AchievementManager(account: account, gameCenter: gameCenter)
         account.onSignOut = { [weak achievements] in achievements?.resetLocalAchievements() }
         gameCenter.onAuthenticated = { [weak account, weak achievements, weak gameCenter] player in
             Task {
-                // Whoever is in Game Center is the player: a 1.x account moves over to it here.
-                if await account?.adoptGameCenter(player) == true {
+                guard let account, let gameCenter else { return }
+                // Whoever is in Game Center is the player: the server moves the account to them.
+                if await account.adoptGameCenter(player, proof: gameCenter.identityProof) {
                     await achievements?.syncWithGameCenter()
                 }
-                if account?.isGameCenterAccount == true, let avatar = await gameCenter?.avatar() {
-                    account?.setAvatar(avatar)
+                if account.isGameCenterAccount, let avatar = await gameCenter.avatar() {
+                    account.setAvatar(avatar)
                 }
             }
+        }
+        if let name = AppEnvironment.devPlayer {
+            Task { [account] in await account.adoptDevPlayer(named: name) }
         }
         gameServices = GameServices(achievements: achievements, reviews: ReviewRequestManager())
         lobby = OnlineLobby(services: OnlineMatch.Services(

@@ -4,22 +4,24 @@ import Foundation
 
 /// The player on this device: who the server knows them as, and the profile the app shows.
 ///
-/// There is one, built by `AppComposition`. The profile is kept in user defaults too, under 1.x's
-/// keys, so that it shows at once and without a network; the server's copy wins when it comes.
-/// Everything that reaches the server goes through an `AccountBackend`.
+/// There is one, built by `AppComposition`. Everyone has an account on the server, a guest too
+/// (`docs/CLOUDFLARE_PLAN.md` §3.1): at launch the device signs in with its own secret, as its guest
+/// or whoever it was signed in as. The profile is kept in user defaults too, under 1.x's keys, so
+/// that it shows at once and without a network; the server's copy wins when it comes. Everything
+/// that reaches the server goes through an `AccountBackend`.
 ///
-/// From 2.0 on, a player with Game Center is signed in with it, and their 1.x account moves over to
-/// it the first time they open the app (`adoptGameCenter`, in `Account+GameCenter`).
+/// From 2.0 on, a player with Game Center is signed in with it (`adoptGameCenter`, in
+/// `Account+GameCenter`); the server decides what becomes of the account here.
 @MainActor
 final class Account: ObservableObject {
-    /// Signed in with Game Center, Google or Apple (or, from 1.x, an email address). A guest is not.
+    /// Not a guest: a Game Center player, or a 1.x account signed in with Apple, Google or email.
     @Published private(set) var isLoggedIn: Bool {
         didSet { defaults.set(isLoggedIn, for: .isLoggedIn) }
     }
     /// The ways into the account: Game Center, and Google for Android, say.
-    @Published private(set) var providers: Set<AccountProvider>
-    @Published private(set) var email = ""
+    @Published private(set) var providers: Set<AccountProvider> = []
     @Published private(set) var displayName = ""
+    /// 1.x's Google photo, which a 1.x player without Game Center still shows.
     @Published private(set) var profileImageURL: URL?
     /// A country code, such as "PL", or empty.
     @Published private(set) var country = ""
@@ -27,151 +29,132 @@ final class Account: ObservableObject {
     /// Shown on the profile page: what went wrong signing in or linking.
     @Published var errorMessage = ""
 
-    /// Called on signing out or deleting the account: what was earned here goes with the player.
+    /// Called when this device's player leaves it: what was earned here goes with them.
     var onSignOut: () -> Void = {}
 
     // Not private, for `Account+GameCenter`. Nothing else uses them.
     let backend: any AccountBackend
     let defaults: UserDefaults
-    /// The anonymous sign-in under way, which signing in to Game Center waits for.
-    private(set) var guestSignIn: Task<Void, Never>?
+    /// Google's sign-in sheet, handing back the ID token the server checks. Offline, it says so.
+    private let googleIDToken: () async throws -> String
+    /// The launch's sign-in with the device's secret, which every later sign-in waits for.
+    private(set) var launchSignIn: Task<Void, Never>?
     /// Set while `adoptGameCenter` runs, so that GameKit saying so twice does not run it twice.
     var isMovingToGameCenter = false
-    /// The Game Center player this account is, once `adoptGameCenter` has seen them this launch:
-    /// whose name it goes by (`takeGameCenterName`).
+    /// The Game Center player this account was signed in with this launch.
     var gameCenterPlayer: GameCenterPlayer?
     private var appleNonce: String?
 
-    init(backend: any AccountBackend, defaults: UserDefaults = .standard) {
+    init(backend: any AccountBackend, defaults: UserDefaults = .standard,
+         googleIDToken: @escaping () async throws -> String = { throw AccountError.other("Signing in needs the internet.") }) {
         self.backend = backend
         self.defaults = defaults
+        self.googleIDToken = googleIDToken
         isLoggedIn = defaults.bool(for: .isLoggedIn)
-        providers = backend.user?.providers ?? []
-        if isLoggedIn {
-            loadFromDevice()
-            Task { await loadFromServer() }
-        } else {
-            // Everyone plays online as somebody, so someone who has not signed in is a guest.
-            becomeGuest()
-        }
+        if isLoggedIn { loadFromDevice() }
+        launchSignIn = Task { await signInOnLaunch() }
     }
 
     /// Signed in with Game Center, which is then the way to sign out too.
-    var isGameCenterAccount: Bool { providers.contains(.gameCenter) }
+    var isGameCenterAccount: Bool { providers.contains(.gameCenter) || providers.contains(.dev) }
 
     var hasGoogle: Bool { providers.contains(.google) }
 
     // MARK: - The profile
 
-    /// The name the player chose, on the profile page. A Game Center player has no say: they go by
-    /// their Game Center name (`takeGameCenterName`).
+    /// The name the player chose, on the profile page. A Game Center player has no say: the server
+    /// names them after their Game Center alias at each sign-in.
     func rename(to name: String) {
-        guard backend.user != nil, !name.isEmpty else { return }
+        guard !name.isEmpty, name != displayName else { return }
         displayName = name
-        update("displayName", to: name, rememberedAs: .displayName)
+        defaults.set(name, for: .displayName)
+        change { try await $0.update(name: name, country: nil) }
     }
 
     func setCountry(_ code: String) {
-        guard !code.isEmpty else { return }
+        guard !code.isEmpty, code != country else { return }
         country = code
-        update("country", to: code, rememberedAs: .country)
+        defaults.set(code, for: .country)
+        change { try await $0.update(name: nil, country: code) }
     }
 
-    /// Put on the server only for a player with no photo from Google, so that opponents see some
-    /// face.
-    func setGameCenterPhoto(base64: String) {
-        update("gameCenterPhotoBase64", to: base64, rememberedAs: .gameCenterPhotoBase64)
-    }
-
-    /// The player's Game Center photo, a small square JPEG, which the leaderboard shows beside their
-    /// name. (Android puts the Play Games one in the same field.) A player without one gets an
-    /// empty hexagon there, as does everyone who has not moved to Game Center.
+    /// The player's Game Center photo, a small square JPEG, which the leaderboard and their
+    /// opponents show beside their name. Put up only when it differs from the one the server has.
     func setAvatar(_ jpeg: Data) {
-        update("avatar", to: jpeg.base64EncodedString(), rememberedAs: .avatar)
-    }
-
-    /// The token Apple gives this device for push notifications.
-    func setDeviceToken(_ token: String) {
-        update("deviceToken", to: token, rememberedAs: .deviceToken)
-    }
-
-    /// The token Firebase Cloud Messaging gives this device, at every launch and whenever it
-    /// changes. Kept on the device; on the server only while the player wants turn notifications.
-    @discardableResult
-    func setMessagingToken(_ token: String) -> Task<Void, Never>? {
-        defaults.set(token, for: .fcmToken)
-        return syncTurnNotifications()
-    }
-
-    /// Makes the server match Settings ▸ Online Turn Notification. The Cloud Function sends a
-    /// player's "your move" notification to the `fcmToken` in their document: on, this device's
-    /// token goes there; off, it comes out, and the server has nowhere to send one. Only this
-    /// device's token comes out, since another of the player's devices may have put its own there
-    /// since. Also runs at every launch (`setMessagingToken`), which mends a change that failed
-    /// for want of a network.
-    @discardableResult
-    func syncTurnNotifications() -> Task<Void, Never>? {
-        guard let id = backend.user?.id, let token = defaults.string(for: .fcmToken) else { return nil }
-        let isOn = defaults.bool(for: .playerTurnNotifEnabled)
-        return Task {
+        let digest = SHA256.hash(data: jpeg).map { String(format: "%02x", $0) }.joined()
+        Task {
+            await launchSignIn?.value
+            guard backend.player?.avatar == nil || defaults.string(for: .avatar) != digest else { return }
             do {
-                if isOn {
-                    try await backend.updateDocument(["fcmToken": token], of: id)
-                } else if try await backend.document(of: id)?["fcmToken"] as? String == token {
-                    try await backend.removeFields(["fcmToken"], of: id)
-                }
+                try await backend.setAvatar(jpeg)
+                defaults.set(digest, for: .avatar)
             } catch {
-                print("Error updating the turn notification token: \(error.localizedDescription)")
+                print("Error putting the photo up: \(error.localizedDescription)")
             }
         }
     }
 
-    /// The signed-in player's document as the server has it. Nil for nobody, or on failure.
-    func document() async -> [String: Any]? {
-        guard let id = backend.user?.id else { return nil }
-        do {
-            return try await backend.document(of: id)
-        } catch {
-            print("Error loading the player's document: \(error.localizedDescription)")
+    /// The token Apple gives this device for push notifications, at every launch.
+    func setDeviceToken(_ token: String) {
+        defaults.set(token, for: .deviceToken)
+        syncTurnNotifications()
+    }
+
+    /// Makes the server match Settings ▸ Online Turn Notification for this device
+    /// (`docs/CLOUDFLARE_PLAN.md` §7.4). Each device has its own row there, so another of the
+    /// player's phones keeps its own choice. Also runs at every launch, and on every sign-in,
+    /// which mends a change that failed for want of a network.
+    @discardableResult
+    func syncTurnNotifications() -> Task<Void, Never>? {
+        guard let token = defaults.string(for: .deviceToken) else { return nil }
+        return Task {
+            await launchSignIn?.value
+            let isOn = defaults.bool(for: .playerTurnNotifEnabled)
+            do { try await backend.setDevice(token, turnNotifications: isOn) } catch {
+                print("Error updating the turn notifications: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    /// What the server keeps of the player's achievements; nil without a network.
+    func earnings() async -> ServerPlayer? {
+        await launchSignIn?.value
+        do { return try await backend.refresh() } catch {
+            print("Error loading the player's achievements: \(error.localizedDescription)")
             return nil
         }
     }
 
-    /// Changes fields of the signed-in player's document; a dotted key reaches into a map.
-    func updateDocument(_ fields: [String: Any]) {
-        guard let id = backend.user?.id else { return }
-        Task {
-            do { try await backend.updateDocument(fields, of: id) } catch {
-                print("Error updating the player's document: \(error.localizedDescription)")
-            }
+    /// Adds to the achievements the server keeps.
+    func report(_ achievements: AchievementReport) {
+        change { try await $0.report(achievements) }
+    }
+
+    /// The profile as the server has it now.
+    func loadFromServer() async {
+        await launchSignIn?.value
+        do { adopt(try await backend.refresh()) } catch {
+            print("Error loading the profile: \(error.localizedDescription)")
         }
     }
 
     // MARK: - Signing in
 
+    /// A 1.x player coming back with Google lands on their 1.x account.
     @discardableResult
     func signInWithGoogle() async -> Bool {
         do {
-            let user = try await backend.signInWithGoogle()
-            signedIn(user)
-            displayName = user.name ?? "Player"
-            profileImageURL = user.photoURL
-            if let url = user.photoURL {
-                defaults.set(url.absoluteString, for: .profileImageURL)
-            } else {
-                defaults.removeObject(for: .profileImageURL)
-            }
-            await loadFromServer()
-            return true
+            let token = try await googleIDToken()
+            await signIn(.google(idToken: token))
+            return isLoggedIn
         } catch {
             errorMessage = Self.message(for: error)
             return false
         }
     }
 
-    /// Asks for the name, and for a nonce that ties Apple's answer to this request.
+    /// Asks for a nonce that ties Apple's answer to this request.
     func signInWithAppleRequest(_ request: ASAuthorizationAppleIDRequest) {
-        request.requestedScopes = [.fullName]
         let nonce = Self.randomNonce()
         appleNonce = nonce
         request.nonce = Self.sha256(nonce)
@@ -188,25 +171,19 @@ final class Account: ObservableObject {
                 print("Unable to read the identity token Apple sent.")
                 return
             }
-            Task {
-                do {
-                    let user = try await backend.signInWithApple(
-                        idToken: token, nonce: nonce, givenName: credential.fullName?.givenName)
-                    signedIn(user)
-                    if let name = user.name { displayName = name }
-                    await loadFromServer()
-                } catch {
-                    print("Error authenticating: \(error.localizedDescription)")
-                }
-            }
+            Task { await signIn(.apple(identityToken: token, nonce: nonce)) }
         }
     }
 
-    /// Adds a Google account to this one, so that the player can sign in to it on Android.
+    /// Adds a Google account to this one, so that the player can sign in to it on Android. A
+    /// Google account that has a Hex Chess account already is the same person's: the server makes
+    /// the two one.
     func linkGoogle() async {
         do {
-            providers = try await backend.linkGoogle().providers
+            let token = try await googleIDToken()
+            let result = try await backend.link(.google(idToken: token))
             errorMessage = ""
+            adopt(result.player)
         } catch {
             errorMessage = Self.message(for: error)
         }
@@ -214,50 +191,65 @@ final class Account: ObservableObject {
 
     // MARK: - Signing out
 
+    /// For a 1.x account not on Game Center: the device becomes a new guest.
     func signOut() {
-        do {
-            try backend.signOut()
-        } catch {
-            errorMessage = Self.message(for: error)
-            return
+        Task {
+            do { try await backend.signOut() } catch {
+                errorMessage = Self.message(for: error)
+                return
+            }
+            forget()
+            if let player = backend.player { adopt(player) }
         }
-        forget()
-        becomeGuest()
     }
 
-    /// Deletes the player's document and their account, and forgets them here.
+    /// Deletes the account on the server, and forgets the player here.
     func deleteAccount() {
-        forget()
         Task {
-            do { try await backend.deleteUser() } catch {
-                print("Error deleting the account: \(error.localizedDescription)")
+            do { try await backend.deleteAccount() } catch {
+                errorMessage = Self.message(for: error)
+                return
             }
-            becomeGuest()
+            forget()
+            if let player = backend.player { adopt(player) }
         }
     }
 
     // MARK: - Helpers (not private, for `Account+GameCenter`)
 
-    func signedIn(_ user: AccountUser) {
-        isLoggedIn = true
-        errorMessage = ""
-        email = user.email ?? ""
-        providers = user.providers
+    /// Signs in with `proof`, after the launch's sign-in, and adopts the answer.
+    func signIn(_ proof: SignInProof) async {
+        await launchSignIn?.value
+        do {
+            adopt(try await backend.signIn(proof))
+        } catch {
+            errorMessage = Self.message(for: error)
+        }
     }
 
-    private func becomeGuest() {
-        guard backend.user == nil else { return }
-        guestSignIn = Task {
-            do { try await backend.signInAsGuest() } catch { print("Anonymous sign-in failed: \(error)") }
-            providers = backend.user?.providers ?? []
-        }
+    /// Takes what the server answered: a device that moved to another account forgets what the
+    /// one before had earned here.
+    func adopt(_ result: SignInResult) {
+        if result.happened == .switched, isLoggedIn { forget() }
+        errorMessage = ""
+        adopt(result.player)
+        syncTurnNotifications()
+    }
+
+    func adopt(_ player: ServerPlayer) {
+        isLoggedIn = !player.isGuest
+        providers = player.providers
+        displayName = player.name
+        country = player.country
+        profileImageURL = player.photoURL
+        elo = player.elo ?? Elo.start
+        saveToDevice()
     }
 
     /// Forgets the player on this device, and with `onSignOut`, what they earned here.
     func forget() {
         isLoggedIn = false
         providers = []
-        email = ""
         profileImageURL = nil
         displayName = ""
         country = ""
@@ -270,8 +262,14 @@ final class Account: ObservableObject {
         onSignOut()
     }
 
+    private func signInOnLaunch() async {
+        do { adopt(try await backend.signIn(.device)) } catch {
+            // Offline: the profile kept on the device stands until the next launch.
+            print("Signing in at launch failed: \(error.localizedDescription)")
+        }
+    }
+
     private func loadFromDevice() {
-        email = defaults.string(for: .email) ?? ""
         displayName = defaults.string(for: .displayName) ?? ""
         profileImageURL = defaults.string(for: .profileImageURL).flatMap(URL.init(string:))
         country = defaults.string(for: .country) ?? ""
@@ -279,53 +277,26 @@ final class Account: ObservableObject {
     }
 
     private func saveToDevice() {
-        defaults.set(email, for: .email)
         defaults.set(displayName, for: .displayName)
         defaults.set(country, for: .country)
         defaults.set(elo, for: .eloScore)
+        defaults.set(profileImageURL?.absoluteString, for: .profileImageURL)
     }
 
-    /// The server's copy of the profile; or, for a player it has none for, this one written there.
-    /// Either way, a Game Center player's name is their Game Center name.
-    func loadFromServer() async {
-        guard let id = backend.user?.id else { return }
-        do {
-            if let fields = try await backend.document(of: id) {
-                email = fields["email"] as? String ?? ""
-                displayName = fields["displayName"] as? String ?? ""
-                country = fields["country"] as? String ?? ""
-                elo = fields["eloScore"] as? Int ?? Elo.start
-                saveToDevice()
-                takeGameCenterName()
-            } else {
-                if let gameCenterName { displayName = gameCenterName }
-                var fields: [String: Any] = [
-                    "email": email, "displayName": displayName, "country": country, "eloScore": elo,
-                ]
-                if let profileImageURL { fields["profileImageURL"] = profileImageURL.absoluteString }
-                try await backend.setDocument(fields, of: id)
-                saveToDevice()
-            }
-        } catch {
-            print("Error loading user data: \(error.localizedDescription)")
-        }
-    }
-
-    /// Writes one field of the player's document, unless this device knows it is there already.
-    private func update(_ field: String, to value: String, rememberedAs key: SettingsKey) {
-        guard let id = backend.user?.id, defaults.string(for: key) != value else { return }
+    /// Sends a change once the launch's sign-in is done.
+    private func change(_ request: @escaping @MainActor (any AccountBackend) async throws -> Void) {
         Task {
-            do {
-                try await backend.updateDocument([field: value], of: id)
-                defaults.set(value, for: key)
-            } catch {
-                print("Error updating \(field): \(error.localizedDescription)")
+            await launchSignIn?.value
+            do { try await request(backend) } catch {
+                print("Error updating the account: \(error.localizedDescription)")
             }
         }
     }
 
     private static func message(for error: Error) -> String {
-        (error as? AccountError)?.message ?? error.localizedDescription
+        if let error = error as? AccountError { return error.message }
+        if let error = error as? ServerError, let message = error.message { return message }
+        return error.localizedDescription
     }
 
     private static func randomNonce(length: Int = 32) -> String {
@@ -340,9 +311,14 @@ final class Account: ObservableObject {
 }
 
 extension Account: OnlinePlayer {
-    var playerID: String? { backend.user?.id }
+    var playerID: String? { backend.player?.id }
 
-    var isGuest: Bool { backend.user?.isGuest ?? true }
+    func signedIn() async -> String? {
+        await launchSignIn?.value
+        return playerID
+    }
+
+    var isGuest: Bool { backend.player?.isGuest ?? !isLoggedIn }
 
     func ratingChanged(to elo: Int) {
         self.elo = elo

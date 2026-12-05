@@ -43,7 +43,8 @@ public enum HexPgnV1 {
         return bytes
     }
 
-    private static func move(_ from: Int, _ to: Int, by side: Side) throws(FormatError) -> Move {
+    /// One move from its two bytes. The side tells promotions apart.
+    static func move(_ from: Int, _ to: Int, by side: Side) throws(FormatError) -> Move {
         guard from < board.cellCount else { throw .unreadableMove("\(from) \(to)") }
         let origin = Cell(index: from)
         if to < promotionBase { return Move(from: origin, to: Cell(index: to)) }

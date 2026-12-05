@@ -1,8 +1,9 @@
 # HexChess
 
 Hexagonal chess (Gliński's, and McCooey's) for iPhone, iPad and Mac, version 2.0. A SwiftUI app
-on a Swift package that holds the rules, the CPU, the save formats and the board. Firebase for
-accounts and online play, Game Center for achievements, an iMessage app and a Live Activity.
+on a Swift package that holds the rules, the CPU, the save formats and the board. A server of
+its own on Cloudflare (`Backend/cloudflare`) for accounts and online play, Game Center for
+sign-in and achievements, an iMessage app and a Live Activity.
 
 Targets in `HexChess.xcodeproj`: `HexChess` (the app), `HexChessMessages` (iMessage app),
 `HexChessWidgets` (Live Activity), `HexChessTests` (unit, `Tests/App/`), `HexChessUITests`
@@ -19,7 +20,8 @@ HexChess/            the app: App/ Features/ Services/ Design/ Platform/ Resourc
 HexChessMessages/    iMessage app
 HexChessWidgets/     Live Activity
 Tests/               Core/ Engine/ Formats/ UI/ Support/ (package), App/ AppUI/ (Xcode)
-Backend/             firestore.rules and the Cloud Functions
+Backend/             cloudflare/ (the server: a Worker, D1, Durable Objects; its own README),
+                     and 1.x's firestore.rules and Cloud Functions
 docs/  scripts/
 ```
 
@@ -69,21 +71,37 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
 
 - **Never change the bundle ids.** The project was called Chexx, and the bundle ids
   (`SawyerChristensen.Chexx…`), the GitHub repository and the folder still are. They are the app's
-  identity on the App Store, in Game Center, Firebase and Messages.
+  identity on the App Store, in Game Center, Firebase (the 1.x claim) and Messages.
 - **1.x players and data must keep working.** Saved games keep 1.x's file names (`SaveSlot`), and
   `SavedGame` reads every format 1.x wrote. User-defaults keys are `SettingsKey` cases with 1.x's
-  names (`@AppStorage(SettingsKey.foo.name)`). Online games (`OnlineGameDocument`) and iMessage
-  links (`MessageGame`) are written byte for byte as 1.x writes them, and the opponent's moves are
-  played on trust (`Game.playing(trusting:)`), since 1.x allows a few moves 2.0 does not.
-  `Tests/Support/Fixtures` holds what 1.x produced; `Tests/Support/Oracle` is 1.x's rules and CPU,
-  frozen. Don't fix the oracle.
-- **Only `FirebaseAccountBackend` and `FirestoreServer` touch Firebase.** `AppComposition` is the
-  one place that chooses: offline (`AppEnvironment.isOffline`: under UI test, and while the app
-  hosts the unit tests) Firebase is never configured, and it builds `OfflineAccountBackend` and
-  `InMemoryServer` instead. A call to `Auth.auth()` or `Firestore.firestore()` anywhere else
+  names (`@AppStorage(SettingsKey.foo.name)`). iMessage links (`MessageGame`) are written byte
+  for byte as 1.x writes them, and the opponent's moves are played on trust
+  (`Game.playing(trusting:)`), since 1.x allows a few moves 2.0 does not. 1.x never plays on the
+  new server: a 1.x player's account comes over when 2.0 first signs in with their old Firebase
+  sign-in (the claim, `docs/CLOUDFLARE_PLAN.md` §6.2). `Tests/Support/Fixtures` holds what 1.x
+  produced; `Tests/Support/Oracle` is 1.x's rules and CPU, frozen. Don't fix the oracle.
+- **Only `HexChessAPI` reaches the server, and only `FirebaseLegacySession` touches Firebase.**
+  `HexChessAPI` (`Services/`) holds the session and the device's secret (in the keychain) and
+  sends every request; `WorkerAccountBackend` and `WorkerServer` are built on it. Firebase is
+  FirebaseAuth alone, kept for one thing: a 1.x player's old sign-in, sent once with the first
+  sign-in so the server can bring their account over, then signed out of (`"claimed"` or
+  `"none"`; `"later"` keeps it for the next launch). `AppComposition` is the one place that
+  chooses: offline (`AppEnvironment.isOffline`: under UI test, and while the app hosts the unit
+  tests) Firebase is never configured and nothing reaches a server: it builds
+  `OfflineAccountBackend` and `InMemoryServer` instead. A call to `Auth.auth()` anywhere else
   traps the moment a test reaches it. New server work goes behind `AccountBackend` or
   `OnlineServer`, with an in-memory version for tests. No test, script or simulator run may reach
-  the real project.
+  the real Firebase project or the real Cloudflare account; the one server a run may reach is
+  `npm run dev` on this Mac (below).
+- **Which server.** The build setting `HEXCHESS_SERVER_URL`, through `Info.plist`
+  (`HexChessServerURL`), picks it: staging (`hexchess-staging.owlorchard.com`) for Debug and, until
+  launch day, Release too, so TestFlight plays on staging. On launch day (phase C6 of
+  `docs/CLOUDFLARE_PLAN.md`) Release's turns to `https://hexchess.owlorchard.com/v1`; nothing else
+  changes. A Debug build launched with `-serverURL http://127.0.0.1:8787/v1` plays on
+  `npm run dev` in `Backend/cloudflare` instead, under `-uiTesting` too (only an address on this
+  Mac is taken then), and `-devPlayer alice` signs it in as a made-up player in place of Game
+  Center, which the local server allows (`DEV_AUTH`). Two simulators so launched play each other.
+  The server's README says what never to run from here.
 - **No singletons.** `AppComposition` (`HexChess/App/`) builds the long-lived objects once and
   `composed(by:)` hands them to the views through the environment. Add one there, not as a
   `static let shared`.
@@ -101,7 +119,7 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   calls it from another thread. No test reaches these; only a phone does. Prefer the SDK's `async`
   method. Otherwise make the closure `@Sendable` and hop with `Task { @MainActor in … }` (as
   `GameCenterManager`, `NotificationManager` and `AppDelegate` do), or rely on a callback the SDK
-  documents as main-queue and say so in a comment (`FirestoreServer`'s listeners).
+  documents as main-queue and say so in a comment.
 - **A variant is one file and one string.** Add `HexChessKit/Core/Variants/<Name>.swift` and the
   `variant_<id>` string in `HexChessKit/UI/Resources/Localizable.xcstrings`; nothing else. The
   VariantCatalog build plugin (`HexChessKit/Plugins/`) writes `Variant.all` from that folder while
@@ -238,8 +256,15 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   invitation the iMessage app plays (`MessageGame.inviter`). Join (`JoinMenu`) takes a code, or
   looks for someone nearby over Bluetooth. `OnlineLobby` makes, joins, resumes and matchmakes; an
   `OnlineMatch` is one game; `OnlineMode` and `OnlineReaction` plug it into the controller. The
-  server is an `OnlineServer`: `FirestoreServer` live, `InMemoryServer` in tests. `OnlineTests`
-  plays whole games between two devices, and against a simulated 1.x.
+  server is an `OnlineServer`: `WorkerServer` live, `InMemoryServer` in tests and UI tests, which
+  keeps the real server's rules (it referees every move and works out both ratings; a game
+  against a guest counts for neither). The server is the referee: the app sends its own moves
+  (`[from, to]`, the ply counted from 0) and the end it saw, and hears the opponent's over a
+  websocket (`GameSocket`, which reconnects and pings), with push for a game not on screen. A
+  turn notification's tap opens its game (`AppDelegate`, `QuickActionManager.pendingGame`).
+  `OnlineTests` plays whole games between two devices. `Tests/Support/Wire` holds an example of
+  every request and answer, recorded from the server, which `WireTests` and the server's own
+  `wire.test.ts` both check against: change one only with both sides.
 - **Nearby.** `Features/Nearby`: a `NearbyMatch` pairs two devices that pressed Bluetooth and
   carries their game, over a `NearbyLink`: `BluetoothLink` live (CoreBluetooth, each device both
   central and peripheral; MultipeerConnectivity is deprecated), `NearbyAir` in memory for tests
@@ -250,13 +275,20 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
 - **iMessage.** `MessagesViewController` turns what Messages hands it into a `MessageGame`;
   `MessagesGameView` shows it on `BoardView` and `MessagesGameModel` plays the moves.
 - `Account` is the player on this device (profile, rating, sign-in) behind an `AccountBackend`.
-  Whoever is signed in to Game Center is the player: `Account.adoptGameCenter` (`Account+GameCenter`)
-  links Game Center to the Firebase account here, which keeps the rating and the leaderboard for
-  Android too. A 1.x account keeps its id; Apple and email come off it, Google stays. Without Game
-  Center a player is a guest (no rating, achievements kept) whose profile asks them to sign in to
-  Game Center; Apple and Google sign-in are only for a 1.x account, folded under "Signed in before
-  2.0?" (`GuestProfile`); there is no email sign-in. A Game Center player's name is their Game Center alias (`takeGameCenterName`): the
-  profile has no pencil, Sign Out or Delete Account for them, only for a 1.x player without it. The leaderboard's photo is the `avatar` field, a small JPEG.
+  Everyone has an account on the server, a guest too: at launch the device signs in with its own
+  secret. Whoever is signed in to Game Center is the player: `Account.adoptGameCenter`
+  (`Account+GameCenter`) sends GameKit's identity proof, and the server decides whose account
+  that is (a guest's becomes the player's; a 1.x account keeps its id, rating and achievements,
+  and loses Apple; of two accounts of one player's, the older is kept) and says what it did; the
+  app adopts the answer, and forgets what was earned here only when the device moved off
+  another player's account. Without Game Center a player is a guest (no rating, achievements
+  kept) whose profile asks them to sign in to Game Center; Apple and Google sign-in are only for
+  a 1.x account, folded under "Signed in before 2.0?" (`GuestProfile`); the server makes no new
+  account with either. A Game Center player's name is their Game Center alias, which the server
+  takes from the proof: the profile has no pencil, Sign Out or Delete Account for them, only for
+  a 1.x player without it. The leaderboard's photo is their Game Center photo, put up as a small
+  JPEG (`Account.setAvatar`) and served from the server's own address. Settings ▸ Online Turn
+  Notification is sent per device (`setDevice`), so each of a player's phones keeps its own.
 - Achievements are `AchievementID` cases; `unlock(_:)` on the injected `AchievementManager` also
   reports to Game Center.
 - `HexChessCore` and `HexChessEngine` import nothing, not even Foundation. Anything in
@@ -268,8 +300,8 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   `HexChessKit/UI/AccessibilityIdentifiers.swift`), never by visible text: every string is
   localized. Each board tile is an element, `A11y.Board.tile("f5")`, and the move list's
   accessibility value is every move in notation.
-- UI tests launch with `-uiTesting`: no Firebase, Game Center or push, and saved games in their own
-  folder (`AppEnvironment`). `-boardTrial game` (or `promoting`) opens `BoardPlayground` instead of
+- UI tests launch with `-uiTesting`: no Firebase, server, Game Center or push, and saved games in
+  their own folder (`AppEnvironment`). `-boardTrial game` (or `promoting`) opens `BoardPlayground` instead of
   the menu, as does the **HexChess Board Trial** scheme, a Release build for trying the board on an
   iPhone.
 - `PerftTests` pins move generation: 51, 2,586, 137,858 and 7,282,418 positions at depths 1 to 4

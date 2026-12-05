@@ -18,6 +18,8 @@ declare global {
       TEST_GOOGLE_PUBLIC_KEY: string;
       /** `Tests/Support/Fixtures/v1-games.json`: each game's moves and how 1.x said it stood. */
       TEST_V1_GAMES: { hexPgn: number[]; status: string }[];
+      /** `Tests/Support/Wire`, by file name: what the app sends and reads (`wire.test.ts`). */
+      TEST_WIRE: Record<string, unknown>;
     }
     interface GlobalProps {
       mainModule: typeof import("../../src/index");

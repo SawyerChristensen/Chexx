@@ -49,6 +49,12 @@ struct HomeView: View {
             .onChange(of: quickActionManager.pendingAction) {
                 handlePendingQuickAction() // covers a quick action tapped while already running
             }
+            .onChange(of: quickActionManager.pendingGame, initial: true) {
+                // A turn notification tapped: the Online page opens its game.
+                guard quickActionManager.pendingGame != nil else { return }
+                tab = .play
+                withAnimation { playPage = .online }
+            }
     }
 
     /// NavigationStack, not NavigationView, whose default style on the Mac is a two-column split:

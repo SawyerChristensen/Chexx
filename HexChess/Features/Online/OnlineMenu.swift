@@ -12,6 +12,7 @@ struct OnlineMenu: View {
     let onPlay: () -> Void
 
     @Environment(OnlineLobby.self) private var lobby
+    @EnvironmentObject private var quickActions: QuickActionManager
 
     @State private var match: OnlineMatch?
     @State private var showsGame = false
@@ -48,6 +49,7 @@ struct OnlineMenu: View {
         .navigationDestination(isPresented: $showsGame) {
             if let match { OnlineGameScreen(match: match, onPlay: onPlay) }
         }
+        .onChange(of: quickActions.pendingGame, initial: true, openNotifiedGame)
     }
 
     // MARK: - Starting a game
@@ -62,7 +64,7 @@ struct OnlineMenu: View {
             } catch is CancellationError {
             } catch {
                 showsSearch = false
-                self.error = "Failed to join matchmaking queue."
+                self.error = error.onlineMessage(otherwise: "Failed to join matchmaking queue.")
             }
         }
     }
@@ -76,6 +78,17 @@ struct OnlineMenu: View {
     private func resume() {
         Task {
             do { try await play(lobby.resume()) } catch {}
+        }
+    }
+
+    /// The game a turn notification was tapped for, unless one is open already.
+    private func openNotifiedGame() {
+        guard let code = quickActions.pendingGame, !showsGame else { return }
+        quickActions.pendingGame = nil
+        Task {
+            do { try await play(lobby.open(code)) } catch {
+                self.error = error.onlineMessage(otherwise: "This game is no longer available.")
+            }
         }
     }
 
@@ -121,5 +134,13 @@ extension View {
         } message: {
             Text(verbatim: error.wrappedValue ?? "")
         }
+    }
+}
+
+extension Error {
+    /// What an online page says when this went wrong: that the server cannot be reached or wants
+    /// a newer app, in those words, or else `fallback`.
+    func onlineMessage(otherwise fallback: String) -> String {
+        (self as? ServerError)?.message ?? fallback
     }
 }

@@ -182,7 +182,7 @@ struct JoinMenu: View {
             } catch OnlineLobby.Failure.gameIsFull {
                 error = String(localized: "Someone has already joined that game.")
             } catch {
-                self.error = "Failed to join the game."
+                self.error = error.onlineMessage(otherwise: "Failed to join the game.")
             }
             isJoining = false
         }

@@ -1,0 +1,22 @@
+{
+  "id": "4539b032-aaff-46bc-9797-80c5cc70c0a1",
+  "code": "IIEHEI",
+  "status": "waiting",
+  "black": {
+    "id": "08jR8Sj5jzGuBX5Xa7s4Aem7SfJB",
+    "name": "Alice",
+    "country": "PL",
+    "avatar": null,
+    "rating": 1000
+  },
+  "white": null,
+  "moves": [],
+  "toMove": null,
+  "random": false,
+  "end": null,
+  "rated": null,
+  "ratings": null,
+  "created": 1796483195914,
+  "started": null,
+  "ended": null
+}

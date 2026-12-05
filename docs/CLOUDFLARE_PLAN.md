@@ -439,7 +439,7 @@ request after sign-in carries `Authorization: Bearer <token>`, and every request
 | --- | --- | --- |
 | `GET /v1/health` | no sign-in needed; checks D1 and one object | `ok` |
 | `GET /v1/status` | no sign-in needed | `{minimum: "2.0", message?}` |
-| `POST /v1/session` `{proof, device: {secret}, legacy?: {firebaseIdToken}}` | signs in with one identity from section 3.1; `legacy` claims a 1.x account (section 6.2) | `{token, expires, player, happened}` |
+| `POST /v1/session` `{proof, device: {secret}, legacy?: {firebaseIdToken}}` | signs in with one identity from section 3.1; `legacy` claims a 1.x account (section 6.2) | `{token, expires, player, happened, legacy?}`; `legacy` is `"claimed"`, `"none"` or `"later"` |
 | `GET /v1/me` | | name, flag, rating, achievements, progress, photo version, identities |
 | `PATCH /v1/me` `{name?, country?}` | | the same |
 | `POST /v1/me/identities` `{proof}` | links Google, Apple or Game Center to this account | `{player, happened}` |
@@ -454,24 +454,36 @@ request after sign-in carries `Authorization: Bearer <token>`, and every request
 | `POST /v1/games` | creates a game; **the server picks the code** (6 capital letters, as `OnlineLobby.newCode()`) and seats the maker as Black | the game |
 | `GET /v1/games/<code>` | | the game, or 404 |
 | `POST /v1/games/<code>/join` | takes the White seat; for the player's own game it is a resume | the game; 404 no such game; 409 full |
-| `POST /v1/games/<code>/moves` `{ply, move}` | for when the socket is closed | the game |
+| `POST /v1/games/<code>/moves` `{ply, move}` | the app sends every move this way, in order, and tries again while the server cannot be reached | the game; 409 `{refused: {ply, reason}}` |
+| `POST /v1/games/<code>/end` `{ply, outcome}` | the end the app saw (`"checkmate white"`, `"stalemate black"`, `"repetition"`, `"quietMoveLimit"`); shadow mode compares it (section 5) | `{ok}` |
 | `DELETE /v1/games/<code>` | leaves a game nobody joined (`OnlineMatch.leave`) | |
 | `GET /v1/games/<code>/socket` | the game's socket (frames below) | |
-| `GET /v1/queue/socket` | Random Match; closing it leaves the queue | `{t:"matched", code}` |
+| `GET /v1/queue/socket` | Random Match; closing it leaves the queue | `{t:"waiting"}`, then `{t:"matched", code}` |
 
 ### 4.2 Game frames
 
 | From the app | |
 | --- | --- |
-| `{t:"move", ply, move}` | `ply` counts from 0. A repeated move with the same `ply` is ignored, so a retry is harmless. |
+| `{t:"move", ply, move}` | `ply` counts from 0. A repeated move with the same `ply` is ignored, so a retry is harmless. The iPhone app sends its moves by `POST …/moves` instead, which answers each. |
+| `{t:"ping"}` | every 25 seconds; the server answers `{t:"pong"}` without waking the game. The app reconnects when nothing comes back within 10. |
 
 | From the server | |
 | --- | --- |
 | `{t:"game", game}` | the whole game, first thing after connecting |
-| `{t:"joined", seat}` | the second player sat down |
+| `{t:"joined", seat, black}` | the second player sat down: White's seat, and Black's with its rating as the game began |
 | `{t:"move", ply, move}` | a move by either player |
-| `{t:"over", outcome, ratings}` | the end, with each player's rating before and after |
+| `{t:"over", outcome, rated, ratings}` | the end; `rated` false for a game that does not count (a guest, the day's limit for the pair, a dispute), and `ratings`, each side's `{before, after}`, when it does. In shadow mode a second `over` with `rated: false` can follow, when an app's end report disagrees: the change is taken back. |
 | `{t:"refused", ply, reason}` | the move was not played (not your turn, illegal) |
+
+**A game**, as `GET /v1/games/<code>` and the `game` frame give it: `code`, `status` (`waiting`,
+`playing`, `over`), `black` and `white` seats (`{id, name, country, avatar, rating}`, `rating`
+null for a guest), `moves`, `toMove`, `random` (made by Random Match, whose players' photos are not
+shown), `end` (`{kind, winner, ply}`), `rated`, `ratings`. `Tests/Support/Wire` has an example of
+every request, answer and frame, recorded from the server; the app's `WireTests` and the server's
+`wire.test.ts` both check them.
+
+**A turn notification** (APNs): `{aps: {alert: {title, body}, sound, "thread-id": "game-<code>"},
+gameId: "<code>"}`. A tap opens that game.
 
 A **move** is two whole numbers, as `hexPgn` writes it (`HexChessKit/Formats/HexPgnV1.swift`: the
 from and to cells, with a promotion folded into the second). The app keeps using `OnlineMoves`,
@@ -688,26 +700,39 @@ covers the 30 days after.
 
 ### 7.1 Two new implementations, the same seams
 
-`AppComposition` stays the one place that chooses (`HexChess/App/AppComposition.swift`):
+`AppComposition` stays the one place that chooses (`HexChess/App/AppComposition.swift`). As built
+in phase C3:
 
 ```swift
-if AppEnvironment.isOffline {
-    backend = OfflineAccountBackend()
-    server = InMemoryServer()
+if let local = AppEnvironment.localServerURL {    // Debug, -serverURL: `npm run dev` on the Mac
+    api = HexChessAPI(base: local, secret: AppEnvironment.isOffline ? .inMemory() : .keychain)
+    backend = WorkerAccountBackend(api: api, legacy: NoLegacySession())
+} else if AppEnvironment.isOffline {             // UI tests, and the unit tests' host
+    backend = AppEnvironment.offlineAccountBackend()
+    server = InMemoryServer().session { /* who this device is */ }
 } else {
     FirebaseApp.configure()                       // only for the 1.x claim (section 6.2)
-    let api = HexChessAPI(base: AppEnvironment.serverURL)
+    api = HexChessAPI(base: AppEnvironment.serverURL)
     backend = WorkerAccountBackend(api: api, legacy: FirebaseLegacySession())
-    server = WorkerServer(api: api)
 }
+server = WorkerServer(api: api)                   // wherever there is an api
 ```
 
 - **`HexChessAPI`** (`HexChess/Services/`): the HTTP and socket client, on `URLSession`'s `async`
   methods and `URLSessionWebSocketTask.receive()`. Nothing calls back on another thread, so the
   Swift 6 rule about SDK callbacks is met without hops. It is built once, here. No singleton.
-- **`AppEnvironment.serverURL`** is `https://hexchess.owlorchard.com/v1`. A Debug build launched
-  with `-serverURL http://localhost:8787/v1` talks to `wrangler dev` instead. UI tests never pass
-  it, and under `-uiTesting` nothing reaches a network.
+- **`AppEnvironment.serverURL`** comes from the build setting `HEXCHESS_SERVER_URL`, through
+  `Info.plist`: staging, `https://hexchess-staging.owlorchard.com/v1`, for Debug and Release alike
+  until launch day, so TestFlight plays on staging (section 9.2). Phase C6 sets Release's to
+  `https://hexchess.owlorchard.com/v1` (section 9.4). A Debug build launched with
+  `-serverURL http://127.0.0.1:8787/v1` talks to `npm run dev` instead, under `-uiTesting` too,
+  where only an address on the Mac is taken; `-devPlayer <name>` then signs it in as a made-up
+  player in place of Game Center (`DEV_AUTH`). That is how two simulators play each other. UI
+  tests never pass it, and under `-uiTesting` without it nothing reaches a network.
+- **The session.** `HexChessAPI` signs in with the device's secret (a keychain item, made at first
+  launch) and keeps the token in memory; a 401 signs in again once and retries. A 426 is
+  `ServerError.updateRequired` and anything unreachable or 5xx `ServerError.unreachable`, each
+  with the words of section 4.3.
 - **`FirebaseLegacySession`** is the only code that touches Firebase in 2.0: it hands over the ID
   token and signs out. CLAUDE.md's rule becomes "Only `FirebaseLegacySession` touches Firebase;
   only `HexChessAPI` reaches the server."
@@ -722,15 +747,22 @@ Today's protocol is shaped like Firebase: `document(of:)`, `updateDocument` with
 @MainActor
 protocol AccountBackend: AnyObject {
     var player: ServerPlayer? { get }
-    func signIn(_ proof: SignInProof) async throws -> SignInResult   // device, Game Center, Apple, Google
+    func signIn(_ proof: SignInProof) async throws -> SignInResult   // device, Game Center, Apple, Google, dev
     func link(_ proof: SignInProof) async throws -> SignInResult
+    func refresh() async throws -> ServerPlayer                     // GET /v1/me
     func update(name: String?, country: String?) async throws
     func setAvatar(_ jpeg: Data) async throws
     func report(_ achievements: AchievementReport) async throws
     func setDevice(_ token: String, turnNotifications: Bool) async throws
+    func signOut() async throws                                     // the device becomes a new guest
     func deleteAccount() async throws
 }
 ```
+
+Built so in phase C3. `WorkerAccountBackend` sends the 1.x Firebase ID token with each sign-in
+while one is on the device, and signs out of Firebase when the server answers `"claimed"` or
+`"none"`, keeping it after `"later"` to send again at the next launch. Signing out forgets the
+device's secret, so the next sign-in is a new guest's.
 
 `Account+GameCenter` shrinks to "send the Game Center proof, adopt the answer". The merge rules
 move to the server, and `GameCenterAccountTests`' eleven cases move with them, as server tests.
@@ -751,9 +783,16 @@ A short app test checks that the app sends the proof and shows what the server a
 | `profile`, `elo`, `leaderboard` | the same |
 
 `InMemoryServer` follows the same protocol, and now works out ratings itself, with `Elo.swift`,
-as the real server does. `OnlineTests` keeps playing whole games between two devices through it.
-`OnlineGameDocument` and `FirestoreServer` leave the app in 2.0 (phase C3), and with them
-`OnlineTests`' games against a simulated 1.x.
+as the real server does. It is one server for many devices: each asks through its own
+`InMemorySession` (`server.session { who is asking }`), as the real server knows the asker from
+the session. It referees as the real server does (the side to move, in order, legal), counts
+nothing against a guest, three rated games a day per pair, and takes end reports as shadow mode
+does. `OnlineTests` keeps playing whole games between two devices through it.
+`OnlineGameDocument` and `FirestoreServer` left the app in phase C3, and with them `OnlineTests`'
+games against a simulated 1.x. `WorkerServer` hears a game over its socket (`GameSocket`: it
+reconnects with a growing pause, pings every 25 seconds, and fetches the game when a frame does
+not fit), and sends its moves and the end it saw by HTTP, one after another (`OnlineMatch`'s
+outbox, which tries again while the server cannot be reached).
 
 ### 7.4 Settings ▸ Online Turn Notification
 
@@ -762,7 +801,10 @@ notifications are refused. `syncTurnNotifications` sends `PUT /v1/me/devices/<AP
 `turns` on or off, instead of writing `fcmToken`. Each device has its own row, so two phones both
 get the push. The FCM part of `AppDelegate` (`MessagingDelegate`) goes; the APNs token already
 reaches `Account.setDeviceToken`. New: a `UNUserNotificationCenterDelegate` that opens the game
-when a turn notification is tapped.
+when a turn notification is tapped. Built in C3: `AppDelegate` reads `gameId`
+(`TurnNotification`), sets `QuickActionManager.pendingGame`, and the Play tab opens Online, whose
+page opens the game (`OnlineLobby.open`). A Debug build registers its token as `sandbox`, since
+only APNs' sandbox knows a token from Xcode.
 
 ### 7.5 When the Firebase SDK goes
 
@@ -905,6 +947,13 @@ ground step by step; this is the short list.
 bucket called `hexchess-avatars-staging` (Claude puts both names in `wrangler.toml`). Step 7's
 address is then `https://hexchess-staging.owlorchard.com/v1/health`. **Production follows** (phase
 C6, before 2.0 goes to review): steps 2 to 7 as written.
+
+**The app's address.** Until launch day every build talks to staging: the build setting
+`HEXCHESS_SERVER_URL` is the staging address in both the Debug and the Release configuration of
+the HexChess target (phase C3 set it so, so that TestFlight plays on staging). In phase C6, before
+the build for review is made, Claude sets Release's to `https://hexchess.owlorchard.com/v1` and
+leaves Debug's on staging. A Release build from then on, TestFlight's included, plays on
+production.
 
 **App Store Connect.**
 

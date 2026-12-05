@@ -50,16 +50,9 @@ struct ProfileView: View {
         // Folding, unfolding, turning and widening: from one arrangement to the next.
         .animation(.smooth, value: arrangement)
         .onAppear {
+            // Shown here only: the server has it from `AppComposition`, which puts it up at launch.
             gameCenter.loadGameCenterProfileImage { image in
                 self.gameCenterImage = image
-
-                // Share it to Firestore so opponents without a Google photo of their own
-                // can still show something in the multiplayer game view's opponent row.
-                if account.profileImageURL == nil,
-                   let image = image,
-                   let jpegData = image.platformJPEGData(compressionQuality: 0.5) {
-                    account.setGameCenterPhoto(base64: jpegData.base64EncodedString())
-                }
             }
         }
         .wideScreenTextBump()

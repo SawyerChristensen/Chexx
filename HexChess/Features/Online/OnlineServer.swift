@@ -1,45 +1,44 @@
 import Foundation
 import HexChessCore
 
-/// The server online games are played through, no wider than they need it.
+/// The server online games are played through, no wider than they need it
+/// (`docs/CLOUDFLARE_PLAN.md` §7.3). It knows who is asking, picks the codes, referees the moves
+/// and works out the ratings.
 ///
-/// Live, it is Firestore (`FirestoreServer`). In tests, UI tests and previews it is `InMemoryServer`,
-/// which keeps the same documents in memory, so everything above this protocol runs without a
-/// network and never touches the real Firebase project.
+/// Live, it is the Hex Chess server (`WorkerServer`). In tests, UI tests and previews it is
+/// `InMemoryServer`, which plays by the same rules in memory, so everything above this protocol
+/// runs without a network.
 @MainActor
 protocol OnlineServer: AnyObject {
-    // MARK: Games, `games/{code}`
+    // MARK: Games
 
-    /// Nil if there is no such game, or it is not one this version can play.
-    func game(_ code: String) async throws -> OnlineGameDocument?
-    /// Writes a new game under `code`. False, writing nothing, if the code is taken.
-    func create(_ game: OnlineGameDocument, code: String) async throws -> Bool
-    /// Takes the second seat of a waiting game.
-    func join(_ code: String, as seat: OnlineGameDocument.Seat) async throws
-    /// Replaces the game's moves with these, which carry on from the ones it has.
-    func send(_ moves: [Move], to code: String) async throws
-    func markReadyToDelete(_ code: String) async throws
-    func delete(_ code: String) async throws
+    /// Nil if there is no such game.
+    func game(_ code: String) async throws -> OnlineGame?
+    /// A new game with a code the server picks, the player asking in Black's seat.
+    func create() async throws -> OnlineGame
+    /// Takes White's seat; or, for a player already seated, the game as it stands. Throws
+    /// `OnlineLobby.Failure.noSuchGame` or `.gameIsFull`.
+    func join(_ code: String) async throws -> OnlineGame
+    /// One move, the `ply`th of the game, counted from 0. Sending one twice is harmless.
+    func send(_ move: Move, ply: Int, to code: String) async throws
+    /// The end this device saw, after `ply` moves: the server checks it against its own.
+    func report(_ outcome: Outcome, ply: Int, to code: String) async throws
+    /// Leaves a game nobody joined, so that no one can join it later. A game under way stays.
+    func leave(_ code: String) async throws
     /// Calls `onChange` with the game soon after it is called, then after every change, until the
-    /// watch is cancelled. Nil once the game is deleted.
-    func watch(_ code: String, onChange: @escaping @MainActor (OnlineGameDocument?) -> Void) -> any OnlineWatch
+    /// watch is cancelled.
+    func watch(_ code: String, onChange: @escaping @MainActor (OnlineGame) -> Void) -> any OnlineWatch
 
-    // MARK: Matchmaking, `matchmakingQueue/{playerID}`
+    // MARK: Random Match
 
-    /// Puts the player in the queue that a Cloud Function pairs two at a time.
-    func enterQueue(_ playerID: String, elo: Int) async throws
-    /// Calls `onMatch` with the code of the game the player was paired into.
-    func watchQueue(_ playerID: String, onMatch: @escaping @MainActor (String) -> Void) -> any OnlineWatch
-    func leaveQueue(_ playerID: String) async throws
+    /// Waits until the server pairs the player with someone, and gives the code of their game.
+    /// Cancelling the task leaves the queue.
+    func findMatch() async throws -> String
 
-    // MARK: Players, `users/{playerID}`
+    // MARK: Players
 
-    /// Nil if the player has no profile, which a guest never has.
+    /// Nil if there is no such player.
     func profile(of playerID: String) async throws -> PlayerProfile?
-    /// Nil if the player has no rating yet.
-    func elo(of playerID: String) async throws -> Int?
-    /// Each player writes only their own rating; the server refuses anything else.
-    func setElo(_ elo: Int, of playerID: String) async throws
     /// The highest-rated players, best first.
     func leaderboard(limit: Int) async throws -> [LeaderboardEntry]
 }
@@ -50,29 +49,19 @@ protocol OnlineWatch: AnyObject {
     func cancel()
 }
 
+/// A player's photo: the server's link to it, or, in memory, the JPEG itself.
+enum PlayerPhoto: Equatable, Sendable {
+    case url(URL)
+    case jpeg(Data)
+}
+
 /// Another player as the game screen shows them.
 struct PlayerProfile: Equatable, Sendable {
     var name: String?
-    var photoURL: URL?
     /// A region code such as "NZ", or empty.
     var country: String = ""
-    /// A JPEG in base64, uploaded by players with no Google photo so that opponents see something.
-    var gameCenterPhoto: String?
-
-    /// 1.x's field names.
-    init(fields: [String: Any]) {
-        name = fields["displayName"] as? String
-        photoURL = (fields["profileImageURL"] as? String).flatMap(URL.init(string:))
-        country = fields["country"] as? String ?? ""
-        gameCenterPhoto = fields["gameCenterPhotoBase64"] as? String
-    }
-
-    init(name: String?, photoURL: URL? = nil, country: String = "", gameCenterPhoto: String? = nil) {
-        self.name = name
-        self.photoURL = photoURL
-        self.country = country
-        self.gameCenterPhoto = gameCenterPhoto
-    }
+    /// Their Game Center photo, or 1.x's Google photo; nil for neither.
+    var photo: PlayerPhoto?
 }
 
 /// One row of the leaderboard.
@@ -82,17 +71,7 @@ struct LeaderboardEntry: Identifiable, Equatable, Sendable {
     let name: String
     let country: String
     let elo: Int
-    /// Their Game Center photo (Play Games on Android), a small JPEG. Nil for a player who has not
-    /// moved to either yet.
-    let avatar: Data?
-
-    /// Nil for a player with no rating, who is not on the board.
-    init?(id: String, fields: [String: Any]) {
-        guard let elo = fields["eloScore"] as? Int else { return nil }
-        self.id = id
-        self.elo = elo
-        name = fields["displayName"] as? String ?? "Player"
-        country = fields["country"] as? String ?? ""
-        avatar = (fields["avatar"] as? String).flatMap { Data(base64Encoded: $0) }
-    }
+    /// Their Game Center photo (Play Games on Android). Nil for a player who has not moved to
+    /// either yet.
+    let photo: PlayerPhoto?
 }

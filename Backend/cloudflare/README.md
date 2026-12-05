@@ -47,6 +47,11 @@ curl -s -X POST http://127.0.0.1:8787/v1/session -H 'Content-Type: application/j
 devices (no APNs key is set locally). Production never sets `DEV_AUTH`; a test checks
 `wrangler.toml` doesn't.
 
+The app plays on it too: a Debug build launched with `-uiTesting -serverURL
+http://127.0.0.1:8787/v1 -devPlayer alice` signs in as alice, a made-up player who counts as Game
+Center, and nothing else reaches a network. `Tests/AppUI/LocalServerUITests.swift` says how two
+simulators play a whole game on it, one side each.
+
 Never run `wrangler deploy`, `wrangler login`, `wrangler secret`, or `wrangler d1 … --remote` from
 here: those reach the real account. Nor `npm run export`, or `npm run import -- … --remote`: the
 first reads the real Firebase project, the second writes the real database. Those are Sawyer's.

@@ -1,0 +1,76 @@
+[
+  {
+    "t": "game",
+    "game": {
+      "id": "4539b032-aaff-46bc-9797-80c5cc70c0a1",
+      "code": "IIEHEI",
+      "status": "waiting",
+      "black": {
+        "id": "08jR8Sj5jzGuBX5Xa7s4Aem7SfJB",
+        "name": "Alice",
+        "country": "PL",
+        "avatar": null,
+        "rating": 1000
+      },
+      "white": null,
+      "moves": [],
+      "toMove": null,
+      "random": false,
+      "end": null,
+      "rated": null,
+      "ratings": null,
+      "created": 1796483195914,
+      "started": null,
+      "ended": null
+    }
+  },
+  {
+    "t": "joined",
+    "seat": {
+      "id": "uFwkp7m0Ln1O0OscodFHpQfxUfKR",
+      "name": "bob",
+      "country": "",
+      "avatar": null,
+      "rating": 1000
+    },
+    "black": {
+      "id": "08jR8Sj5jzGuBX5Xa7s4Aem7SfJB",
+      "name": "Alice",
+      "country": "PL",
+      "avatar": null,
+      "rating": 1000
+    }
+  },
+  {
+    "t": "move",
+    "ply": 0,
+    "move": [
+      41,
+      64
+    ]
+  },
+  {
+    "t": "over",
+    "outcome": {
+      "kind": "checkmate",
+      "winner": "black",
+      "ply": 16
+    },
+    "rated": true,
+    "ratings": {
+      "black": {
+        "before": 1000,
+        "after": 1016
+      },
+      "white": {
+        "before": 1000,
+        "after": 984
+      }
+    }
+  },
+  {
+    "t": "refused",
+    "ply": 0,
+    "reason": "notYourTurn"
+  }
+]

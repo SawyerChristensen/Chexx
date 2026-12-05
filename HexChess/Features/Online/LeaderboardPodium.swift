@@ -72,9 +72,9 @@ private struct PodiumPlace: View {
     private var medallion: some View {
         ZStack {
             FlatHexagon().fill(medal.opacity(0.18))
-            if entry.avatar != nil {
+            if entry.photo != nil {
                 // Inside the edge, which is drawn over it.
-                PlayerAvatar(avatar: entry.avatar, width: width - 4)
+                PlayerAvatar(photo: entry.photo, width: width - 4)
             }
             FlatHexagon().stroke(medal, lineWidth: 3).padding(1.5)
         }

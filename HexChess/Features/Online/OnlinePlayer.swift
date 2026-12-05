@@ -7,7 +7,9 @@ protocol OnlinePlayer: AnyObject {
     /// Their id on the server. A guest has one too. Nil while nobody is signed in, not even as a
     /// guest, which happens only without a network.
     var playerID: String? { get }
-    /// A guest has no profile on the server, so no rating to change.
+    /// The same, once the sign-in under way at launch has finished.
+    func signedIn() async -> String?
+    /// A guest has no rating: their games do not count.
     var isGuest: Bool { get }
     /// The server has their new rating, which their profile shows.
     func ratingChanged(to elo: Int)

@@ -44,10 +44,15 @@ protocol GameMode: AnyObject {
 
     /// The game is being left or started again. Stops anything still working on it.
     func stop()
+
+    /// The game on the board is over, and the screen still shows it. Stops anything still working
+    /// on it, as `stop()` does, unless the mode has more to do before the game is left.
+    func gameEnded()
 }
 
 extension GameMode {
     func opponentMove(in game: Game) async -> Move? { nil }
     func personIsThinking(in game: Game, holding cell: Cell?) {}
     func stop() {}
+    func gameEnded() { stop() }
 }

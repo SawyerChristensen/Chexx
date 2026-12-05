@@ -1,0 +1,5 @@
+{
+  "kind": "apns",
+  "sandbox": true,
+  "turns": true
+}

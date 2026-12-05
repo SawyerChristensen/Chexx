@@ -6,9 +6,9 @@ import SwiftUI
 
 /// How this process was launched, and what that changes.
 ///
-/// XCUITest drives the real app, and in normal operation launching it configures Firebase, signs
-/// in anonymously, authenticates Game Center, registers for push, and reads and writes saved games
-/// in the Documents directory. None of that belongs in a test: it needs a network, the results are
+/// XCUITest drives the real app, and in normal operation launching it signs in to the Hex Chess
+/// server, authenticates Game Center, registers for push, and reads and writes saved games in the
+/// Documents directory. None of that belongs in a test: it needs a network, the results are
 /// not repeatable, and it would leave real saves and a real anonymous account behind.
 ///
 /// `-uiTesting` turns all of it off, and so does hosting the unit tests. `AppComposition` reads
@@ -16,7 +16,8 @@ import SwiftUI
 enum AppEnvironment {
 
     enum LaunchArgument: String, CaseIterable {
-        /// Offline mode: no Firebase, no Game Center, no push, saves kept away from real ones.
+        /// Offline mode: no server, no Firebase, no Game Center, no push, saves kept away from real
+        /// ones.
         case uiTesting = "-uiTesting"
         /// Remove anything a previous test run saved before this launch reads it.
         case resetSavedGames = "-uiTestingResetSavedGames"
@@ -28,14 +29,22 @@ enum AppEnvironment {
         case seedGameCenterProfile = "-uiTestingSeedGameCenterProfile"
         /// Start signed in as a 1.x player who has not: Google, and a name of their own choosing.
         case seedLegacyProfile = "-uiTestingSeedLegacyProfile"
+        /// Debug builds only: play on the server at this address, `-serverURL
+        /// http://127.0.0.1:8787/v1` for `npm run dev` in `Backend/cloudflare`. Under `-uiTesting`
+        /// only an address on this Mac is taken.
+        case serverURL = "-serverURL"
+        /// Debug builds only, with `-serverURL`: sign in as this made-up player in place of Game
+        /// Center, which the local server allows (`-devPlayer alice`).
+        case devPlayer = "-devPlayer"
     }
 
     /// Whether this process was launched by the UI tests.
     static let isUITesting = contains(.uiTesting)
 
-    /// No Firebase, no Game Center, no push: under UI test, and while the app hosts the unit tests,
-    /// so that no test reads or writes the real Firebase project. `AppComposition` builds in-memory
-    /// stand-ins instead, and never configures Firebase.
+    /// No server, no Firebase, no Game Center, no push: under UI test, and while the app hosts the
+    /// unit tests, so that no test reaches the real server or Firebase. `AppComposition` builds
+    /// in-memory stand-ins instead, and never configures Firebase; only `-serverURL` points a Debug
+    /// build at a server on this Mac.
     static let isOffline = isUITesting || isHostingUnitTests
 
     /// XCTest sets this in the app it injects the unit tests into.
@@ -45,6 +54,38 @@ enum AppEnvironment {
     static func contains(_ argument: LaunchArgument) -> Bool {
         ProcessInfo.processInfo.arguments.contains(argument.rawValue)
     }
+
+    /// The word after `argument`, if it was given one.
+    static func value(of argument: LaunchArgument) -> String? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: argument.rawValue), index + 1 < arguments.count else { return nil }
+        return arguments[index + 1]
+    }
+
+    /// The Hex Chess server: the build setting `HEXCHESS_SERVER_URL`, through `Info.plist`.
+    /// Staging for builds run from Xcode and for TestFlight; on launch day (phase C6) the Release
+    /// configuration's turns to production, for the App Store (`docs/CLOUDFLARE_PLAN.md` §9.2).
+    static let serverURL: URL = {
+        let address = Bundle.main.object(forInfoDictionaryKey: "HexChessServerURL") as? String ?? ""
+        return URL(string: address) ?? URL(string: "https://hexchess.owlorchard.com/v1")!
+    }()
+
+    /// A server on this Mac, for a Debug build launched with `-serverURL`: then the app plays on
+    /// it, under `-uiTesting` too, and Firebase is never configured. Nil otherwise.
+    static let localServerURL: URL? = {
+        #if DEBUG
+        guard let address = value(of: .serverURL), let url = URL(string: address),
+              let host = url.host(), ["http", "https"].contains(url.scheme) else { return nil }
+        // Under test nothing reaches a network, but the Mac itself.
+        guard !isOffline || ["127.0.0.1", "localhost", "::1"].contains(host) else { return nil }
+        return url
+        #else
+        return nil
+        #endif
+    }()
+
+    /// The made-up player a Debug build signs in as on a local server, in place of Game Center.
+    static let devPlayer: String? = localServerURL == nil ? nil : value(of: .devPlayer)
 
     /// Where saved games are kept: Documents, or under UI test a folder of its own there, so a test
     /// run can never read or overwrite a real player's saves.
@@ -80,20 +121,20 @@ enum AppEnvironment {
         }
     }
 
-    /// The account offline: a guest, or the signed-in player a test asked for, whose profile the
-    /// in-memory server has.
+    /// The account offline: a guest, or the signed-in player a test asked for.
     static func offlineAccountBackend() -> OfflineAccountBackend {
         let isGameCenter = contains(.seedGameCenterProfile)
         guard isGameCenter || contains(.seedLegacyProfile) else { return OfflineAccountBackend() }
-        let user = AccountUser(id: "profile", isGuest: false, providers: isGameCenter ? [.gameCenter] : [.google])
+        let name = isGameCenter ? "Robin" : "Robin the Rook"
+        // On the device too, as a launch after signing in finds it, so the profile shows at once.
         UserDefaults.standard.set(true, for: .isLoggedIn)
+        UserDefaults.standard.set(name, for: .displayName)
         UserDefaults.standard.set("CA", for: .country)
-        return OfflineAccountBackend(user: user, documents: [user.id: [
-            "displayName": isGameCenter ? "Robin" : "Robin the Rook",
-            "country": "CA",
-            "eloScore": 1243,
-            "achievements": ["hexceptional_win": true, "hex_machina": true, "hexplorer": true, "hexathon": true],
-        ]])
+        UserDefaults.standard.set(1243, for: .eloScore)
+        return OfflineAccountBackend(player: ServerPlayer(
+            id: "profile", name: name, country: "CA", elo: 1243,
+            providers: isGameCenter ? [.gameCenter] : [.google],
+            achievements: ["hexceptional_win": true, "hex_machina": true, "hexplorer": true, "hexathon": true]))
     }
 
     /// A game against the CPU at the opening position, so a test can resume one without playing
@@ -122,28 +163,23 @@ enum AppEnvironment {
         ]
         for rank in 0..<60 {
             let name = names[rank % names.count] + (rank < names.count ? "" : " \(rank / names.count + 1)")
-            var fields: [String: Any] = [
-                "displayName": name,
-                "country": countries[(rank * 7) % countries.count],
-                "eloScore": 1980 - rank * 17,
-            ]
-            if rank % 3 != 2 {
-                fields["avatar"] = madeUpAvatar(initial: name.prefix(1), hue: Double(rank * 37 % 100) / 100)
-            }
-            server.putUser("seed\(rank)", fields)
+            server.putPlayer(
+                "seed\(rank)", name: name, country: countries[(rank * 7) % countries.count], elo: 1980 - rank * 17,
+                photo: rank % 3 == 2 ? nil : madeUpAvatar(initial: name.prefix(1), hue: Double(rank * 37 % 100) / 100))
         }
         if let playerID {
-            server.putUser(playerID, ["displayName": "Robin", "country": "CA", "eloScore": 1980 - 44 * 17 + 1])
+            server.putPlayer(playerID, name: "Robin", country: "CA", elo: 1980 - 44 * 17 + 1)
         }
     }
 
-    /// A stand-in for a Game Center photo: an initial on a colour, as `Account.setAvatar` stores it.
-    private static func madeUpAvatar(initial: Substring, hue: Double) -> String? {
+    /// A stand-in for a Game Center photo: an initial on a colour, a JPEG as `Account.setAvatar`
+    /// puts it up.
+    private static func madeUpAvatar(initial: Substring, hue: Double) -> Data? {
         let renderer = ImageRenderer(content: Text(initial)
             .font(.system(size: 64, weight: .semibold, design: .rounded))
             .foregroundStyle(.white)
             .frame(width: 128, height: 128)
             .background(Color(hue: hue, saturation: 0.5, brightness: 0.75)))
-        return renderer.cgImage?.squareJPEG(side: 128, quality: 0.75)?.base64EncodedString()
+        return renderer.cgImage?.squareJPEG(side: 128, quality: 0.75)
     }
 }

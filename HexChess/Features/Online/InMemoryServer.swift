@@ -3,168 +3,317 @@ import HexChessCore
 
 /// The online server, kept in memory: for tests, UI tests and previews.
 ///
-/// Keeps each document as the raw fields Firestore would hold, and reads them back through the
-/// same `OnlineGameDocument(fields:)` the live server uses, so a test can write a document exactly
-/// as 1.x would and see what 2.0 makes of it. Pairs the matchmaking queue as the Cloud Function in
-/// `Backend/functions` does. Watchers hear of a change after the write that made it, as with
-/// Firestore, never during it.
+/// Plays by the Hex Chess server's rules (`Backend/cloudflare/src/games/match.ts`, `results.ts`):
+/// it picks the codes, seats the maker as Black and the one who joins as White, takes a move only
+/// from the side to move and only if it is legal, ends the game when the rules say, and works out
+/// both ratings with `Elo`, from the ratings in the seats. A game against a guest is unrated for
+/// both, and the same two players get three rated games at most. Random Match pairs the first two
+/// to wait, the first as Black.
+///
+/// Every device asks through its own `session(for:)`, which knows who is asking, as the real
+/// server knows from the sign-in. Watchers hear of a change after the request that made it, never
+/// during it.
 @MainActor
-final class InMemoryServer: OnlineServer {
-    private(set) var games: [String: [String: Any]] = [:]
-    private(set) var users: [String: [String: Any]] = [:]
-    private var queue: [(playerID: String, elo: Int)] = []
-    private var matched: [String: String] = [:]
-    private var gameWatchers: [UUID: (code: String, onChange: @MainActor (OnlineGameDocument?) -> Void)] = [:]
-    private var queueWatchers: [UUID: (playerID: String, onMatch: @MainActor (String) -> Void)] = [:]
+final class InMemoryServer {
+    struct Player: Equatable {
+        var name: String
+        var country: String
+        /// Nil for a guest.
+        var elo: Int?
+        /// Their Game Center photo, a JPEG.
+        var photo: Data?
+    }
 
-    /// Codes the matchmaking pairing hands out, in order. Random ones when it runs out.
-    var matchCodes: [String] = []
+    private(set) var players: [String: Player] = [:]
+    private(set) var games: [String: OnlineGame] = [:]
+    /// The ends each player said they saw, by code and side.
+    private(set) var reports: [String: [Side: String]] = [:]
+    /// Codes handed out, in order. Random ones once it runs out.
+    var codes: [String] = []
+    private var boards: [String: Game] = [:]
+    private var watchers: [UUID: (code: String, onChange: @MainActor (OnlineGame) -> Void)] = [:]
+    private var queue: [(id: UUID, playerID: String, found: CheckedContinuation<String, Error>)] = []
+    /// Rated games between the same two players, by the pair.
+    private var ratedGames: [String: Int] = [:]
+
+    /// The same two players' rated games, as a day's limit (`docs/CLOUDFLARE_PLAN.md`, decision C10).
+    static let ratedGamesPerPair = 3
 
     init() {}
 
+    /// What a device talks to: this server, as `player` (their id, and whether they are a guest).
+    func session(for player: @escaping @MainActor () -> (id: String, isGuest: Bool)?) -> InMemorySession {
+        InMemorySession(server: self, player: player)
+    }
+
     // MARK: - Arranging a test
 
-    /// Writes a game's fields as they stand, as another client (1.x, say) would.
-    func put(_ fields: [String: Any], at code: String) {
-        games[code] = fields
-        changed(code)
-    }
-
-    /// Changes some of a game's fields, as another client would.
-    func update(_ code: String, with fields: [String: Any]) {
-        guard games[code] != nil else { return }
-        games[code]?.merge(fields) { $1 }
-        changed(code)
-    }
-
-    func putUser(_ playerID: String, _ fields: [String: Any]) {
-        users[playerID] = fields
+    func putPlayer(_ id: String, name: String = "", country: String = "", elo: Int? = Elo.start, photo: Data? = nil) {
+        players[id] = Player(name: name, country: country, elo: elo, photo: photo)
     }
 
     var waitingInQueue: [String] { queue.map(\.playerID) }
 
+    /// A game that is no longer there, as after 90 days without a move.
+    func removeGame(_ code: String) {
+        games[code] = nil
+        boards[code] = nil
+    }
+
     // MARK: - Games
 
-    func game(_ code: String) async throws -> OnlineGameDocument? {
-        games[code].flatMap(OnlineGameDocument.init(fields:))
+    func create(by player: String, white: String? = nil, random: Bool = false) -> OnlineGame {
+        var code = codes.isEmpty ? Self.newCode() : codes.removeFirst()
+        while games[code] != nil { code = Self.newCode() }
+        var game = OnlineGame(
+            code: code, status: .waiting, black: seat(player), white: nil, moves: [], end: nil,
+            rated: nil, ratings: nil, isRandomMatch: random)
+        if let white {
+            game.white = seat(white)
+            game.status = .playing
+        }
+        boards[code] = Game(OnlineMatch.variant)
+        save(game)
+        return game
     }
 
-    func create(_ game: OnlineGameDocument, code: String) async throws -> Bool {
-        guard games[code] == nil else { return false }
-        put(game.fields, at: code)
-        return true
+    func join(_ code: String, by player: String) throws -> OnlineGame {
+        guard var game = games[code] else { throw OnlineLobby.Failure.noSuchGame }
+        if game.side(of: player) != nil { return game }
+        guard game.status == .waiting else { throw OnlineLobby.Failure.gameIsFull }
+        game.white = seat(player)
+        game.black = seat(game.black.id)
+        game.status = .playing
+        save(game)
+        return game
     }
 
-    func join(_ code: String, as seat: OnlineGameDocument.Seat) async throws {
-        guard games[code] != nil else { throw InMemoryServerError.noSuchDocument }
-        update(code, with: OnlineGameDocument.joinFields(seat))
+    /// Plays `move` as the `ply`th; the same move again is harmless. Throws what the server
+    /// refuses with.
+    func play(_ move: Move, ply: Int, in code: String, by player: String) throws {
+        guard var game = games[code], var board = boards[code] else { throw Refused.notFound }
+        guard let side = game.side(of: player) else { throw Refused.reason("notYourGame") }
+        if ply < game.moves.count {
+            guard game.moves[ply] == move else { throw Refused.reason("ply") }
+            return
+        }
+        guard game.status == .playing else { throw Refused.reason("notPlaying") }
+        guard ply == game.moves.count else { throw Refused.reason("ply") }
+        guard side == board.sideToMove else { throw Refused.reason("notYourTurn") }
+        do { board = try board.playing(move).game } catch { throw Refused.reason("illegal") }
+        boards[code] = board
+        game.moves.append(move)
+        if let outcome = board.outcome {
+            finish(&game, kind: Self.kind(of: outcome), winner: outcome.winner, outcome: outcome)
+        }
+        save(game)
     }
 
-    func send(_ moves: [Move], to code: String) async throws {
-        guard games[code] != nil else { throw InMemoryServerError.noSuchDocument }
-        update(code, with: ["hexPgn": try OnlineGameDocument.hexPgn(moves)])
+    /// The end `player` saw, as the server takes it in shadow mode (`docs/CLOUDFLARE_PLAN.md` §5):
+    /// one the server's game does not have yet ends it, disputed and unrated, and one that differs
+    /// from the server's end takes the ratings back.
+    func report(_ outcome: Outcome, ply: Int, in code: String, by player: String) throws {
+        guard var game = games[code] else { throw Refused.notFound }
+        guard let side = game.side(of: player) else { return }
+        reports[code, default: [:]][side] = outcome.wireName
+        switch game.status {
+        case .waiting:
+            return
+        case .playing:
+            finish(&game, kind: "disputed", winner: nil, outcome: nil)
+        case .over:
+            guard let end = game.end, end.kind != "disputed", end.kind != "abandoned" else { return }
+            let ours = end.winner.map { "\(end.kind) \($0.wireName)" } ?? end.kind
+            guard ours != outcome.wireName || ply != end.ply else { return }
+            takeBackRatings(&game)
+        }
+        save(game)
     }
 
-    func markReadyToDelete(_ code: String) async throws {
-        guard games[code] != nil else { throw InMemoryServerError.noSuchDocument }
-        update(code, with: ["readyToDelete": true])
-    }
-
-    func delete(_ code: String) async throws {
+    func leave(_ code: String, by player: String) {
+        guard let game = games[code], game.black.id == player, game.status == .waiting else { return }
         games[code] = nil
-        changed(code)
+        boards[code] = nil
     }
 
-    func watch(_ code: String, onChange: @escaping @MainActor (OnlineGameDocument?) -> Void) -> any OnlineWatch {
+    func watch(_ code: String, onChange: @escaping @MainActor (OnlineGame) -> Void) -> any OnlineWatch {
         let id = UUID()
-        gameWatchers[id] = (code, onChange)
-        let game = games[code].flatMap(OnlineGameDocument.init(fields:))
-        Task { @MainActor in if self.gameWatchers[id] != nil { onChange(game) } }
-        return Watch { [weak self] in self?.gameWatchers[id] = nil }
+        watchers[id] = (code, onChange)
+        Task { [weak self] in
+            if let game = self?.games[code], self?.watchers[id] != nil { onChange(game) }
+        }
+        return InMemoryWatch { [weak self] in self?.watchers[id] = nil }
     }
 
-    private func changed(_ code: String) {
-        let game = games[code].flatMap(OnlineGameDocument.init(fields:))
-        for (id, watcher) in gameWatchers where watcher.code == code {
-            Task { @MainActor in if self.gameWatchers[id] != nil { watcher.onChange(game) } }
+    // MARK: - Random Match
+
+    func findMatch(by player: String) async throws -> String {
+        let id = UUID()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { found in
+                if let partner = queue.firstIndex(where: { $0.playerID != player }) {
+                    let black = queue.remove(at: partner)
+                    let game = create(by: black.playerID, white: player, random: true)
+                    black.found.resume(returning: game.code)
+                    found.resume(returning: game.code)
+                } else {
+                    queue.append((id, player, found))
+                }
+            }
+        } onCancel: {
+            Task { @MainActor [weak self] in self?.stopWaiting(id) }
         }
     }
 
-    // MARK: - Matchmaking
-
-    func enterQueue(_ playerID: String, elo: Int) async throws {
-        queue.removeAll { $0.playerID == playerID }
-        matched[playerID] = nil
-        queue.append((playerID, elo))
-        pairTheLongestWaiting()
-    }
-
-    func watchQueue(_ playerID: String, onMatch: @escaping @MainActor (String) -> Void) -> any OnlineWatch {
-        let id = UUID()
-        queueWatchers[id] = (playerID, onMatch)
-        if let code = matched[playerID] { notify(id, code) }
-        return Watch { [weak self] in self?.queueWatchers[id] = nil }
-    }
-
-    func leaveQueue(_ playerID: String) async throws {
-        queue.removeAll { $0.playerID == playerID }
-        matched[playerID] = nil
-    }
-
-    /// As `matchPlayers` in `Backend/functions/index.js`: the first to wait plays Black.
-    private func pairTheLongestWaiting() {
-        let waiting = queue.filter { matched[$0.playerID] == nil }
-        guard waiting.count >= 2 else { return }
-        let (black, white) = (waiting[0], waiting[1])
-        let code = matchCodes.isEmpty ? UUID().uuidString : matchCodes.removeFirst()
-        put([
-            "player1Id": black.playerID, "player1Color": "black", "player1Elo": black.elo,
-            "player2Id": white.playerID, "player2Color": "white", "player2Elo": white.elo,
-            "hexPgn": [Int](), "status": OnlineGameDocument.inProgress, "isRandomMatch": true,
-        ], at: code)
-        for player in [black.playerID, white.playerID] {
-            matched[player] = code
-            for (id, watcher) in queueWatchers where watcher.playerID == player { notify(id, code) }
-        }
-    }
-
-    private func notify(_ watcher: UUID, _ code: String) {
-        Task { @MainActor in self.queueWatchers[watcher]?.onMatch(code) }
+    private func stopWaiting(_ id: UUID) {
+        guard let index = queue.firstIndex(where: { $0.id == id }) else { return }
+        queue.remove(at: index).found.resume(throwing: CancellationError())
     }
 
     // MARK: - Players
 
-    func profile(of playerID: String) async throws -> PlayerProfile? {
-        users[playerID].map(PlayerProfile.init(fields:))
+    func profile(of id: String) -> PlayerProfile? {
+        players[id].map { PlayerProfile(name: $0.name, country: $0.country, photo: $0.photo.map(PlayerPhoto.jpeg)) }
     }
 
-    func elo(of playerID: String) async throws -> Int? {
-        users[playerID]?["eloScore"] as? Int
+    func leaderboard(limit: Int) -> [LeaderboardEntry] {
+        players.compactMap { id, player in
+            player.elo.map {
+                LeaderboardEntry(id: id, name: player.name.isEmpty ? "Player" : player.name,
+                                 country: player.country, elo: $0, photo: player.photo.map(PlayerPhoto.jpeg))
+            }
+        }
+        .sorted { ($0.elo, $1.id) > ($1.elo, $0.id) }
+        .prefix(limit)
+        .map(\.self)
     }
 
-    func setElo(_ elo: Int, of playerID: String) async throws {
-        guard users[playerID] != nil else { throw InMemoryServerError.noSuchDocument }
-        users[playerID]?["eloScore"] = elo
+    /// A device says who it is: a player the server has not seen is added, and one who has signed
+    /// in since or out loses or gains the guest's want of a rating.
+    func meet(_ id: String, isGuest: Bool) {
+        guard var player = players[id] else {
+            return putPlayer(id, elo: isGuest ? nil : Elo.start)
+        }
+        if isGuest { player.elo = nil } else if player.elo == nil { player.elo = Elo.start }
+        players[id] = player
     }
 
-    func leaderboard(limit: Int) async throws -> [LeaderboardEntry] {
-        let entries = users.compactMap { LeaderboardEntry(id: $0.key, fields: $0.value) }
-        return Array(entries.sorted { $0.elo > $1.elo }.prefix(limit))
+    // MARK: - Behind the requests
+
+    private func seat(_ id: String) -> OnlineGame.Seat {
+        let player = players[id]
+        return OnlineGame.Seat(
+            id: id, name: player?.name ?? "", country: player?.country ?? "",
+            avatar: player?.photo == nil ? nil : "1", rating: player?.elo)
+    }
+
+    /// Ends the game, and changes both ratings if it counts.
+    private func finish(_ game: inout OnlineGame, kind: String, winner: Side?, outcome: Outcome?) {
+        game.status = .over
+        game.end = OnlineGame.End(kind: kind, winner: winner, ply: game.moves.count)
+        game.rated = false
+        guard let outcome, let white = game.white, let blackBefore = game.black.rating,
+              let whiteBefore = white.rating else { return }
+        let pair = [game.black.id, white.id].sorted().joined(separator: "|")
+        guard ratedGames[pair, default: 0] < Self.ratedGamesPerPair else { return }
+        ratedGames[pair, default: 0] += 1
+        let variant = OnlineMatch.variant
+        let blackAfter = Elo.rating(blackBefore, against: whiteBefore, scoring: variant.score(of: .black, for: outcome))
+        let whiteAfter = Elo.rating(whiteBefore, against: blackBefore, scoring: variant.score(of: .white, for: outcome))
+        // Each change is added to the rating as it is now, so two games at once both count.
+        players[game.black.id]?.elo? += blackAfter - blackBefore
+        players[white.id]?.elo? += whiteAfter - whiteBefore
+        game.rated = true
+        game.ratings = OnlineGame.Ratings(
+            black: .init(before: blackBefore, after: blackAfter), white: .init(before: whiteBefore, after: whiteAfter))
+    }
+
+    private func takeBackRatings(_ game: inout OnlineGame) {
+        guard game.rated == true, let ratings = game.ratings, let white = game.white else { return }
+        players[game.black.id]?.elo? -= ratings.black.after - ratings.black.before
+        players[white.id]?.elo? -= ratings.white.after - ratings.white.before
+        game.rated = false
+        game.ratings = nil
+    }
+
+    private func save(_ game: OnlineGame) {
+        games[game.code] = game
+        for (id, watcher) in watchers where watcher.code == game.code {
+            Task { [weak self] in
+                if let latest = self?.games[game.code], self?.watchers[id] != nil { watcher.onChange(latest) }
+            }
+        }
+    }
+
+    private static func kind(of outcome: Outcome) -> String {
+        switch outcome {
+        case .checkmate: "checkmate"
+        case .stalemate: "stalemate"
+        case .quietMoveLimit: "quietMoveLimit"
+        case .repetition: "repetition"
+        }
+    }
+
+    /// Six capital letters, as the server makes them.
+    static func newCode() -> String {
+        String((0..<6).map { _ in "ABCDEFGHIJKLMNOPQRSTUVWXYZ".randomElement()! })
+    }
+
+    /// What the server says no with.
+    enum Refused: Error, Equatable {
+        case notFound
+        case reason(String)
     }
 }
 
-enum InMemoryServerError: Error {
-    /// Firestore refuses to update a document that is not there.
-    case noSuchDocument
+/// One device's way to the in-memory server: the server's requests, as the player it was made for.
+@MainActor
+final class InMemorySession: OnlineServer {
+    let server: InMemoryServer
+    private let player: @MainActor () -> (id: String, isGuest: Bool)?
+
+    init(server: InMemoryServer, player: @escaping @MainActor () -> (id: String, isGuest: Bool)?) {
+        self.server = server
+        self.player = player
+    }
+
+    private func me() throws -> String {
+        guard let player = player() else { throw OnlineLobby.Failure.noPlayer }
+        server.meet(player.id, isGuest: player.isGuest)
+        return player.id
+    }
+
+    func game(_ code: String) async throws -> OnlineGame? { server.games[code] }
+    func create() async throws -> OnlineGame { server.create(by: try me()) }
+    func join(_ code: String) async throws -> OnlineGame { try server.join(code, by: try me()) }
+
+    func send(_ move: Move, ply: Int, to code: String) async throws {
+        try server.play(move, ply: ply, in: code, by: try me())
+    }
+
+    func report(_ outcome: Outcome, ply: Int, to code: String) async throws {
+        try server.report(outcome, ply: ply, in: code, by: try me())
+    }
+
+    func leave(_ code: String) async throws { server.leave(code, by: try me()) }
+
+    func watch(_ code: String, onChange: @escaping @MainActor (OnlineGame) -> Void) -> any OnlineWatch {
+        server.watch(code, onChange: onChange)
+    }
+
+    func findMatch() async throws -> String { try await server.findMatch(by: try me()) }
+    func profile(of playerID: String) async throws -> PlayerProfile? { server.profile(of: playerID) }
+    func leaderboard(limit: Int) async throws -> [LeaderboardEntry] { server.leaderboard(limit: limit) }
 }
 
-private final class Watch: OnlineWatch {
-    private var onCancel: (() -> Void)?
+@MainActor
+private final class InMemoryWatch: OnlineWatch {
+    private var stop: (() -> Void)?
 
-    init(_ onCancel: @escaping () -> Void) { self.onCancel = onCancel }
+    init(stop: @escaping () -> Void) { self.stop = stop }
 
     func cancel() {
-        onCancel?()
-        onCancel = nil
+        stop?()
+        stop = nil
     }
 }
