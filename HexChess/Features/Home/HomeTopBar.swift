@@ -21,7 +21,17 @@ import SwiftUI
 /// Liquid Glass, like the tab rail beside it (`TopBarItem`). A name, or anything shown for
 /// information, is drawn as it is. The view itself takes no room, and each tab is the root of a
 /// `NavigationStack` (`HomeView`).
+///
+/// An iPhone Duo held upright, open or partly open like a laptop, has its tab bar along the bottom
+/// with room either side of it, and its top bar level with the clock at the top of a tall screen,
+/// out of a thumb's reach. There the buttons go down either side of the tab bar, each in its own
+/// glass (`BesideTabBar`): at its left the leading buttons, or on a page without them its trailing
+/// buttons (Learn's contents), and at its right the settings. A name, and anything shown for
+/// information (the puzzle streak), stays at the top. Not in a game, which hides the tab bar
+/// (`hasTabBar`).
 struct HomeTopBar<Leading: View, Trailing: View, LeadingButtons: View, TrailingButtons: View>: View {
+    /// The page shows the tab bar under it: false for a game, which hides it.
+    let hasTabBar: Bool
     @ViewBuilder let leading: Leading
     @ViewBuilder let trailing: Trailing
     @ViewBuilder let leadingButtons: LeadingButtons
@@ -32,14 +42,21 @@ struct HomeTopBar<Leading: View, Trailing: View, LeadingButtons: View, TrailingB
     @State private var isShowingSettings = false
     /// The system's bars run down the side of the screen (`readsVerticalBar(_:)`).
     @State private var hasVerticalBar = false
+    /// The tab bar's buttons, where they float along the bottom with room beside them
+    /// (`readsTabBarSides(_:)`), in global coordinates.
+    @State private var measuredPill: CGRect?
+    /// Where this bar is, in global coordinates, which the buttons beside the tab bar hang from.
+    @State private var origin = CGPoint.zero
     #endif
 
     init(
+        hasTabBar: Bool = true,
         @ViewBuilder leading: () -> Leading = { EmptyView() },
         @ViewBuilder trailing: () -> Trailing = { EmptyView() },
         @ViewBuilder leadingButtons: () -> LeadingButtons = { EmptyView() },
         @ViewBuilder trailingButtons: () -> TrailingButtons = { EmptyView() }
     ) {
+        self.hasTabBar = hasTabBar
         self.leading = leading()
         self.trailing = trailing()
         self.leadingButtons = leadingButtons()
@@ -66,6 +83,14 @@ struct HomeTopBar<Leading: View, Trailing: View, LeadingButtons: View, TrailingB
             .toolbar { items }
             .navigationBarTitleDisplayMode(.inline)
             .readsVerticalBar($hasVerticalBar)
+            .readsTabBarSides($measuredPill)
+            .onGeometryChange(for: CGPoint.self) { $0.frame(in: .global).origin } action: { origin = $0 }
+            .overlay(alignment: .topLeading) { besideTabBar }
+            // Over the page under the bar, which runs on down under the tab bar, so that the
+            // buttons hung down beside the tab bar are the ones a press there reaches. Only then:
+            // the toolbar takes its items in this order too, and Learn's contents would go under
+            // the arrows the page puts in the column beside the tab rail.
+            .zIndex(tabBarPill != nil ? 1 : 0)
             // Here, not on the gear: the system builds a toolbar's buttons anew as it moves them
             // between the top and the side of an iPhone Duo, which would close the settings.
             .fullScreenCover(isPresented: $isShowingSettings) {
@@ -81,13 +106,14 @@ struct HomeTopBar<Leading: View, Trailing: View, LeadingButtons: View, TrailingB
     /// Along the top, the leading items at the left and the settings at the far right, the
     /// outermost of each a little further in from the side (`topBarEdge`). Down the side, where
     /// the leading items come first, the settings are the first of them, and the leading buttons
-    /// go with the trailing ones, under them, each in its own glass.
+    /// go with the trailing ones, under them, each in its own glass. Where the buttons are beside
+    /// the tab bar instead, the rest stays along the top, the outermost of it in from the side.
     @ToolbarContentBuilder
     private var items: some ToolbarContent {
         if hasVerticalBar {
             TopBarItem(placement: .topBarLeading, isInGlass: true) { settingsButton }
         }
-        if LeadingButtons.self != EmptyView.self {
+        if LeadingButtons.self != EmptyView.self && tabBarPill == nil {
             if hasVerticalBar {
                 TopBarItem(placement: .topBarTrailing, isInGlass: true) { leadingButtons }
             } else {
@@ -97,17 +123,55 @@ struct HomeTopBar<Leading: View, Trailing: View, LeadingButtons: View, TrailingB
         if Leading.self != EmptyView.self {
             TopBarItem(placement: .topBarLeading) {
                 // The outermost only where there are no leading buttons before it.
-                leading.topBarEdge(.leading, if: LeadingButtons.self == EmptyView.self)
+                leading.topBarEdge(.leading, if: LeadingButtons.self == EmptyView.self || tabBarPill != nil)
             }
         }
         if Trailing.self != EmptyView.self {
-            TopBarItem(placement: .topBarTrailing) { trailing }
+            TopBarItem(placement: .topBarTrailing) {
+                trailing.topBarEdge(
+                    .trailing,
+                    if: tabBarPill != nil && (TrailingButtons.self == EmptyView.self || trailingButtonsAreBeside))
+            }
         }
-        if TrailingButtons.self != EmptyView.self {
-            TopBarItem(placement: .topBarTrailing, isInGlass: hasVerticalBar) { trailingButtons }
+        if TrailingButtons.self != EmptyView.self && !trailingButtonsAreBeside {
+            TopBarItem(placement: .topBarTrailing, isInGlass: hasVerticalBar) {
+                trailingButtons.topBarEdge(.trailing, if: tabBarPill != nil)
+            }
         }
-        if !hasVerticalBar {
+        if !hasVerticalBar && tabBarPill == nil {
             TopBarItem(placement: .topBarTrailing) { settingsButton.topBarEdge(.trailing) }
+        }
+    }
+
+    /// The tab bar's buttons, where the page's own buttons and the settings go either side of them:
+    /// nil on a page without the tab bar, and where it has no room beside it or runs down the side.
+    private var tabBarPill: CGRect? {
+        hasTabBar && !hasVerticalBar ? measuredPill : nil
+    }
+
+    /// The trailing buttons are at the tab bar's left, on a page that has no leading buttons to go
+    /// there.
+    private var trailingButtonsAreBeside: Bool {
+        tabBarPill != nil && LeadingButtons.self == EmptyView.self
+    }
+
+    /// The buttons beside the tab bar, where they go there: at its left the leading buttons, or
+    /// failing them the trailing ones, and at its right the settings.
+    @ViewBuilder
+    private var besideTabBar: some View {
+        if let pill = tabBarPill {
+            BesideTabBar(
+                pill: pill, origin: origin,
+                hasLeading: LeadingButtons.self != EmptyView.self || TrailingButtons.self != EmptyView.self
+            ) {
+                if LeadingButtons.self != EmptyView.self {
+                    leadingButtons
+                } else {
+                    trailingButtons
+                }
+            } trailing: {
+                settingsButton
+            }
         }
     }
 
@@ -191,6 +255,9 @@ extension EnvironmentValues {
     /// icons: each in Liquid Glass down the side of an iPhone Duo (`TopBarItem`), and the toolbar's
     /// own button in the Mac window's toolbar (`HomeTopBar`).
     @Entry var topBarIsInGlass = false
+    /// How wide and tall a top-bar button in glass is, all of it to press: 44, an iPhone's glass;
+    /// beside an iPhone Duo's tab bar, as tall as the tab bar (`BesideTabBar`).
+    @Entry var topBarGlassSize: CGFloat = 44
 }
 
 /// The name of the tab or page at the left of the top bar, the same size on every tab.
@@ -216,6 +283,7 @@ struct TopBarIcon: View {
     let systemName: String
 
     @Environment(\.topBarIsInGlass) private var isInGlass
+    @Environment(\.topBarGlassSize) private var glassSize
 
     /// The icon's size, bare. A little smaller on a phone's narrower screen.
     static var size: CGFloat {
@@ -237,14 +305,15 @@ struct TopBarIcon: View {
         }
     }
 
-    /// A Mac toolbar's button is the toolbar's size; an iPhone's glass is 44 points across.
+    /// A Mac toolbar's button is the toolbar's size; an iPhone's glass is 44 points across, or as
+    /// tall as the tab bar beside it (`topBarGlassSize`).
     @ViewBuilder
     private var inSystemBar: some View {
         #if os(macOS)
         Image(systemName: systemName)
         #else
         Image(systemName: systemName)
-            .frame(minWidth: 44, minHeight: 44)
+            .frame(minWidth: glassSize, minHeight: glassSize)
             .contentShape(Rectangle())
         #endif
     }

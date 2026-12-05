@@ -18,6 +18,10 @@ struct SettingsView: View {
 
     @EnvironmentObject private var account: Account
 
+    /// Rows and gaps a little tighter, for a pop-up in half of a partly folded screen
+    /// (`SettingsPopup`). iPhone and iPad only.
+    var isCompact = false
+
     var body: some View {
         groups
             .toggleStyle(.switch)
@@ -73,7 +77,7 @@ struct SettingsView: View {
     }
     #else
     private var groups: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: isCompact ? 12 : 20) {
             SettingsGroup {
                 row(legalMoves)
                 RowSeparator()
@@ -95,7 +99,7 @@ struct SettingsView: View {
     private func row(_ toggle: some View) -> some View {
         toggle
             .padding(.horizontal, 16)
-            .frame(minHeight: 50)
+            .frame(minHeight: isCompact ? 44 : 50)
     }
     #endif
 
@@ -189,13 +193,19 @@ private struct RowSeparator: View {
 }
 
 /// The settings as the gear shows them on iPhone and iPad: a card in the middle of the screen over
-/// the dimmed menu, closed by its × or a tap outside it.
+/// the dimmed menu, closed by its × or a tap outside it. On a partly folded iPhone Duo, in the
+/// middle of the half after the fold, the right or (held like a laptop) the bottom, where the
+/// Play tab has its buttons, so that no row is on the fold. Where the card is too tall for its
+/// place, its rows close up (`SettingsView.isCompact`), and should that not do, it scrolls.
+/// Folding and unfolding with it open, it glides from one place to the other.
 ///
 /// Presented as a full-screen cover with a clear background and the cover's own slide turned off
 /// (see `SettingsButton`), so that the card can fade and settle into place by itself.
 struct SettingsPopup: View {
     @Binding var isPresented: Bool
     @State private var isShown = false
+    /// A change of where the card goes is the device folding, not the card opening.
+    @State private var glidesOnFolding = false
 
     var body: some View {
         ZStack {
@@ -205,18 +215,54 @@ struct SettingsPopup: View {
                 .onTapGesture(perform: close)
                 .accessibilityHidden(true)
 
-            if isShown {
-                card
-                    .transition(.scale(scale: 0.94).combined(with: .opacity))
+            GeometryReader { space in
+                placed(in: Self.room(in: space))
             }
         }
         .onAppear {
             withAnimation(.snappy(duration: 0.25)) { isShown = true }
         }
+        .task {
+            // The fold is only known a pass or two after the cover opens, and that looks like the
+            // device folding: so the card glides to a new place only from a moment after.
+            do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
+            glidesOnFolding = true
+        }
     }
 
-    private var card: some View {
-        VStack(spacing: 16) {
+    /// The card in the middle of `room`: as it is if it fits, closed up if that fits, and closed up
+    /// in a scroll view if nothing does. A tap outside the card reaches the dimmed screen behind.
+    private func placed(in room: CGRect) -> some View {
+        ZStack {
+            if isShown {
+                ViewThatFits(in: .vertical) {
+                    card(isCompact: false)
+                    card(isCompact: true)
+                    ScrollView { card(isCompact: true) }
+                        .scrollBounceBehavior(.basedOnSize)
+                }
+                .transition(.scale(scale: 0.94).combined(with: .opacity))
+            }
+        }
+        .frame(width: room.width, height: room.height)
+        .position(x: room.midX, y: room.midY)
+        .animation(glidesOnFolding ? .smooth : nil, value: room)
+        .transaction(value: room) { if !glidesOnFolding { $0.animation = nil } }
+    }
+
+    /// Where the card goes in the cover's `space`: all of it, or on a partly folded screen the
+    /// half after the fold. The band of the fold keeps clear of it, margins included.
+    private static func room(in space: GeometryProxy) -> CGRect {
+        let whole = CGRect(origin: .zero, size: space.size)
+        guard let band = MenuFold.band(in: space), let fold = MenuFold(band: band, in: space.size)
+        else { return whole }
+        return fold.isVertical
+            ? CGRect(x: band.maxX, y: 0, width: whole.width - band.maxX, height: whole.height)
+            : CGRect(x: 0, y: band.maxY, width: whole.width, height: whole.height - band.maxY)
+    }
+
+    private func card(isCompact: Bool) -> some View {
+        VStack(spacing: isCompact ? 12 : 16) {
             ZStack {
                 Text("Settings")
                     .font(.headline)
@@ -226,7 +272,7 @@ struct SettingsPopup: View {
                     closeButton
                 }
             }
-            SettingsView()
+            SettingsView(isCompact: isCompact)
         }
         // The gear sits in the top bar, whose large accent-colored icon font a presentation
         // inherits. Back to the system's own.

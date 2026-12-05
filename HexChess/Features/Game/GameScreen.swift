@@ -27,7 +27,7 @@ struct GameScreen: View {
     var body: some View {
         ZStack {
             VStack(spacing: 0) {
-                HomeTopBar(leadingButtons: { backButton })
+                HomeTopBar(hasTabBar: false, leadingButtons: { backButton })
                 if let controller {
                     GameTable(controller: controller, match: setup.match, nearby: setup.nearbyMatch)
                         .onChange(of: controller.game.outcome) { showsResult = controller.game.outcome != nil }

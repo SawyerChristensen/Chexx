@@ -182,7 +182,12 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   button up during a game. Every tab starts with a `HomeTopBar`. On iPhone and iPad its buttons
   are toolbar items (each tab is the root of a `NavigationStack`), so the system places them: on
   an iPhone Duo closed or open like a book, in the column beside the tab rail, the settings gear
-  first (`readsVerticalBar`); elsewhere along the top, the gear at the right. On the Mac it is the
+  first (`readsVerticalBar`); on an iPhone Duo held upright, open or partly open like a laptop,
+  where the tab bar floats along the bottom with room either side, a page's button (the trophy or
+  the way back, or Learn's contents) and the gear are in glass circles left and right of it
+  (`BesideTabBar`, `readsTabBarSides`), and only what is shown for information, such as the
+  streak, stays at the top; elsewhere along the top, the gear at the right. A game has no tab bar, so its buttons stay at the top. The settings pop-up
+  on a partly folded Duo sits in the half after the fold (`SettingsPopup`). On the Mac it is the
   way back alone, the toolbar's own button at the left of the window's toolbar, as in other Mac
   apps, and takes no room in the tab; the settings are in the app menu (⌘,). A pop-up a top-bar button opens is presented from outside the toolbar item, since the
   system rebuilds the items when a Duo folds. The Play tab (`Features/Menu/PlayTab`) swaps the

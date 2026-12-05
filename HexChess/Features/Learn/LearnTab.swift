@@ -9,7 +9,8 @@ import SwiftUI
 /// `BookReader`). The top bar has only the table of contents: the book's title page names it, and
 /// a tab's name there would cost the pages a line. On the Mac the contents are at the left of the
 /// window's toolbar, and beside them, where the pages turn, the way back a page and on, as Books
-/// and Safari have them (`LearnBook`).
+/// and Safari have them (`LearnBook`). On an iPhone Duo held upright the contents are beside the
+/// tab bar, at its left, where the Play tab has the leaderboard (`HomeTopBar`).
 struct LearnTab: View {
     /// A page the table of contents asks for, until the reader turns to it.
     @State private var request: RulesPage?
@@ -24,7 +25,8 @@ struct LearnTab: View {
 }
 
 /// The parts of the rules, and in part 2 each piece, to turn to: an icon in the top bar on iPhone
-/// and iPad, and on the Mac a button of the window's toolbar, as Books has its contents there.
+/// and iPad (beside the tab bar on an iPhone Duo held upright), and on the Mac a button of the
+/// window's toolbar, as Books has its contents there.
 private struct LearnContents: View {
     @Binding var request: RulesPage?
 
@@ -44,6 +46,9 @@ private struct LearnContents: View {
             #endif
         }
         .menuIndicator(.hidden)
+        // From 1 at the top, as a book's contents read, also where the menu opens upward from
+        // beside an iPhone Duo's tab bar: there the system would put 1 nearest the finger.
+        .menuOrder(.fixed)
         #if os(macOS)
         .help("Contents")
         #else

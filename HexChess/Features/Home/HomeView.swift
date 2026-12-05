@@ -7,8 +7,8 @@ import AppKit
 #endif
 
 /// The first screen: the system's tab view, a tab for each `HomeTab`. Its tab bar is along the
-/// bottom on an iPhone, across the top on an iPad and an open iPhone Duo, and in the window's
-/// toolbar on the Mac.
+/// bottom on an iPhone and an iPhone Duo held upright, across the top on an iPad, down the side
+/// of an iPhone Duo closed or open like a book, and in the window's toolbar on the Mac.
 ///
 /// A game covers the tabs, so that it is never left running behind another tab (a game stops when
 /// it disappears). On iPhone and iPad a game is pushed onto the Play tab's own `NavigationStack`

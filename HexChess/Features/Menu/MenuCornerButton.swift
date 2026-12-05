@@ -16,19 +16,16 @@ struct MenuCornerButton: View {
 
     @EnvironmentObject private var account: Account
     @Environment(\.colorScheme) private var colorScheme
-    #if canImport(UIKit)
-    /// In the narrow column of an iPhone Duo's bars the rating does not fit beside the trophy.
-    @State private var hasVerticalBar = false
-    #else
-    private let hasVerticalBar = false
-    #endif
+    /// In glass, in the narrow column of an iPhone Duo's bars or in a circle beside its tab bar,
+    /// the rating does not fit beside the trophy.
+    @Environment(\.topBarIsInGlass) private var isInGlass
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
                 TopBarIcon(systemName: isBack ? "chevron.backward" : LeaderboardView.symbol)
                     .contentTransition(.symbolEffect(.replace))
-                if !isBack && account.isLoggedIn && !hasVerticalBar {
+                if !isBack && account.isLoggedIn && !isInGlass {
                     rating
                 }
             }
@@ -37,9 +34,6 @@ struct MenuCornerButton: View {
         .accessibilityLabel(isBack ? Text("Main Menu") : Text("Leaderboard"))
         .accessibilityValue(!isBack && account.isLoggedIn ? String(account.elo) : "")
         .accessibilityIdentifier(isBack ? A11y.Menu.back : A11y.Menu.leaderboard)
-        #if canImport(UIKit)
-        .readsVerticalBar($hasVerticalBar)
-        #endif
     }
 
     private var rating: some View {
