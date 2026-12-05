@@ -24,18 +24,45 @@ struct HexChessApp: App {
                     .composed(by: app)
                     .customLabelButtonStyle()
                     #if os(macOS)
-                    // The smallest window the home screen is laid out for. Its tallest page, the
-                    // single-player submenu with a game to resume, adds up to about 670 points with
-                    // the tab bar and the title bar, and scrolls in anything shorter (see `PlayTab`).
-                    // 420 is the menu's 320-point width with room either side. It covers the game
-                    // too, which shares the window.
-                    .frame(minWidth: 420, minHeight: 750)
+                    .modifier(MacWindowMinimum())
                     #endif
             }
         }
         #if os(macOS)
-        .defaultSize(width: 550, height: 770)
+        // Wider than tall, so the logo stands beside the menu's buttons (`MenuArrangement`), as on
+        // an iPad on its side.
+        .defaultSize(width: 1100, height: 770)
         .windowResizability(.contentMinSize)
+        #endif
+
+        #if os(macOS)
+        // HexChess > Settings… (⌘,): the Mac's way to the settings. Its top bar has no gear.
+        Settings {
+            SettingsView()
+                .composed(by: delegate.composition)
+                .frame(width: 420)
+                .fixedSize(horizontal: false, vertical: true)
+                .scrollDisabled(true)
+        }
         #endif
     }
 }
+
+#if os(macOS)
+/// The smallest window the home screen is laid out for; it covers the game too, which shares the
+/// window. 420 is the menu's width with room either side. The height is what the tallest Play page,
+/// the single-player submenu with a game to resume, needs (`PlayTab` scrolls a page in anything
+/// shorter). Narrow, the logo is over the buttons, as on a phone, and that adds up to about 670
+/// points with the toolbar that holds the tabs. Wide enough for the logo to stand beside the
+/// buttons (`MenuArrangement.sideBySideWidth`), the page is about 450 points tall, and the window
+/// goes down to that and the top bar, with a little room.
+private struct MacWindowMinimum: ViewModifier {
+    @State private var width: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .frame(minWidth: 420, minHeight: width >= MenuArrangement.sideBySideWidth ? 540 : 750)
+    }
+}
+#endif

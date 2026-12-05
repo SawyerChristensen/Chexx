@@ -24,7 +24,8 @@ final class MenuNavigationUITests: HexChessUITestCase {
 
         require(app.buttons[A11y.Menu.leaderboard], "the leaderboard button")
         XCTAssertTrue(app.buttons[A11y.Menu.settings].exists, "expected a settings icon")
-        XCTAssertTrue(app.buttons[A11y.Tab.play].exists, "expected a Play tab")
+        // The top bar's buttons can come up a moment before the tab bar's.
+        require(app.buttons[A11y.Tab.play], "the Play tab")
         XCTAssertTrue(app.buttons[A11y.Tab.puzzles].exists, "expected a Puzzles tab")
         XCTAssertTrue(app.buttons[A11y.Tab.learn].exists, "expected a Learn tab")
         XCTAssertTrue(app.buttons[A11y.Tab.profile].exists, "expected a Profile tab")
@@ -182,10 +183,14 @@ final class MenuNavigationUITests: HexChessUITestCase {
         app.buttons[A11y.Menu.newGame].tap()
 
         require(element(A11y.Game.board, in: app), "the game board")
+        // A game covers the tabs: from another tab it would stop, running behind it (`HomeView`).
+        let puzzlesTab = app.buttons[A11y.Tab.puzzles]
+        XCTAssertFalse(puzzlesTab.exists && puzzlesTab.isHittable, "the tab bar shows over the game")
         require(app.buttons[A11y.Game.back], "the in-game back button")
         app.buttons[A11y.Game.back].tap()
 
         require(app.staticTexts[A11y.Menu.title], "the menu title after leaving the game")
+        XCTAssertTrue(puzzlesTab.waitForExistence(timeout: 5) && puzzlesTab.isHittable, "the tab bar did not come back")
     }
 
     /// With a variant to choose, Pass & Play opens its submenu even when there is nothing to

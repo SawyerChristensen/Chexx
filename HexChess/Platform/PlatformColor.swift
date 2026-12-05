@@ -113,13 +113,19 @@ enum PlatformTextInputAutocapitalization {
 /// styling since they aren't standard controls).
 private struct NativeMacHoverEffect: ViewModifier {
     @State private var isHovering = false
+    /// In the window's toolbar, which highlights its buttons its own way (`HomeTopBar`).
+    @Environment(\.topBarIsInGlass) private var isInToolbar
 
     func body(content: Content) -> some View {
-        content
-            .brightness(isHovering ? -0.06 : 0)
-            .scaleEffect(isHovering ? 1.03 : 1.0)
-            .animation(.easeOut(duration: 0.12), value: isHovering)
-            .onHover { isHovering = $0 }
+        if isInToolbar {
+            content
+        } else {
+            content
+                .brightness(isHovering ? -0.06 : 0)
+                .scaleEffect(isHovering ? 1.03 : 1.0)
+                .animation(.easeOut(duration: 0.12), value: isHovering)
+                .onHover { isHovering = $0 }
+        }
     }
 }
 #endif

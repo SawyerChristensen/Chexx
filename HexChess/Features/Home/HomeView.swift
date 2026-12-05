@@ -6,8 +6,14 @@ import UIKit
 import AppKit
 #endif
 
-/// The first screen: one tab at a time (play, puzzles, learn, profile), with the tab bar along the bottom.
-/// A game is pushed onto the `NavigationStack` that holds all of it, so it covers the tab bar too.
+/// The first screen: the system's tab view, a tab for each `HomeTab`. Its tab bar is along the
+/// bottom on an iPhone, across the top on an iPad and an open iPhone Duo, and in the window's
+/// toolbar on the Mac.
+///
+/// A game covers the tabs, so that it is never left running behind another tab (a game stops when
+/// it disappears). On iPhone and iPad a game is pushed onto the Play tab's own `NavigationStack`
+/// and hides the tab bar (`GameScreen`). On the Mac no view can hide the tabs, so there the stack
+/// holds the whole tab view and a game is pushed over all of it.
 struct HomeView: View {
     @AppStorage(SettingsKey.backgroundMusicEnabled.name) private var backgroundMusicEnabled = true
     @StateObject private var audioManager = AudioManager()
@@ -18,70 +24,113 @@ struct HomeView: View {
     @State private var tab = HomeTab.play
     @State private var playPage = PlayTab.Page.main
     @State private var puzzle: PuzzleSession?
-    /// While signing in on the profile tab, the keyboard takes the tab bar's place.
-    @State private var isKeyboardVisible = false
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        // NavigationStack, not NavigationView. NavigationView's default style on native macOS is a
-        // two-column split: the home screen becomes a sidebar and the detail column sits empty
-        // beside it, with a draggable divider. NavigationStack is single-column on every platform.
-        NavigationStack {
-            VStack(spacing: 0) {
-                selectedTab
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                if !isKeyboardVisible {
-                    HomeTabBar(selection: $tab)
+        stacked
+            .onAppear {
+                authenticateGameCenter()
+                if backgroundMusicEnabled {
+                    audioManager.playBackgroundMusic(fileName: "carmen-habanera", fileType: "mp3")
+                }
+                handlePendingQuickAction() // covers a cold launch from a Home Screen quick action
+            }
+            .onChange(of: scenePhase, initial: true) {
+                // Each time the app comes to the front: the week's puzzle reminders, planned again.
+                if scenePhase == .active { Task { await PuzzleReminders.refresh() } }
+            }
+            .onChange(of: backgroundMusicEnabled) {
+                if backgroundMusicEnabled {
+                    audioManager.playBackgroundMusic(fileName: "carmen-habanera", fileType: "mp3")
+                } else {
+                    audioManager.stopBackgroundMusic()
                 }
             }
-            .background { MenuBackground().ignoresSafeArea() }
-            .tracksKeyboard($isKeyboardVisible)
-            #if canImport(UIKit)
-            .toolbar(.hidden, for: .navigationBar)
-            #endif
-        }
-        .onAppear {
-            authenticateGameCenter()
-            if backgroundMusicEnabled {
-                audioManager.playBackgroundMusic(fileName: "carmen-habanera", fileType: "mp3")
+            .onChange(of: quickActionManager.pendingAction) {
+                handlePendingQuickAction() // covers a quick action tapped while already running
             }
-            handlePendingQuickAction() // covers a cold launch from a Home Screen quick action
-        }
-        .onChange(of: scenePhase, initial: true) {
-            // Each time the app comes to the front: the week's puzzle reminders, planned again.
-            if scenePhase == .active { Task { await PuzzleReminders.refresh() } }
-        }
-        .onChange(of: backgroundMusicEnabled) {
-            if backgroundMusicEnabled {
-                audioManager.playBackgroundMusic(fileName: "carmen-habanera", fileType: "mp3")
-            } else {
-                audioManager.stopBackgroundMusic()
-            }
-        }
-        .onChange(of: quickActionManager.pendingAction) {
-            handlePendingQuickAction() // covers a quick action tapped while already running
-        }
+    }
+
+    /// NavigationStack, not NavigationView, whose default style on the Mac is a two-column split:
+    /// the home screen as a sidebar, an empty column beside it.
+    @ViewBuilder
+    private var stacked: some View {
+        #if os(macOS)
+        NavigationStack { tabs }
+        #else
+        tabs
+        #endif
     }
 
     @ViewBuilder
-    private var selectedTab: some View {
+    private var tabs: some View {
+        if #available(iOS 18, macOS 15, *) {
+            // Each tab written out, not in a `ForEach`: a `Tab` made in a `ForEach` loses its
+            // accessibility identifier on the way to the tab bar's button, and the UI tests find
+            // the tabs by it.
+            TabView(selection: $tab) {
+                homeTab(.play)
+                homeTab(.puzzles)
+                homeTab(.learn)
+                homeTab(.profile)
+            }
+            // Not `.sidebarAdaptable`: its sidebar button stays on an iPad while a game hides the
+            // tabs, and the sidebar would let the player leave the game running behind another tab.
+            .tabViewStyle(.tabBarOnly)
+        } else { // iOS 17 and macOS 14, which have no `Tab`
+            TabView(selection: $tab) {
+                ForEach(HomeTab.allCases) { tab in
+                    page(tab)
+                        .tabItem { Label(tab.title, systemImage: tab.symbol) }
+                        .tag(tab)
+                }
+            }
+        }
+    }
+
+    @available(iOS 18, macOS 15, *)
+    private func homeTab(_ tab: HomeTab) -> some TabContent<HomeTab> {
+        Tab(value: tab) {
+            page(tab)
+        } label: {
+            Label(tab.title, systemImage: tab.symbol)
+        }
+        .accessibilityIdentifier(tab.accessibilityIdentifier)
+    }
+
+    /// On iPhone and iPad each tab is the root of a `NavigationStack`, whose bar holds the tab's top
+    /// bar (`HomeTopBar`); the Play tab's also takes a game.
+    @ViewBuilder
+    private func page(_ tab: HomeTab) -> some View {
+        #if os(macOS)
+        content(of: tab)
+        #else
+        NavigationStack { content(of: tab) }
+        #endif
+    }
+
+    @ViewBuilder
+    private func content(of tab: HomeTab) -> some View {
         switch tab {
         case .play:
-            PlayTab(page: $playPage, onPlay: audioManager.stopBackgroundMusic) { tab = .profile }
+            onBackground(playTab)
         case .puzzles:
-            PuzzlesTab(session: $puzzle)
+            onBackground(PuzzlesTab(session: $puzzle))
         case .learn:
-            VStack(spacing: 0) {
-                HomeTopBar {
-                    TopBarTitle("Learn")
-                }
-                TutorialSheet(showsCloseButton: false)
-                    .frame(maxWidth: 700)
-                    .wideScreenTextBump()
-            }
+            onBackground(LearnTab())
         case .profile:
-            ProfileTab()
+            onBackground(ProfileTab())
         }
+    }
+
+    private var playTab: some View {
+        PlayTab(page: $playPage, onPlay: audioManager.stopBackgroundMusic)
+    }
+
+    private func onBackground(_ page: some View) -> some View {
+        page
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background { MenuBackground().ignoresSafeArea() }
     }
 
     // Jumps to the submenu matching a Home Screen quick action tap, or to the Puzzles tab for a
