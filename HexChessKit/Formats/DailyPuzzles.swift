@@ -52,6 +52,13 @@ public enum DailyPuzzles {
     /// same for everyone whose clock shows the same date, wherever and whatever their calendar.
     public static func index(for date: Date, in timeZone: TimeZone = .current, count: Int) -> Int {
         guard count > 0 else { return 0 }
+        let days = day(for: date, in: timeZone)
+        return (days % count + count) % count
+    }
+
+    /// The date `date` shows on a clock in `timeZone`, counted in days from 1 January 2026: one
+    /// more each midnight there, the day a new puzzle is set.
+    public static func day(for date: Date, in timeZone: TimeZone = .current) -> Int {
         var local = Calendar(identifier: .gregorian)
         local.timeZone = timeZone
         var utc = Calendar(identifier: .gregorian)
@@ -60,7 +67,7 @@ public enum DailyPuzzles {
         let first = DateComponents(year: 2026, month: 1, day: 1)
         guard let start = utc.date(from: first), let day = utc.date(from: today),
               let days = utc.dateComponents([.day], from: start, to: day).day else { return 0 }
-        return (days % count + count) % count
+        return days
     }
 
     private struct Record: Decodable {

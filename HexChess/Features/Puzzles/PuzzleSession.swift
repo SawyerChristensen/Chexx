@@ -13,7 +13,7 @@ final class PuzzleSession {
     enum Feedback { case right, wrong }
 
     let puzzle: DailyPuzzle
-    /// Which day's puzzle this is, as `DailyPuzzles.index` counts them.
+    /// The day this puzzle is set for, as `DailyPuzzles.day(for:)` counts them.
     let day: Int
     private(set) var game: Game
     /// Moves of the solution played so far, replies included.
@@ -24,34 +24,63 @@ final class PuzzleSession {
     private(set) var isBusy = false
     /// The player asked to see the solution.
     private(set) var isRevealed = false
+    /// Days in a row solved, today's included once it is.
+    private(set) var streak: PuzzleStreak
 
     /// How long a reply or a wrong move stays before the board changes again.
     @ObservationIgnored private let pause: Duration
     @ObservationIgnored private let sounds: SoundEffects?
     @ObservationIgnored private let defaults: UserDefaults
+    /// Where the streak is kept, or nil to keep it only while the session lasts.
+    @ObservationIgnored private let streakStore: UserDefaults?
 
+    /// A puzzle already solved or shown today opens finished, as it was left.
     init(
         _ puzzle: DailyPuzzle, day: Int = 0, pause: Duration = .milliseconds(600),
-        sounds: SoundEffects? = SoundEffects(), defaults: UserDefaults = .standard
+        sounds: SoundEffects? = SoundEffects(), defaults: UserDefaults = .standard,
+        streakStore: UserDefaults? = nil
     ) {
         self.puzzle = puzzle
         self.day = day
         self.pause = pause
         self.sounds = sounds
         self.defaults = defaults
+        self.streakStore = streakStore
+        streak = streakStore?.puzzleStreak ?? PuzzleStreak()
         game = puzzle.start
+        if let result = streak.result(on: day) {
+            for move in puzzle.solution {
+                if let next = try? game.playing(move).game { game = next }
+            }
+            played = puzzle.solution.count
+            isRevealed = result == .revealed
+        }
     }
 
     /// Today's puzzle from the ones the app ships, or nil if there are none.
     ///
     /// They are all Gliński's game: puzzles in more than one variant were confusing. The other
     /// variant's puzzles wait in `docs/`, outside the app.
-    static func today(on date: Date = .now, in bundle: Bundle = .main) -> PuzzleSession? {
+    static func today(
+        on date: Date = .now, in bundle: Bundle = .main, streakStore: UserDefaults? = .standard
+    ) -> PuzzleSession? {
+        let puzzles = shipped(in: bundle)
+        guard !puzzles.isEmpty else { return nil }
+        let index = DailyPuzzles.index(for: date, count: puzzles.count)
+        return PuzzleSession(puzzles[index], day: DailyPuzzles.day(for: date), streakStore: streakStore)
+    }
+
+    /// Midnight on the player's clock, when the next day's puzzle is set.
+    static func nextPuzzleTime(after date: Date = .now, calendar: Calendar = .current) -> Date {
+        calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: date))
+            ?? date.addingTimeInterval(24 * 60 * 60)
+    }
+
+    /// The puzzles the app ships, a year of them; none if the file is missing or unreadable.
+    static func shipped(in bundle: Bundle = .main) -> [DailyPuzzle] {
         guard let url = bundle.url(forResource: "DailyPuzzles", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let puzzles = try? DailyPuzzles.puzzles(from: data), !puzzles.isEmpty else { return nil }
-        let day = DailyPuzzles.index(for: date, count: puzzles.count)
-        return PuzzleSession(puzzles[day], day: day)
+              let data = try? Data(contentsOf: url) else { return [] }
+        return (try? DailyPuzzles.puzzles(from: data)) ?? []
     }
 
     /// The whole solution has been played, by the player or by asking to see it.
@@ -76,6 +105,7 @@ final class PuzzleSession {
         feedback = .right
         played = mates ? puzzle.solution.count : played + 1
         if isOver {
+            record { $0.solve(on: day) }
             playSound(.win)
         } else {
             await playReply()
@@ -87,7 +117,13 @@ final class PuzzleSession {
         guard canMove else { return }
         isRevealed = true
         feedback = nil
+        record { $0.reveal(on: day) }
         while !isOver { await playReply() }
+    }
+
+    private func record(_ change: (inout PuzzleStreak) -> Void) {
+        change(&streak)
+        streakStore?.puzzleStreak = streak
     }
 
     private func playReply() async {

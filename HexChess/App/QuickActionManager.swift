@@ -8,11 +8,13 @@
 import Foundation
 
 // Mirrors the UIApplicationShortcutItemType values declared in Info.plist's
-// UIApplicationShortcutItems (Home Screen quick actions).
+// UIApplicationShortcutItems (Home Screen quick actions), and the daily puzzle reminder's tap.
 enum QuickAction: String {
     case vsCPU = "com.hexchess.quickaction.vsCPU"
     case passAndPlay = "com.hexchess.quickaction.passAndPlay"
     case online = "com.hexchess.quickaction.online"
+    /// A daily puzzle reminder was tapped (`PuzzleReminders`); not a Home Screen quick action.
+    case dailyPuzzle = "com.hexchess.quickaction.dailyPuzzle"
 }
 
 // Bridges a Home Screen quick action tap (handled in AppDelegate, for both

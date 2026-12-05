@@ -19,7 +19,7 @@ import AppKit
 
 #if canImport(UIKit)
 @MainActor
-class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate {
+class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNotificationCenterDelegate {
     /// Built by whichever comes first, this delegate's launch or the first window.
     lazy var composition = AppComposition()
 
@@ -32,6 +32,8 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate {
         }
 
         Messaging.messaging().delegate = self
+        // Set before launch finishes, so a reminder tapped to launch the app reaches it.
+        UNUserNotificationCenter.current().delegate = self
 
         // if the user already granted notification permission in a previous session,
         // re-register for a device token (APNs tokens can change, e.g. after reinstall)
@@ -57,6 +59,15 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate {
         let action = QuickAction(rawValue: shortcutItem.type)
         composition.quickActions.pendingAction = action
         completionHandler(action != nil)
+    }
+
+    // A daily puzzle reminder tapped: open on the Puzzles tab. The system does not promise the
+    // main thread, so this is nonisolated and hops there itself.
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
+    ) async {
+        guard response.notification.request.identifier.hasPrefix(PuzzleReminders.identifierPrefix) else { return }
+        await MainActor.run { composition.quickActions.pendingAction = .dailyPuzzle }
     }
 
     // handle Google Sign-In callback
@@ -105,7 +116,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate {
 // handling above doesn't carry over; everything else (Firebase, push registration,
 // Google Sign-In URL callback) has a direct AppKit/NSApplicationDelegate equivalent.
 @MainActor
-class AppDelegate: NSObject, NSApplicationDelegate, MessagingDelegate {
+class AppDelegate: NSObject, NSApplicationDelegate, MessagingDelegate, UNUserNotificationCenterDelegate {
     /// Built by whichever comes first, this delegate's launch or the first window.
     lazy var composition = AppComposition()
 
@@ -116,6 +127,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, MessagingDelegate {
         if AppEnvironment.isOffline { return }
 
         Messaging.messaging().delegate = self
+        UNUserNotificationCenter.current().delegate = self
 
         // if the user already granted notification permission in a previous session,
         // re-register for a device token (APNs tokens can change, e.g. after reinstall)
@@ -124,6 +136,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, MessagingDelegate {
                 NSApplication.shared.registerForRemoteNotifications()
             }
         }
+    }
+
+    // A daily puzzle reminder tapped: open on the Puzzles tab. The system does not promise the
+    // main thread, so this is nonisolated and hops there itself.
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
+    ) async {
+        guard response.notification.request.identifier.hasPrefix(PuzzleReminders.identifierPrefix) else { return }
+        await MainActor.run { composition.quickActions.pendingAction = .dailyPuzzle }
     }
 
     // handle Google Sign-In callback

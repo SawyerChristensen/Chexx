@@ -7,6 +7,17 @@ import XCTest
 @MainActor
 final class PuzzleSessionTests: XCTestCase {
     private let glinski = Variant.glinski
+    private var store: UserDefaults!
+    private let suite = "PuzzleSessionTests"
+
+    override func setUp() {
+        store = UserDefaults(suiteName: suite)
+        store.removePersistentDomain(forName: suite)
+    }
+
+    override func tearDown() {
+        store.removePersistentDomain(forName: suite)
+    }
 
     private func move(_ text: String) -> Move {
         let names = text.split(separator: " ")
@@ -15,11 +26,11 @@ final class PuzzleSessionTests: XCTestCase {
 
     /// The rook takes the queen, the king steps aside, the rook steps down: three moves, so the
     /// player makes two and the session one.
-    private func rookTakesQueen() throws -> PuzzleSession {
+    private func rookTakesQueen(day: Int = 0, streakStore: UserDefaults? = nil) throws -> PuzzleSession {
         let start = Game(glinski, from: Position(glinski, white: "Ka1 Rf3", black: "Kl6 Qf9"))
         let puzzle = try XCTUnwrap(DailyPuzzle(
             start: start, solution: [move("f3 f9"), move("l6 l5"), move("f9 f8")], goal: .material))
-        return PuzzleSession(puzzle, pause: .zero, sounds: nil)
+        return PuzzleSession(puzzle, day: day, pause: .zero, sounds: nil, streakStore: streakStore)
     }
 
     func testARightMoveStaysAndTheReplyFollows() async throws {
@@ -78,6 +89,70 @@ final class PuzzleSessionTests: XCTestCase {
         let puzzles = try DailyPuzzles.puzzles(from: data)
         XCTAssertEqual(puzzles.count, records.count)
         XCTAssertEqual(Set(puzzles.map(\.variant.id)), [Variant.glinski.id])
-        XCTAssertNotNil(PuzzleSession.today())
+        XCTAssertNotNil(PuzzleSession.today(streakStore: nil))
+    }
+
+    // MARK: - The streak
+
+    /// Solving puts the day on the streak, and keeps it where the session was told to.
+    func testSolvingAddsTheDayToTheStreak() async throws {
+        var yesterday = PuzzleStreak()
+        yesterday.solve(on: 9)
+        store.puzzleStreak = yesterday
+        let session = try rookTakesQueen(day: 10, streakStore: store)
+        XCTAssertEqual(session.streak.count(on: 10), 1, "yesterday's, still going")
+
+        await session.play(move("f3 f9"))
+        XCTAssertEqual(session.streak.count(on: 10), 1, "not until the last move")
+        await session.play(move("f9 f8"))
+        XCTAssertEqual(session.streak.count(on: 10), 2)
+        XCTAssertEqual(store.puzzleStreak.count(on: 10), 2)
+    }
+
+    func testShowingTheSolutionEndsTheStreak() async throws {
+        var yesterday = PuzzleStreak()
+        yesterday.solve(on: 9)
+        store.puzzleStreak = yesterday
+        let session = try rookTakesQueen(day: 10, streakStore: store)
+        await session.reveal()
+        XCTAssertEqual(session.streak.count(on: 10), 0)
+        XCTAssertEqual(store.puzzleStreak.result(on: 10), .revealed)
+    }
+
+    /// Opened again the same day, a puzzle already done is as it was left: it cannot be solved a
+    /// second time for a second day on the streak.
+    func testAPuzzleAlreadyDoneTodayOpensFinished() async throws {
+        let first = try rookTakesQueen(day: 10, streakStore: store)
+        await first.play(move("f3 f9"))
+        await first.play(move("f9 f8"))
+
+        let again = try rookTakesQueen(day: 10, streakStore: store)
+        XCTAssertTrue(again.isSolved)
+        XCTAssertFalse(again.canMove)
+        XCTAssertEqual(again.game.moves, again.puzzle.solution)
+        XCTAssertEqual(again.streak.count(on: 10), 1)
+
+        let tomorrow = try rookTakesQueen(day: 11, streakStore: store)
+        XCTAssertTrue(tomorrow.canMove, "a new day, a puzzle to solve")
+        XCTAssertEqual(tomorrow.game.position, tomorrow.puzzle.start.position)
+    }
+
+    func testAPuzzleShownTodayOpensShown() async throws {
+        let first = try rookTakesQueen(day: 10, streakStore: store)
+        await first.reveal()
+
+        let again = try rookTakesQueen(day: 10, streakStore: store)
+        XCTAssertTrue(again.isOver)
+        XCTAssertFalse(again.isSolved, "seen, not solved")
+        XCTAssertTrue(again.isRevealed)
+    }
+
+    /// Without somewhere to keep it, a session leaves the player's real streak alone.
+    func testASessionWithNoStoreKeepsNothing() async throws {
+        let session = try rookTakesQueen(day: 10)
+        await session.play(move("f3 f9"))
+        await session.play(move("f9 f8"))
+        XCTAssertEqual(session.streak.count(on: 10), 1)
+        XCTAssertNil(store.data(forKey: SettingsKey.puzzleStreak.name))
     }
 }

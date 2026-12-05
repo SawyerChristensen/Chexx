@@ -61,6 +61,10 @@ public enum A11y {
         /// Under the board: right, wrong or solved.
         public static let status = "puzzle.status"
         public static let showSolution = "puzzle.showSolution"
+        /// The flame at the top of the tab, with the days in a row solved.
+        public static let streak = "puzzle.streak"
+        /// Once the puzzle is done: turns on a reminder each morning.
+        public static let remindMe = "puzzle.remindMe"
     }
 
     public enum GameOver {

@@ -25,6 +25,8 @@ enum SettingsKey: String, CaseIterable, Sendable {
     case highlightEnabled
     case lowMotionEnabled
     case playerTurnNotifEnabled
+    /// 2.0's: a notification each morning that the day's puzzle is ready (`PuzzleReminders`).
+    case dailyPuzzleReminderEnabled
 
     // MARK: - Remembered game choices
 
@@ -38,6 +40,8 @@ enum SettingsKey: String, CaseIterable, Sendable {
     case hasEnteredOnlineGame
     /// The online game to offer "resume" for, cleared when that game ends.
     case mostRecentGameId
+    /// 2.0's: the days in a row the daily puzzle was solved, and how today's went (`PuzzleStreak`).
+    case puzzleStreak
 
     // MARK: - Cached account data
 

@@ -20,6 +20,7 @@ struct HomeView: View {
     @State private var puzzle: PuzzleSession?
     /// While signing in on the profile tab, the keyboard takes the tab bar's place.
     @State private var isKeyboardVisible = false
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         // NavigationStack, not NavigationView. NavigationView's default style on native macOS is a
@@ -45,6 +46,10 @@ struct HomeView: View {
                 audioManager.playBackgroundMusic(fileName: "carmen-habanera", fileType: "mp3")
             }
             handlePendingQuickAction() // covers a cold launch from a Home Screen quick action
+        }
+        .onChange(of: scenePhase, initial: true) {
+            // Each time the app comes to the front: the week's puzzle reminders, planned again.
+            if scenePhase == .active { Task { await PuzzleReminders.refresh() } }
         }
         .onChange(of: backgroundMusicEnabled) {
             if backgroundMusicEnabled {
@@ -79,18 +84,22 @@ struct HomeView: View {
         }
     }
 
-    // Jumps to the submenu matching a Home Screen quick action tap, then clears it.
+    // Jumps to the submenu matching a Home Screen quick action tap, or to the Puzzles tab for a
+    // daily puzzle reminder's, then clears it.
     private func handlePendingQuickAction() {
         guard let action = quickActionManager.pendingAction else { return }
         quickActionManager.pendingAction = nil
-        tab = .play
-        withAnimation {
-            switch action {
-            case .vsCPU: playPage = .singlePlayer
-            case .passAndPlay: playPage = .passAndPlay
-            case .online: playPage = .online
-            }
+        let page: PlayTab.Page
+        switch action {
+        case .dailyPuzzle:
+            tab = .puzzles
+            return
+        case .vsCPU: page = .singlePlayer
+        case .passAndPlay: page = .passAndPlay
+        case .online: page = .online
         }
+        tab = .play
+        withAnimation { playPage = page }
     }
 
     private func authenticateGameCenter() {

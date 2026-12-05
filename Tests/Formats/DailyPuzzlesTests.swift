@@ -82,4 +82,13 @@ import Testing
         let date = try #require(ISO8601DateFormatter().date(from: "2026-12-03T12:00:00Z"))
         #expect(DailyPuzzles.index(for: date, in: .gmt, count: 365) == 336)
     }
+
+    /// The day a streak counts in keeps going up past the last puzzle, where the index goes round.
+    @Test func daysKeepCountingPastAYear() throws {
+        let date = try #require(ISO8601DateFormatter().date(from: "2027-01-02T12:00:00Z"))
+        #expect(DailyPuzzles.day(for: date, in: .gmt) == 366)
+        #expect(DailyPuzzles.index(for: date, in: .gmt, count: 365) == 1)
+        let before = try #require(ISO8601DateFormatter().date(from: "2025-12-31T12:00:00Z"))
+        #expect(DailyPuzzles.day(for: before, in: .gmt) == -1)
+    }
 }
