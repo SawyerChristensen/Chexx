@@ -52,6 +52,7 @@ Auto-dev works top to bottom. It never starts anything in 💡 Ideas; move an it
 - [x] Opponent Game Center avatar fallback
 - [x] Random matchmaking
 - [~] Secure online games — 👤 human
+- [~] Online on Cloudflare (2.0) — 🤖 agent · 👤 human
 - [x] Skip Elo updates for guests
 - [x] Cache country & Elo locally
 - [x] Cache profile pictures on disk

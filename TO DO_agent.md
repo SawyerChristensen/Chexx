@@ -43,6 +43,8 @@ Notes:
 - [x] Push capability, APNs registration, per-user device token in Firestore
 - [x] FCM token registration stored per user
 - [x] Cloud Function (`functions/`) Firestore onUpdate trigger that pushes the opponent's move
+Notes:
+- Superseded for 2.0 (2026-12-04): 2.0 sends turn notifications from its Cloudflare Worker, straight to APNs, with one device row per device; the Cloud Function is never deployed and FCM leaves the iOS app. See *Online on Cloudflare (2.0)*.
 - [x] Live Activities: ActivityKit groundwork, HexChessWidgets extension (lock screen + Dynamic Island board preview), wired into the move flow
 
 ## Haptics on check and game win
@@ -168,6 +170,21 @@ Notes:
 - [x] Audited every Firestore read/write and added version-controlled `firestore.rules` (wired into `firebase.json`)
 Notes:
 - Known gap: `eloScore` is still client-computed (`MultiplayerManager.updateElo`). Closing it means moving Elo adjustment into a Cloud Function. Not scheduled.
+- Closed by 2.0 (2026-12-04): on the Cloudflare Worker the server checks every move and works out both ratings; no app writes a rating. See *Online on Cloudflare (2.0)*.
+
+## Online on Cloudflare (2.0)
+- [x] C1 — `Backend/cloudflare/` (TypeScript, wrangler, vitest): copy Pocket Poker's `auth/gamecenter.ts`, `session.ts`, `guest.ts`, `der.ts`, `push/apns.ts`, `avatar/avatar.ts`; D1 migrations (`players`, `identities`, `devices`, `results`); sign-in checks for Game Center, Apple, Google, the device secret and a Firebase ID token; the merge rules of `docs/CLOUDFLARE_PLAN.md` §3.4 and §3.6, with `GameCenterAccountTests`' 11 cases ported; profiles, R2 photos, leaderboard, rate limits. Apple or Google with no account answers `noAccount`. No deploy.
+- [x] C2 — TypeScript port of Core's Gliński rules (perft 51 / 2,586 / 137,858 / 7,282,418; replay `Tests/Support/Fixtures/v1-games.json`; a new `hexchess` command that prints random positions' legal moves for fuzzing); `GameObject`, `MatchmakingObject`, hibernating sockets, Elo (`v1-elo.json` plus 10,000 Swift-generated cases; a change is added to the current rating), APNs push, shadow mode. Try WebAssembly for half a day first (decision C5).
+- [ ] C3 — the app on the Worker: `HexChessAPI`, `WorkerAccountBackend`, `WorkerServer`, the narrower `AccountBackend` and `OnlineServer` (§7), the app's half of `Account+GameCenter`, `InMemoryServer` working out ratings, devices for Settings ▸ Online Turn Notification, a notification-tap delegate, `-serverURL`, staging or production by build setting, wire fixtures in `Tests/Support/Wire/`. Remove `FirestoreServer`, `OnlineGameDocument`, the Firebase Game Center code and FirebaseFirestore, FirebaseMessaging, Crashlytics, Analytics and Dynamic Links; keep FirebaseAuth behind `FirebaseLegacySession`. Update `CLAUDE.md` and `HEXCHESS_2.0_PLAN.md` §3 to match. All suites, plus the Mac, iMessage and widget builds.
+- [ ] C4 — the export and import scripts, and the claim (Firebase ID token, then a fresh read of `users/{uid}` through Firestore's REST API), and the nightly sync of 1.x players who have not updated (`docs/CLOUDFLARE_PLAN.md` §6.3); rehearse into a local D1 (needs 👤: Phase C4: make the Google Cloud service account (`docs/CLOUDFLARE_PLAN.md` §9.4, *Google Cloud*) and run one Firebase export for the rehearsal.)
+- [ ] C6 — the launch-day import command; shadow mode off two weeks after launch (needs 👤: Phase C6: set up production (§9.4) before submitting 2.0; submit with manual release; once approved, run the import and release (§9.4, *Launch day*).)
+- [ ] C7 — at D6's end, the closing Firestore rules, one last nightly sync and then the sync off; 12 months after 2.0, remove FirebaseAuth and `GoogleService-Info.plist`.
+Notes:
+- C1 and C2 are built on branch `claude/pensive-babbage-afd8e4` (commit b83ba10, 2026-12-04), not yet merged: 525 tests pass (`npm test` in `Backend/cloudflare`, checked 2026-12-05). The claim checks the Firebase token there; its Firestore read is C4's. FCM is stubbed until Android.
+- Plan: `docs/CLOUDFLARE_PLAN.md`. Decided 2026-12-04 by Sawyer: in 2.0 itself, a clean split from 1.x, no "online is moving" notice, no 2.0 build on Firestore.
+- The uncommitted Firebase Game Center account code (`Account+GameCenter.swift`; `FirebaseAccountBackend`'s `linkGameCenter`, `signInWithGameCenter`, `deleteGameCenterAccount`, `linkGoogle`; `GameCenterAccountTests`) does not ship. Its rules move to the server; the screens stay.
+- 1.x never signed in to Firebase with Game Center (`AuthViewModel.swift` at `v1-final`): the import matches 1.x players by uid (the claim), Apple `sub` and Google `sub` only.
+- Never run `wrangler deploy`, `wrangler secret`, `wrangler d1 … --remote` or any `firebase` command: Sawyer runs those. Never rename or remove a Durable Object class or a `[[migrations]]` tag: it deletes the storage.
 
 ## iMessage: memory while resizing the window
 - [x] Static audit of the resize/transition path: no retain cycle found

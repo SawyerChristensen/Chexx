@@ -5,6 +5,12 @@ Each `##` heading matches a feature in `TO DO.md`. Check a box when it's done an
 
 ---
 
+## Game Center accounts
+- [x] **Turn on Game Center sign-in in Firebase** (done 2026-12-04): console ▸ the Hex Chess project ▸ Authentication ▸ Sign-in method ▸ Add new provider ▸ Game Center ▸ Enable ▸ Save. Until then nobody's account moves to Game Center, and players without one stay guests.
+- [x] **Deploy `firestore.rules`** (deployed 2026-12-04; `firebase deploy --only firestore:rules`): they now let a player put their Game Center photo (`avatar`) on the leaderboard. **Fails quietly if skipped:** every row shows the empty hexagon.
+- [ ] Do part 6 of the 2.0 device pass (`docs/HEXCHESS_2.0_PLAN.md`) on the 2.0 TestFlight build, which plays on the Cloudflare staging server. Today's build still has the Firebase account code, which does not ship (see *Online on Cloudflare (2.0)*); the two Firebase steps above are done and harmless for 1.x.
+- [ ] Review the five new profile strings' drafted translations (`Signed in with Game Center`, `Link Google Account`, …), marked *Needs Review*.
+
 ## Native Mac port
 - [ ] Unlock the Mac and run the native macOS build. Check that the main menu and board render, the 550×550 window looks right, hover feedback feels right, and a local game is playable with the mouse.
 
@@ -26,7 +32,7 @@ Each `##` heading matches a feature in `TO DO.md`. Check a box when it's done an
 - [ ] Decide whether to keep the book icon change or undo it.
 
 ## Push notifications & Live Activities for online moves
-- [ ] Deploy the Cloud Functions (`firebase deploy --only functions`) and confirm a move notification arrives on a real device.
+- [ ] On the 2.0 TestFlight build, confirm a move notification arrives on a real device, and that tapping it opens the game. The Cloud Functions are no longer to be deployed: 2.0 sends notifications from its Cloudflare server (see *Online on Cloudflare (2.0)*).
 
 ## Haptics on check and game win
 - [ ] Verify on a physical iPhone that check and game-win haptics fire and feel right.
@@ -35,7 +41,7 @@ Each `##` heading matches a feature in `TO DO.md`. Check a box when it's done an
 - [x] ~~Decide whether to turn on `GameCPU.useLearnedEvaluation` by default.~~ No longer needed: 2.0's phase 6 deleted the 1.x CPU (`GameCPU`) and its learned evaluation. The game now plays `HexChessEngine`'s CPU.
 
 ## Implement remaining achievements
-- [ ] **Deploy `firestore.rules` (`firebase deploy --only firestore:rules`).** The new cross-game progress (Hexathon's win count, Hexperimenter's openings) writes an `achievementProgress` field that the rules must whitelist. **Fails quietly if skipped:** achievements still unlock locally, so testing looks fine — only surviving a reinstall breaks.
+- [x] **Deploy `firestore.rules` (`firebase deploy --only firestore:rules`; deployed 2026-12-04).** The new cross-game progress (Hexathon's win count, Hexperimenter's openings) writes an `achievementProgress` field that the rules must whitelist. **Fails quietly if skipped:** achievements still unlock locally, so testing looks fine — only surviving a reinstall breaks.
 - [ ] Create App Store Connect achievement entries for all 11 new IDs: `TacticalHexcellence`, `HexclusionZone`, `UnHexcitingFinish`, `HexceptionalMorale`, `TheGreatHexcape`, `Hexplorer`, `HexpectTheUnexpected`, `Hexhausted`, `Hexathon`, `Hexperimenter`, `SeasonedHexpert`. Mark the last four in that list plus `UnHexcitingFinish` as **secret**. Until these exist, the code reports them and Game Center silently ignores it — nothing breaks, they just don't show up.
 - [ ] Once the 11 achievements exist in App Store Connect, run `python3 scripts/upload_metadata.py --skip-version` (try `--dry-run` first). Their names and descriptions are in `metadata.json` now, in all 22 Game Center languages (Claude's drafts, 2026-12-03).
 - [ ] **Review the drafted translations of the 22 new achievement strings.** Claude drafted all 24 languages on 2026-12-03. They are in `HexChess/Resources/Localizable.xcstrings`, marked *Needs Review*, and ship as they are. The titles are puns on "hex", so check those most, in the languages you or a friend can read; right-click one ▸ Mark as Reviewed when it is fine.
@@ -67,8 +73,8 @@ Each `##` heading matches a feature in `TO DO.md`. Check a box when it's done an
 
 ## Update the project to the most recent frameworks
 - [ ] Decide whether to raise the iOS/macOS deployment targets. That drops older devices, so it's a product call, not a cleanup.
-- [ ] **Smoke-test sign-in and an online game.** Firebase moved 11.3.0 → 11.15.0. Both platforms build and all 55 tests pass, but the suite barely touches Firestore/Auth, so those paths are unverified.
-- [ ] Decide on **Firebase 12.x** (latest is 12.19.2). The project's rule allows only 11.x, so this needs the version requirement changed and is a major bump — historically the one that needs code changes.
+- [ ] **Smoke-test sign-in and an online game.** (Since 2026-12-04 this is the 2.0 TestFlight checks: 2.0 plays online on Cloudflare and keeps only FirebaseAuth, to bring 1.x accounts over.) Firebase moved 11.3.0 → 11.15.0. Both platforms build and all 55 tests pass, but the suite barely touches Firestore/Auth, so those paths are unverified.
+- [ ] Decide on **Firebase 12.x** (latest is 12.19.2). (Matters less since 2026-12-04: 2.0 links only FirebaseCore and FirebaseAuth, and drops them 12 months after launch.) The project's rule allows only 11.x, so this needs the version requirement changed and is a major bump — historically the one that needs code changes.
 - [ ] Decide on **GoogleSignIn 10.x** (currently 8.0.0, two majors behind).
 - [ ] Decide on the **Swift 6 language mode**. `SWIFT_VERSION` is still 5.0. This is a real migration, not a framework bump — strict concurrency will surface errors (one was already hit: `NSLock` in an async context is an error under Swift 6).
 
@@ -96,7 +102,18 @@ Each `##` heading matches a feature in `TO DO.md`. Check a box when it's done an
 - [ ] Design new icons for every achievement, including the unimplemented ones in the reference table.
 
 ## Secure online games
-- [ ] Deploy `firestore.rules` (`firebase deploy --only firestore:rules`) and smoke-test create/join/move, leaderboard, matchmaking, and profile edits.
+- [x] Deploy `firestore.rules` (`firebase deploy --only firestore:rules`; deployed 2026-12-04). The smoke test is no longer needed: 2.0 plays on its own Cloudflare server, which checks every move and works out ratings itself (see *Online on Cloudflare (2.0)*).
+
+## Online on Cloudflare (2.0)
+Decided 2026-12-04: 2.0 plays online on its own Cloudflare server, with a clean split from 1.x and no notice. The plan, with every step spelled out, is `docs/CLOUDFLARE_PLAN.md`.
+- [x] Say yes, or what to change, to the open defaults in `docs/CLOUDFLARE_PLAN.md` section 12 (2026-12-04: yes to C5, C10 and C15; the rest stand at their defaults).
+- [x] ~~Decide whether a Game Center account needs a Delete Account button.~~ Decided 2026-12-04: no. Pocket Poker has none, and Apple has not asked for one.
+- [ ] Check whether Pocket Poker's push key can send for Hex Chess, or make a new one (`docs/CLOUDFLARE_PLAN.md` §9.4, *Apple Developer*).
+- [ ] Phase C4: make the Google Cloud service account (`docs/CLOUDFLARE_PLAN.md` §9.4, *Google Cloud*) and run one Firebase export for the rehearsal.
+- [ ] Phase C5: set up the staging server (`docs/CLOUDFLARE_PLAN.md` §9.4, *Cloudflare*, staging first) before the TestFlight upload.
+- [ ] Phase C6: set up production (§9.4) before submitting 2.0; submit with manual release; once approved, run the import and release (§9.4, *Launch day*).
+- [ ] Update the App Privacy answers and the privacy policy (§9.4, *App Store Connect*).
+- [ ] When D6 ends: deploy the closing Firestore rules Claude writes, and delete the functions. 12 months after 2.0: delete the Firebase sign-ins and `users` (`docs/CLOUDFLARE_PLAN.md` §6.6).
 
 ## Replace remaining width/height-scaled font sizes with standard text styles
 - [ ] Look at the game-over card (main app and iMessage) once you next finish a game. Its `GeometryReader` was removed — it was only deriving font sizes — so the card's layout is worth one confirming glance. The two buttons are now the same width, where before they were 230 and 187 points.
