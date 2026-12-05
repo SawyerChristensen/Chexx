@@ -1,0 +1,28 @@
+import HexChessCore
+import HexChessFormats
+
+/// Someone here against someone on a device nearby, over Bluetooth. The board faces the side played
+/// here, and the other side's moves come from that device, through the match.
+final class NearbyMode: GameMode {
+    let match: NearbyMatch
+    let players: Players
+    /// Neither device keeps it: a game nearby is played out while the two are together.
+    let saveSlot: SaveSlot? = nil
+    let savedOpponent = SavedGame.Opponent.passAndPlay
+
+    init(match: NearbyMatch) {
+        self.match = match
+        players = match.side == .white
+            ? Players(white: .person, black: .remote) : Players(white: .remote, black: .person)
+    }
+
+    func orientation(in game: Game) -> Side { match.side }
+
+    func opponentMove(in game: Game) async -> Move? {
+        await match.move(after: game.moves)
+    }
+
+    func stop() {
+        match.leave()
+    }
+}

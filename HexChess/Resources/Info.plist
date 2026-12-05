@@ -15,6 +15,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Bluetooth finds a friend near you who pressed Bluetooth too, so you can play without an internet connection.</string>
 	<key>GIDClientID</key>
 	<string>765529868221-pnc0moo66tpc0nt2i9o7oqd09vim3j3b.apps.googleusercontent.com</string>
 	<key>UIApplicationShortcutItems</key>

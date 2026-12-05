@@ -1,0 +1,258 @@
+import Foundation
+import HexChessCore
+import HexChessFormats
+import Observation
+
+/// A game with someone nearby, over Bluetooth, from looking for them to the last move: Join ›
+/// Bluetooth on two devices, with no code, server or internet.
+///
+/// Everyone looking says hello to everyone in reach (`NearbyLink`), with a random token and the
+/// device they have chosen. Each puts the tokens of those still looking in order, its own among
+/// them, and chooses its neighbour: the first with the second, the third with the fourth, and so
+/// on, so that a choice depends only on who is looking, never on the others' choices, which could
+/// go round in a circle for ever. A device keeps its choice while that device chooses it back.
+/// The two are paired once each knows the other has heard it choose: a hello carries its number
+/// and the number of the partner's last hello heard, and a device pairs only when its partner has
+/// heard a hello sent since it chose them. Without that, a hello heard late from someone who has
+/// since chosen another would pair a device on its own. A paired device says so, and the others
+/// leave it out. The lower token plays White, in the variant White last chose in the menu if
+/// Black's device can play it, and Gliński's if not.
+///
+/// After that, every message about the game carries all its moves (`NearbyMessage`), so one heard
+/// twice, or lost when a link drops and is made again, costs nothing: the next puts it right, and a
+/// device that comes back catches up. `NearbyMode` waits on this for the other side's moves and
+/// `NearbyReaction` hands it this device's, as for an online game.
+@MainActor
+@Observable
+final class NearbyMatch {
+    /// Someone has been found, and the side, variant and name below are theirs to keep.
+    private(set) var isPaired = false
+    /// Why Bluetooth cannot look, if it cannot.
+    private(set) var trouble: NearbyTrouble?
+    /// The side played on this device.
+    private(set) var side = Side.white
+    private(set) var variant = Variant.glinski
+    /// The name the other player goes by, if they have one.
+    private(set) var opponentName: String?
+    /// The other player has left the game.
+    private(set) var opponentLeft = false
+
+    /// The game's moves, as far as this device knows them.
+    @ObservationIgnored private(set) var moves: [Move] = []
+    @ObservationIgnored let token: String
+    @ObservationIgnored private let name: String?
+    @ObservationIgnored private let chosenVariant: Variant
+    @ObservationIgnored private let link: any NearbyLink
+    /// The last hello from each device in reach that is looking.
+    @ObservationIgnored private var heard: [String: NearbyMessage] = [:]
+    /// Devices that said goodbye: a hello of theirs heard late is not them back.
+    @ObservationIgnored private var gone: Set<String> = []
+    @ObservationIgnored private var partner: String?
+    /// How many hellos this device has said.
+    @ObservationIgnored private var said = 0
+    /// The number of the hello that first chose `partner`, or that paired with them.
+    @ObservationIgnored private var choseAt = 0
+    /// The `seen` of the last hello said.
+    @ObservationIgnored private var reported: Int?
+    @ObservationIgnored private var hasLeft = false
+    @ObservationIgnored private var listeners: [UUID: AsyncStream<[Move]>.Continuation] = [:]
+
+    /// - Parameters:
+    ///   - token: the token the link advertises, if it does (`BluetoothLink`).
+    ///   - name: the name this player goes by, for the other player to see.
+    ///   - variant: the one chosen in the menu, played if this device turns out to be White's.
+    init(token: String = NearbyMatch.newToken(), name: String?, variant: Variant, link: any NearbyLink) {
+        self.token = token
+        self.name = name
+        chosenVariant = variant
+        self.link = link
+    }
+
+    /// Sixteen hex digits, so two devices never draw the same.
+    static func newToken() -> String {
+        String(format: "%016llx", UInt64.random(in: 0...UInt64.max))
+    }
+
+    /// Starts looking. The first time, this is what has the system ask about Bluetooth.
+    func start() {
+        link.onReceive = { [weak self] in self?.received($0) }
+        link.onLink = { [weak self] in self?.linked() }
+        link.onTrouble = { [weak self] in self?.trouble = $0 }
+        link.start()
+        sayHello()
+    }
+
+    // MARK: - Playing
+
+    /// The move after `moves`, once the other device has sent it. Nil if the match is left first.
+    func move(after moves: [Move]) async -> Move? {
+        for await known in updates() {
+            guard known.count > moves.count, known.starts(with: moves) else { continue }
+            return known[moves.count]
+        }
+        return nil
+    }
+
+    /// The game's moves, the last of them made here.
+    func send(_ moves: [Move]) {
+        self.moves = moves
+        sendMoves()
+    }
+
+    /// The game screen is closing, or Join stopped looking. Says goodbye, then lets go of
+    /// Bluetooth once that has had a moment to go out.
+    func leave() {
+        guard !hasLeft else { return }
+        hasLeft = true
+        link.send(NearbyMessage(.bye, from: token, partner: isPaired ? partner : nil).data)
+        for listener in listeners.values { listener.finish() }
+        listeners = [:]
+        let link = link
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            link.stop()
+        }
+    }
+
+    // MARK: - What the others say
+
+    private func linked() {
+        guard !hasLeft else { return }
+        sayHello()
+        if isPaired { sendMoves() }
+    }
+
+    private func received(_ data: Data) {
+        guard !hasLeft, let message = NearbyMessage(data), message.sender != token,
+              !gone.contains(message.sender) else { return }
+        switch message.kind {
+        case .hello:
+            // One heard twice, or after a newer one, over a second link.
+            if let last = heard[message.sender], (message.number ?? 0) <= (last.number ?? 0) { return }
+            heard[message.sender] = message
+            if isPaired {
+                guard message.sender == partner else { return }
+                // The partner, not yet sure of this device, or back in reach: tell them again, and
+                // catch them up.
+                if (message.seen ?? 0) < choseAt { sayHello() }
+                sendMoves()
+            } else {
+                choose()
+            }
+        case .moves:
+            guard isPaired, message.sender == partner, message.partner == token,
+                  let theirs = moves(in: message) else { return }
+            if theirs.count > moves.count, theirs.starts(with: moves) {
+                moves = theirs
+                for listener in listeners.values { listener.yield(theirs) }
+            } else if moves.count > theirs.count, moves.starts(with: theirs) {
+                // They missed one of ours.
+                sendMoves()
+            }
+        case .bye:
+            heard[message.sender] = nil
+            gone.insert(message.sender)
+            if isPaired {
+                // Perhaps before it knew it was paired.
+                if message.sender == partner { opponentLeft = true }
+            } else {
+                choose()
+            }
+        }
+    }
+
+    /// Chooses whom to play, and says so if that changed, or if there is a newer hello of theirs to
+    /// say was heard. Keeps the choice while they choose this device back; otherwise its neighbour
+    /// among those looking, in the order of their tokens.
+    private func choose() {
+        let kept = partner.flatMap { heard[$0] }?.partner == token
+        let choice = kept ? partner : neighbour
+        if choice != partner {
+            partner = choice
+            sayHello()
+            choseAt = said
+        } else if seen != reported {
+            sayHello()
+        }
+        // They chose this device, and have heard it choose them.
+        if let choice, let theirs = heard[choice], theirs.partner == token, (theirs.seen ?? 0) >= choseAt {
+            pair(with: theirs)
+        }
+    }
+
+    /// The first of those looking goes with the second, the third with the fourth, and so on. Nil
+    /// for the last of an odd number.
+    private var neighbour: String? {
+        let looking = (heard.values.filter { $0.paired != true }.map(\.sender) + [token]).sorted()
+        guard let place = looking.firstIndex(of: token) else { return nil }
+        let other = place.isMultiple(of: 2) ? place + 1 : place - 1
+        return looking.indices.contains(other) ? looking[other] : nil
+    }
+
+    /// The number of the partner's last hello, if it chose this device.
+    private var seen: Int? {
+        partner.flatMap { heard[$0] }.flatMap { $0.partner == token ? $0.number : nil }
+    }
+
+    private func pair(with hello: NearbyMessage) {
+        side = token < hello.sender ? .white : .black
+        let mine = (chosen: chosenVariant.id.rawValue, playable: Self.playable)
+        let theirs = (chosen: hello.variant ?? "", playable: hello.variants ?? [])
+        let (white, black) = side == .white ? (mine, theirs) : (theirs, mine)
+        variant = black.playable.contains(white.chosen)
+            ? Variant.withID(Variant.ID(rawValue: white.chosen)) ?? .glinski : .glinski
+        opponentName = hello.name
+        isPaired = true
+        // So that the partner, who may not be sure of this device yet, is.
+        sayHello()
+        choseAt = said
+    }
+
+    // MARK: - Saying
+
+    private func sayHello() {
+        guard !hasLeft else { return }
+        said += 1
+        reported = seen
+        link.send(NearbyMessage(
+            .hello, from: token, number: said, partner: partner, seen: reported, paired: isPaired ? true : nil,
+            name: name, variant: chosenVariant.id.rawValue, variants: Self.playable
+        ).data)
+    }
+
+    private func sendMoves() {
+        guard isPaired, !hasLeft, let partner else { return }
+        let texts = moves.map { MoveText.text(for: $0, in: variant) }
+        link.send(NearbyMessage(.moves, from: token, partner: partner, moves: texts).data)
+    }
+
+    /// Nil if any of them cannot be read.
+    private func moves(in message: NearbyMessage) -> [Move]? {
+        guard let texts = message.moves else { return nil }
+        let moves = texts.compactMap { try? MoveText.move(from: $0, in: variant) }
+        return moves.count == texts.count ? moves : nil
+    }
+
+    /// The moves as they stand, then each time more arrive. Only the newest matters.
+    private func updates() -> AsyncStream<[Move]> {
+        let (stream, continuation) = AsyncStream.makeStream(of: [Move].self, bufferingPolicy: .bufferingNewest(1))
+        guard !hasLeft else {
+            continuation.finish()
+            return stream
+        }
+        let id = UUID()
+        listeners[id] = continuation
+        continuation.onTermination = { [weak self] _ in
+            Task { @MainActor in self?.listeners[id] = nil }
+        }
+        continuation.yield(moves)
+        return stream
+    }
+
+    private static var playable: [String] { Variant.all.map(\.id.rawValue) }
+}
+
+extension NearbyMatch: Hashable {
+    nonisolated static func == (a: NearbyMatch, b: NearbyMatch) -> Bool { a === b }
+    nonisolated func hash(into hasher: inout Hasher) { hasher.combine(ObjectIdentifier(self)) }
+}

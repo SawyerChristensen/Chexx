@@ -15,6 +15,8 @@ enum GameSetup: Hashable {
     case cpu(resume: Bool)
     /// Against someone on another device, from the moves the server has.
     case online(OnlineMatch)
+    /// Against someone on a device nearby, over Bluetooth, in the variant the two agreed.
+    case nearby(NearbyMatch)
 
     /// The game to show, with everything that reacts to it.
     @MainActor
@@ -52,6 +54,15 @@ enum GameSetup: Hashable {
                 + [OnlineReaction(match: match, players: mode.players),
                    LiveActivityReaction(match: match, players: mode.players, activity: match.liveActivity)]
             match.begin()
+            return GameController(game: game, mode: mode, reactions: reactions)
+
+        case .nearby(let match):
+            let mode = NearbyMode(match: match)
+            let game = (try? Game(match.variant, trusting: match.moves)) ?? Game(match.variant)
+            let reactions = GameReactions.all(
+                for: mode, rulesRevision: match.variant.rulesRevision, services: services, saves: saves,
+                defaults: defaults)
+                + [NearbyReaction(match: match, players: mode.players)]
             return GameController(game: game, mode: mode, reactions: reactions)
         }
     }

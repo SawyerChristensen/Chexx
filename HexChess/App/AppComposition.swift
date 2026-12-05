@@ -16,6 +16,8 @@ final class AppComposition {
     let quickActions = QuickActionManager()
     let images = ImageCache()
     let lobby: OnlineLobby
+    /// Games with someone nearby, over Bluetooth.
+    let nearby: NearbyLobby
     let gameServices: GameServices
 
     init() {
@@ -64,6 +66,8 @@ final class AppComposition {
             achievements: achievements,
             liveActivity: liveActivity,
             lastGame: LastOnlineGame(defaults: .standard)))
+        // A simulator has no Bluetooth: under UI test someone in memory is always looking.
+        nearby = AppEnvironment.isOffline ? .pretend() : .bluetooth(account: account)
     }
 }
 
@@ -75,6 +79,7 @@ extension View {
             .environmentObject(app.gameCenter)
             .environmentObject(app.quickActions)
             .environment(app.lobby)
+            .environment(app.nearby)
             .environment(\.gameServices, app.gameServices)
             .environment(\.imageCache, app.images)
     }

@@ -8,12 +8,17 @@ struct GameTable: View {
     let controller: GameController
     /// The online game, whose opponent is shown above the board.
     var match: OnlineMatch?
+    /// The game with someone nearby, whose name is shown above the board.
+    var nearby: NearbyMatch?
 
     @State private var showsThinking = false
     @AppStorage(SettingsKey.highlightEnabled.name) private var highlightEnabled = true
     @AppStorage(SettingsKey.lowMotionEnabled.name) private var lowMotionEnabled = false
 
     private var game: Game { controller.game }
+
+    /// The other side is played on another device.
+    private var isAgainstSomeoneElsewhere: Bool { match != nil || nearby != nil }
 
     var body: some View {
         GeometryReader { space in
@@ -67,6 +72,7 @@ struct GameTable: View {
     @ViewBuilder
     private var opponent: some View {
         if let match { OpponentBadge(match: match).padding(.horizontal) }
+        if let nearby { NearbyOpponentBadge(match: nearby).padding(.horizontal) }
     }
 
     private var status: some View {
@@ -88,9 +94,13 @@ struct GameTable: View {
                 .font(.system(.largeTitle, design: .serif).weight(.semibold))
                 .foregroundStyle(.red)
                 .shadow(color: .red, radius: 5)
+        } else if nearby?.opponentLeft == true {
+            Text("Your opponent left")
+                .font(.system(.title3, design: .serif))
+                .foregroundStyle(.white)
         } else if showsThinking {
             waiting
-        } else if match != nil, controller.movableSides.contains(game.sideToMove) {
+        } else if isAgainstSomeoneElsewhere, controller.movableSides.contains(game.sideToMove) {
             Text("Your turn")
                 .font(.system(.title2, design: .serif))
                 .foregroundStyle(.white)
@@ -99,10 +109,10 @@ struct GameTable: View {
         }
     }
 
-    /// "Thinking" for the CPU, "Waiting for opponent" online, then one, two and three dots, over
-    /// and over.
+    /// "Thinking" for the CPU, "Waiting for opponent" online and nearby, then one, two and three
+    /// dots, over and over.
     private var waiting: some View {
-        let text = match == nil
+        let text = !isAgainstSomeoneElsewhere
             ? NSLocalizedString("Thinking", comment: "CPU thinking text")
             : NSLocalizedString("Waiting for opponent", comment: "Waiting text in iMessage")
         return TimelineView(.periodic(from: .now, by: 0.2)) { timeline in

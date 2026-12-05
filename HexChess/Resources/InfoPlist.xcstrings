@@ -311,6 +311,18 @@
         }
       }
     },
+    "NSBluetoothAlwaysUsageDescription" : {
+      "comment" : "Privacy - Bluetooth Always Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bluetooth finds a friend near you who pressed Bluetooth too, so you can play without an internet connection."
+          }
+        }
+      }
+    },
     "Online" : {
       "localizations" : {
         "ar" : {

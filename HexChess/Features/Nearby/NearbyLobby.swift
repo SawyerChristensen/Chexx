@@ -1,0 +1,72 @@
+import Foundation
+import HexChessCore
+import Observation
+
+/// Where games nearby begin: Join › Bluetooth asks it for a `NearbyMatch` that is looking.
+///
+/// `AppComposition` chooses the link: Bluetooth, or under UI test, which has none, a room in memory
+/// where someone else is always looking (`pretend()`).
+@MainActor
+@Observable
+final class NearbyLobby {
+    @ObservationIgnored private let makeLink: (_ token: String) -> any NearbyLink
+    @ObservationIgnored private let name: () -> String?
+    @ObservationIgnored private let defaults: UserDefaults
+
+    /// - Parameters:
+    ///   - makeLink: a link advertising the token it is given, if it advertises at all.
+    ///   - name: the name this player goes by, if any, for the other player to see.
+    init(
+        makeLink: @escaping (_ token: String) -> any NearbyLink, name: @escaping () -> String?,
+        defaults: UserDefaults = .standard
+    ) {
+        self.makeLink = makeLink
+        self.name = name
+        self.defaults = defaults
+    }
+
+    /// Over Bluetooth, under the name the player signed in with.
+    static func bluetooth(account: Account) -> NearbyLobby {
+        NearbyLobby(makeLink: { BluetoothLink(token: $0) }) { [weak account] in
+            guard let account, account.isLoggedIn, !account.displayName.isEmpty else { return nil }
+            return account.displayName
+        }
+    }
+
+    /// In memory, with someone else always looking in the same room, who plays Black and never
+    /// moves: for UI tests, which have no Bluetooth.
+    static func pretend() -> NearbyLobby {
+        let room = PretendRoom()
+        return NearbyLobby(makeLink: room.link(for:)) { nil }
+    }
+
+    /// A match that has started looking for someone.
+    func search() -> NearbyMatch {
+        let token = NearbyMatch.newToken()
+        let match = NearbyMatch(
+            token: token, name: name(), variant: VariantPicker.chosen(in: defaults), link: makeLink(token))
+        match.start()
+        return match
+    }
+}
+
+/// The room `NearbyLobby.pretend()` looks in. The highest token there is, so the other player is
+/// always Black.
+@MainActor
+private final class PretendRoom {
+    static let name = "Ada"
+    /// Kept here: a link holds its air only weakly.
+    private var air: NearbyAir?
+    private var other: NearbyMatch?
+
+    func link(for token: String) -> any NearbyLink {
+        other?.leave()
+        let air = NearbyAir()
+        let other = NearbyMatch(
+            token: String(repeating: "f", count: 16), name: Self.name, variant: .glinski, link: air.link())
+        other.start()
+        self.air = air
+        self.other = other
+        return air.link()
+    }
+}

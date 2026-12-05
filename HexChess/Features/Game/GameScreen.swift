@@ -20,7 +20,7 @@ struct GameScreen: View {
         ZStack {
             Self.background.ignoresSafeArea()
             if let controller {
-                GameTable(controller: controller, match: setup.match)
+                GameTable(controller: controller, match: setup.match, nearby: setup.nearbyMatch)
                     .onChange(of: controller.game.outcome) { showsResult = controller.game.outcome != nil }
                 if showsResult, let outcome = controller.game.outcome {
                     result(outcome, of: controller)
@@ -53,14 +53,15 @@ struct GameScreen: View {
         .accessibilityIdentifier(A11y.Game.back)
     }
 
-    /// Online, there is no rematch, and the change to the player's rating appears once the server
-    /// has it.
+    /// Online and nearby, there is no rematch, and online the change to the player's rating appears
+    /// once the server has it.
     private func result(_ outcome: Outcome, of controller: GameController) -> some View {
         let variant = controller.game.variant
         return GameOverWindow(
             winner: outcome.winnerName(in: variant) ?? "", method: outcome.methodName,
             isDraw: variant.winner(of: outcome) == nil,
-            isOnlineMultiplayer: setup.match != nil, eloText: setup.match?.rating.text ?? "",
+            isOnlineMultiplayer: setup.match != nil || setup.nearbyMatch != nil,
+            eloText: setup.match?.rating.text ?? "",
             completion: { action in
                 if action == "rematch" { controller.rematch() }
             },
@@ -75,6 +76,11 @@ extension GameSetup {
     /// The online game, if this is one.
     var match: OnlineMatch? {
         if case .online(let match) = self { match } else { nil }
+    }
+
+    /// The game with someone nearby, if this is one.
+    var nearbyMatch: NearbyMatch? {
+        if case .nearby(let match) = self { match } else { nil }
     }
 }
 
