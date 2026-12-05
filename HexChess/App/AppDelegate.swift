@@ -6,9 +6,6 @@
 //
 
 import SwiftUI
-import FirebaseCore
-import FirebaseMessaging
-import GoogleSignIn
 import UserNotifications
 
 #if canImport(UIKit)
@@ -19,20 +16,19 @@ import AppKit
 
 #if canImport(UIKit)
 @MainActor
-class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNotificationCenterDelegate {
+class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     /// Built by whichever comes first, this delegate's launch or the first window.
     lazy var composition = AppComposition()
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
         _ = composition
-        // Offline mode: no Firebase Messaging (it isn't configured) and no push registration,
-        // which would otherwise raise a permission prompt the tests would have to dismiss.
+        // Offline mode: no push registration, which would otherwise raise a permission prompt the
+        // tests would have to dismiss.
         if AppEnvironment.isOffline {
             return true
         }
 
-        Messaging.messaging().delegate = self
-        // Set before launch finishes, so a reminder tapped to launch the app reaches it.
+        // Set before launch finishes, so a notification tapped to launch the app reaches it.
         UNUserNotificationCenter.current().delegate = self
 
         // if the user already granted notification permission in a previous session,
@@ -61,34 +57,41 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
         completionHandler(action != nil)
     }
 
-    // A daily puzzle reminder tapped: open on the Puzzles tab. The system does not promise the
-    // main thread, so this is nonisolated and hops there itself.
+    // A notification tapped: a daily puzzle reminder opens the Puzzles tab, and a turn
+    // notification its game. The system does not promise the main thread, so this is nonisolated
+    // and hops there itself.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
     ) async {
-        guard response.notification.request.identifier.hasPrefix(PuzzleReminders.identifierPrefix) else { return }
-        await MainActor.run { composition.quickActions.pendingAction = .dailyPuzzle }
+        let request = response.notification.request
+        let game = TurnNotification.game(in: request.content.userInfo)
+        let isPuzzle = request.identifier.hasPrefix(PuzzleReminders.identifierPrefix)
+        await MainActor.run {
+            if let game {
+                composition.quickActions.pendingGame = game
+            } else if isPuzzle {
+                composition.quickActions.pendingAction = .dailyPuzzle
+            }
+        }
+    }
+
+    // A turn notification while the app is open, on the menu say, shows as a banner too: the
+    // server sends one only when the player has no socket open to that game.
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter, willPresent notification: UNNotification
+    ) async -> UNNotificationPresentationOptions {
+        TurnNotification.game(in: notification.request.content.userInfo) == nil ? [] : [.banner, .list, .sound]
     }
 
     // handle Google Sign-In callback
     func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
-        return GIDSignIn.sharedInstance.handle(url)
+        GoogleSignInSheet.handle(url)
     }
 
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         let token = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
+        // The server sends turn notifications to it (`docs/CLOUDFLARE_PLAN.md` §7.4).
         composition.account.setDeviceToken(token)
-        Messaging.messaging().apnsToken = deviceToken
-    }
-
-    // called whenever FCM (re)generates the registration token used to target this device
-    // from a Cloud Function via the Firebase Admin SDK. Firebase does not promise the main thread,
-    // so this is nonisolated and hops there itself.
-    nonisolated func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
-        guard let fcmToken else { return }
-        Task { @MainActor in
-            composition.account.setMessagingToken(fcmToken)
-        }
     }
 
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
@@ -113,20 +116,18 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
 }
 #elseif os(macOS)
 // Native macOS has no Home Screen quick actions, so the UIApplicationShortcutItem
-// handling above doesn't carry over; everything else (Firebase, push registration,
+// handling above doesn't carry over; everything else (push registration, notification taps,
 // Google Sign-In URL callback) has a direct AppKit/NSApplicationDelegate equivalent.
 @MainActor
-class AppDelegate: NSObject, NSApplicationDelegate, MessagingDelegate, UNUserNotificationCenterDelegate {
+class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     /// Built by whichever comes first, this delegate's launch or the first window.
     lazy var composition = AppComposition()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         _ = composition
-        // Offline mode, as on iOS: Messaging isn't configured and push registration would
-        // raise a prompt.
+        // Offline mode, as on iOS: push registration would raise a prompt.
         if AppEnvironment.isOffline { return }
 
-        Messaging.messaging().delegate = self
         UNUserNotificationCenter.current().delegate = self
 
         // if the user already granted notification permission in a previous session,
@@ -138,36 +139,43 @@ class AppDelegate: NSObject, NSApplicationDelegate, MessagingDelegate, UNUserNot
         }
     }
 
-    // A daily puzzle reminder tapped: open on the Puzzles tab. The system does not promise the
-    // main thread, so this is nonisolated and hops there itself.
+    // A notification tapped: a daily puzzle reminder opens the Puzzles tab, and a turn
+    // notification its game. The system does not promise the main thread, so this is nonisolated
+    // and hops there itself.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
     ) async {
-        guard response.notification.request.identifier.hasPrefix(PuzzleReminders.identifierPrefix) else { return }
-        await MainActor.run { composition.quickActions.pendingAction = .dailyPuzzle }
+        let request = response.notification.request
+        let game = TurnNotification.game(in: request.content.userInfo)
+        let isPuzzle = request.identifier.hasPrefix(PuzzleReminders.identifierPrefix)
+        await MainActor.run {
+            if let game {
+                composition.quickActions.pendingGame = game
+            } else if isPuzzle {
+                composition.quickActions.pendingAction = .dailyPuzzle
+            }
+        }
+    }
+
+    // A turn notification while the app is open, on the menu say, shows as a banner too: the
+    // server sends one only when the player has no socket open to that game.
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter, willPresent notification: UNNotification
+    ) async -> UNNotificationPresentationOptions {
+        TurnNotification.game(in: notification.request.content.userInfo) == nil ? [] : [.banner, .list, .sound]
     }
 
     // handle Google Sign-In callback
     func application(_ application: NSApplication, open urls: [URL]) {
         for url in urls {
-            _ = GIDSignIn.sharedInstance.handle(url)
+            _ = GoogleSignInSheet.handle(url)
         }
     }
 
     func application(_ application: NSApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         let token = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
+        // The server sends turn notifications to it (`docs/CLOUDFLARE_PLAN.md` §7.4).
         composition.account.setDeviceToken(token)
-        Messaging.messaging().apnsToken = deviceToken
-    }
-
-    // called whenever FCM (re)generates the registration token used to target this device
-    // from a Cloud Function via the Firebase Admin SDK. Firebase does not promise the main thread,
-    // so this is nonisolated and hops there itself.
-    nonisolated func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
-        guard let fcmToken else { return }
-        Task { @MainActor in
-            composition.account.setMessagingToken(fcmToken)
-        }
     }
 
     func application(_ application: NSApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
@@ -175,3 +183,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, MessagingDelegate, UNUserNot
     }
 }
 #endif
+
+/// A turn notification from the server (`Backend/cloudflare/src/push/push.ts`): "<name> made a
+/// move. It's your turn!", with the game's code as `gameId`.
+enum TurnNotification {
+    nonisolated static func game(in userInfo: [AnyHashable: Any]) -> String? {
+        (userInfo["gameId"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+    }
+}

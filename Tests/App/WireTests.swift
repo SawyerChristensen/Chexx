@@ -1,0 +1,195 @@
+import Foundation
+import HexChessCore
+import HexChessFormats
+import XCTest
+@testable import HexChess
+
+/// What the app sends the Hex Chess server and reads back, against the examples in
+/// `Tests/Support/Wire`, which the server's own tests read too (`test/worker/wire.test.ts`). A
+/// request the app makes must be the example, key for key; an answer must read.
+///
+/// The examples are one game, recorded from `npm run dev`: Alice makes IIEHEI, Bob joins as White,
+/// and Alice mates at the 16th move; both were 1000.
+@MainActor
+final class WireTests: XCTestCase {
+    private func example(_ name: String) throws -> Data {
+        let url = URL(filePath: #filePath).deletingLastPathComponent()
+            .appending(path: "../Support/Wire/\(name).json")
+        return try Data(contentsOf: url)
+    }
+
+    private func decode<T: Decodable>(_ type: T.Type, from name: String) throws -> T {
+        try HexChessAPI.decoder.decode(type, from: example(name))
+    }
+
+    /// `value` encoded as the app sends it, compared with the example as JSON, not as text.
+    private func assertSends(_ value: some Encodable, as name: String, file: StaticString = #filePath, line: UInt = #line) throws {
+        let sent = try JSONSerialization.jsonObject(with: HexChessAPI.encoder.encode(value)) as? NSObject
+        let expected = try JSONSerialization.jsonObject(with: example(name)) as? NSObject
+        XCTAssertEqual(sent, expected, file: file, line: line)
+    }
+
+    // MARK: - Accounts
+
+    func testASignInIsSentAsTheServerReadsIt() throws {
+        let request = SessionRequest(
+            proof: WireProof(.dev(name: "alice")), device: .init(secret: String(repeating: "A", count: 43)), legacy: nil)
+        try assertSends(request, as: "session-request")
+    }
+
+    /// The fields `src/auth/gamecenter.ts` reads.
+    func testAGameCenterProofCarriesWhatTheServerChecks() throws {
+        let proof = GameCenterProof(publicKeyURL: "https://static.gc.apple.com/public-key/gc-prod-12.cer",
+                                    signature: "c2ln", salt: "c2FsdA==", timestamp: 1_790_000_000_000,
+                                    teamPlayerID: "T:1", bundleID: "SawyerChristensen.Chexx", displayName: "Hexie")
+        let sent = try JSONSerialization.jsonObject(with: HexChessAPI.encoder.encode(WireProof(.gameCenter(proof))))
+        let fields = try XCTUnwrap(sent as? [String: Any])
+
+        XCTAssertEqual(Set(fields.keys), ["kind", "publicKeyURL", "signature", "salt", "timestamp", "teamPlayerID", "bundleID", "displayName"])
+        XCTAssertEqual(fields["kind"] as? String, "gamecenter")
+        XCTAssertEqual(fields["timestamp"] as? Int, 1_790_000_000_000)
+    }
+
+    func testTheSignInAnswerIsRead() throws {
+        let answer = try decode(SignInAnswer.self, from: "session-answer")
+
+        XCTAssertEqual(answer.happened, .new)
+        XCTAssertNil(answer.legacy)
+        XCTAssertFalse(answer.token.isEmpty)
+        XCTAssertEqual(answer.expiry.timeIntervalSince1970, 1_796_526_395)
+        XCTAssertEqual(answer.player.id, "08jR8Sj5jzGuBX5Xa7s4Aem7SfJB")
+        XCTAssertEqual(answer.player.name, "alice")
+        XCTAssertEqual(answer.player.elo, 1000)
+        XCTAssertFalse(answer.player.isGuest)
+        XCTAssertEqual(answer.player.providers, [.dev])
+        XCTAssertEqual(answer.player.created?.timeIntervalSince1970 ?? 0, 1_796_483_195.871, accuracy: 0.001)
+    }
+
+    func testAProfileChangeAndThePlayerAfter() throws {
+        try assertSends(ProfileChange(name: "Alice", country: "PL"), as: "profile-change")
+
+        let player = try decode(ServerPlayer.self, from: "me")
+        XCTAssertEqual(player.name, "Alice")
+        XCTAssertEqual(player.country, "PL")
+        XCTAssertNil(player.avatar)
+        XCTAssertNil(player.photoURL)
+    }
+
+    func testAchievementsReportedAndKept() throws {
+        let report = AchievementReport(unlocked: [AchievementID.hexceptionalWin.rawValue],
+                                       progress: AchievementProgress(totalWins: 1, winningOpenings: ["f5f6"]))
+        try assertSends(report, as: "achievements-report")
+
+        let kept = try decode(AchievementsAnswer.self, from: "achievements-answer")
+        XCTAssertEqual(kept.achievements, ["hexceptional_win": true])
+        XCTAssertEqual(kept.progress, report.progress)
+    }
+
+    func testTurnNotificationsForThisDevice() throws {
+        try assertSends(DeviceRequest(kind: "apns", sandbox: true, turns: true), as: "device-request")
+    }
+
+    /// A guest's `elo` is the server's starting figure, which counts for nothing.
+    func testAGuestHasNoRating() throws {
+        let guest = try HexChessAPI.decoder.decode(ServerPlayer.self, from: Data("""
+            {"id": "g", "name": "", "country": "", "elo": 1000, "guest": true, "identities": []}
+            """.utf8))
+        XCTAssertTrue(guest.isGuest)
+        XCTAssertNil(guest.elo)
+    }
+
+    // MARK: - Games
+
+    func testAWaitingGameIsRead() throws {
+        let game = try decode(OnlineGame.self, from: "game-waiting")
+
+        XCTAssertEqual(game.code, "IIEHEI")
+        XCTAssertEqual(game.status, .waiting)
+        XCTAssertEqual(game.black.name, "Alice")
+        XCTAssertEqual(game.black.country, "PL")
+        XCTAssertEqual(game.black.rating, 1000)
+        XCTAssertNil(game.white)
+        XCTAssertEqual(game.moves, [])
+        XCTAssertFalse(game.isRandomMatch)
+        XCTAssertNil(game.rated)
+    }
+
+    /// The whole game, read from the server's numbers, is legal here and ends as the server said.
+    func testAFinishedGameIsReadAndItsMovesPlayHere() throws {
+        let game = try decode(OnlineGame.self, from: "game-over")
+
+        XCTAssertEqual(game.status, .over)
+        XCTAssertEqual(game.white?.name, "bob")
+        XCTAssertEqual(game.moves.count, 16)
+        XCTAssertEqual(game.end, OnlineGame.End(kind: "checkmate", winner: .black, ply: 16))
+        XCTAssertEqual(game.rated, true)
+        XCTAssertEqual(game.ratings?[.black], .init(before: 1000, after: 1016))
+        XCTAssertEqual(game.ratings?[.white], .init(before: 1000, after: 984))
+        let board = try Game(.glinski, replaying: game.moves)
+        XCTAssertEqual(board.outcome, .checkmate(winner: .black))
+    }
+
+    func testAMoveAndTheEndAreSentAsTheServerReadsThem() throws {
+        let game = try decode(OnlineGame.self, from: "game-over")
+
+        try assertSends(MoveRequest(ply: 0, move: OnlineMoves.pair(for: game.moves[0])), as: "move-request")
+        try assertSends(EndReport(ply: 16, outcome: Outcome.checkmate(winner: .black).wireName), as: "end-report")
+    }
+
+    func testTheGameSocketsFramesAreReadAndApplied() throws {
+        let frames = try decode([GameFrame].self, from: "game-frames")
+        guard frames.count == 5, case .game(var game) = frames[0] else { return XCTFail("\(frames)") }
+
+        XCTAssertEqual(game.status, .waiting)
+        game = try XCTUnwrap(game.applying(frames[1]))
+        XCTAssertEqual(game.status, .playing)
+        XCTAssertEqual(game.white?.name, "bob")
+        game = try XCTUnwrap(game.applying(frames[2]))
+        XCTAssertEqual(game.moves.count, 1)
+        XCTAssertEqual(try OnlineMoves.pair(for: game.moves[0]), [41, 64])
+        XCTAssertNil(game.applying(frames[2]), "a move out of turn waits for the next game frame")
+        game = try XCTUnwrap(game.applying(frames[3]))
+        XCTAssertEqual(game.status, .over)
+        XCTAssertEqual(game.end?.winner, .black)
+        XCTAssertEqual(game.rated, true)
+        XCTAssertEqual(game.ratings?[.black].after, 1016)
+        XCTAssertEqual(frames[4], .refused(ply: 0, reason: "notYourTurn"))
+        XCTAssertNil(game.applying(frames[4]))
+    }
+
+    func testRandomMatchsFramesAreRead() throws {
+        let frames = try decode([QueueFrame].self, from: "queue-frames")
+
+        XCTAssertEqual(frames.map(\.t), ["waiting", "matched"])
+        XCTAssertEqual(frames.last?.code, "ADCKOY")
+    }
+
+    // MARK: - Players
+
+    func testTheLeaderboardAndAPlayerAreRead() throws {
+        let board = try decode(LeaderboardAnswer.self, from: "leaderboard")
+        XCTAssertEqual(board.rows.map(\.name), ["Alice", "bob"])
+        XCTAssertEqual(board.rows.map(\.elo), [1016, 984])
+        XCTAssertEqual(board.rows.map(\.rank), [1, 2])
+
+        let player = try decode(PublicPlayer.self, from: "player")
+        XCTAssertEqual(player.name, "bob")
+        XCTAssertNil(player.avatar)
+    }
+
+    /// A photo is at the same address for everyone, and a new version at a new one.
+    func testAPhotosAddress() {
+        let api = HexChessAPI(base: URL(string: "http://127.0.0.1:8787/v1")!, secret: .inMemory())
+        XCTAssertEqual(api.avatarURL(of: "abc", version: "v2").absoluteString, "http://127.0.0.1:8787/v1/avatars/abc/v2")
+    }
+
+    // MARK: - Notifications
+
+    func testATurnNotificationNamesItsGame() throws {
+        let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: example("push-turn")) as? [AnyHashable: Any])
+
+        XCTAssertEqual(TurnNotification.game(in: payload), "IIEHEI")
+        XCTAssertNil(TurnNotification.game(in: ["aps": [:]]))
+        XCTAssertNil(TurnNotification.game(in: ["gameId": ""]))
+    }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "08jR8Sj5jzGuBX5Xa7s4Aem7SfJB",
+  "name": "Alice",
+  "country": "PL",
+  "elo": 1000,
+  "guest": false,
+  "avatar": null,
+  "photoURL": null,
+  "achievements": {},
+  "progress": {},
+  "identities": [
+    "dev"
+  ],
+  "claimed": false,
+  "created": 1796483195871
+}

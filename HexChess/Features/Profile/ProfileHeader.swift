@@ -4,7 +4,7 @@ import SwiftUI
 /// The top of the profile: the player's picture in a hexagon, as the leaderboard shows it, and
 /// their name under it.
 ///
-/// A Game Center player's name is their Game Center name (`Account.takeGameCenterName`), with
+/// A Game Center player's name is their Game Center name (the server names them at sign-in), with
 /// nothing to edit. A 1.x player without Game Center names themself, with the pencil beside it.
 struct ProfileHeader: View {
     /// Shown when the account has no picture of its own.

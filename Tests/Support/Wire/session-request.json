@@ -1,0 +1,9 @@
+{
+  "proof": {
+    "kind": "dev",
+    "name": "alice"
+  },
+  "device": {
+    "secret": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  }
+}

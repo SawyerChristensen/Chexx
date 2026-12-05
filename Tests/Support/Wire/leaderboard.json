@@ -1,0 +1,26 @@
+{
+  "rows": [
+    {
+      "rank": 1,
+      "id": "08jR8Sj5jzGuBX5Xa7s4Aem7SfJB",
+      "name": "Alice",
+      "country": "PL",
+      "elo": 1016,
+      "avatar": null,
+      "photoURL": null
+    },
+    {
+      "rank": 2,
+      "id": "uFwkp7m0Ln1O0OscodFHpQfxUfKR",
+      "name": "bob",
+      "country": "",
+      "elo": 984,
+      "avatar": null,
+      "photoURL": null
+    }
+  ],
+  "me": {
+    "rank": 1,
+    "elo": 1016
+  }
+}

@@ -56,7 +56,7 @@ let package = Package(
             name: "HexChessTestSupport",
             dependencies: ["HexChessCore"],
             path: "Tests/Support",
-            exclude: ["Oracle", "Fixtures"]
+            exclude: ["Oracle", "Fixtures", "Wire"]
         ),
         .testTarget(
             name: "HexChessCoreTests",

@@ -130,7 +130,7 @@ struct HostMenu: View {
                 made.begin()
                 withAnimation(.snappy) { match = made }
             } catch {
-                self.error = "Failed to create a game."
+                self.error = error.onlineMessage(otherwise: "Failed to create a game.")
             }
             isMaking = false
         }

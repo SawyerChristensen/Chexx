@@ -33,17 +33,14 @@ struct OpponentBadge: View {
                 .resizable()
                 .foregroundColor(.gray)
                 .frame(width: 40, height: 40)
-        } else if let url = opponent.photoURL {
-            CachedAsyncImage(url: url) { image in
+        } else if let photo = opponent.photo {
+            PlayerPhotoView(photo: photo) { image in
                 image.resizable().aspectRatio(contentMode: .fill)
-                    .frame(width: 40, height: 40).clipShape(Circle())
             } placeholder: {
-                Circle().fill(Color.gray).frame(width: 40, height: 40)
+                Color.gray
             }
-        } else if let image = opponent.gameCenterPhoto.flatMap({ Data(base64Encoded: $0) }).flatMap(PlatformImage.init(data:)) {
-            Image(platformImage: image)
-                .resizable().aspectRatio(contentMode: .fill)
-                .frame(width: 40, height: 40).clipShape(Circle())
+            .frame(width: 40, height: 40)
+            .clipShape(Circle())
         }
     }
 }

@@ -1,0 +1,21 @@
+{
+  "token": "eyJzdWIiOiIwOGpSOFNqNWp6R3VCWDVYYTdzNEFlbTdTZkpCIiwiZXhwIjoxNzk2NTI2Mzk1fQ.YLVrvSDu0jreeKpPEtXQv4cl6GQ_lBH2gFrmmBKs85E",
+  "expires": 1796526395000,
+  "player": {
+    "id": "08jR8Sj5jzGuBX5Xa7s4Aem7SfJB",
+    "name": "alice",
+    "country": "",
+    "elo": 1000,
+    "guest": false,
+    "avatar": null,
+    "photoURL": null,
+    "achievements": {},
+    "progress": {},
+    "identities": [
+      "dev"
+    ],
+    "claimed": false,
+    "created": 1796483195871
+  },
+  "happened": "new"
+}

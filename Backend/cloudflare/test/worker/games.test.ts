@@ -17,7 +17,7 @@ describe("making and joining a game", () => {
     const alice = await devPlayer("alice");
     const bob = await devPlayer("bob");
     const made = await newGame(alice);
-    expect(made).toMatchObject({ status: "waiting", black: { id: alice.player.id, name: "alice", rating: 1000 }, white: null, moves: [] });
+    expect(made).toMatchObject({ status: "waiting", random: false, black: { id: alice.player.id, name: "alice", rating: 1000 }, white: null, moves: [] });
     expect(made.code).toMatch(/^[A-Z]{6}$/);
     const joined = await callJSON<GameView>(`/v1/games/${made.code.toLowerCase()}/join`, { method: "POST", token: bob.token });
     expect(joined.body).toMatchObject({ status: "playing", toMove: "white", white: { id: bob.player.id }, black: { id: alice.player.id } });

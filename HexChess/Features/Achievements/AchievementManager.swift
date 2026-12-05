@@ -20,8 +20,8 @@ struct Achievement: Identifiable, Codable {
 
 import SwiftUI
 
-/// What this player has earned, kept on the device, reported to Game Center, and copied to their
-/// document on the server so that it survives a reinstall. `AppComposition` builds the one there is.
+/// What this player has earned, kept on the device, reported to Game Center, and to the server so
+/// that it survives a reinstall. `AppComposition` builds the one there is.
 @MainActor
 final class AchievementManager: ObservableObject {
     /// Built from `AchievementID.allCases`, in declaration order — which is the order the
@@ -45,55 +45,46 @@ final class AchievementManager: ObservableObject {
         }
     }
 
-    // Firestore (Load)
+    /// Takes what the server keeps of the player's achievements, as the profile opens.
     func loadUserAchievements() {
         Task {
-            if let data = await account.document() { merge(data) }
+            if let player = await account.earnings() { merge(player) }
         }
     }
 
-    /// After the account moves to Game Center (`Account.adoptGameCenter`): the server's
+    /// After a sign-in that changed the account (`Account.adoptGameCenter`): the server's
     /// achievements and this device's become one set, on both, and Game Center hears of every one,
     /// quietly, since none is new.
     func syncWithGameCenter() async {
-        let data = await account.document()
-        if let data { merge(data) }
-        let onServer = data?["achievements"] as? [String: Bool] ?? [:]
+        let player = await account.earnings()
+        if let player { merge(player) }
         let unlocked = achievements.filter(\.isUnlocked)
-        var missing: [String: Any] = [:]
-        for achievement in unlocked where onServer[achievement.id] != true {
-            missing["achievements.\(achievement.id)"] = true
-        }
-        if !missing.isEmpty { account.updateDocument(missing) }
-        if totalWins > 0 || !winningOpenings.isEmpty {
-            syncProgressToFirestore(wins: totalWins, openings: winningOpenings)
+        let missing = unlocked.map(\.id).filter { player?.achievements[$0] != true }
+        if !missing.isEmpty || totalWins > 0 || !winningOpenings.isEmpty {
+            account.report(AchievementReport(unlocked: missing, progress: progress))
         }
         gameCenter.reportEarlierAchievements(
             identifiers: unlocked.compactMap { AchievementID(rawValue: $0.id)?.gameCenterIdentifier })
     }
 
     /// Takes what the server's copy has unlocked, and whichever progress is further along.
-    private func merge(_ data: [String: Any]) {
-        if let storedAchievements = data["achievements"] as? [String: Bool] {
-            for (id, isUnlocked) in storedAchievements where isUnlocked {
-                if let index = achievements.firstIndex(where: { $0.id == id }) {
-                    achievements[index].isUnlocked = true
-                    UserDefaults.standard.set(true, forKey: id)
-                }
+    private func merge(_ player: ServerPlayer) {
+        for (id, isUnlocked) in player.achievements where isUnlocked {
+            if let index = achievements.firstIndex(where: { $0.id == id }) {
+                achievements[index].isUnlocked = true
+                UserDefaults.standard.set(true, forKey: id)
             }
         }
 
         // Restore cross-game progress after a reinstall. Merged rather than overwritten —
         // take whichever side is further along, so a local tally earned while offline
         // isn't thrown away by a staler remote copy.
-        if let progress = data["achievementProgress"] as? [String: Any] {
-            if let remoteWins = progress["totalWins"] as? Int, remoteWins > totalWins {
-                UserDefaults.standard.set(remoteWins, forKey: winCountKey)
-            }
-            if let remoteOpenings = progress["winningOpenings"] as? [String] {
-                let merged = winningOpenings.union(remoteOpenings)
-                UserDefaults.standard.set(Array(merged), forKey: winningOpeningsKey)
-            }
+        if let remoteWins = player.progress.totalWins, remoteWins > totalWins {
+            UserDefaults.standard.set(remoteWins, forKey: winCountKey)
+        }
+        if let remoteOpenings = player.progress.winningOpenings {
+            let merged = winningOpenings.union(remoteOpenings)
+            UserDefaults.standard.set(Array(merged), forKey: winningOpeningsKey)
         }
     }
 
@@ -123,8 +114,8 @@ final class AchievementManager: ObservableObject {
         UserDefaults.standard.set(true, forKey: id)
         //print("Achievement \(id) set to unlocked in UserDefaults.")
         
-        // Update Firestore
-        account.updateDocument(["achievements.\(id)": true])
+        // And on the server, so that it survives a reinstall.
+        account.report(AchievementReport(unlocked: [id], progress: AchievementProgress()))
 
         // This unlock may have been the last one outstanding. Safe to call unconditionally: the
         // early return at the top of this function makes a repeat unlock a no-op, so the mutual
@@ -137,13 +128,9 @@ final class AchievementManager: ObservableObject {
     // MARK: - Cross-game progress
     //
     // Hexathon and Hexperimenter count across games, so unlike everything else here they need a
-    // running tally rather than a one-shot flag. Stored in UserDefaults for immediacy and mirrored
-    // to Firestore so a reinstall doesn't wipe 25 wins' worth of progress.
-    //
-    // NOTE: the Firestore mirror writes an `achievementProgress` map, which had to be added to the
-    // `onlyChangedFields` whitelist in firestore.rules. Until those rules are deployed the write is
-    // rejected and only the local tally advances — achievements still unlock, they just stop
-    // surviving a reinstall.
+    // running tally rather than a one-shot flag. Stored in UserDefaults for immediacy and reported
+    // to the server, which keeps the larger count and every opening, so a reinstall doesn't wipe
+    // 25 wins' worth of progress.
 
     private let winCountKey = "achievement_total_wins"
     private let winningOpeningsKey = "achievement_winning_openings"
@@ -181,14 +168,12 @@ final class AchievementManager: ObservableObject {
             unlock(.hexperimenter)
         }
 
-        syncProgressToFirestore(wins: wins, openings: openings)
+        account.report(AchievementReport(unlocked: [], progress: progress))
     }
 
-    private func syncProgressToFirestore(wins: Int, openings: Set<String>) {
-        account.updateDocument([
-            "achievementProgress.totalWins": wins,
-            "achievementProgress.winningOpenings": Array(openings),
-        ])
+    /// The cross-game tallies, as the server keeps them.
+    private var progress: AchievementProgress {
+        AchievementProgress(totalWins: totalWins, winningOpenings: winningOpenings.sorted())
     }
 
     private func unlockSeasonedHexpertIfEarned() {
@@ -215,32 +200,4 @@ final class AchievementManager: ObservableObject {
         UserDefaults.standard.removeObject(forKey: winCountKey)
         UserDefaults.standard.removeObject(forKey: winningOpeningsKey)
     }
-
-/*
-    func resetAchievements() {
-        // Reset local achievements to locked
-        achievements = achievements.map { achievement in
-            var updatedAchievement = achievement
-            updatedAchievement.isUnlocked = false
-            return updatedAchievement
-        }
-        
-        // Update Firestore
-        guard let userDocRef = userDocument else { return }
-
-        // Create a dictionary with all achievements set to false
-        var resetAchievements: [String: Bool] = [:]
-        for achievement in achievements {
-            resetAchievements[achievement.id] = false
-        }
-        
-        // Write the reset achievements to Firestore
-        userDocRef.setData(["achievements": resetAchievements], merge: true) { error in
-            if let error = error {
-                print("Error resetting achievements: \(error.localizedDescription)")
-            } else {
-                print("Achievements reset successfully in Firestore.")
-            }
-        }
-    }*/
 }

@@ -24,4 +24,6 @@ enum QuickAction: String {
 final class QuickActionManager: ObservableObject {
 
     @Published var pendingAction: QuickAction?
+    /// The code of the online game a turn notification was tapped for, until the Online page opens it.
+    @Published var pendingGame: String?
 }

@@ -15,6 +15,8 @@ final class FakeOnlinePlayer: OnlinePlayer {
         self.isGuest = isGuest
     }
 
+    func signedIn() async -> String? { playerID }
+
     func ratingChanged(to elo: Int) { ratings.append(elo) }
 }
 
@@ -38,13 +40,14 @@ final class OnlineDevice {
     let lastGame: LastOnlineGame
     let lobby: OnlineLobby
 
+    /// Signed in as `playerID`, whom the server meets at the first request.
     init(_ playerID: String, on server: InMemoryServer, isGuest: Bool = false) {
         player = FakeOnlinePlayer(playerID, isGuest: isGuest)
         let suite = "OnlineTests.\(playerID)"
         UserDefaults().removePersistentDomain(forName: suite)
         lastGame = LastOnlineGame(defaults: UserDefaults(suiteName: suite)!)
         lobby = OnlineLobby(services: OnlineMatch.Services(
-            server: server, player: player, achievements: achievements,
+            server: server.session { (playerID, isGuest) }, player: player, achievements: achievements,
             liveActivity: liveActivity, lastGame: lastGame))
     }
 

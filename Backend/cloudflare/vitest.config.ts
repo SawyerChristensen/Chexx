@@ -7,7 +7,7 @@
 
 import { execFileSync } from "node:child_process";
 import { generateKeyPairSync } from "node:crypto";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
@@ -35,6 +35,14 @@ function googleServiceKey(): { json: string; publicKey: string } {
     token_uri: "https://oauth2.googleapis.com/token",
   });
   return { json, publicKey };
+}
+
+/** `Tests/Support/Wire`: an example of each request and answer, which the app's tests read too. By
+ *  file name, without `.json`. */
+function wireExamples(): Record<string, unknown> {
+  const folder = new URL("../../Tests/Support/Wire/", import.meta.url);
+  const names = readdirSync(folder).filter((name) => name.endsWith(".json"));
+  return Object.fromEntries(names.map((name) => [name.slice(0, -5), JSON.parse(readFileSync(new URL(name, folder), "utf8"))]));
 }
 
 export default defineConfig({
@@ -65,6 +73,7 @@ export default defineConfig({
                   GOOGLE_SERVICE_KEY: google.json,
                   TEST_GOOGLE_PUBLIC_KEY: google.publicKey,
                   TEST_V1_GAMES: v1Games.map((game) => ({ hexPgn: game.hexPgn, status: game.status })),
+                  TEST_WIRE: wireExamples(),
                 },
               },
             };

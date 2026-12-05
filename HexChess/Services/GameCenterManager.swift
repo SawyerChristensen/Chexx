@@ -143,6 +143,22 @@ final class GameCenterManager: NSObject, ObservableObject {
         }
     }
 
+    /// GameKit's signature that the player signed in is who they say, for the server to check
+    /// against Apple's certificate (`docs/CLOUDFLARE_PLAN.md` §3.1). Fresh each time: the server
+    /// takes one ten minutes old at most.
+    func identityProof() async throws -> GameCenterProof {
+        guard localPlayer.isAuthenticated else { throw AccountError.other("Game Center is signed out.") }
+        let (keyURL, signature, salt, timestamp) = try await localPlayer.fetchItemsForIdentityVerificationSignature()
+        return GameCenterProof(
+            publicKeyURL: keyURL.absoluteString,
+            signature: signature.base64EncodedString(),
+            salt: salt.base64EncodedString(),
+            timestamp: timestamp,
+            teamPlayerID: localPlayer.teamPlayerID,
+            bundleID: Bundle.main.bundleIdentifier ?? "",
+            displayName: localPlayer.alias)
+    }
+
     /// The player's Game Center photo as `Account.setAvatar` takes it: a JPEG 128 pixels square,
     /// small enough that the leaderboard can read a hundred. Nil without Game Center or a photo.
     func avatar() async -> Data? {

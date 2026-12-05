@@ -1,110 +1,99 @@
 import Foundation
 @testable import HexChess
 
-/// A server that signs anyone in, and remembers what it was asked.
+/// A server that answers each sign-in as the test says, and remembers what it was asked.
 ///
-/// This device's Game Center player belongs to `gameCenterHolder`, or to no account yet; an
-/// account holds a Game Center player when `.gameCenter` is among its providers.
+/// The merge rules for one player's two accounts are the server's, and its own tests cover them
+/// (`Backend/cloudflare/test/unit/accounts.test.ts`); here only the app's half is under test: what it
+/// sends, and what it makes of the answer.
 @MainActor
 final class FakeAccountBackend: AccountBackend {
-    var user: AccountUser?
-    var documents: [String: [String: Any]] = [:]
-    /// The account that has this device's Game Center player, if one has.
-    var gameCenterHolder: AccountUser?
-    /// Whether the Google account the player picks has an account of its own.
-    var googleAccountInUse = false
-    private(set) var guestSignIns = 0
-    /// The accounts deleted, in order.
-    private(set) var deleted: [String] = []
+    private(set) var player: ServerPlayer?
+    /// What a sign-in with a proof other than the device's answers. The device's own signs in
+    /// whoever is here, or a new guest.
+    var answer: (SignInProof) throws -> SignInResult = { _ in throw AccountError.other("not in this test") }
+    /// What linking answers.
+    var linking: (SignInProof) throws -> SignInResult = { _ in throw AccountError.other("not in this test") }
+    private(set) var proofs: [SignInProof] = []
+    private(set) var links: [SignInProof] = []
+    private(set) var updates: [(name: String?, country: String?)] = []
+    private(set) var avatars: [Data] = []
+    private(set) var reports: [AchievementReport] = []
+    /// Each device told of, by token: whether it wants turn notifications. The last word.
+    private(set) var devices: [String: Bool] = [:]
+    private(set) var signOuts = 0
+    private(set) var deletions = 0
+    private var guests = 0
 
-    func signInAsGuest() async throws {
-        guestSignIns += 1
-        user = AccountUser(id: "guest\(guestSignIns)", isGuest: true)
+    init(player: ServerPlayer? = nil) {
+        self.player = player
     }
 
-    func signInWithGoogle() async throws -> AccountUser {
-        signedIn(AccountUser(id: "google", isGuest: false, email: "ana@example.com", name: "Ana",
-                             photoURL: URL(string: "https://example.com/ana.png"), providers: [.google]))
+    func newGuest() -> ServerPlayer {
+        guests += 1
+        return ServerPlayer(id: "guest\(guests)")
     }
 
-    func signInWithApple(idToken: String, nonce: String, givenName: String?) async throws -> AccountUser {
-        signedIn(AccountUser(id: "apple", isGuest: false, name: givenName, providers: [.apple]))
-    }
-
-    func signOut() throws { user = nil }
-    func deleteUser() async throws {
-        if let id = user?.id { delete(id) }
-        user = nil
-    }
-
-    func linkGameCenter() async throws -> GameCenterLink {
-        guard var current = user else { throw AccountError.other("No one is signed in.") }
-        if current.providers.contains(.gameCenter) {
-            return gameCenterHolder?.id == current.id ? .linked : .anotherPlayer
+    func signIn(_ proof: SignInProof) async throws -> SignInResult {
+        proofs.append(proof)
+        let result: SignInResult
+        if proof == .device {
+            result = player.map { SignInResult(player: $0, happened: .signedIn) }
+                ?? SignInResult(player: newGuest(), happened: .new)
+        } else {
+            result = try answer(proof)
         }
-        if let holder = gameCenterHolder {
-            return .heldElsewhere(HeldAccount(id: holder.id, created: holder.created, document: documents[holder.id]))
-        }
-        current.providers.insert(.gameCenter)
-        current.isGuest = false
-        gameCenterHolder = current
-        user = current
-        return .linked
+        player = result.player
+        return result
     }
 
-    func signInWithGameCenter(deletingThisAccount: Bool) async throws -> AccountUser {
-        if let previous = user, previous.isGuest || deletingThisAccount { delete(previous.id) }
-        let holder = gameCenterHolder
-            ?? AccountUser(id: "gameCenter", isGuest: false, providers: [.gameCenter], created: .now)
-        gameCenterHolder = holder
-        return signedIn(holder)
+    func link(_ proof: SignInProof) async throws -> SignInResult {
+        links.append(proof)
+        let result = try linking(proof)
+        player = result.player
+        return result
     }
 
-    func deleteGameCenterAccount() async throws {
-        guard let holder = gameCenterHolder else { return }
-        delete(holder.id)
-        gameCenterHolder = nil
+    func refresh() async throws -> ServerPlayer {
+        guard let player else { throw AccountError.other("nobody") }
+        return player
     }
 
-    func unlink(_ provider: AccountProvider) async throws -> AccountUser {
-        guard var current = user else { throw AccountError.other("No one is signed in.") }
-        current.providers.remove(provider)
-        return signedIn(current)
+    func update(name: String?, country: String?) async throws {
+        updates.append((name, country))
+        if let name { player?.name = name }
+        if let country { player?.country = country }
     }
 
-    func linkGoogle() async throws -> AccountUser {
-        if googleAccountInUse { throw AccountError.googleAccountInUse }
-        guard var current = user else { throw AccountError.other("No one is signed in.") }
-        current.providers.insert(.google)
-        return signedIn(current)
+    func setAvatar(_ jpeg: Data) async throws {
+        avatars.append(jpeg)
+        player?.avatar = "v\(avatars.count)"
     }
 
-    func document(of id: String) async throws -> [String: Any]? { documents[id] }
-    func setDocument(_ fields: [String: Any], of id: String) async throws { documents[id] = fields }
-    func updateDocument(_ fields: [String: Any], of id: String) async throws {
-        // Firestore's dotted keys, one level deep.
-        for (key, value) in fields {
-            let parts = key.split(separator: ".", maxSplits: 1).map(String.init)
-            if parts.count == 2 {
-                var map = documents[id]?[parts[0]] as? [String: Any] ?? [:]
-                map[parts[1]] = value
-                documents[id, default: [:]][parts[0]] = map
-            } else {
-                documents[id, default: [:]][key] = value
-            }
-        }
-    }
-    func removeFields(_ names: [String], of id: String) async throws {
-        for name in names { documents[id]?[name] = nil }
+    func report(_ achievements: AchievementReport) async throws {
+        reports.append(achievements)
+        for id in achievements.unlocked { player?.achievements[id] = true }
     }
 
-    private func delete(_ id: String) {
-        documents[id] = nil
-        deleted.append(id)
+    func setDevice(_ token: String, turnNotifications: Bool) async throws {
+        devices[token] = turnNotifications
     }
 
-    private func signedIn(_ user: AccountUser) -> AccountUser {
-        self.user = user
-        return user
+    func signOut() async throws {
+        signOuts += 1
+        player = newGuest()
+    }
+
+    func deleteAccount() async throws {
+        deletions += 1
+        player = newGuest()
+    }
+}
+
+extension ServerPlayer {
+    /// A 1.x player, or one signed in with Game Center.
+    static func signedIn(_ id: String, name: String, elo: Int = 1000, country: String = "",
+                         _ providers: Set<AccountProvider>, photoURL: URL? = nil) -> ServerPlayer {
+        ServerPlayer(id: id, name: name, country: country, elo: elo, providers: providers, photoURL: photoURL)
     }
 }

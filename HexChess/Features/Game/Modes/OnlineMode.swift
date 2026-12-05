@@ -25,4 +25,8 @@ final class OnlineMode: GameMode {
     func stop() {
         match.leave()
     }
+
+    /// Nothing to stop: the match still sends the last move and the end seen here, and hears
+    /// the server's end and ratings, which the game-over window shows. It leaves with the screen.
+    func gameEnded() {}
 }

@@ -1,0 +1,106 @@
+{
+  "id": "4539b032-aaff-46bc-9797-80c5cc70c0a1",
+  "code": "IIEHEI",
+  "status": "over",
+  "black": {
+    "id": "08jR8Sj5jzGuBX5Xa7s4Aem7SfJB",
+    "name": "Alice",
+    "country": "PL",
+    "avatar": null,
+    "rating": 1000
+  },
+  "white": {
+    "id": "uFwkp7m0Ln1O0OscodFHpQfxUfKR",
+    "name": "bob",
+    "country": "",
+    "avatar": null,
+    "rating": 1000
+  },
+  "moves": [
+    [
+      41,
+      64
+    ],
+    [
+      76,
+      74
+    ],
+    [
+      51,
+      62
+    ],
+    [
+      29,
+      11
+    ],
+    [
+      64,
+      74
+    ],
+    [
+      77,
+      74
+    ],
+    [
+      54,
+      56
+    ],
+    [
+      74,
+      71
+    ],
+    [
+      62,
+      53
+    ],
+    [
+      71,
+      52
+    ],
+    [
+      53,
+      64
+    ],
+    [
+      39,
+      18
+    ],
+    [
+      64,
+      65
+    ],
+    [
+      18,
+      45
+    ],
+    [
+      65,
+      45
+    ],
+    [
+      52,
+      56
+    ]
+  ],
+  "toMove": null,
+  "random": false,
+  "end": {
+    "kind": "checkmate",
+    "winner": "black",
+    "ply": 16
+  },
+  "rated": true,
+  "ratings": {
+    "black": {
+      "before": 1000,
+      "after": 1016
+    },
+    "white": {
+      "before": 1000,
+      "after": 984
+    }
+  },
+  "created": 1796483195914,
+  "started": 1796483195929,
+  "ended": 1796483196220
+}

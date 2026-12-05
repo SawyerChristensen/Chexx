@@ -23,7 +23,7 @@ describe("Random Match", () => {
     expect(a).toEqual(b);
     expect((await first.closed).code).toBe(1000);
     const game = (await callJSON<GameView>(`/v1/games/${a.code}`, { token: alice.token })).body;
-    expect(game).toMatchObject({ status: "playing", black: { id: alice.player.id }, white: { id: bob.player.id } });
+    expect(game).toMatchObject({ status: "playing", random: true, black: { id: alice.player.id }, white: { id: bob.player.id } });
     // A third waits alone.
     const third = await openSocket("/v1/queue/socket", cat.token);
     await third.next("waiting");

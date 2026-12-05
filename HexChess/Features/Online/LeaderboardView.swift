@@ -296,12 +296,10 @@ struct LeaderboardView: View {
 
 extension LeaderboardEntry {
     /// Stand-ins, drawn greyed out while the real board loads.
-    static let placeholders: [LeaderboardEntry] = (0..<12).compactMap { index in
-        LeaderboardEntry(id: "placeholder\(index)", fields: [
-            "displayName": String(repeating: "W", count: 5 + index * 7 % 6),
-            "country": "",
-            "eloScore": 1000,
-        ])
+    static let placeholders: [LeaderboardEntry] = (0..<12).map { index in
+        LeaderboardEntry(
+            id: "placeholder\(index)", name: String(repeating: "W", count: 5 + index * 7 % 6), country: "",
+            elo: 1000, photo: nil)
     }
 }
 

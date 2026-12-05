@@ -79,7 +79,7 @@ final class GameController {
 
     private func continuePlay() {
         // The mode may still be thinking about the position before the last move.
-        guard game.outcome == nil else { return mode.stop() }
+        guard game.outcome == nil else { return mode.gameEnded() }
         if mode.players[game.sideToMove] == .person {
             mode.personIsThinking(in: game, holding: nil)
         } else {

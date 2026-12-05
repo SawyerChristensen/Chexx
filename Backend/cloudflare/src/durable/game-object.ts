@@ -74,7 +74,10 @@ export class GameObject extends DurableObject<Env> {
     const whiteSeat = white ? await seatOf(this.env.DB, white) : null;
     if (this.match || !blackSeat || (white && !whiteSeat)) return null;
     const match = Match.waiting(id, code, blackSeat, now);
-    if (whiteSeat) match.start(whiteSeat, blackSeat, now);
+    if (whiteSeat) {
+      match.start(whiteSeat, blackSeat, now);
+      match.record.random = true;
+    }
     this.match = match;
     this.save();
     await this.moveAlarm(now);

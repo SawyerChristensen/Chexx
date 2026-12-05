@@ -45,21 +45,20 @@ enum SettingsKey: String, CaseIterable, Sendable {
 
     // MARK: - Cached account data
 
-    /// Mirrors of the signed-in user's Firestore document, so the profile can be shown before the
-    /// server answers. Written by `Account`.
+    /// The player's profile as the server last had it, so it can be shown before the server
+    /// answers, and without a network. 1.x's names. Written by `Account`.
     case isLoggedIn
     case email
     case displayName
     case profileImageURL
     case country
     case eloScore
-    case gameCenterPhotoBase64
+    /// The APNs token, which the server sends turn notifications to.
     case deviceToken
-    case fcmToken
-    /// 2.0's: the Game Center player (`teamPlayerID`) whose account this device is signed in to,
-    /// so that a launch with the same player asks the server nothing.
+    /// 2.0's: the Game Center player (`teamPlayerID`) this device last signed in with.
     case gameCenterPlayerID
-    /// 2.0's: the base64 JPEG last put in the player's document as `avatar`.
+    /// 2.0's: the SHA-256 of the JPEG last put up as the player's photo, so that the same photo is
+    /// not put up again at every launch.
     case avatar
 
     /// Spelled out for `@AppStorage`, which takes a `String`.

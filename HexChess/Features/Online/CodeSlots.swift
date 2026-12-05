@@ -6,7 +6,7 @@ import SwiftUI
 struct CodeSlots: View {
     let code: String
 
-    /// Six capital letters, as 1.x and the matchmaking function make them (`OnlineLobby.newCode`).
+    /// Six capital letters, as 1.x and the server make them.
     static let length = 6
 
     @Environment(\.menuScale) private var scale

@@ -53,7 +53,7 @@ struct LeaderboardRow: View {
                 .foregroundStyle(.secondary)
                 .frame(width: rankWidth, alignment: .leading)
 
-            PlayerAvatar(avatar: entry.avatar, width: avatarWidth)
+            PlayerAvatar(photo: entry.photo, width: avatarWidth)
 
             HStack(spacing: 8) {
                 Text(entry.name)
@@ -85,18 +85,22 @@ struct LeaderboardRow: View {
 /// who has not moved to either, a small faint hexagon, as the board drew for a player with no flag
 /// before photos came.
 struct PlayerAvatar: View {
-    let avatar: Data?
+    let photo: PlayerPhoto?
     let width: CGFloat
 
     var body: some View {
         let height = width * CGFloat(3).squareRoot() / 2
         Group {
-            if let image = avatar.flatMap(PlatformImage.init(data:)) {
-                Image(platformImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: width, height: height)
-                    .clipShape(FlatHexagon())
+            if let photo {
+                PlayerPhotoView(photo: photo) { image in
+                    image
+                        .resizable()
+                        .scaledToFill()
+                } placeholder: {
+                    Color.clear
+                }
+                .frame(width: width, height: height)
+                .clipShape(FlatHexagon())
             } else {
                 FlatHexagon()
                     .stroke(.tertiary, lineWidth: 1.5)
@@ -105,6 +109,27 @@ struct PlayerAvatar: View {
         }
         .frame(width: width, height: height)
         .accessibilityHidden(true)
+    }
+}
+
+/// A player's photo, from the server's link to it (kept in the environment's `ImageCache`) or
+/// from the JPEG itself, with `placeholder` until it is there.
+struct PlayerPhotoView<Content: View, Placeholder: View>: View {
+    let photo: PlayerPhoto
+    @ViewBuilder var content: (Image) -> Content
+    @ViewBuilder var placeholder: () -> Placeholder
+
+    var body: some View {
+        switch photo {
+        case .url(let url):
+            CachedAsyncImage(url: url, content: content, placeholder: placeholder)
+        case .jpeg(let data):
+            if let image = PlatformImage(data: data) {
+                content(Image(platformImage: image))
+            } else {
+                placeholder()
+            }
+        }
     }
 }
 
