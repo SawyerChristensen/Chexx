@@ -109,16 +109,18 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   write `if variant == …`. Xcode asks once to *Trust & Enable* the plugin; command-line builds pass
   `-skipPackagePluginValidation`.
 - **A Play page must fit without scrolling.** `MenuNavigationUITests.testTheTallestSubmenuFitsOnScreen`
-  opens the tallest page (single player, with a game to resume) and fails if the back button, the
-  title or Resume is off screen or behind the tab bar. `PlayTab` scrolls a page that does not fit
-  rather than squeezing it, so a page that grew too tall still looks fine and only that test
-  notices. The Mac window's minimum, 420 × 750 (`HexChessApp`), is sized for that page. Making any
-  Play page taller means checking both. The menu's buttons and pickers fill the width offered, up
-  to `MenuButtonLabel.width`, and every button is `MenuButtonLabel.height` tall; each page has one
-  filled button and the rest outlined. Every size on a Play page is a phone's times `menuScale`
-  (`MenuScale`: 1 on a phone and a small Mac window, up to 1.6 on an iPad), so a new size there
-  multiplies by it too. A choice is a `MenuPicker`, not a segmented `Picker`, whose text stays
-  small.
+  opens the tallest page (single player, with a game to resume) and fails if the title is behind the
+  top bar, or Back or Resume, the page's last row, is off screen or behind the tab bar. `PlayTab`
+  scrolls a page that does not fit rather than squeezing it, so a page that grew too tall still
+  looks fine and only that test notices. The Mac window's minimum (`MacWindowMinimum` in
+  `HexChessApp`) is sized for that page: 420 × 750 while the logo is over the buttons, 540 tall
+  once the window is wide enough for it to stand beside them. Making any Play page taller means
+  checking both. The menu's buttons and
+  pickers fill the width offered, up to `MenuButtonLabel.width`, and every button is
+  `MenuButtonLabel.height` tall; each page has one filled button and the rest outlined. Every size
+  on a Play page is a phone's times `menuScale` (`MenuScale`: 1 on a phone and a small Mac window,
+  up to 1.6 on an iPad), so a new size there multiplies by it too. A choice is a `MenuPicker`, not a
+  segmented `Picker`, whose text stays small.
 - **The extensions reach a phone only through a platform filter.** The HexChess target's two
   `Embed Foundation Extensions` entries and two target dependencies carry
   `platformFilters = (ios, ipados)`, which keeps them out of the Mac build. For three months in 2026
@@ -170,17 +172,47 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
 
 ## How the app is built
 
-- **Home.** `HomeView` (`HexChess/Features/Home/`) is the first screen: a `NavigationStack` holding
-  one tab at a time (Play, Learn, Profile) on `MenuBackground`, with `HomeTabBar` along the
-  bottom. The bar is drawn by hand, not `TabView`, so a game pushed onto the stack covers it and
-  the Mac gets the same bar. Every tab starts with a `HomeTopBar`, whose right end is the settings
-  gear. The Play tab (`Features/Menu/PlayTab`) swaps the main menu for a submenu in place; the
-  logo sits over the buttons where the space is upright and beside them where it is wide (an iPad
-  on its side, most Mac windows). Opening a page, each button with a counterpart on the new page
-  turns into it (`MenuMorph`): Single Player and Pass & Play into their pages' New Game, and all
-  three into Online's three where they stand (Online keeps the main menu's full logo, so nothing
-  moves). Whatever has no counterpart fades first. A button marks itself `morphs(as:)` with the
-  main menu button it is or stands for; everything else is `fadesAsPageLeaves()`.
+- **Home.** `HomeView` (`HexChess/Features/Home/`) is the first screen: the system's `TabView`, a
+  tab per `HomeTab` (Play, Puzzles, Learn, Profile) on `MenuBackground`, in the `.tabBarOnly`
+  style. Its bar is the platform's own: Liquid Glass along an iPhone's bottom, across an iPad's
+  top, a rail down the side of an iPhone Duo, in the Mac window's toolbar. A game must cover the
+  tabs, since one left behind another tab stops: on iPhone and iPad `GameScreen` hides the tab
+  bar, and on the Mac, where nothing can hide it, the window's `NavigationStack` holds the whole
+  `TabView` and a game is pushed over it. `.sidebarAdaptable` would leave an iPad's sidebar
+  button up during a game. Every tab starts with a `HomeTopBar`. On iPhone and iPad its buttons
+  are toolbar items (each tab is the root of a `NavigationStack`), so the system places them: on
+  an iPhone Duo closed or open like a book, in the column beside the tab rail, the settings gear
+  first (`readsVerticalBar`); elsewhere along the top, the gear at the right. On the Mac it is the
+  way back alone, the toolbar's own button at the left of the window's toolbar, as in other Mac
+  apps, and takes no room in the tab; the settings are in the app menu (⌘,). A pop-up a top-bar button opens is presented from outside the toolbar item, since the
+  system rebuilds the items when a Duo folds. The Play tab (`Features/Menu/PlayTab`) swaps the
+  main menu for a submenu in place. Its top-left button is the leaderboard's trophy on the main
+  menu and the way back on a submenu: one button that changes (`MenuCornerButton`), so that the
+  trophy turns into the chevron where it stands; don't split it in two. On the Mac the main menu
+  has a Leaderboard button instead, in a row under the pair, and only a submenu has the way back.
+  The Puzzles tab's streak stands over its heading there, and the Learn tab puts its contents and
+  a back-and-forward pair at the left of the toolbar, as Safari does (`LearnBook`), not arrows at
+  the foot of the pages, and its two facing pages slide on one page at a time (`BookReader`). The
+  window opens wider than tall. The logo
+  sits over the buttons where the space is upright and beside them where it is wide (an iPad on its side, most
+  Mac windows); on a partly folded Duo the logo and the page part at the fold (`MenuArrangement`,
+  `MenuLayout`). Up and down, the group sits at the optical middle of the whole screen, bars
+  included: 45% of the spare height above it where the space is upright, half where it is wide
+  (`MenuLayout.spareAbove`); Sawyer chose both by eye. The screen is the page's frame grown by
+  its safe area (`readsScreen`): on the Mac the whole window, its toolbar with the tabs included.
+  A submenu also has a Back of its own, one page back, in its last row (`MenuBackButton`), where a
+  thumb reaches it. A page's options (pickers) sit between the logo and its buttons. Every page's
+  buttons are a featured button over a pair (`MenuButtonStack`, `MenuPair`, which centres a lone
+  button), and opening a page turns each button over into the one in the same place, `MenuSlot`
+  `featured`, `leading` or `trailing` (`MenuMorph`), as Pocket Poker's bars do: Single Player into
+  New Game, Pass & Play into Back, Online into Resume; from Online, Random Match, Host and Join
+  into Host's Game Code, Back and iMessage, or Join's Enter Code, Back and Bluetooth. The turn is
+  one 0.3 s animation: a button's shape glides with its words, the old words blurring out as the
+  new ones blur in, so it is never blank; whatever has no counterpart fades out first and in last.
+  Both pages are on screen and live for the whole turn (`PlayTab`'s `leavingPage`), because a view
+  leaving by a transition no longer hears the environment that hides its words. A button marks
+  itself `morphs(as:)` with its slot; everything else is `fadesAsPageLeaves()`. While a page
+  turns, the buttons take no presses, so a second tap cannot land on a button half way to another.
 - **Games.** `GameScreen` (`HexChess/Features/Game/`) shows a `GameController`, which plays a
   `HexChessCore` `Game`, asks its `GameMode` (`Modes/`: pass and play, CPU, online) for the moves
   nobody on this device makes, and hands each `GameEvent` to the reactions in `Reactions/`:
@@ -188,13 +220,38 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   one from the menu's choices. A new mode is a file in `Modes/`, a new reaction a file in
   `Reactions/`, and neither edits the other. The reactions reach achievements and the review
   prompt through `GameServices` in the environment; tests pass spies (`GameReactionTests`).
-- **Online.** `OnlineLobby` makes, joins, resumes and matchmakes; an `OnlineMatch` is one game;
-  `OnlineMode` and `OnlineReaction` plug it into the controller. The server is an `OnlineServer`:
-  `FirestoreServer` live, `InMemoryServer` in tests. `OnlineTests` plays whole games between two
-  devices, and against a simulated 1.x.
+  A game looks like the Puzzles tab: both are a `BoardPage` (`HexChess/Design/`, laid out by
+  `BoardPageLayout`) on `MenuBackground`, the heading over the board and the rest under it, or a
+  column beside it where the space is wide or folded. `GameScreen`'s `HomeTopBar` puts its back
+  chevron where the Play tab's stands and the gear at the right (none on the Mac), and the moves run under it
+  (`MoveHistoryStrip`): from the left, the oldest pushed off the left edge, fading, once the newest
+  reaches the right. On the Mac the chevron is in the window's toolbar, whose title the game
+  removes.
+- **Online.** The Online page is Random Match over Host and Join, as in Pocket Poker. Host
+  (`HostMenu`) makes a game whose code takes Game Code's place, a letter to a slot, and shares it;
+  or sends the game into Messages from the app (`MessagesInvite`, iPhone and iPad only), as an
+  invitation the iMessage app plays (`MessageGame.inviter`). Join (`JoinMenu`) takes a code, or
+  looks for someone nearby over Bluetooth. `OnlineLobby` makes, joins, resumes and matchmakes; an
+  `OnlineMatch` is one game; `OnlineMode` and `OnlineReaction` plug it into the controller. The
+  server is an `OnlineServer`: `FirestoreServer` live, `InMemoryServer` in tests. `OnlineTests`
+  plays whole games between two devices, and against a simulated 1.x.
+- **Nearby.** `Features/Nearby`: a `NearbyMatch` pairs two devices that pressed Bluetooth and
+  carries their game, over a `NearbyLink`: `BluetoothLink` live (CoreBluetooth, each device both
+  central and peripheral; MultipeerConnectivity is deprecated), `NearbyAir` in memory for tests
+  and UI tests, where someone is always looking (`NearbyLobby.pretend`). `NearbyMode` and
+  `NearbyReaction` plug it into the controller. What the devices say is `NearbyMessage`
+  (`HexChessFormats`); 1.x never plays nearby. `NearbyTests` pairs and plays devices in memory;
+  only two real phones test Bluetooth itself.
 - **iMessage.** `MessagesViewController` turns what Messages hands it into a `MessageGame`;
   `MessagesGameView` shows it on `BoardView` and `MessagesGameModel` plays the moves.
 - `Account` is the player on this device (profile, rating, sign-in) behind an `AccountBackend`.
+  Whoever is signed in to Game Center is the player: `Account.adoptGameCenter` (`Account+GameCenter`)
+  links Game Center to the Firebase account here, which keeps the rating and the leaderboard for
+  Android too. A 1.x account keeps its id; Apple and email come off it, Google stays. Without Game
+  Center a player is a guest (no rating, achievements kept) whose profile asks them to sign in to
+  Game Center; Apple and Google sign-in are only for a 1.x account, folded under "Signed in before
+  2.0?" (`GuestProfile`); there is no email sign-in. A Game Center player's name is their Game Center alias (`takeGameCenterName`): the
+  profile has no pencil, Sign Out or Delete Account for them, only for a 1.x player without it. The leaderboard's photo is the `avatar` field, a small JPEG.
 - Achievements are `AchievementID` cases; `unlock(_:)` on the injected `AchievementManager` also
   reports to Game Center.
 - `HexChessCore` and `HexChessEngine` import nothing, not even Foundation. Anything in

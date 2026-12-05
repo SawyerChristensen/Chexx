@@ -512,12 +512,22 @@ D1 and D4 are decided. The rest use the default unless you say otherwise.
 | 8 — Online and services | **built; waiting on Sawyer's online test (2026-12-02).** Online games play on `GameController` and `BoardView`, against players still on 1.x. `OnlineServer` is the server, with `FirestoreServer` live and `InMemoryServer` for tests and UI tests. `OnlineGameDocument` reads and writes `games/{code}` exactly as 1.x does (maker Black, joiner White, 1.x's `hexPgn` bytes, the two-step delete), `OnlineLobby` makes, joins, resumes and matchmakes, and `OnlineMatch` is one game; `OnlineMode` and `OnlineReaction` plug it into the controller, and `LiveActivityReaction` tells the Lock Screen. The opponent's moves are played on trust (`Game.playing(trusting:)`), since 1.x allows a few moves 2.0 does not. Ratings change as 1.x changed them, checked against the 210 recorded results. `OnlineTests` plays whole games between two devices, and against a simulated 1.x writing its own bytes, including a late en passant only 1.x allows. `GameScene`, `GameView`, `GameSession`, `MultiplayerManager`, `AuthViewModel` and `Legacy/` (the 1.x framework) are deleted. `AppComposition` builds `Account`, achievements, Game Center, review prompts, quick actions and the lobby once and hands them down; no type of the app's has a `.shared` but the iMessage app's `WinTracker`. It is the only place that chooses Firebase: under UI test and while the app hosts the unit tests, Firebase is never configured; until now the unit tests' host signed in to the real project at every run. `Account` replaces `AuthViewModel` behind `AccountBackend`, with 1.x's user-defaults keys. Found on the way: on `app-rewrite`, 1.x's `GameScene` had not sent its own moves since refactor phase 3 (the App Store version is fine). Random Match needs the matchmaking Cloud Function, which is not deployed (TO DO_human.md). 117 package, 65 unit (92 tests of 1.x code went with it) and 23 UI tests pass; the macOS, iMessage and iPhone builds succeed, and the iPhone app carries both extensions. **Sawyer:** part 3 of the 2.0 device pass below. The phase is done when it passes. |
 | 9 — Menu, profile, settings; McCooey | **done (2026-12-03).** **McCooey's hexagonal chess came in one commit that changes one shipping file, `HexChessKit/Core/Variants/McCooey.swift`, and one string, `variant_mccooey`** (plus its tests). `VariantCatalogTests` fails if anything else that ships names a variant, so the next one costs the same. How: the VariantCatalog build plugin (`HexChessKit/Plugins/`; SwiftPM wants each plugin part in a folder of its own, hence two one-file folders) writes `Variant.all` from the files in `Core/Variants` as Core builds. McCooey's rules: the setup from the Wikimedia Commons diagram; pawns take diagonally, as a bishop moves; the f-pawns push one, the others two from where they start; en passant as Gliński; a stalemate is a draw. No source states promotion, so it is Gliński's. Its move counts, 31 / 947 / 33,307 / 1,157,852 (depths 1–4), are published nowhere: a second generator written from the rules alone agrees, and gives every Gliński figure too; depth 1 was also counted by hand. The single-player and Pass & Play menus have a variant picker ("Gliński \| McCooey", remembered in `SettingsKey.variant`); with more than one variant, Pass & Play opens its menu instead of starting at once. A saved game keeps its variant; online and iMessage stay Gliński's. Found on the way: a stalemate that scores as a draw still counted as a win everywhere (the result, sounds, haptics, achievements, review prompt); `Variant.winner(of:)` decides now. `MainMenuView` (568 lines) and `ProfileView` (728) are split by feature, and the 224 countries are `Countries.json`, read once. A new UI test checks that the tallest menu page, single player with a game to resume, fits under a full-size logo: the picker made the logo shrink by 20–30 points on an iPhone 17 and 17e, so it lost its heading, and the Mac window's smallest size went from 420 × 680 to 420 × 750. That figure is worked out from the iPhone's measurements, not measured on a Mac. `WinTracker.shared` is `WinCount`, handed down; the one `.shared` left among the app's own types is `ImageCache.shared`. The app and the iMessage app no longer copy `Pieces.xcassets`; `AppBundleTests` checks every piece picture is in HexChessUI's bundle in both. **Swift 6:** the app, the iMessage app and the widget build in the Swift 6 language mode with `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, with no `@preconcurrency`, `@unchecked` or `nonisolated(unsafe)`; the test targets stay Swift 5. What is left is a risk at run time that no test here reaches: a callback from Firebase, Game Center, push or Messages arriving off the main thread would now stop the app. Each one either hops to the main actor itself or relies on Firestore's documented main-queue callbacks, so the phase 7 and 8 phone tests are now Swift 6 tests too. 128 package, 75 unit and 25 UI tests pass; the macOS, iMessage, widget and iPhone builds succeed, and the iPhone app carries both extensions. **`CLAUDE.md` is out of date** (the automatic permission check stopped this phase from editing it; phase 10 rewrites it): it still says the app is Swift 5, describes the old `MainMenuView`, and says nothing of the variant plugin, the menu-height test or the SDK callback rule. The hand-over note lists the lines. **Sawyer:** parts 1 and 4 of the 2.0 device pass below. |
 | 10 — Release | **ready; shipping waits on Sawyer (2026-12-03).** `CLAUDE.md` is rewritten from scratch for 2.0 as it is now: shorter, without the history, and with phase 9's changes (Swift 6 and the rule for SDK callbacks, a variant as one file and one string, the tallest-menu test and the Mac's 420 × 750 window). The app, the iMessage app and the widget are version 2.0, build 3 (1.3.2 on `main` is build 2). `ImageCache.shared`, the last `.shared` among the app's own types, is handed down through `AppComposition` like the rest. A draft What's New for 2.0 is in `scripts/metadata.json`, in all 22 App Store languages, replacing 1.5's macOS notice; nothing is uploaded. Release builds succeed for iPhone (both extensions in `PlugIns`, all three at 2.0 build 3) and Mac. **The Mac app had no App Sandbox**, which the Mac App Store requires; at Sawyer's yes it has one now, with entitlements of its own (`HexChessMac.entitlements`: the sandbox, the internet, Sign in with Apple, Game Center, and the keychain groups Firebase and Google sign-in use on a Mac). A copy with another bundle id, signed ad hoc, ran sandboxed and offline with a seeded save and did not crash; signing in on the Mac is step 6 of the device pass, since no test here may reach Firebase. Push notifications are not enabled on the Mac. Also found: 46 strings were English-only in the 23 other languages; at Sawyer's yes they have machine-drafted translations now, marked Needs Review in Xcode for him to check. The App Store version on Sawyer's Mac is 1.4.0 (build 2), not `main`'s 1.3.2. 128 package, 78 unit and 25 UI tests pass; the macOS, iMessage, widget and iPhone builds succeed. **Sawyer:** the 2.0 device pass and *Before 2.0 ships*, below. The phase is done when 2.0 is on the App Store. |
-| Home screen (2.0's new look) | **done (2026-12-03).** At Sawyer's word the menu of stacked hexagon buttons and four corner icons is replaced, and the new home screen is one of 2.0's big features. Three tabs along the bottom: **Play**, **Learn** (How to Play, which was a sheet and, on the Mac, a window of its own) and **Profile** (the leaderboard behind a trophy at its top right). The bar is drawn by hand (`HomeTabBar`), not `TabView`, so that a game covers it and the Mac has the same bar. A top bar holds the page's title or the back arrow, the gear for settings on every tab, and on Play the profile picture with the rating beside it. Each page has one filled button: Single Player on the first page, with Pass & Play and Online outlined side by side under it; New Game in Single Player and Pass & Play; Random Match, or Resume when there is a game to resume, in Online, where Create Game and Join Game now sit side by side. The options carry a caption each (Variant, Play as, Level). The background is plain white, and the system's dark grey in dark mode (`MenuBackground`); Sawyer tried a warm paper colour and a faint hex grid and chose neither. A page is centred by spacers and scrolls only if it does not fit, so nothing is sized by the window's height any more. Gone: `MainMenuView`, `MenuCornerButtons`, the Mac's How to Play window. `testTheTallestSubmenuFitsOnScreen` replaces the logo test (single player with a game to resume: the back arrow on screen, Resume above the tab bar, with no scrolling), and new UI tests open each tab and the leaderboard. Play, Learn, Profile and Back have drafted translations in all 24 languages, marked Needs Review. 78 unit tests, the package's tests and the UI tests pass (`BoardTrialUITests.testPromotionIsPickedOnTheBoard`, which this does not touch, lost its runner twice before passing); the macOS, iMessage and widget builds succeed. Checked by eye on an iPhone 18 Pro, light and dark. **Not checked:** an iPad, and the Mac window at its smallest (420 × 750 is worked out, not measured); both are in the device pass. The draft What's New (`scripts/metadata.json`) now opens with it, in all 22 languages: "A new look: Play, Learn and Profile tabs, and a cleaner, lighter design." |
+| Home screen (2.0's new look) | **done (2026-12-03).** At Sawyer's word the menu of stacked hexagon buttons and four corner icons is replaced, and the new home screen is one of 2.0's big features. Three tabs along the bottom: **Play**, **Learn** (How to Play, which was a sheet and, on the Mac, a window of its own) and **Profile**. The bar is drawn by hand (`HomeTabBar`), not `TabView`, so that a game covers it and the Mac has the same bar. A top bar holds the page's title or the back arrow, the gear for settings on every tab, and on Play a trophy with the player's rating beside it, which opens the leaderboard (`LeaderboardButton`; until 2026-12-04 a profile icon that opened the Profile tab, with the leaderboard behind a trophy on that tab). Each page has one filled button: Single Player on the first page, with Pass & Play and Online outlined side by side under it; New Game in Single Player and Pass & Play; Random Match, or Resume when there is a game to resume, in Online, where Create Game and Join Game now sit side by side. The options carry a caption each (Variant, Play as, Level). The background is plain white, and the system's dark grey in dark mode (`MenuBackground`); Sawyer tried a warm paper colour and a faint hex grid and chose neither. A page is centred by spacers and scrolls only if it does not fit, so nothing is sized by the window's height any more. Gone: `MainMenuView`, `MenuCornerButtons`, the Mac's How to Play window. `testTheTallestSubmenuFitsOnScreen` replaces the logo test (single player with a game to resume: the back arrow on screen, Resume above the tab bar, with no scrolling), and new UI tests open each tab and the leaderboard. Play, Learn, Profile and Back have drafted translations in all 24 languages, marked Needs Review. 78 unit tests, the package's tests and the UI tests pass (`BoardTrialUITests.testPromotionIsPickedOnTheBoard`, which this does not touch, lost its runner twice before passing); the macOS, iMessage and widget builds succeed. Checked by eye on an iPhone 18 Pro, light and dark. **Not checked:** an iPad, and the Mac window at its smallest (420 × 750 is worked out, not measured); both are in the device pass. The draft What's New (`scripts/metadata.json`) now opens with it, in all 22 languages: "A new look: Play, Learn and Profile tabs, and a cleaner, lighter design." |
+| Leaderboard's new look | **done (2026-12-04).** At Sawyer's ask, the leaderboard he had built by hand is redrawn in the home screen's style. The title sits where every tab has its own, with a round close button where the settings have theirs (the hexagon Close button at the bottom, `CloseButtonLabel`, is gone). The top three stand on a podium (`LeaderboardPodium`): hexagons in gold, silver and bronze around each player's flag, first in the middle under a crown. Fourth place on is one card with a hairline between rows (`LeaderboardRow`), ranks and ratings in figures of one width, names lined up whether or not a player has chosen a country. The player's own row carries a You tag, and while it is out of sight it is pinned along the bottom in the menu's outlined button shape; a tap there scrolls to it. The board loads as its own shape greyed out, and a failed load says so, with Try again. Found on the way: the page took the top bar's large accent-coloured font, so every name and rating was orange. `-uiTestingSeedLeaderboard` fills the in-memory server with sixty made-up players and puts the player 45th; a new UI test checks the pinned place and the scroll to it. Three new strings (You, the failed load, an empty board) have drafted translations in all 24 languages, marked Needs Review. 146 package, 86 unit and the 12 menu UI tests pass; the macOS, iMessage and widget builds succeed. Checked by eye on an iPhone 17 (light and dark) and a 13-inch iPad. **Not checked:** the Mac, where it opens as a sheet (built, not run). |
+| Game Center accounts | **built; waiting on Sawyer (2026-12-04).** At Sawyer's word, Game Center is how a player signs in: download, open, and they are someone, with no sign-in page. Each time GameKit says who is signed in, `Account.adoptGameCenter` (`Account+GameCenter`) makes the account on this device that player's, in Firebase, where the rating and the leaderboard stay, so that Android can share them. A guest's account becomes the player's. Every Game Center player goes by their Game Center alias, a 1.x name included, on the server too, and again if they change it (`takeGameCenterName`); the profile shows it under their picture, with nothing to edit. A 1.x account keeps its id and everything with it (rating, achievements, flag); Apple and email sign-in come off it, Google stays for Android. If the player already has an account from another device, the older of the two is kept, with its rating, and the newer's achievements, win count and flag are added before it is deleted (a second Firebase app reaches the other account without signing out of this one). A different Game Center player on the device gets their own account, and the last one's achievements leave the device. Achievements earned before are reported to Game Center without banners. A player without Game Center is a guest: they play, online too, without a rating, and earn achievements, which join their Game Center account when they sign in. Their Profile tab asks them to sign in to Game Center (GameKit's own sheet if it offered one this launch, else where to find Game Center in Settings); 2.0 makes no new accounts with Apple or Google, which sit folded under "Signed in before 2.0?" for 1.x players coming back to theirs (email sign-in is gone). A Game Center account has no Sign Out and no Delete Account, and a Link Google Account button for Android. The Profile tab was redesigned on 2026-12-04: the picture in a hexagon with the name under it, Rating and Representing as two cards, and the achievements in one card, earned first, with Game Center's artwork beside each one earned. The leaderboard shows each player's Game Center photo in a hexagon (`avatar`, a 128-pixel JPEG in their document; Android will put the Play Games one there), with the flag after the name; a player who has not moved over gets the empty hexagon. 11 new unit tests (`GameCenterAccountTests`) cover each path with a fake server; nothing here can reach Game Center or Firebase, so none of it has run for real. Five new strings have drafted translations in all 24 languages, marked Needs Review; the six email strings are gone. Game Center sign-in is on in Firebase and the rules are deployed (2026-12-04; the Firebase command-line tool is installed on Sawyer's Mac, signed in as him). **Sawyer:** part 6 of the device pass. |
+| Online on Cloudflare | **planned (2026-12-04).** At Sawyer's word, 2.0 plays online on a Cloudflare server of its own instead of Firebase, with a clean split from 1.x (the two cannot play each other) and no notice. The plan is `docs/CLOUDFLARE_PLAN.md`; its phases C1 to C7 are now the road to 2.0, about five weeks from the start of the server work. The Firebase Game Center account code above does not ship: its rules move to the server (that plan's §3.6), and the screens stay as they are. 1.x players keep their rating, achievements and flag, by an import on launch day and a claim on first launch. Nothing is built yet. **Sawyer:** the open defaults in that plan's section 12. |
+| Host and Join (Pocket Poker's flow) | **built; waiting on Sawyer's phones (2026-12-04).** At Sawyer's word the Play pages work as Pocket Poker's do. Back is a button of each page's own, in its last row, and the top bar is the same on every page, with no title or back arrow: Single Player is New Game over Back and Resume, Pass & Play New Game over Back (and Resume when there is a game), Online Random Match over Host and Join, with Back (and Resume) under them. Every page is a featured button over a pair, and opening a page turns each button over into the one in the same place (`MenuSlot`); a second press while a page turns is ignored, since one used to land on New Game half way through and open a game. **Host:** Game Code makes the game and turns into its code, a letter to a slot, which shares it when pressed; Start then opens the board, which also opens by itself when a friend joins; leaving the page deletes a code nobody used. iMessage sends a Hex Chess bubble into a conversation from the app (`MessagesInvite`), to be played in the iMessage app; the app cannot know the sender's Messages id, so the bubble names its Black player `inviter`, and the iMessage app works out the sides from who sent it (`MessageGame`). 1.x reads it as an invitation and plays White, as it does any. There is no iMessage on a Mac, so Host there is Game Code over Back alone. **Join:** Enter Code turns into six slots with the keyboard up and Bluetooth into Join; or Bluetooth looks for someone nearby who pressed it too, with no code or internet: `NearbyMatch` over CoreBluetooth (`BluetoothLink`; MultipeerConnectivity is deprecated in the iOS 27 SDK), every device central and peripheral at once, messages as JSON (`NearbyMessage`) cut into 180-byte pieces. Each device puts the tokens of those looking in order and chooses its neighbour (first with second, third with fourth), and two pair once each knows the other has heard it choose; the lower token plays White, in White's variant if Black can play it. Every message carries all the moves, so a link that drops and comes back catches up. The app asks for Bluetooth (`NSBluetoothAlwaysUsageDescription`), and the Mac's sandbox allows it. Under UI test someone called Ada is always looking (`NearbyLobby.pretend`). `NearbyTests` pairs and plays devices in a room in memory. Two earlier rules failed it with three devices looking at once: the first paired all three with each other, the second had them choose round in a circle for ever; the rule as it is now was also run in a model of the messages, 2 to 7 devices in 7,200 random orders, some giving up part way, with no device paired on its own and none left looking that could have played. The new strings are English only so far. Checked by eye in the simulator on an iPhone 17 Pro: every page, typing a code, a code nobody made, Bluetooth against Ada, Host's code, Start and back. Fitted since around the iPhone Duo menu (`MenuArrangement`, `MenuLayout`): a page's pickers are its options, and these buttons the page's buttons under them. The Duo work's corner button stays too, the trophy on the main menu and a chevron back to it on a submenu (`MenuCornerButton`), so a submenu has both: that chevron, and its own Back, one page back, in its last row (`A11y.Menu.pageBack`). `testJoinTakesACode` now types into the code's field, which is drawn clear rather than at no opacity, since a field at no opacity is out of VoiceOver's reach and the tests'. **Not checked:** Bluetooth between two phones and the iMessage bubble sent from the app (Part 2 step 12a and Part 3b of the device pass), an iPad, the Mac. **Sawyer:** quit Xcode with ⌘Q and open it again (two new files in the package). |
 
 ### The 2.0 device pass (Sawyer)
 
 Everything left that only a person with phones can check, in one sitting of about an hour and a
-half. It replaces the separate phase 7, 8 and 9 tests that were here; parts 1 to 4 need no upload.
+half. It replaces the separate phase 7, 8 and 9 tests that were here; parts 1, 2 and 4 need no
+upload.
+
+**Since 2026-12-04, 2.0 plays online on its own Cloudflare server** (`docs/CLOUDFLARE_PLAN.md`),
+and 1.x and 2.0 cannot play each other. Parts 1, 2 and 4 don't touch the server and can be done
+on today's build, all but step 6. Step 6 and parts 3, 5 and 6 need the TestFlight build that plays
+on the server (phase C5 of that plan). It plays on the staging server, not the real one.
 
 **You need:** the Mac; the **new phone**, your iPhone, plugged into the Mac, which gets 2.0 from
 Xcode; and the **old phone**, a second iPhone that keeps Hex Chess from the App Store (1.x), is
@@ -537,15 +547,16 @@ phone. Both need the internet.
    new: games you played on the Mac from Xcode before are not there (the sandbox keeps its own
    folder), and macOS may ask whether Hex Chess may use data from other apps, because the iPad
    version from the App Store is installed on this Mac too. Choose Allow, and note that it asked.
-4. **The new home screen fits.** Make the window as small as it will go. Along the bottom are
-   Play, Learn and Profile; the gear for settings is at the top right. Single Player ▸ New Game,
-   make one move, then go back with the back arrow. Open Single Player again: it now shows Resume.
-   Are the back arrow at the top and the Resume button above the bottom bar both fully visible,
-   without scrolling? Open Learn and Profile too: does anything look cut off or squashed?
+4. **The new home screen fits.** Make the window as small as it will go. Play, Puzzles, Learn and
+   Profile are in the window's toolbar, at the top; the gear for settings is at the top right.
+   Single Player ▸ New Game: the tabs leave the toolbar while the game is up. Make one move, then
+   go back with the back arrow: the tabs come back. Open Single Player again: it now shows Back
+   and Resume side by side under New Game. Are both fully visible, without scrolling?
+   Open Puzzles, Learn and Profile too: does anything look cut off or squashed?
 5. **McCooey.** In Single Player the top row says Gliński and McCooey. Pick McCooey, then New Game.
    Each side has seven pawns in a V; the pawn in the middle of the V moves one step, the others can
    move two. Go back: is McCooey still picked? Pass & Play now opens a small menu with the same row.
-6. **Signing in on the Mac.** Open the Profile tab (bottom right) and sign in with Google, then sign out
+6. **Signing in on the Mac.** Open the Profile tab (top of the window) and sign in with Google, then sign out
    and sign in with Apple. Quit with ⌘Q, open it again with Run: are you still signed in, with your
    name, flag and rating? This is the one thing the sandbox could break that no test here reaches.
    If a sign-in fails, write down the message it shows.
@@ -563,24 +574,48 @@ phone. Both need the internet.
 11. **Old phone invites.** The same the other way round: now the new phone plays White.
 12. If there is time, finish a game. Both phones agree on the winner, and the winner's Total Wins
     (in the Hex Chess menu inside Messages) goes up by one.
+12a. **Invite from the app.** On the new phone, open Hex Chess itself: Online ▸ Host ▸ iMessage.
+    Messages opens inside Hex Chess with a Hex Chess bubble ready: pick the old phone and send.
+    Does the bubble show its picture on both phones? The old phone taps it: it plays White (at the
+    bottom) and moves. The new phone taps the newest bubble and plays Black. A few moves each.
 
-**Part 3: online** (this plays on the real server: real games, real ratings)
+**Part 3: online.** After part 5, on the TestFlight build, when both phones have 2.0. It plays on
+the staging server: real games, on a test leaderboard.
 
-13. On each phone, open the Profile (on the new phone, the Profile tab at the bottom; on the old
-    one, the top right of the menu) and write down its Elo rating.
-14. **New phone makes the game.** New phone: Online ▸ Create Game. A six-letter code shows; tap
-    Start Game. Old phone: Online ▸ Join Game, type the code, Join. The old phone plays White and
+13. On each phone, open the Profile tab at the bottom and write down its Elo rating.
+14. **New phone makes the game.** New phone: Online ▸ Host ▸ Game Code. The button turns into a
+    six-letter code; tap Start. (Tapping the code itself shares it.) Old phone: Online ▸ Join
+    Game, type the code, Join. The old phone plays White and
     moves first. The new phone should show the old phone's name and flag above the board, and its
     move a moment later. About five moves each; the pieces must stand the same on both phones.
-15. **Old phone makes the game.** The same the other way round: the new phone joins and plays White.
+15. **Old phone makes the game.** The same the other way round: the new phone joins with Online ▸
+    Join ▸ Enter Code, types the code into the slots and presses Join, and plays White.
 16. **Leave and come back.** In the middle of a game, leave it with the back arrow on the new phone,
     then Online ▸ Resume. The game comes back as it was and carries on.
 17. **Finish a game** (a quick fool's-mate style game is fine). Both phones say the same winner, and
     each shows "Your ELO rating changed from … to …". On the profiles, the winner's rating went up
     and the loser's down, by about the same amount.
 
-Skip Random Match for now: it needs the server's matchmaking function, which is step 4 of
-*Before 2.0 ships*.
+Random Match is checked in step 7 of *Before 2.0 ships*.
+
+**Today's build still has the Firebase account code, which does not ship** (`docs/CLOUDFLARE_PLAN.md`
+§3.6 says what replaces it). Run from Xcode now, it moves your own Firebase account to Game Center
+and takes Apple sign-in off it. That changes nothing for 1.x and nothing the import needs, but it
+checks code 2.0 will not have, so part 6 waits for the build on the server.
+
+**Part 3b: Bluetooth** (needs two phones with 2.0. If the old phone stays on 1.x, borrow a second
+phone, or run the HexChess scheme on the old phone too, just for this part, and put 1.x back from
+the App Store afterwards.)
+
+17a. On both phones: Online ▸ Join ▸ Bluetooth. The first time, each asks to use Bluetooth: allow
+    it. Within a few seconds both should open the board, each with the other's name above it if
+    signed in. One plays White, the other Black. Turn Wi-Fi and mobile data off on one phone first
+    if you can: it needs no internet.
+17b. A few moves each; the pieces must stand the same on both. Walk one phone out of the room
+    and back mid-game: the moves made meanwhile catch up.
+17c. Leave the board on one phone: the other says "Your opponent left".
+17d. On one phone, Bluetooth with the other phone not looking: it says Searching Nearby. Press
+    Back: it stops. With Bluetooth off in Control Center, it says Bluetooth Is Off.
 
 **Part 4: things only a phone shows.** 2.0 is built with Swift 6, which closes the app at once if
 Game Center, notifications, Firebase or Messages answer it in an unexpected way. No test on the
@@ -590,14 +625,16 @@ Mac can reach those, so:
     look over the new home screen (Play, Learn, Profile and the Single Player, Pass & Play and
     Online pages) in light and in dark mode, and on an iPad if you have one: is anything cramped,
     cut off or hard to read?
-19. Settings ▸ turn on Player Turn Notification, and allow notifications when asked.
+19. Settings ▸ turn on Online Turn Notification, and allow notifications when asked.
 20. Single Player on Extra Hard: while the computer thinks, can you still drag a piece around
     smoothly? When you give check, and when a game is won, do you feel a tap?
 21. All through parts 2 to 4: if Hex Chess or the iMessage app ever closes by itself, write down
     what you had just done.
 
 **Part 5: upgrading keeps your things.** This needs a TestFlight build, so it comes after step 7 of
-*Before 2.0 ships*. Use the old phone, which still has 1.3.2.
+*Before 2.0 ships*. Use the old phone, which still has 1.3.2. It also checks that a 1.x account
+comes over to the new server: on first launch, 2.0 finds it through the Firebase sign-in the phone
+still has.
 
 22. Before upgrading: start a Single Player game, make three or four moves, and go back to the menu
     (Single Player now shows Resume). In Settings, turn Background Music and Show Legal Moves off.
@@ -607,6 +644,24 @@ Mac can reach those, so:
 24. Open it. Single Player ▸ Resume brings back the same game, move for move. Settings still have
     music and legal moves off. The Profile shows the same name, flag, picture and rating, without
     signing in again.
+
+**Part 6: Game Center accounts.** On the TestFlight build, against the staging server: these steps
+check the server's Game Center accounts (`docs/CLOUDFLARE_PLAN.md` §3.4 and §3.6), which replace
+the Firebase ones. The new phone needs to be signed in to Game Center (Settings ▸ Game Center).
+
+25. On the new phone, open Hex Chess, wait ten seconds, and open the Profile tab. It says "Signed in
+    with Game Center", with your Game Center photo, and the same name, flag, rating and
+    achievements as before. There is no Sign Out button.
+26. Tap Link Google Account and pick your Google account. The button becomes "Google Account
+    Linked". (If that Google account already had a Hex Chess account of its own, from 1.x on some
+    other device, the two become one and the older keeps its rating: write down the rating you see.)
+27. Play tab ▸ the trophy: your row shows your Game Center photo in a hexagon, and your flag after
+    your name. Players who have not updated show an empty hexagon.
+28. On an iPad or another device signed in to the same Game Center: install 2.0 from Xcode, open
+    it, and open the Profile tab. It is the same account, with the same rating.
+29. Sign out of Game Center in Settings on that device and open Hex Chess again: the Profile tab
+    says to sign in to Game Center, with Apple and Google underneath. Sign back in to Game Center
+    afterwards.
 
 **What to report.** Each step's number with yes or no; the two Elo ratings before and after step
 17; whether bubbles showed their pictures and opened when tapped; anything that looked or sounded
@@ -619,8 +674,9 @@ session and the online part to the phase 8 session, which built them.
 In order. Claude never uploads, deploys, merges into `main`, tags or pushes; each of those waits
 for your yes.
 
-1. **The device pass,** parts 1 to 4 above, and tell Claude the results. Anything that fails is
-   fixed before going on.
+1. **The device pass,** parts 1, 2 and 4 above (all but step 6), and tell Claude the results.
+   Anything that fails is fixed before going on. Step 6 and parts 3, 5 and 6 come with the
+   TestFlight build, in step 7.
 2. **The Mac App Sandbox** is on (you said yes on 2026-12-03); the Mac App Store refuses a Mac app
    without it. Step 6 of the device pass is the check only you can do: signing in on the Mac. If
    it fails and the Mac has to wait, ship the iPhone and iPad app alone and take the Mac line out
@@ -636,11 +692,18 @@ for your yes.
    one in `HexChess/Resources/InfoPlist.xcstrings`). The 11 achievement names are puns, so look
    hardest at those, in the languages you or a friend can read. Type over any you want to change;
    right-click one ▸ **Mark as Reviewed** when it is fine. Unreviewed drafts are not a blocker.
-4. **The server,** from the top of the repository, in Terminal: `firebase deploy --only
-   firestore:rules`, then `firebase deploy --only functions`. The rules let 2.0 keep achievement
-   progress; the functions do Random Match and the "your move" notifications. Without them, Random
-   Match searches for ever. Afterwards, repeat step 14 once, to check a 1.x phone still plays
-   online.
+4. **The server.** 2.0 plays online on its own Cloudflare server, not on Firebase (your decision of
+   2026-12-04; the plan is `docs/CLOUDFLARE_PLAN.md`). `firebase deploy --only functions` is no
+   longer needed: nothing in 2.0 uses the functions. What was done in Firebase on 2026-12-04
+   (Game Center sign-in turned on in the console, the rules deployed) stays as it is, and is
+   harmless for 1.x. What shipping 2.0 needs now, in that plan's order:
+   - Claude builds the server and moves the app onto it (its phases C1 to C4). Its section 12 is
+     settled (2026-12-04): you took C5, C10 and C15, and the rest stand at their defaults.
+   - For phase C4: the *Google Cloud* steps in its §9.4, and one Firebase export for the
+     rehearsal.
+   - Before the upload in step 6: set up the staging server (§9.4, *Cloudflare*, staging first).
+     TestFlight builds and builds run from Xcode play on it.
+   - Before step 9: set up production the same way (§9.4).
 5. **App Store Connect:** create the 11 new Game Center achievements (the list is in `TO DO_human.md`,
    under *Implement remaining achievements*). Then give them their names and descriptions in all
    22 languages, in Terminal: `python3 scripts/upload_metadata.py --skip-version --dry-run`. If it
@@ -653,13 +716,17 @@ for your yes.
    Connect. Do the same with **Any Mac** for the Mac version. The version is 2.0, build 3; if App Store Connect already has a build 3, let Xcode raise
    the number when it offers. Then, in Terminal: `python3 scripts/upload_metadata.py
    --whats-new-only --version 2.0` (try `--dry-run` first).
-7. **TestFlight:** add yourself as a tester and do part 5 of the device pass. Then, with both
-   phones on 2.0: tap Random Match on both at once (they should find each other), and during that
-   game leave Hex Chess on one phone while the other moves (a "your move" notification should
-   arrive).
+7. **TestFlight** (it plays on the staging server): add yourself as a tester and do part 5 of the
+   device pass, then parts 3 and 6 and step 6. Then, with both phones on 2.0: tap Random Match on
+   both at once (they should find each other), and during that game leave Hex Chess on one phone
+   while the other moves (a "your move" notification should arrive; tapping it opens the game).
+   `docs/CLOUDFLARE_PLAN.md` §9.3 lists the same checks in short.
 8. **A longer TestFlight** (decision D1): a week or two with a few friends, on iPhone and iPad.
-9. **Submit for review.** When 2.0 is live, tell Claude to merge `app-rewrite` into `main` and tag it
-   `v2.0`; it will ask before pushing.
+9. **Submit for review,** with **Manually release this version** chosen
+   (`docs/CLOUDFLARE_PLAN.md` §9.4, *App Store Connect*); production must be set up first. When
+   Apple approves, launch day (§9.4, *Launch day*): run the import that brings 1.x players over,
+   check its counts, then release 2.0. When 2.0 is live, tell Claude to merge `app-rewrite` into
+   `main` and tag it `v2.0`; it will ask before pushing.
 
 Not blocking: D5 (the rules for Mathewson's and Christensen's variants) and D6 (how long 1.x keeps
 playing online) in section 10.
