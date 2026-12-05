@@ -13,9 +13,12 @@ import UIKit
 import AppKit
 #endif
 
-/// Game Center: signing in, achievements and the player's photo. `AppComposition` builds the one
+/// Game Center: signing in, achievements (and their artwork) and the player's photo. `AppComposition` builds the one
 /// the app uses.
 final class GameCenterManager: NSObject, ObservableObject {
+    /// Told who is signed in each time GameKit says: at launch, and after the player changes in
+    /// Settings. `AppComposition` moves the account to them.
+    var onAuthenticated: (GameCenterPlayer) -> Void = { _ in }
 
     /// The view controller type GameKit uses to present its own UI —
     /// `UIViewController` on iOS/Catalyst, `NSViewController` on native macOS.
@@ -32,7 +35,17 @@ final class GameCenterManager: NSObject, ObservableObject {
     /// right after launch) from "not authenticated, and we already know that" — callers made
     /// while the handshake is still in flight get retried instead of permanently failing.
     private var hasCompletedInitialAuthenticationAttempt = false
+    /// Game Center's artwork for the achievements this player has earned, by Game Center
+    /// identifier, for the profile's list. Kept for the launch, so that the list asks only once.
+    @Published private(set) var achievementBadges: [String: PlatformImage] = [:]
     private var pendingAuthenticationCallbacks: [() -> Void] = []
+    /// What GameKit's sheets are shown over: the window's root, from `authenticateLocalPlayer`.
+    private weak var presenter: PresentingViewController?
+    /// The sign-in sheet GameKit offered at launch, kept for `signIn()`. GameKit offers it once:
+    /// a player who closes it plays as a guest until they sign in, here or in Settings.
+    private var signInSheet: PresentingViewController?
+    /// Set when `signIn()` has no sheet to show: the profile then says where Game Center is.
+    @Published var showsSignInHelp = false
 
 
     /// - Parameter presentingViewController: The view controller used to present the Game Center login screen if needed.
@@ -42,33 +55,55 @@ final class GameCenterManager: NSObject, ObservableObject {
         // this class already no-ops gracefully when the player isn't authenticated.
         if AppEnvironment.isOffline { return }
 
+        presenter = presentingViewController
         // GameKit does not promise the main thread for this, so the handler hops there itself.
         localPlayer.authenticateHandler = { @Sendable [weak self] gcAuthVC, _ in
             Task { @MainActor in
-                self?.finishAuthenticating(showing: gcAuthVC, from: presentingViewController)
+                self?.finishAuthenticating(showing: gcAuthVC)
             }
         }
     }
 
-    private func finishAuthenticating(
-        showing gcAuthVC: PresentingViewController?,
-        from presenter: PresentingViewController?
-    ) {
-        if let gcAuthVC, let presenter {
-            // Present the Game Center authentication view controller
-            #if canImport(UIKit)
-            presenter.present(gcAuthVC, animated: true, completion: nil)
-            #elseif os(macOS)
-            presenter.presentAsSheet(gcAuthVC)
-            #endif
+    private func finishAuthenticating(showing gcAuthVC: PresentingViewController?) {
+        if let gcAuthVC {
+            signInSheet = gcAuthVC
+            present(gcAuthVC)
         }
+        if localPlayer.isAuthenticated { signInSheet = nil }
 
         hasCompletedInitialAuthenticationAttempt = true
         let callbacks = pendingAuthenticationCallbacks
         pendingAuthenticationCallbacks.removeAll()
         callbacks.forEach { $0() }
+
+        if localPlayer.isAuthenticated {
+            onAuthenticated(GameCenterPlayer(id: localPlayer.teamPlayerID, alias: localPlayer.alias))
+        }
     }
     
+    /// A guest's "Sign In to Game Center": GameKit's own sheet, if it offered one this launch;
+    /// else word of where to sign in (`showsSignInHelp`), since there is no other way in. A player
+    /// signed in already, whose account did not move to Game Center (offline, say), gets another
+    /// try at that instead.
+    func signIn() {
+        if localPlayer.isAuthenticated {
+            onAuthenticated(GameCenterPlayer(id: localPlayer.teamPlayerID, alias: localPlayer.alias))
+        } else if let signInSheet, signInSheet.presentingViewController == nil, presenter != nil {
+            present(signInSheet)
+        } else {
+            showsSignInHelp = true
+        }
+    }
+
+    private func present(_ sheet: PresentingViewController) {
+        guard let presenter else { return }
+        #if canImport(UIKit)
+        presenter.present(sheet, animated: true, completion: nil)
+        #elseif os(macOS)
+        presenter.presentAsSheet(sheet)
+        #endif
+    }
+
     /// Report an achievement to Game Center.
     /// - Parameters:
     ///   - identifier: The Achievement ID you configured in App Store Connect.
@@ -93,6 +128,29 @@ final class GameCenterManager: NSObject, ObservableObject {
         }
     }
     
+    /// Reports achievements earned before, without a banner: after an account moves to Game
+    /// Center, so that it hears of what was earned under 1.x.
+    func reportEarlierAchievements(identifiers: [String]) {
+        guard localPlayer.isAuthenticated, !identifiers.isEmpty else { return }
+        let achievements = identifiers.map { identifier in
+            let achievement = GKAchievement(identifier: identifier)
+            achievement.percentComplete = 100
+            achievement.showsCompletionBanner = false
+            return achievement
+        }
+        GKAchievement.report(achievements) { @Sendable error in
+            if let error { print("Error reporting earlier achievements: \(error.localizedDescription)") }
+        }
+    }
+
+    /// The player's Game Center photo as `Account.setAvatar` takes it: a JPEG 128 pixels square,
+    /// small enough that the leaderboard can read a hundred. Nil without Game Center or a photo.
+    func avatar() async -> Data? {
+        guard localPlayer.isAuthenticated,
+              let photo = try? await localPlayer.loadPhoto(for: .normal) else { return nil }
+        return photo.squareJPEG(side: 128, quality: 0.75)
+    }
+
     /// Loads the Game Center profile image (if available)
     /// - Parameter completion: Called on the main actor with the image if successful, or nil on failure
     func loadGameCenterProfileImage(completion: @escaping @MainActor (PlatformImage?) -> Void) {
@@ -115,30 +173,45 @@ final class GameCenterManager: NSObject, ObservableObject {
         }
     }
     
-    /// Show the standard Game Center Achievements interface.
-    /// - Parameter viewController: The view controller that presents the Game Center view.
-    func showAchievements(from viewController: PresentingViewController) {
-        guard localPlayer.isAuthenticated else {
-            //print("Game Center: Local player is not authenticated, cannot show achievements.")
-            return
-        }
-
-        let gcVC = GKGameCenterViewController(state: .achievements)
-        gcVC.gameCenterDelegate = self
-        #if canImport(UIKit)
-        viewController.present(gcVC, animated: true, completion: nil)
-        #elseif os(macOS)
-        viewController.presentAsSheet(gcVC)
-        #endif
+    /// Opens the player's achievements in Game Center, over the app.
+    func showAchievements() {
+        guard localPlayer.isAuthenticated else { return }
+        // GameKit does not say which thread the handler runs on, and there is nothing to do there.
+        GKAccessPoint.shared.trigger(state: .achievements) { @Sendable in }
     }
-}
 
-extension GameCenterManager: GKGameCenterControllerDelegate {
-    func gameCenterViewControllerDidFinish(_ gameCenterViewController: GKGameCenterViewController) {
-        #if canImport(UIKit)
-        gameCenterViewController.dismiss(animated: true, completion: nil)
-        #elseif os(macOS)
-        gameCenterViewController.dismiss(gameCenterViewController)
-        #endif
+    // MARK: - Achievement artwork
+
+    /// Loads Game Center's artwork for the achievements given (Game Center identifiers, earned ones
+    /// only: a locked one's picture is GameKit's small lock) that it has not loaded already, into
+    /// `achievementBadges`.
+    func loadAchievementBadges(for identifiers: [String]) async {
+        let missing = Set(identifiers).subtracting(achievementBadges.keys)
+        guard localPlayer.isAuthenticated, !missing.isEmpty else { return }
+        let loaded = await Self.badges(for: missing)
+        if !loaded.isEmpty { achievementBadges.merge(loaded) { $1 } }
+    }
+
+    /// Off the main thread: GameKit reads the pictures out of its cache on disk on whatever thread
+    /// asks, and each is a 512-pixel PNG to decode.
+    @concurrent
+    nonisolated private static func badges(for identifiers: Set<String>) async -> [String: PlatformImage] {
+        let descriptions: [GKAchievementDescription]
+        do {
+            descriptions = try await GKAchievementDescription.loadAchievementDescriptions()
+        } catch {
+            print("Error loading achievement descriptions: \(error.localizedDescription)")
+            return [:]
+        }
+        var badges: [String: PlatformImage] = [:]
+        for description in descriptions where identifiers.contains(description.identifier) {
+            guard let image = try? await description.loadImage() else { continue }
+            #if canImport(UIKit)
+            badges[description.identifier] = await image.byPreparingForDisplay() ?? image
+            #else
+            badges[description.identifier] = image
+            #endif
+        }
+        return badges
     }
 }

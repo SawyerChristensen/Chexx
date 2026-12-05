@@ -1,64 +1,145 @@
+import HexChessUI
 import SwiftUI
 
-/// The achievements on the profile page, each with a star once earned. Hidden while the keyboard
-/// is up, so the display name being edited stays in view.
+/// The achievements on the profile page, under their heading (`AchievementHeading`), which stays
+/// in place as they scroll (`ProfileView`): each in one card, earned first, with Game Center's
+/// artwork beside the ones earned. A Game Center player can open them in Game Center too.
 struct AchievementList: View {
     @EnvironmentObject private var achievementManager: AchievementManager
-    @ScaledMetric private var achievementStarWidth: CGFloat = 32
-    @ScaledMetric private var achievementColumnMinWidth: CGFloat = 320
+    @EnvironmentObject private var gameCenter: GameCenterManager
+    @EnvironmentObject private var account: Account
 
-    @State private var isKeyboardVisible = false
+    /// Earned first, each half in `AchievementID`'s order.
+    private var ordered: [Achievement] {
+        achievementManager.achievements.filter(\.isUnlocked) + achievementManager.achievements.filter { !$0.isUnlocked }
+    }
+
+    private var earned: Int { achievementManager.achievements.filter(\.isUnlocked).count }
 
     var body: some View {
-        VStack(spacing: 20) {
-            if !isKeyboardVisible {
-                HStack {
-                    Image(systemName: "trophy.fill")
-                        .font(.system(.title, design: .serif).weight(.medium))
-                        .foregroundColor(Color.accentColor)
-
-                    Text("Achievements")
-                        .font(.system(.title2, design: .serif).weight(.medium))
-                }
-
-                ScrollView {
-                    // Adaptive columns: one on a phone, two or more once the width allows
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: achievementColumnMinWidth), spacing: 20)], spacing: 0) {
-                        ForEach(achievementManager.achievements) { achievement in
-                            row(achievement)
-                        }
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(spacing: 0) {
+                ForEach(Array(ordered.enumerated()), id: \.element.id) { index, achievement in
+                    if index > 0 {
+                        // Level with the titles, clear of the badges.
+                        Divider().padding(.leading, 72)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    AchievementRow(achievement: achievement, badge: badge(for: achievement))
                 }
-                .scrollBounceBehavior(.basedOnSize)
+            }
+            .profileCard()
+            if account.isGameCenterAccount {
+                Button("View in Game Center", systemImage: "gamecontroller.fill") {
+                    gameCenter.showAchievements()
+                }
+                .font(.body.weight(.medium))
+                .profileButtonStyle()
+                .frame(maxWidth: .infinity)
+                .padding(.top, 4)
             }
         }
         .onAppear {
             achievementManager.loadUserAchievements()
         }
-        .tracksKeyboard($isKeyboardVisible)
+        .task(id: earned) {
+            await gameCenter.loadAchievementBadges(for: achievementManager.achievements.filter(\.isUnlocked)
+                .compactMap { AchievementID(rawValue: $0.id)?.gameCenterIdentifier })
+        }
     }
 
-    private func row(_ achievement: Achievement) -> some View {
-        HStack {
-            VStack(alignment: .leading) {
-                Text(achievement.title)
-                    .font(.system(.title3, design: .serif).weight(.medium))
+    private func badge(for achievement: Achievement) -> PlatformImage? {
+        guard achievement.isUnlocked, let id = AchievementID(rawValue: achievement.id) else { return nil }
+        return gameCenter.achievementBadges[id.gameCenterIdentifier]
+    }
+}
 
-                Text(achievement.description)
-                    .font(.body)
+/// Over the achievements: their title, how many are earned, and a bar that fills as they are.
+struct AchievementHeading: View {
+    @EnvironmentObject private var achievementManager: AchievementManager
+
+    private var earned: Int { achievementManager.achievements.filter(\.isUnlocked).count }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Achievements")
+                    .font(.system(.title2, design: .serif).weight(.semibold))
+                Spacer()
+                Text(verbatim: "\(earned)/\(achievementManager.achievements.count)")
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
             }
-
-            Spacer()
-
-            // Show a filled star if unlocked, otherwise an empty star
-            Image(systemName: achievement.isUnlocked ? "star.fill" : "star")
-                .foregroundColor(.yellow)
-                .font(.title2)
-                .frame(width: achievementStarWidth)
-                .accessibilityLabel(LocalizedStringKey(achievement.isUnlocked ? "Unlocked" : "Locked"))
+            ProgressView(value: Double(earned), total: Double(max(achievementManager.achievements.count, 1)))
+                .tint(Medal.color(forPlace: 1))
+                .accessibilityHidden(true)
         }
-        .padding(.vertical, 4)
+        .padding(.horizontal, 4)
+    }
+}
+
+/// One achievement: its badge, its name and what it takes, and a seal once it is earned.
+private struct AchievementRow: View {
+    let achievement: Achievement
+    /// Game Center's artwork, for one earned; nil without Game Center, or until it loads.
+    let badge: PlatformImage?
+
+    @ScaledMetric(relativeTo: .body) private var badgeSide: CGFloat = 44
+
+    var body: some View {
+        HStack(spacing: 14) {
+            badgeView
+                .frame(width: badgeSide, height: badgeSide)
+                .clipShape(Circle())
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(achievement.title)
+                    .font(.system(.body, design: .serif).weight(.semibold))
+                Text(achievement.description)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+
+            Spacer(minLength: 8)
+
+            if achievement.isUnlocked {
+                Image(systemName: "checkmark.seal.fill")
+                    .font(.title3)
+                    .foregroundStyle(Medal.color(forPlace: 1))
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 11)
         .accessibilityElement(children: .combine)
+        .accessibilityValue(Text(LocalizedStringKey(achievement.isUnlocked ? "Unlocked" : "Locked")))
+        .accessibilityIdentifier(A11y.Profile.achievement(achievement.id))
+    }
+
+    /// Game Center's artwork once earned; a trophy on gold while it has not come (or never will,
+    /// without Game Center); a lock on a faint disc until then.
+    @ViewBuilder
+    private var badgeView: some View {
+        if let badge {
+            Image(platformImage: badge)
+                .resizable()
+                .scaledToFill()
+        } else if achievement.isUnlocked {
+            Circle()
+                .fill(Medal.color(forPlace: 1).gradient)
+                .overlay {
+                    Image(systemName: "trophy.fill")
+                        .font(.system(size: badgeSide * 0.4, weight: .semibold))
+                        .foregroundStyle(.white)
+                }
+        } else {
+            Circle()
+                .fill(.quaternary)
+                .overlay {
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: badgeSide * 0.36, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                }
+        }
     }
 }

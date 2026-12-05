@@ -1,0 +1,60 @@
+import XCTest
+import HexChessUI
+
+/// The Profile tab of a signed-in player: a Game Center player's name is fixed and their account
+/// is Game Center's, so there is nothing to rename, sign out of or delete; a 1.x player without
+/// Game Center still has all three.
+final class ProfileUITests: HexChessUITestCase {
+
+    @MainActor
+    func testAGameCenterPlayerHasTheirNameAndNoWayToSignOutOrDelete() {
+        let app = openProfile(as: "-uiTestingSeedGameCenterProfile")
+
+        let name = element(A11y.Profile.name, in: app)
+        require(name, "the player's name")
+        XCTAssertEqual(name.label, "Robin")
+        XCTAssertFalse(element(A11y.Profile.editName, in: app).exists, "a Game Center name is not edited here")
+        XCTAssertFalse(element(A11y.Profile.signOut, in: app).exists, "Game Center signs out in Settings")
+        XCTAssertFalse(element(A11y.Profile.deleteAccount, in: app).exists, "the account is Game Center's")
+        XCTAssertTrue(element(A11y.Profile.rating, in: app).exists, "expected the rating")
+        XCTAssertTrue(element(A11y.Profile.achievement("hex_machina"), in: app).exists, "expected the achievements")
+    }
+
+    @MainActor
+    func testA1xPlayerCanRenameSignOutAndDelete() {
+        let app = openProfile(as: "-uiTestingSeedLegacyProfile")
+
+        require(element(A11y.Profile.name, in: app), "the player's name")
+        XCTAssertEqual(element(A11y.Profile.name, in: app).label, "Robin the Rook")
+        XCTAssertTrue(element(A11y.Profile.editName, in: app).exists, "expected the pencil")
+        let signOut = element(A11y.Profile.signOut, in: app)
+        if !signOut.isHittable { app.swipeUp() }
+        if !signOut.isHittable { app.swipeUp() }
+        XCTAssertTrue(signOut.exists, "expected Sign Out")
+        XCTAssertTrue(element(A11y.Profile.deleteAccount, in: app).exists, "expected Delete Account")
+    }
+
+    /// A guest is asked to sign in to Game Center, and nothing else; offline, as under test, Game
+    /// Center has no sheet to show, so the profile says where to sign in.
+    @MainActor
+    func testAGuestIsAskedToSignInToGameCenter() {
+        let app = openProfile(as: nil)
+
+        let signIn = element(A11y.Profile.gameCenterSignIn, in: app)
+        require(signIn, "Sign In to Game Center")
+        XCTAssertFalse(element(A11y.Profile.signOut, in: app).exists, "a guest has nothing to sign out of")
+        XCTAssertTrue(element(A11y.Profile.achievement("hex_machina"), in: app).exists, "a guest earns achievements too")
+
+        signIn.tap()
+        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: HexChessUITestCase.timeout),
+                      "expected word of where to sign in to Game Center")
+    }
+
+    @MainActor
+    private func openProfile(as seed: String?) -> XCUIApplication {
+        let app = launchApp(extraArguments: seed.map { [$0] } ?? [])
+        require(app.buttons[A11y.Tab.profile], "the Profile tab")
+        app.buttons[A11y.Tab.profile].tap()
+        return app
+    }
+}

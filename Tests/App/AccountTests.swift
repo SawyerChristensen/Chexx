@@ -2,61 +2,6 @@ import Foundation
 import XCTest
 @testable import HexChess
 
-/// A server that signs anyone in, and remembers what it was asked.
-@MainActor
-private final class FakeAccountBackend: AccountBackend {
-    var user: AccountUser?
-    var documents: [String: [String: Any]] = [:]
-    /// What `signIn(email:password:)` throws, if anything.
-    var signInFailure: AccountError?
-    private(set) var guestSignIns = 0
-    private(set) var registered: [String] = []
-
-    func signInAsGuest() async throws {
-        guestSignIns += 1
-        user = AccountUser(id: "guest\(guestSignIns)", isGuest: true, isEmailVerified: true)
-    }
-
-    func signInWithGoogle() async throws -> AccountUser {
-        signedIn(AccountUser(id: "google", isGuest: false, email: "ana@example.com", isEmailVerified: true,
-                             name: "Ana", photoURL: URL(string: "https://example.com/ana.png")))
-    }
-
-    func signInWithApple(idToken: String, nonce: String, givenName: String?) async throws -> AccountUser {
-        signedIn(AccountUser(id: "apple", isGuest: false, isEmailVerified: true, name: givenName))
-    }
-
-    func signIn(email: String, password: String) async throws -> AccountUser {
-        if let signInFailure { throw signInFailure }
-        return signedIn(AccountUser(id: email, isGuest: false, email: email, isEmailVerified: true))
-    }
-
-    func register(email: String, password: String) async throws -> AccountUser {
-        registered.append(email)
-        return signedIn(AccountUser(id: email, isGuest: false, email: email, isEmailVerified: false))
-    }
-
-    func sendVerificationEmail() async throws {}
-    func reloadUser() async throws -> AccountUser? { user }
-    func sendPasswordReset(to email: String) async throws {}
-    func signOut() throws { user = nil }
-    func deleteUser() async throws {
-        if let id = user?.id { documents[id] = nil }
-        user = nil
-    }
-
-    func document(of id: String) async throws -> [String: Any]? { documents[id] }
-    func setDocument(_ fields: [String: Any], of id: String) async throws { documents[id] = fields }
-    func updateDocument(_ fields: [String: Any], of id: String) async throws {
-        documents[id, default: [:]].merge(fields) { $1 }
-    }
-
-    private func signedIn(_ user: AccountUser) -> AccountUser {
-        self.user = user
-        return user
-    }
-}
-
 @MainActor
 final class AccountTests: XCTestCase {
     private var defaults: UserDefaults!
@@ -110,23 +55,6 @@ final class AccountTests: XCTestCase {
         XCTAssertEqual(account.displayName, "Ana")
     }
 
-    func testAWrongPasswordIsSaidAndAnUnknownAddressIsRegistered() async throws {
-        let backend = FakeAccountBackend()
-        let account = Account(backend: backend, defaults: defaults)
-
-        backend.signInFailure = .wrongPassword
-        account.signIn(email: "sam@example.com", password: "nope")
-        try await waitFor("the message") { !account.errorMessage.isEmpty }
-        XCTAssertEqual(account.errorMessage, "The password is incorrect. Please try again.")
-        XCTAssertFalse(account.isLoggedIn)
-
-        backend.signInFailure = .other("There is no user record corresponding to this identifier.")
-        account.signIn(email: "sam@example.com", password: "secret")
-        try await waitFor("the new account") { account.isLoggedIn }
-        XCTAssertEqual(backend.registered, ["sam@example.com"])
-        XCTAssertFalse(account.isEmailVerified, "a new address waits for its email")
-    }
-
     func testARatingChangeIsKeptAndSigningOutForgetsThePlayer() async throws {
         let backend = FakeAccountBackend()
         let account = Account(backend: backend, defaults: defaults)
@@ -150,7 +78,7 @@ final class AccountTests: XCTestCase {
 
     func testTheProfileShowsAtOnceFromTheDeviceOnTheNextLaunch() async throws {
         let backend = FakeAccountBackend()
-        backend.user = AccountUser(id: "google", isGuest: false, isEmailVerified: true)
+        backend.user = AccountUser(id: "google", isGuest: false)
         defaults.set(true, for: .isLoggedIn)
         defaults.set("Ana", for: .displayName)
         defaults.set(1080, for: .eloScore)

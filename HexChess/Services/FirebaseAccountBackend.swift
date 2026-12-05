@@ -24,28 +24,12 @@ final class FirebaseAccountBackend: AccountBackend {
     }
 
     func signInWithGoogle() async throws -> AccountUser {
-        guard let clientID = FirebaseApp.app()?.options.clientID else {
-            throw AccountError.other("No client ID found in Firebase configuration")
-        }
-        GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)
-        #if canImport(UIKit)
-        guard let surface = UIApplication.shared.activeRootViewController else {
-            throw AccountError.other("There is no root view controller")
-        }
-        #elseif os(macOS)
-        guard let surface = NSApplication.shared.activeWindow else {
-            throw AccountError.other("There is no active window")
-        }
-        #endif
-        let google = try await GIDSignIn.sharedInstance.signIn(withPresenting: surface).user
-        guard let idToken = google.idToken else { throw AccountError.other("ID token missing") }
-        let credential = GoogleAuthProvider.credential(
-            withIDToken: idToken.tokenString, accessToken: google.accessToken.tokenString)
-        var user = try await signIn(with: credential)
+        let google = try await googleCredential()
+        var user = try await signIn(with: google.credential)
         // The first name only, as 1.x shows it.
-        let fullName = user.name ?? google.profile?.name ?? "Player"
+        let fullName = user.name ?? google.name ?? "Player"
         user.name = fullName.split(separator: " ").first.map(String.init) ?? "Player"
-        user.photoURL = google.profile?.imageURL(withDimension: 200)
+        user.photoURL = google.photoURL
         return user
     }
 
@@ -66,44 +50,6 @@ final class FirebaseAccountBackend: AccountBackend {
         return user
     }
 
-    func signIn(email: String, password: String) async throws -> AccountUser {
-        let guest = currentGuest
-        do {
-            let result = try await auth.signIn(withEmail: email, password: password)
-            await deleteGuest(guest)
-            return AccountUser(result.user)
-        } catch let error as NSError {
-            switch AuthErrorCode(rawValue: error.code) {
-            case .wrongPassword: throw AccountError.wrongPassword
-            case .invalidEmail: throw AccountError.invalidEmail
-            default: throw AccountError.other(error.localizedDescription)
-            }
-        }
-    }
-
-    func register(email: String, password: String) async throws -> AccountUser {
-        let result = try await auth.createUser(withEmail: email, password: password)
-        do {
-            try await result.user.sendEmailVerification()
-        } catch {
-            print("Error sending verification email: \(error.localizedDescription)")
-        }
-        return AccountUser(result.user)
-    }
-
-    func sendVerificationEmail() async throws {
-        try await auth.currentUser?.sendEmailVerification()
-    }
-
-    func reloadUser() async throws -> AccountUser? {
-        try await auth.currentUser?.reload()
-        return user
-    }
-
-    func sendPasswordReset(to email: String) async throws {
-        try await auth.sendPasswordReset(withEmail: email)
-    }
-
     func signOut() throws {
         try auth.signOut()
         GIDSignIn.sharedInstance.signOut()
@@ -114,6 +60,77 @@ final class FirebaseAccountBackend: AccountBackend {
         guard let current = auth.currentUser else { return }
         try await users.document(current.uid).delete()
         try await current.delete()
+    }
+
+    // MARK: - Game Center
+
+    func linkGameCenter() async throws -> GameCenterLink {
+        guard let user else { throw Self.nobody }
+        let credential = try await GameCenterAuthProvider.getCredential()
+        // `auth.currentUser` afresh for each call: Firebase's `User` is not marked safe to share,
+        // and each call takes it off the main actor.
+        if user.providers.contains(.gameCenter) {
+            // Signing in again says whether the account's Game Center player is this one.
+            guard let current = auth.currentUser else { throw Self.nobody }
+            do {
+                try await current.reauthenticate(with: credential)
+                return .linked
+            } catch let error as NSError
+                where [.userMismatch, .userNotFound].contains(AuthErrorCode(rawValue: error.code)) {
+                return .anotherPlayer
+            }
+        }
+        guard let current = auth.currentUser else { throw Self.nobody }
+        do {
+            try await current.link(with: credential)
+            return .linked
+        } catch let error as NSError where AuthErrorCode(rawValue: error.code) == .credentialAlreadyInUse {
+            return .heldElsewhere(try await gameCenterAccount())
+        }
+    }
+
+    func signInWithGameCenter(deletingThisAccount: Bool) async throws -> AccountUser {
+        let previous = auth.currentUser
+        var removed: [String: Any]?
+        if deletingThisAccount, let previous, !previous.isAnonymous {
+            // While it is still signed in, as the rules ask.
+            removed = try await document(of: previous.uid)
+            try await users.document(previous.uid).delete()
+        }
+        let result: AuthDataResult
+        do {
+            result = try await auth.signIn(with: GameCenterAuthProvider.getCredential())
+        } catch {
+            if let removed, let previous { try? await users.document(previous.uid).setData(removed) }
+            throw error
+        }
+        if let previous, previous.uid != result.user.uid, previous.isAnonymous || deletingThisAccount {
+            await deleteLeftBehind(previous)
+        }
+        return AccountUser(result.user)
+    }
+
+    func deleteGameCenterAccount() async throws {
+        let side = try sideApp()
+        let result = try await side.auth.signIn(with: GameCenterAuthProvider.getCredential())
+        try await side.users.document(result.user.uid).delete()
+        try await result.user.delete()
+    }
+
+    func unlink(_ provider: AccountProvider) async throws -> AccountUser {
+        guard let current = auth.currentUser else { throw Self.nobody }
+        return AccountUser(try await current.unlink(fromProvider: provider.rawValue))
+    }
+
+    func linkGoogle() async throws -> AccountUser {
+        guard let current = auth.currentUser else { throw Self.nobody }
+        let google = try await googleCredential()
+        do {
+            return AccountUser(try await current.link(with: google.credential).user)
+        } catch let error as NSError where AuthErrorCode(rawValue: error.code) == .credentialAlreadyInUse {
+            GIDSignIn.sharedInstance.signOut()
+            throw AccountError.googleAccountInUse
+        }
     }
 
     // MARK: - The player's document
@@ -133,6 +150,8 @@ final class FirebaseAccountBackend: AccountBackend {
 
     // MARK: - Helpers
 
+    private static let nobody = AccountError.other("No one is signed in.")
+
     private var currentGuest: User? {
         auth.currentUser.flatMap { $0.isAnonymous ? $0 : nil }
     }
@@ -141,20 +160,68 @@ final class FirebaseAccountBackend: AccountBackend {
     private func signIn(with credential: AuthCredential) async throws -> AccountUser {
         let guest = currentGuest
         let result = try await auth.signIn(with: credential)
-        await deleteGuest(guest)
+        if let guest { await deleteLeftBehind(guest) }
         return AccountUser(result.user)
     }
 
-    /// Deletes the guest this device was before signing in. Takes the user as `sending`: Firebase's
-    /// `User` is not marked safe to share, and `delete()` runs it off the main actor.
-    private func deleteGuest(_ guest: sending User?) async {
-        do { try await guest?.delete() } catch { print("Error deleting old anonymous user: \(error)") }
+    /// Deletes the user this device was before signing in to another. Takes the user as `sending`:
+    /// Firebase's `User` is not marked safe to share, and `delete()` runs it off the main actor.
+    private func deleteLeftBehind(_ user: sending User) async {
+        do { try await user.delete() } catch { print("Error deleting the account left behind: \(error)") }
+    }
+
+    /// Asks Google who the player is, without signing in to Firebase.
+    private func googleCredential() async throws -> (credential: AuthCredential, name: String?, photoURL: URL?) {
+        guard let clientID = FirebaseApp.app()?.options.clientID else {
+            throw AccountError.other("No client ID found in Firebase configuration")
+        }
+        GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)
+        #if canImport(UIKit)
+        guard let surface = UIApplication.shared.activeRootViewController else {
+            throw AccountError.other("There is no root view controller")
+        }
+        #elseif os(macOS)
+        guard let surface = NSApplication.shared.activeWindow else {
+            throw AccountError.other("There is no active window")
+        }
+        #endif
+        let google = try await GIDSignIn.sharedInstance.signIn(withPresenting: surface).user
+        guard let idToken = google.idToken else { throw AccountError.other("ID token missing") }
+        let credential = GoogleAuthProvider.credential(
+            withIDToken: idToken.tokenString, accessToken: google.accessToken.tokenString)
+        return (credential, google.profile?.name, google.profile?.imageURL(withDimension: 200))
+    }
+
+    /// The account that holds this device's Game Center player, looked at from a second Firebase
+    /// app, so that the account signed in here stays signed in.
+    private func gameCenterAccount() async throws -> HeldAccount {
+        let side = try sideApp()
+        let user = try await side.auth.signIn(with: GameCenterAuthProvider.getCredential()).user
+        defer { try? side.auth.signOut() }
+        let snapshot = try await side.users.document(user.uid).getDocument()
+        return HeldAccount(
+            id: user.uid, created: user.metadata.creationDate, document: snapshot.exists ? snapshot.data() : nil)
+    }
+
+    /// A second Firebase app, on the same project, for reaching an account other than the one
+    /// signed in. Made the first time it is needed.
+    private func sideApp() throws -> (auth: Auth, users: CollectionReference) {
+        let name = "GameCenterSide"
+        if FirebaseApp.app(name: name) == nil {
+            guard let options = FirebaseApp.app()?.options else { throw AccountError.other("Firebase is not configured") }
+            FirebaseApp.configure(name: name, options: options)
+        }
+        guard let app = FirebaseApp.app(name: name) else { throw AccountError.other("Firebase is not configured") }
+        return (Auth.auth(app: app), Firestore.firestore(app: app).collection("users"))
     }
 }
 
 private extension AccountUser {
     init(_ user: User) {
-        self.init(id: user.uid, isGuest: user.isAnonymous, email: user.email,
-                  isEmailVerified: user.isEmailVerified, name: user.displayName, photoURL: user.photoURL)
+        self.init(
+            id: user.uid, isGuest: user.isAnonymous, email: user.email, name: user.displayName,
+            photoURL: user.photoURL,
+            providers: Set(user.providerData.compactMap { AccountProvider(rawValue: $0.providerID) }),
+            created: user.metadata.creationDate)
     }
 }

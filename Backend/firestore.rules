@@ -41,7 +41,9 @@ service cloud.firestore {
         onlyChangedFields([
           'displayName', 'country', 'eloScore', 'profileImageURL',
           'gameCenterPhotoBase64', 'deviceToken', 'fcmToken', 'achievements',
-          'achievementProgress'
+          'achievementProgress',
+          // 2.0: the Game Center (or Play Games) photo the leaderboard shows, a small JPEG.
+          'avatar'
         ]);
 
       allow delete: if isOwner(uid);

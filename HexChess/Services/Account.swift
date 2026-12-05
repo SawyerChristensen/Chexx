@@ -7,38 +7,48 @@ import Foundation
 /// There is one, built by `AppComposition`. The profile is kept in user defaults too, under 1.x's
 /// keys, so that it shows at once and without a network; the server's copy wins when it comes.
 /// Everything that reaches the server goes through an `AccountBackend`.
+///
+/// From 2.0 on, a player with Game Center is signed in with it, and their 1.x account moves over to
+/// it the first time they open the app (`adoptGameCenter`, in `Account+GameCenter`).
 @MainActor
 final class Account: ObservableObject {
-    /// Signed in with Google, Apple or an email address. A guest is not.
+    /// Signed in with Game Center, Google or Apple (or, from 1.x, an email address). A guest is not.
     @Published private(set) var isLoggedIn: Bool {
         didSet { defaults.set(isLoggedIn, for: .isLoggedIn) }
     }
-    /// Also what the sign-in form types into.
-    @Published var email = ""
+    /// The ways into the account: Game Center, and Google for Android, say.
+    @Published private(set) var providers: Set<AccountProvider>
+    @Published private(set) var email = ""
     @Published private(set) var displayName = ""
     @Published private(set) var profileImageURL: URL?
     /// A country code, such as "PL", or empty.
     @Published private(set) var country = ""
     @Published private(set) var elo = Elo.start
-    /// Only an email address can be unverified: the other providers check ownership themselves.
-    @Published private(set) var isEmailVerified = true
-    /// Shown on the sign-in form: what went wrong, or what was just sent.
+    /// Shown on the profile page: what went wrong signing in or linking.
     @Published var errorMessage = ""
 
     /// Called on signing out or deleting the account: what was earned here goes with the player.
     var onSignOut: () -> Void = {}
 
-    private let backend: any AccountBackend
-    private let defaults: UserDefaults
+    // Not private, for `Account+GameCenter`. Nothing else uses them.
+    let backend: any AccountBackend
+    let defaults: UserDefaults
+    /// The anonymous sign-in under way, which signing in to Game Center waits for.
+    private(set) var guestSignIn: Task<Void, Never>?
+    /// Set while `adoptGameCenter` runs, so that GameKit saying so twice does not run it twice.
+    var isMovingToGameCenter = false
+    /// The Game Center player this account is, once `adoptGameCenter` has seen them this launch:
+    /// whose name it goes by (`takeGameCenterName`).
+    var gameCenterPlayer: GameCenterPlayer?
     private var appleNonce: String?
 
     init(backend: any AccountBackend, defaults: UserDefaults = .standard) {
         self.backend = backend
         self.defaults = defaults
         isLoggedIn = defaults.bool(for: .isLoggedIn)
+        providers = backend.user?.providers ?? []
         if isLoggedIn {
             loadFromDevice()
-            isEmailVerified = backend.user?.isEmailVerified ?? true
             Task { await loadFromServer() }
         } else {
             // Everyone plays online as somebody, so someone who has not signed in is a guest.
@@ -46,8 +56,15 @@ final class Account: ObservableObject {
         }
     }
 
+    /// Signed in with Game Center, which is then the way to sign out too.
+    var isGameCenterAccount: Bool { providers.contains(.gameCenter) }
+
+    var hasGoogle: Bool { providers.contains(.google) }
+
     // MARK: - The profile
 
+    /// The name the player chose, on the profile page. A Game Center player has no say: they go by
+    /// their Game Center name (`takeGameCenterName`).
     func rename(to name: String) {
         guard backend.user != nil, !name.isEmpty else { return }
         displayName = name
@@ -64,6 +81,13 @@ final class Account: ObservableObject {
     /// face.
     func setGameCenterPhoto(base64: String) {
         update("gameCenterPhotoBase64", to: base64, rememberedAs: .gameCenterPhotoBase64)
+    }
+
+    /// The player's Game Center photo, a small square JPEG, which the leaderboard shows beside their
+    /// name. (Android puts the Play Games one in the same field.) A player without one gets an
+    /// empty hexagon there, as does everyone who has not moved to Game Center.
+    func setAvatar(_ jpeg: Data) {
+        update("avatar", to: jpeg.base64EncodedString(), rememberedAs: .avatar)
     }
 
     /// The token Apple gives this device for push notifications.
@@ -152,64 +176,13 @@ final class Account: ObservableObject {
         }
     }
 
-    /// Signs in, or, for an address the server does not know, makes an account with it.
-    func signIn(email: String, password: String) {
-        Task {
-            do {
-                signedIn(try await backend.signIn(email: email, password: password))
-                displayName = self.email
-                await loadFromServer()
-            } catch let error as AccountError where error == .wrongPassword || error == .invalidEmail {
-                errorMessage = error.message
-            } catch {
-                // 1.x's rule: any other failure is taken for an address it does not know yet.
-                register(email: email, password: password)
-            }
-        }
-    }
-
-    func register(email: String, password: String) {
-        Task {
-            do {
-                signedIn(try await backend.register(email: email, password: password))
-                displayName = self.email
-                await loadFromServer()
-            } catch {
-                errorMessage = Self.message(for: error)
-            }
-        }
-    }
-
-    func resendEmailVerification() {
-        Task {
-            do {
-                try await backend.sendVerificationEmail()
-                errorMessage = "Verification email sent!"
-            } catch {
-                errorMessage = "Failed to send verification email: \(Self.message(for: error))"
-            }
-        }
-    }
-
-    /// Verifying happens in a mail client, away from the app, so the app asks again.
-    func refreshEmailVerification() {
-        Task {
-            do {
-                if let user = try await backend.reloadUser() { isEmailVerified = user.isEmailVerified }
-            } catch {
-                print("Error reloading user for email verification status: \(error.localizedDescription)")
-            }
-        }
-    }
-
-    func sendPasswordReset(email: String) {
-        Task {
-            do {
-                try await backend.sendPasswordReset(to: email)
-                errorMessage = "Password reset email sent!"
-            } catch {
-                errorMessage = "Failed to send password reset: \(Self.message(for: error))"
-            }
+    /// Adds a Google account to this one, so that the player can sign in to it on Android.
+    func linkGoogle() async {
+        do {
+            providers = try await backend.linkGoogle().providers
+            errorMessage = ""
+        } catch {
+            errorMessage = Self.message(for: error)
         }
     }
 
@@ -237,33 +210,37 @@ final class Account: ObservableObject {
         }
     }
 
-    // MARK: - Helpers
+    // MARK: - Helpers (not private, for `Account+GameCenter`)
 
-    private func signedIn(_ user: AccountUser) {
+    func signedIn(_ user: AccountUser) {
         isLoggedIn = true
         errorMessage = ""
         email = user.email ?? ""
-        isEmailVerified = user.isEmailVerified
+        providers = user.providers
     }
 
     private func becomeGuest() {
         guard backend.user == nil else { return }
-        Task {
+        guestSignIn = Task {
             do { try await backend.signInAsGuest() } catch { print("Anonymous sign-in failed: \(error)") }
+            providers = backend.user?.providers ?? []
         }
     }
 
-    private func forget() {
+    /// Forgets the player on this device, and with `onSignOut`, what they earned here.
+    func forget() {
         isLoggedIn = false
+        providers = []
         email = ""
         profileImageURL = nil
         displayName = ""
         country = ""
         elo = Elo.start
-        isEmailVerified = true
-        for key in [SettingsKey.isLoggedIn, .email, .displayName, .profileImageURL, .country, .eloScore] {
-            defaults.removeObject(for: key)
-        }
+        gameCenterPlayer = nil
+        let keys: [SettingsKey] = [
+            .isLoggedIn, .email, .displayName, .profileImageURL, .country, .eloScore, .gameCenterPlayerID, .avatar,
+        ]
+        for key in keys { defaults.removeObject(for: key) }
         onSignOut()
     }
 
@@ -283,7 +260,8 @@ final class Account: ObservableObject {
     }
 
     /// The server's copy of the profile; or, for a player it has none for, this one written there.
-    private func loadFromServer() async {
+    /// Either way, a Game Center player's name is their Game Center name.
+    func loadFromServer() async {
         guard let id = backend.user?.id else { return }
         do {
             if let fields = try await backend.document(of: id) {
@@ -292,12 +270,15 @@ final class Account: ObservableObject {
                 country = fields["country"] as? String ?? ""
                 elo = fields["eloScore"] as? Int ?? Elo.start
                 saveToDevice()
+                takeGameCenterName()
             } else {
+                if let gameCenterName { displayName = gameCenterName }
                 var fields: [String: Any] = [
                     "email": email, "displayName": displayName, "country": country, "eloScore": elo,
                 ]
                 if let profileImageURL { fields["profileImageURL"] = profileImageURL.absoluteString }
                 try await backend.setDocument(fields, of: id)
+                saveToDevice()
             }
         } catch {
             print("Error loading user data: \(error.localizedDescription)")

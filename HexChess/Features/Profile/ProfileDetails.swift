@@ -1,224 +1,146 @@
+import HexChessUI
 import SwiftUI
 
-/// The profile of a signed-in player: picture, name, country, rating, account buttons and
-/// achievements.
+/// The top of a signed-in player's profile, which stays in place as the achievements scroll
+/// (`ProfileView`): their picture and name, and their rating and flag side by side.
 struct ProfileDetails: View {
     /// Shown when the account has no picture of its own.
     let gameCenterImage: PlatformImage?
 
-    @Environment(\.colorScheme) private var colorScheme
-    @EnvironmentObject private var account: Account
-    @FocusState private var focus: ProfileField?
+    var body: some View {
+        VStack(spacing: 24) {
+            ProfileHeader(gameCenterImage: gameCenterImage)
+            ProfileStats()
+        }
+    }
+}
 
-    @State private var isEditing = false
-    @State private var showDeleteConfirmation = false
-    @State private var newDisplayName: String = ""
-    @State private var selectedCountry: Country? = nil
-    @State private var showCountryPicker = false
+/// What a signed-in player can do with their account, under their achievements. For a 1.x player
+/// without Game Center, signing out and deleting the account. A Game Center player signs out with
+/// Game Center, in Settings, and has the account Game Center gave them, so they get neither; only
+/// the Google link that takes them to Android.
+struct ProfileAccountButtons: View {
+    @EnvironmentObject private var account: Account
+
+    var body: some View {
+        if account.isGameCenterAccount {
+            GoogleLink()
+        } else {
+            LegacyAccountButtons()
+        }
+    }
+}
+
+/// Google on a Game Center account, so that the player can sign in to the same account on Android.
+private struct GoogleLink: View {
+    @EnvironmentObject private var account: Account
 
     var body: some View {
         VStack(spacing: 10) {
-            picture
-            displayName
-            country
-
-            // account.elo is kept fresh without a server round trip on every appearance: Account
-            // syncs it once per launch, and an online game updates it the moment it ends.
-            Text("Hex Chess Elo Rating:  \(account.elo)")
-                .font(.system(.title3, design: .serif).weight(.medium))
-                .onAppear {
-                    // verifying happens outside the app (in the user's mail client), so re-check status whenever the profile is shown
-                    account.refreshEmailVerification()
-                }
-
-            if !account.isEmailVerified {
-                verificationBanner
-            }
-
-            accountButtons
-
-            Divider()
-                .padding(5)
-
-            AchievementList()
-        }
-    }
-
-    // MARK: - Picture and name
-
-    @ViewBuilder
-    private var picture: some View {
-        if let theProfileImageURL = account.profileImageURL {
-            CachedAsyncImage(url: theProfileImageURL) { image in
-                image
-                    .resizable()
-                    .scaledToFit()
-                    .clipShape(Circle())
-                    .frame(width: 100, height: 100)
-                    .padding(.bottom)
-            } placeholder: {
-                Circle()
-                    .fill(Color.gray)
-                    .frame(width: 100, height: 100)
-                    .padding(.bottom)
-            }
-        } else if let gcImage = gameCenterImage {
-            Image(platformImage: gcImage)
-                .resizable()
-                .scaledToFit()
-                .clipShape(Circle())
-                .frame(width: 100, height: 100)
-                .padding(.bottom)
-        }
-    }
-
-    private var displayName: some View {
-        VStack {
-            if isEditing {
-                TextField("Enter new display name", text: $newDisplayName)
-                    .focused($focus, equals: .displayName)
-                    .onSubmit {
-                        if !newDisplayName.isEmpty {
-                            account.rename(to: newDisplayName)
-                            newDisplayName = ""
-                        }
-                        isEditing = false
-                        focus = nil
-                    }
-                    .padding()
-                    .background(Color.platformSystemGray6)
-                    .cornerRadius(8)
-                    .padding(.horizontal)
-                    .crossPlatformTextInputAutocapitalization(.words)
-                    .disableAutocorrection(true)
-            } else {
-                HStack {
-                    Text("Display Name:  \(account.displayName)")
-                        .font(.system(.title3, design: .serif).weight(.medium))
-                        .lineLimit(1)
-                        .multilineTextAlignment(.leading)
-
-                    Button(action: {
-                        newDisplayName = ""
-                        isEditing = true // Enter editing mode
-                        focus = .displayName
-                    }) {
-                        Image(systemName: "pencil")
-                            .font(.headline)
-                            .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
-                    }
-                    .crossPlatformHoverEffect()
-                    .padding(.leading, 5)
-                }
-                .onChange(of: isEditing) {
-                    if isEditing {
-                        focus = .displayName
-                    }
-                }
-            }
-        }
-    }
-
-    // MARK: - Country
-
-    private var country: some View {
-        HStack {
-            Text("Representing:")
-                .font(.system(.title3, design: .serif).weight(.medium))
-                .lineLimit(1)
-                .layoutPriority(1)
-
-            // A button (not a Menu) because a 200-item menu is unwieldy on large screens;
-            // it opens a searchable list sheet instead.
-            Button {
-                showCountryPicker = true
-            } label: {
-                if let selectedCountry {
-                    Text("\(selectedCountry.emoji) \(selectedCountry.localizedName)")
-                } else {
-                    Text("Country")
-                }
-            }
-            .crossPlatformHoverEffect()
-            .sheet(isPresented: $showCountryPicker) {
-                CountryPickerSheet(countries: Country.sortedByName, selection: $selectedCountry)
-            }
-            .onAppear(perform: loadSelectedCountry)
-            .onChange(of: selectedCountry) {
-                guard let code = selectedCountry?.code else { return }
-                // update memory and server storage:
-                account.setCountry(code)
-                // update local long-term storage:
-                UserDefaults.standard.set(code, for: .country)
-            }
-        }
-    }
-
-    private func loadSelectedCountry() {
-        // Account syncs the country from the server into UserDefaults once per launch, so local
-        // storage is up to date without asking the server each time the profile shows.
-        if let savedCountryCode = UserDefaults.standard.string(for: .country),
-           let matchingCountry = Country.withCode(savedCountryCode) {
-            self.selectedCountry = matchingCountry
-        }
-    }
-
-    // MARK: - Account
-
-    private var verificationBanner: some View {
-        VStack(spacing: 6) {
-            HStack {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundColor(.yellow)
-                Text("Please verify your email address (\(account.email))")
+            if account.hasGoogle {
+                Label("Google Account Linked", systemImage: "checkmark.circle.fill")
                     .font(.footnote)
-                    .multilineTextAlignment(.leading)
+                    .foregroundStyle(.secondary)
+            } else {
+                GoogleButton("Link Google Account") {
+                    Task { await account.linkGoogle() }
+                }
+                .frame(maxWidth: MenuButtonLabel.width)
             }
-
-            Button(action: {
-                account.resendEmailVerification()
-            }) {
-                Text("Resend Verification Email")
-                    .font(.subheadline)
-                    .underline()
-            }
-            .crossPlatformHoverEffect()
+            ProfileError()
         }
-        .padding()
-        .frame(maxWidth: .infinity)
-        .background(Color.platformSystemGray5)
-        .cornerRadius(12)
+    }
+}
+
+/// Signing out and deleting the account: for a 1.x player who signed in with Apple, Google or an
+/// email address and has not moved to Game Center.
+private struct LegacyAccountButtons: View {
+    @EnvironmentObject private var account: Account
+    @State private var confirmsDeletion = false
+
+    var body: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 12) {
+                Button(action: account.signOut) {
+                    Text("Sign Out")
+                        .frame(maxWidth: .infinity)
+                }
+                .accessibilityIdentifier(A11y.Profile.signOut)
+
+                Button(role: .destructive) {
+                    confirmsDeletion = true
+                } label: {
+                    Text("Delete Account")
+                        .frame(maxWidth: .infinity)
+                }
+                .accessibilityIdentifier(A11y.Profile.deleteAccount)
+            }
+            .font(.body.weight(.medium))
+            .profileButtonStyle()
+            .frame(maxWidth: MenuButtonLabel.width)
+            .alert("Delete Account", isPresented: $confirmsDeletion) {
+                Button("Delete", role: .destructive, action: account.deleteAccount)
+            } message: {
+                Text("Are you sure you want to delete your account? This action cannot be undone.")
+            }
+            ProfileError()
+        }
+    }
+}
+
+/// What went wrong signing in or linking, if anything.
+private struct ProfileError: View {
+    @EnvironmentObject private var account: Account
+
+    var body: some View {
+        if !account.errorMessage.isEmpty {
+            Text(account.errorMessage)
+                .font(.footnote)
+                .foregroundStyle(.red)
+                .multilineTextAlignment(.center)
+        }
+    }
+}
+
+// MARK: - The profile's look
+
+extension View {
+    /// One of the profile's cards: a step off the menu's white, or its dark grey, with round
+    /// corners, like the leaderboard's list. Content stays off Liquid Glass, which Apple keeps for
+    /// the controls that float over it.
+    func profileCard() -> some View {
+        modifier(ProfileCard())
     }
 
-    private var accountButtons: some View {
-        HStack(spacing: 20) {
-            Button(action: account.signOut) {
-                Text("Sign Out")
-                    .font(.system(.title3, design: .serif).weight(.medium))
-                    .underline()
-                    .padding(5)
-                    .foregroundColor(colorScheme == .dark ? Color.white : Color.red)
-            }
-            .crossPlatformHoverEffect()
+    /// Glass from iOS 26 and macOS 26, a plain bordered button before. A `prominent` one, the
+    /// thing to press, is filled with the accent.
+    func profileButtonStyle(prominent: Bool = false) -> some View {
+        modifier(ProfileButtonStyle(prominent: prominent))
+    }
+}
 
-            Button(action: { showDeleteConfirmation = true }) {
-                Text("Delete Account")
-                    .font(.system(.title3, design: .serif).weight(.medium))
-                    .underline()
-                    .padding(5)
-                    .foregroundColor(colorScheme == .dark ? Color.white : Color.red)
+private struct ProfileCard: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        content.background(LeaderboardList.card(colorScheme), in: .rect(cornerRadius: 20, style: .continuous))
+    }
+}
+
+private struct ProfileButtonStyle: ViewModifier {
+    let prominent: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26, macOS 26, *) {
+            if prominent {
+                content.buttonStyle(.glassProminent).controlSize(.large)
+            } else {
+                content.buttonStyle(.glass).controlSize(.large)
             }
-            .crossPlatformHoverEffect()
-            .alert(isPresented: $showDeleteConfirmation) {
-                Alert(
-                    title: Text("Delete Account"),
-                    message: Text("Are you sure you want to delete your account? This action cannot be undone."),
-                    primaryButton: .destructive(Text("Delete")) {
-                        account.deleteAccount()
-                    },
-                    secondaryButton: .cancel()
-                )
-            }
+        } else if prominent {
+            content.buttonStyle(.borderedProminent).controlSize(.large)
+        } else {
+            content.buttonStyle(.bordered).controlSize(.large)
         }
     }
 }

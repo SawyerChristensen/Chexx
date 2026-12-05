@@ -82,6 +82,9 @@ struct LeaderboardEntry: Identifiable, Equatable, Sendable {
     let name: String
     let country: String
     let elo: Int
+    /// Their Game Center photo (Play Games on Android), a small JPEG. Nil for a player who has not
+    /// moved to either yet.
+    let avatar: Data?
 
     /// Nil for a player with no rating, who is not on the board.
     init?(id: String, fields: [String: Any]) {
@@ -90,5 +93,6 @@ struct LeaderboardEntry: Identifiable, Equatable, Sendable {
         self.elo = elo
         name = fields["displayName"] as? String ?? "Player"
         country = fields["country"] as? String ?? ""
+        avatar = (fields["avatar"] as? String).flatMap { Data(base64Encoded: $0) }
     }
 }

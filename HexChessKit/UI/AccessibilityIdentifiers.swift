@@ -78,6 +78,23 @@ public enum A11y {
         public static func promotion(_ kindName: String) -> String { "promotion.\(kindName)" }
     }
 
+    public enum Profile {
+        public static let name = "profile.name"
+        /// The pencil beside the name, which only a player without Game Center has.
+        public static let editName = "profile.editName"
+        public static let rating = "profile.rating"
+        public static let country = "profile.country"
+        /// Signing out and deleting the account, which only a player without Game Center has.
+        public static let signOut = "profile.signOut"
+        public static let deleteAccount = "profile.deleteAccount"
+        /// A guest's way in: Game Center.
+        public static let gameCenterSignIn = "profile.gameCenterSignIn"
+        /// The guest's small link that unfolds Apple and Google, for a 1.x account.
+        public static let returningSignIn = "profile.returningSignIn"
+        /// An achievement's row, by its local id, such as "hex_machina".
+        public static func achievement(_ id: String) -> String { "profile.achievement.\(id)" }
+    }
+
     public enum Sheet {
         public static let settings = "sheet.settings"
     }

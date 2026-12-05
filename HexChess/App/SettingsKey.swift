@@ -52,6 +52,11 @@ enum SettingsKey: String, CaseIterable, Sendable {
     case gameCenterPhotoBase64
     case deviceToken
     case fcmToken
+    /// 2.0's: the Game Center player (`teamPlayerID`) whose account this device is signed in to,
+    /// so that a launch with the same player asks the server nothing.
+    case gameCenterPlayerID
+    /// 2.0's: the base64 JPEG last put in the player's document as `avatar`.
+    case avatar
 
     /// Spelled out for `@AppStorage`, which takes a `String`.
     var name: String { rawValue }

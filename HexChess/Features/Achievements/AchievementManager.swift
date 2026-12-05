@@ -48,31 +48,55 @@ final class AchievementManager: ObservableObject {
     // Firestore (Load)
     func loadUserAchievements() {
         Task {
-            if let data = await account.document(),
-               let storedAchievements = data["achievements"] as? [String: Bool] {
-                
-                for (id, isUnlocked) in storedAchievements {
-                    if let index = self.achievements.firstIndex(where: { $0.id == id }) {
-                        self.achievements[index].isUnlocked = isUnlocked
-                    }
-                }
+            if let data = await account.document() { merge(data) }
+        }
+    }
 
-                // Restore cross-game progress after a reinstall. Merged rather than overwritten —
-                // take whichever side is further along, so a local tally earned while offline
-                // isn't thrown away by a staler remote copy.
-                if let progress = data["achievementProgress"] as? [String: Any] {
-                    if let remoteWins = progress["totalWins"] as? Int, remoteWins > self.totalWins {
-                        UserDefaults.standard.set(remoteWins, forKey: self.winCountKey)
-                    }
-                    if let remoteOpenings = progress["winningOpenings"] as? [String] {
-                        let merged = self.winningOpenings.union(remoteOpenings)
-                        UserDefaults.standard.set(Array(merged), forKey: self.winningOpeningsKey)
-                    }
+    /// After the account moves to Game Center (`Account.adoptGameCenter`): the server's
+    /// achievements and this device's become one set, on both, and Game Center hears of every one,
+    /// quietly, since none is new.
+    func syncWithGameCenter() async {
+        let data = await account.document()
+        if let data { merge(data) }
+        let onServer = data?["achievements"] as? [String: Bool] ?? [:]
+        let unlocked = achievements.filter(\.isUnlocked)
+        var missing: [String: Any] = [:]
+        for achievement in unlocked where onServer[achievement.id] != true {
+            missing["achievements.\(achievement.id)"] = true
+        }
+        if !missing.isEmpty { account.updateDocument(missing) }
+        if totalWins > 0 || !winningOpenings.isEmpty {
+            syncProgressToFirestore(wins: totalWins, openings: winningOpenings)
+        }
+        gameCenter.reportEarlierAchievements(
+            identifiers: unlocked.compactMap { AchievementID(rawValue: $0.id)?.gameCenterIdentifier })
+    }
+
+    /// Takes what the server's copy has unlocked, and whichever progress is further along.
+    private func merge(_ data: [String: Any]) {
+        if let storedAchievements = data["achievements"] as? [String: Bool] {
+            for (id, isUnlocked) in storedAchievements where isUnlocked {
+                if let index = achievements.firstIndex(where: { $0.id == id }) {
+                    achievements[index].isUnlocked = true
+                    UserDefaults.standard.set(true, forKey: id)
                 }
             }
         }
+
+        // Restore cross-game progress after a reinstall. Merged rather than overwritten —
+        // take whichever side is further along, so a local tally earned while offline
+        // isn't thrown away by a staler remote copy.
+        if let progress = data["achievementProgress"] as? [String: Any] {
+            if let remoteWins = progress["totalWins"] as? Int, remoteWins > totalWins {
+                UserDefaults.standard.set(remoteWins, forKey: winCountKey)
+            }
+            if let remoteOpenings = progress["winningOpenings"] as? [String] {
+                let merged = winningOpenings.union(remoteOpenings)
+                UserDefaults.standard.set(Array(merged), forKey: winningOpeningsKey)
+            }
+        }
     }
-    
+
     /// Unlocks an achievement locally and reports it to Game Center.
     ///
     /// Prefer this over `unlockAchievement(withID:)` + `GameCenterManager.reportAchievement`:

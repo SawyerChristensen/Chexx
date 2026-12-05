@@ -24,7 +24,7 @@ final class AppComposition {
         let liveActivity: any LiveActivityReporting
         if AppEnvironment.isOffline {
             AppEnvironment.prepareForUITestingIfNeeded()
-            accountBackend = OfflineAccountBackend()
+            accountBackend = AppEnvironment.offlineAccountBackend()
             server = InMemoryServer()
             liveActivity = NoLiveActivity()
         } else {
@@ -42,6 +42,17 @@ final class AppComposition {
         gameCenter = GameCenterManager()
         achievements = AchievementManager(account: account, gameCenter: gameCenter)
         account.onSignOut = { [weak achievements] in achievements?.resetLocalAchievements() }
+        gameCenter.onAuthenticated = { [weak account, weak achievements, weak gameCenter] player in
+            Task {
+                // Whoever is in Game Center is the player: a 1.x account moves over to it here.
+                if await account?.adoptGameCenter(player) == true {
+                    await achievements?.syncWithGameCenter()
+                }
+                if account?.isGameCenterAccount == true, let avatar = await gameCenter?.avatar() {
+                    account?.setAvatar(avatar)
+                }
+            }
+        }
         gameServices = GameServices(achievements: achievements, reviews: ReviewRequestManager())
         lobby = OnlineLobby(services: OnlineMatch.Services(
             server: server,

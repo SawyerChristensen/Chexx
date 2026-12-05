@@ -21,6 +21,10 @@ enum AppEnvironment {
         case resetSavedGames = "-uiTestingResetSavedGames"
         /// Start the main menu with a resumable single-player game already on disk.
         case seedSinglePlayerGame = "-uiTestingSeedSinglePlayerGame"
+        /// Start signed in as a player who has moved to Game Center, with a few achievements.
+        case seedGameCenterProfile = "-uiTestingSeedGameCenterProfile"
+        /// Start signed in as a 1.x player who has not: Google, and a name of their own choosing.
+        case seedLegacyProfile = "-uiTestingSeedLegacyProfile"
     }
 
     /// Whether this process was launched by the UI tests.
@@ -68,6 +72,25 @@ enum AppEnvironment {
         for key in SettingsKey.allCases {
             UserDefaults.standard.removeObject(for: key)
         }
+        for achievement in AchievementID.allCases {
+            UserDefaults.standard.removeObject(forKey: achievement.rawValue)
+        }
+    }
+
+    /// The account offline: a guest, or the signed-in player a test asked for, whose profile the
+    /// in-memory server has.
+    static func offlineAccountBackend() -> OfflineAccountBackend {
+        let isGameCenter = contains(.seedGameCenterProfile)
+        guard isGameCenter || contains(.seedLegacyProfile) else { return OfflineAccountBackend() }
+        let user = AccountUser(id: "profile", isGuest: false, providers: isGameCenter ? [.gameCenter] : [.google])
+        UserDefaults.standard.set(true, for: .isLoggedIn)
+        UserDefaults.standard.set("CA", for: .country)
+        return OfflineAccountBackend(user: user, documents: [user.id: [
+            "displayName": isGameCenter ? "Robin" : "Robin the Rook",
+            "country": "CA",
+            "eloScore": 1243,
+            "achievements": ["hexceptional_win": true, "hex_machina": true, "hexplorer": true, "hexathon": true],
+        ]])
     }
 
     /// A game against the CPU at the opening position, so a test can resume one without playing
