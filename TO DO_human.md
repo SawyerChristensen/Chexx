@@ -121,7 +121,7 @@ Each `##` heading matches a feature in `TO DO.md`. Check a box when it's done an
 Decided 2026-12-04: 2.0 plays online on its own Cloudflare server, with a clean split from 1.x and no notice. The plan, with every step spelled out, is `docs/CLOUDFLARE_PLAN.md`.
 - [x] Say yes, or what to change, to the open defaults in `docs/CLOUDFLARE_PLAN.md` section 12 (2026-12-04: yes to C5, C10 and C15; the rest stand at their defaults).
 - [x] ~~Decide whether a Game Center account needs a Delete Account button.~~ Decided 2026-12-04: no. Pocket Poker has none, and Apple has not asked for one.
-- [ ] Check whether Pocket Poker's push key can send for Hex Chess, or make a new one (`docs/CLOUDFLARE_PLAN.md` §9.4, *Apple Developer*).
+- [ ] Make Hex Chess a push key of its own, limited to Hex Chess, and tell Claude its Key ID (`docs/CLOUDFLARE_PLAN.md` §9.4, *Apple Developer*).
 - [ ] Phase C4: make the Google Cloud service account (`docs/CLOUDFLARE_PLAN.md` §9.4, *Google Cloud*) and run one Firebase export for the rehearsal.
 - [ ] Phase C5: set up the staging server (`docs/CLOUDFLARE_PLAN.md` §9.4, *Cloudflare*, staging first) before the TestFlight upload.
 - [ ] Phase C6: set up production (§9.4) before submitting 2.0; submit with manual release; once approved, run the import and release (§9.4, *Launch day*).

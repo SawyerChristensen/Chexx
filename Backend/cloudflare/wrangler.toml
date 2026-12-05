@@ -70,7 +70,7 @@ SHADOW_MODE = "true"
 # The nightly sync of 1.x players who haven't updated (plan §6.3). It waits for the launch-day import,
 # so it does nothing before. Set to "false" and deploy once it has run one last time after D6 ends.
 LEGACY_SYNC = "true"
-# APNS_KEY_ID = "922G6ZL352"   # Pocket Poker's key, once plan §9.4 has checked it may send for Hex Chess
+# APNS_KEY_ID = "<Key ID>"   # Hex Chess's own push key (plan §9.4); without it nothing is sent
 
 [triggers]
 crons = ["17 4 * * *"]   # nightly: removes guests nobody has used for 180 days, and, until D6 ends,

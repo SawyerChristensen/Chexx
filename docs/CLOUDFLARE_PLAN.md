@@ -207,9 +207,9 @@ R2 is the plainer fit. This is decision C12.
 
 - **iPhone and iPad: APNs straight from the Worker.** Copy Pocket Poker's `src/push/apns.ts` (an
   ES256 provider token, remade every 50 minutes). The topic is `SawyerChristensen.Chexx`. Both apps
-  are team `4X76DT8A23` (Pocket Poker's `wrangler.toml`; this project's `DEVELOPMENT_TEAM`). If
-  Pocket Poker's key, `922G6ZL352`, is not limited to Pocket Poker's topic, it can send for Hex
-  Chess too. Section 9 says how to check.
+  are team `4X76DT8A23` (Pocket Poker's `wrangler.toml`; this project's `DEVELOPMENT_TEAM`). Hex
+  Chess gets a key of its own, limited to its topic, so that revoking or losing either app's key
+  leaves the other's notifications alone (decided 2026-12-05). Section 9.4 says how.
 - **Sandbox or production, per device.** `HexChess.entitlements` says
   `aps-environment development`; the App Store export makes it production. A build run from Xcode
   gets sandbox tokens, so the app sends `sandbox: true` from a Debug build, and the server picks
@@ -908,14 +908,18 @@ ground step by step; this is the short list.
 
 **Apple Developer: the push key.**
 
-1. developer.apple.com ▸ Account ▸ Certificates, Identifiers & Profiles ▸ **Keys**.
-2. Click Pocket Poker's key (Key ID `922G6ZL352`). If its Apple Push Notifications setting is not
-   limited to Pocket Poker, and you still have its `.p8` file (Apple lets you download it only
-   once), Hex Chess can use the same key: write that down, and skip to step 4.
-3. If it is limited: **+** ▸ name it "Hex Chess push" ▸ tick **Apple Push Notifications service
-   (APNs)** ▸ Configure ▸ Sandbox & Production, and the Hex Chess app (or all topics) ▸ Save ▸
-   Continue ▸ Register ▸ **Download**. It downloads only once. Keep the `.p8` file and note the
-   Key ID.
+Hex Chess gets a key of its own (decided 2026-12-05), so that revoking or losing one app's key
+never stops the other's notifications.
+
+1. developer.apple.com ▸ Account ▸ Certificates, Identifiers & Profiles ▸ **Keys** ▸ **+**.
+2. Name it "Hex Chess push" ▸ tick **Apple Push Notifications service (APNs)** ▸ Configure ▸
+   Environment **Sandbox & Production** (TestFlight and the App Store use production, builds from
+   Xcode sandbox) ▸ Key Restriction **Topic Specific**, and pick `SawyerChristensen.Chexx` ▸ Save
+   ▸ Continue ▸ Register ▸ **Download**. It downloads only once. Keep the `.p8` file somewhere
+   safe; staging and production both need it. Note the Key ID.
+3. If Apple won't let you tick APNs, the account is at its limit of push keys. Then use Pocket
+   Poker's key (`922G6ZL352`) instead, if its setting isn't limited to Pocket Poker and you still
+   have its `.p8` file.
 4. Tell Claude the Key ID. It goes in `wrangler.toml` as `APNS_KEY_ID`, for staging and production;
    without it the server sends no notifications at all, and says nothing about it.
 
