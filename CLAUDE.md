@@ -222,13 +222,16 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   where the tab bar floats along the bottom with room either side, a page's button (the trophy or
   the way back, or Learn's contents) and the gear are in glass circles left and right of it
   (`BesideTabBar`, `readsTabBarSides`), and only what is shown for information, such as the
-  streak, stays at the top; elsewhere along the top, the gear at the right. The Play tab's
+  streak, stays at the top; elsewhere along the top, the gear at the right. Every button's icon
+  at the top or in that glass is the theme's accent; the tab bar's own icons are the system's,
+  the accent only for the chosen tab (Sawyer, December 2026). The Play tab's
   trophy, the Puzzles tab's streak, Learn's contents and, for a Game Center player, the Profile
   tab's Game Center bubbles (which open Game Center) stand in the same place, at the top left,
   and changing tabs turns one into the next where it stands (`TopCorner`): the symbol is replaced,
   and into the streak its capsule and count grow out of the icon. The bubbles are no symbol but
   four shapes in Game Center's own colours, not the theme's (`GameCenterBubbles`), which come in
-  from the back and go from the front. Each tab's bar is its own, and
+  from the back and go from the front; in glass on an iPhone Duo the button is a game controller
+  symbol instead (`ProfileCornerButton`). Each tab's bar is its own, and
   the system redraws a tab's bar only once it is back on screen, so along the top that icon is one
   view drawn over the tabs (`TopCornerOverlay`) and what is in the bars is drawn clear, to press
   and for VoiceOver (`TopCornerItem`). A page that scrolls up under the bar takes `softTopEdge()`, so what scrolls

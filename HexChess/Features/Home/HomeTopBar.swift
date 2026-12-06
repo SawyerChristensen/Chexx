@@ -18,7 +18,8 @@ import SwiftUI
 /// the screen's corners; elsewhere they sit at the top. In the column the settings button comes
 /// first, at the top, on every tab, and the rest under it. Along the top the buttons are drawn
 /// bare, large and in the accent colour, as on the Mac's row; in the column each is in its own
-/// Liquid Glass, like the tab rail beside it (`TopBarItem`). A name, or anything shown for
+/// Liquid Glass, like the tab rail beside it (`TopBarItem`), the icon in the accent colour too, as
+/// the rail's chosen tab is (`TopCornerIcon`, `BesideTabBar`). A name, or anything shown for
 /// information, is drawn as it is. The view itself takes no room, and each tab is the root of a
 /// `NavigationStack` (`HomeView`).
 ///

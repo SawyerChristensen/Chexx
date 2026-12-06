@@ -90,7 +90,8 @@ extension EnvironmentValues {
 }
 
 /// The icon of a tab's button at the top left (`TopBarIcon`). Along the top it is clear, and the
-/// icon is drawn over the tabs in its place (`TopCorner`); in glass, as the system draws it.
+/// icon is drawn over the tabs in its place (`TopCorner`); in glass, as the system draws it, in the
+/// accent colour on an iPhone Duo, as the settings' gear beside it and the tab bar's chosen tab are.
 ///
 /// Every such button is as wide and as tall as the largest of their icons (`symbols`), so that
 /// each icon has the same middle: one turns into the next where it stands, the trophy into the way
@@ -101,15 +102,30 @@ struct TopCornerIcon: View {
     let tab: HomeTab
     let systemName: String
 
+    @Environment(\.topBarIsInGlass) private var isInGlass
+    @Environment(\.appTheme) private var theme
+
     /// Every icon of a button at the top left, on any tab. One added there goes here too.
     static let symbols = [MenuCornerButton.backSymbol, LeaderboardView.symbol, LearnTab.contentsSymbol]
 
     var body: some View {
         TopCornerItem(tab: tab, symbol: systemName) { isClear in
             TopBarIcon(systemName: systemName, sizedFor: Self.symbols)
-                .foregroundStyle(isClear ? AnyShapeStyle(Color.clear) : AnyShapeStyle(.foreground))
+                .foregroundStyle(style(isClear: isClear))
                 .contentTransition(.symbolEffect(.replace))
         }
+    }
+
+    /// Clear where the icon over the tabs stands in its place. In glass on an iPhone Duo, the
+    /// accent; elsewhere the colour around it: the accent along the top, and in the Mac window's
+    /// toolbar the toolbar's own.
+    private func style(isClear: Bool) -> AnyShapeStyle {
+        if isClear { return AnyShapeStyle(Color.clear) }
+        #if os(macOS)
+        return AnyShapeStyle(.foreground)
+        #else
+        return isInGlass ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.foreground)
+        #endif
     }
 }
 

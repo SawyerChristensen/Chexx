@@ -1,4 +1,5 @@
 #if canImport(UIKit)
+import HexChessUI
 import SwiftUI
 
 /// The top bar's buttons on an iPhone Duo held upright, where the tab bar floats along the bottom
@@ -18,6 +19,8 @@ struct BesideTabBar<Leading: View, Trailing: View>: View {
     @ViewBuilder let leading: Leading
     @ViewBuilder let trailing: Trailing
 
+    @Environment(\.appTheme) private var theme
+
     var body: some View {
         let size = pill.height
         let top = pill.minY - origin.y
@@ -31,15 +34,15 @@ struct BesideTabBar<Leading: View, Trailing: View>: View {
         }
     }
 
-    /// A button in its circle, the glyph in the tab bar's colour and about its size, the whole
-    /// circle its to press (`topBarGlassSize`).
+    /// A button in its circle, the glyph in the accent colour, as the tab bar's chosen tab is, and
+    /// about the tab bar's size, the whole circle its to press (`topBarGlassSize`).
     private func circle(_ content: some View, size: CGFloat) -> some View {
         content
             .environment(\.topBarIsInGlass, true)
             .environment(\.topBarGlassSize, size)
             .buttonStyle(.plain)
             .font(.system(size: 22, weight: .medium))
-            .foregroundStyle(Color.primary)
+            .foregroundStyle(theme.accent)
             .frame(width: size, height: size)
             .modifier(GlassCircle())
     }
