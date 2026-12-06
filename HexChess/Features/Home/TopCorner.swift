@@ -98,6 +98,12 @@ extension EnvironmentValues {
 /// back and changing tabs alike. The bar holds an item by its outer edge, and an icon a few points
 /// wider than the last would stand half that to the side. Profile's Game Center bubbles, which are
 /// no symbol, take the same room (`BarBubbles`).
+///
+/// Along the top the clear icon changes at once, without a Replace of its own: the icon over the
+/// tabs is the one seen turning. Its own Replace held the Play tab's page turn open until it ended
+/// (`withAnimation`'s completion waits for it), and as the way back turned into the trophy a phone
+/// showed it, for one frame as it ended, half the bar's edge padding to the right of the one over
+/// the tabs (an iPhone 17, December 2026; never the simulator).
 struct TopCornerIcon: View {
     let tab: HomeTab
     let systemName: String
@@ -112,7 +118,7 @@ struct TopCornerIcon: View {
         TopCornerItem(tab: tab, symbol: systemName) { isClear in
             TopBarIcon(systemName: systemName, sizedFor: Self.symbols)
                 .foregroundStyle(style(isClear: isClear))
-                .contentTransition(.symbolEffect(.replace))
+                .contentTransition(isClear ? .identity : .symbolEffect(.replace))
         }
     }
 
