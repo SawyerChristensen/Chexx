@@ -1,16 +1,32 @@
-// What happens around a game (CLOUDFLARE_PLAN.md §2.2, §2.5): Random Match, your-move
-// notifications, the alarms that end and remove games, and a game that survives its object being
-// evicted.
+// What happens around a game (CLOUDFLARE_PLAN.md §2.2, §2.5): Random Match, the notifications of
+// moves, resignations and draws, the alarms that end and remove games, and a game that survives its
+// object being evicted.
 
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameObject } from "../../src/durable/game-object";
 import type { GameView } from "../../src/games/match";
-import { call, callJSON, devPlayer, openSocket } from "./helpers";
-import { age, day, elo, gameObject, newGame, playByHTTP, shortestMate, startedGame, wire } from "./play";
+import { newsPayload } from "../../src/push/push";
+import { call, callJSON, devPlayer, guest, openSocket, type Session } from "./helpers";
+import { age, day, elo, gameObject, mateWinner, newGame, playByHTTP, shortestMate, startedGame, wire } from "./play";
 
 afterEach(() => vi.restoreAllMocks());
+
+/** What the notifications kept for `player` say, oldest first (`GET /v1/dev/pushes`). */
+async function told(player: Session): Promise<string[]> {
+  const kept = (await callJSON<{ payload: { aps: { alert: { body: string } } } }[]>("/v1/dev/pushes", { token: player.token })).body;
+  return kept.map((push) => push.payload.aps.alert.body);
+}
+
+/** Signs `player`'s phone up for notifications, as Settings ▸ Online Turn Notification does. */
+async function notifies(player: Session, token: string): Promise<void> {
+  await callJSON(`/v1/me/devices/${token}`, { method: "PUT", token: player.token, body: { kind: "apns", sandbox: true, turns: true } });
+}
+
+const post = (code: string, action: string, player: Session, body?: unknown) => callJSON<GameView>(`/v1/games/${code}/${action}`, { method: "POST", token: player.token, body });
+/** Long enough for a notification that is coming to have been kept. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 100));
 
 describe("Random Match", () => {
   it("pairs the two who have waited longest, the first as Black, in a game already begun", async () => {
@@ -53,8 +69,8 @@ describe("Random Match", () => {
   });
 });
 
-describe("your-move notifications", () => {
-  it("go to the opponent's devices with turns on when no socket of theirs is open, as 1.x words them", async () => {
+describe("notifications", () => {
+  it("of a move go to the opponent's devices with turns on when no socket of theirs is open, as 1.x words them", async () => {
     const alice = await devPlayer("alice");
     const bob = await devPlayer("bob");
     await callJSON(`/v1/me/devices/${"a".repeat(64)}`, { method: "PUT", token: alice.token, body: { kind: "apns", sandbox: true, turns: true } });
@@ -73,6 +89,62 @@ describe("your-move notifications", () => {
     await socket.next("move");
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect((await callJSON<unknown[]>("/v1/dev/pushes", { token: alice.token })).body.length).toBe(1);
+  });
+
+  it("of a resignation, a draw offered and a draw accepted go to the other player; a draw declined, or a retry, tells nobody", async () => {
+    const [alice, bob] = await Promise.all(["alice", "bob"].map((n) => devPlayer(n)));
+    await notifies(alice, "a".repeat(64));
+    await notifies(bob, "b".repeat(64));
+    const game = await startedGame(alice, bob);
+    await post(game.code, "draw", bob, { action: "offer" });
+    await vi.waitFor(async () => expect(await told(alice)).toEqual(["bob offers a draw."]));
+    await post(game.code, "draw", alice, { action: "decline" });
+    await post(game.code, "resign", bob);
+    await post(game.code, "resign", bob);
+    await vi.waitFor(async () => expect(await told(alice)).toEqual(["bob offers a draw.", "bob resigned. You won!"]));
+
+    // Offering while the other's offer stands accepts it: the one who offered first hears.
+    const second = await startedGame(alice, bob);
+    await post(second.code, "draw", alice, { action: "offer" });
+    await vi.waitFor(async () => expect(await told(bob)).toEqual(["alice offers a draw."]));
+    await post(second.code, "draw", bob, { action: "offer" });
+    await vi.waitFor(async () => expect((await told(alice)).at(-1)).toBe("bob accepted your draw offer."));
+
+    // With the game open, the socket is enough.
+    const third = await startedGame(alice, bob);
+    const socket = await openSocket(`/v1/games/${third.code}/socket`, alice.token);
+    await socket.next("game");
+    await post(third.code, "resign", bob);
+    await socket.next("over");
+    await settle();
+    expect(await told(alice)).toHaveLength(3);
+    expect(await told(bob)).toEqual(["alice offers a draw."]);
+  });
+
+  it("of the move that ends a game tell the other player it is over", async () => {
+    const [alice, bob] = await Promise.all(["alice", "bob"].map((n) => devPlayer(n)));
+    const [loser, winnerName] = mateWinner === "white" ? [alice, "bob"] : [bob, "alice"];
+    await notifies(loser, "a".repeat(64));
+    const game = await startedGame(alice, bob);
+    await playByHTTP(game.code, shortestMate.moves, { white: bob, black: alice });
+    const n = shortestMate.moves.length;
+    const winnersMoves = mateWinner === "white" ? Math.ceil(n / 2) : Math.floor(n / 2);
+    expect(winnersMoves).toBeLessThan(50);
+    const expected = [...Array<string>(winnersMoves - 1).fill(`${winnerName} made a move. It's your turn!`), `${winnerName} made a move. The game is over.`];
+    // Sorted: each is kept as it is sent, and two sent close together may land either way round.
+    await vi.waitFor(async () => expect((await told(loser)).sort()).toEqual(expected.sort()));
+  });
+
+  it("call a player without a name 'your opponent', and put any name in as it is", async () => {
+    const alice = await devPlayer("alice");
+    await notifies(alice, "a".repeat(64));
+    const visitor = await guest();
+    const game = await startedGame(alice, visitor);
+    await post(game.code, "resign", visitor);
+    await vi.waitFor(async () => expect(await told(alice)).toEqual(["Your opponent resigned. You won!"]));
+    const [push] = (await callJSON<{ payload: unknown }[]>("/v1/dev/pushes", { token: alice.token })).body;
+    expect(push.payload).toEqual(newsPayload("resigned", "", game.code));
+    expect(newsPayload("turn", "a$&b", game.code).aps.alert).toEqual({ title: "Hex Chess", body: "a$&b made a move. It's your turn!", "loc-key": "%@ made a move. It's your turn!", "loc-args": ["a$&b"] });
   });
 });
 

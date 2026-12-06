@@ -245,11 +245,33 @@ final class WireTests: XCTestCase {
 
     // MARK: - Notifications
 
-    func testATurnNotificationNamesItsGame() throws {
-        let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: example("push-turn")) as? [AnyHashable: Any])
+    /// Every notification the server sends about a game (`pushes.json`: a move, the move that ends
+    /// it, a resignation, a draw offered and one accepted, each with the opponent's name and
+    /// without) names its game, and its words are a key in the app's catalog, in every language the
+    /// app speaks, with the name in each where the English has it. iOS shows a key it cannot find as
+    /// it stands, in English.
+    func testEveryGameNotificationNamesItsGameInEveryLanguage() throws {
+        let pushes = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: example("pushes")) as? [String: [String: [AnyHashable: Any]]])
+        let languages = Bundle.main.localizations.filter { $0 != "Base" }
+        XCTAssertEqual(pushes.count, 5)
+        XCTAssertGreaterThanOrEqual(languages.count, 25)
 
-        XCTAssertEqual(TurnNotification.game(in: payload), "IIEHEI")
-        XCTAssertNil(TurnNotification.game(in: ["aps": [:]]))
-        XCTAssertNil(TurnNotification.game(in: ["gameId": ""]))
+        for (news, versions) in pushes {
+            for (version, payload) in versions {
+                XCTAssertEqual(GameNotification.game(in: payload), "IIEHEI", "\(news), \(version)")
+                let alert = try XCTUnwrap((payload["aps"] as? [String: Any])?["alert"] as? [String: Any])
+                let key = try XCTUnwrap(alert["loc-key"] as? String, "\(news), \(version)")
+                let names = (alert["loc-args"] as? [String])?.count ?? 0
+                for language in languages {
+                    let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"), language)
+                    let words = try XCTUnwrap(Bundle(path: path)).localizedString(forKey: key, value: "⟨missing⟩", table: nil)
+                    XCTAssertNotEqual(words, "⟨missing⟩", "\(language) has no words for “\(key)”")
+                    XCTAssertEqual(words.matches(of: #/%(\d+\$)?@/#).count, names, "\(language): “\(words)”")
+                }
+            }
+        }
+        XCTAssertNil(GameNotification.game(in: ["aps": [:]]))
+        XCTAssertNil(GameNotification.game(in: ["gameId": ""]))
     }
 }

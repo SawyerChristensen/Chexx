@@ -26,7 +26,7 @@ Change a file only with both sides.
 | `queue-frames.json` | Random Match's socket: `waiting`, then `matched` |
 | `leaderboard.json` | `GET /v1/leaderboard?limit=100` |
 | `player.json` | `GET /v1/players/<id>` |
-| `push-turn.json` | a turn notification as APNs delivers it |
+| `pushes.json` | every notification about a game, as APNs delivers it: the opponent moved, made the move that ended the game, resigned, offered a draw or accepted yours; each with the opponent's name and without. Its `loc-key` is a key in `HexChess/Resources/Localizable.xcstrings`, which `WireTests` checks in every language |
 
 The resignation and the draws are two more games, of another alice and bob who both began at
 1000, recorded from the server as its own tests run it: in QMSJQN Bob offers a draw after two

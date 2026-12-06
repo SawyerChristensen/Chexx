@@ -217,10 +217,16 @@ R2 is the plainer fit. This is decision C12.
 - **Android: FCM HTTP v1.** The Worker signs a short Google service-account token (RS256, with
   WebCrypto) and sends through FCM. That needs a Firebase project, so `hexchess-2ca93` stays, for
   this alone. FCM costs nothing.
-- **When:** after a move, if the opponent has no open socket to the game, and their device row has
-  `turns = 1`. The text stays as `sendMoveNotification` writes it: title "Hex Chess", body
-  "<name> made a move. It's your turn!". The payload carries the game code, and 2.0 opens the game
-  when the notification is tapped.
+- **When:** to a player with no open socket to the game, whose device row has `turns = 1`, when
+  the opponent moves ("<name> made a move. It's your turn!", as `sendMoveNotification` words it, or
+  "… The game is over." for the move that ends it), resigns ("<name> resigned. You won!"), offers a
+  draw ("<name> offers a draw.") or accepts theirs ("<name> accepted your draw offer."); never for
+  a draw declined, which leaves nothing waiting on the one who offered. Title "Hex Chess". The words
+  are keys in the app's string catalog (`loc-key`, the name in `loc-args`), so each phone shows its
+  own language; an opponent without a name is "Your opponent". The payload carries the game code,
+  and 2.0 opens the game when the notification is tapped. A game's notifications share one
+  collapse id, so the newest replaces the last (built 2026-12-06: resignations, draws and the
+  last move had none before).
 - **The Mac** has no push today (`HexChessMac.entitlements` has no `aps-environment`). That does
   not change.
 - **The Live Activity** runs on the phone alone (`LiveActivityManager.swift` asks for no push
@@ -488,8 +494,10 @@ shown), `drawOffer` (the side whose offer of a draw stands, or null), `end` (`{k
 every request, answer and frame, recorded from the server; the app's `WireTests` and the server's
 `wire.test.ts` both check them.
 
-**A turn notification** (APNs): `{aps: {alert: {title, body}, sound, "thread-id": "game-<code>"},
-gameId: "<code>"}`. A tap opens that game.
+**A game's notification** (APNs): `{aps: {alert: {title, body, "loc-key", "loc-args"}, sound,
+"thread-id": "game-<code>"}, gameId: "<code>"}`, for a move, the move that ends the game, a
+resignation, a draw offered and a draw accepted (§2.5; `Tests/Support/Wire/pushes.json` has each).
+A tap opens that game.
 
 A **move** is two whole numbers, as `hexPgn` writes it (`HexChessKit/Formats/HexPgnV1.swift`: the
 from and to cells, with a promotion folded into the second). The app keeps using `OnlineMoves`,
@@ -835,8 +843,8 @@ notifications are refused. `syncTurnNotifications` sends `PUT /v1/me/devices/<AP
 `turns` on or off, instead of writing `fcmToken`. Each device has its own row, so two phones both
 get the push. The FCM part of `AppDelegate` (`MessagingDelegate`) goes; the APNs token already
 reaches `Account.setDeviceToken`. New: a `UNUserNotificationCenterDelegate` that opens the game
-when a turn notification is tapped. Built in C3: `AppDelegate` reads `gameId`
-(`TurnNotification`), sets `QuickActionManager.pendingGame`, and the Play tab opens Online, whose
+when a game's notification is tapped. Built in C3: `AppDelegate` reads `gameId`
+(`GameNotification`), sets `QuickActionManager.pendingGame`, and the Play tab opens Online, whose
 page opens the game (`OnlineLobby.open`). A Debug build registers its token as `sandbox`, since
 only APNs' sandbox knows a token from Xcode.
 
@@ -930,7 +938,7 @@ ground step by step; this is the short list.
 2. Create a game on one phone, join it on the other by its code, play to checkmate. Both see the
    end and both ratings change. The leaderboard shows the new ratings.
 3. During a game, leave Hex Chess on one phone while the other moves: a notification arrives.
-   Tap it: the game opens.
+   Tap it: the game opens. The same when the other offers a draw or resigns.
 4. Random Match on both phones at once: they find each other.
 5. Turn on aeroplane mode mid-game, move, turn it off: the move goes through once.
 6. Settings ▸ Online Turn Notification off: no more notifications. On again: they come back.

@@ -1,0 +1,147 @@
+{
+  "turn": {
+    "named": {
+      "aps": {
+        "alert": {
+          "title": "Hex Chess",
+          "body": "alice made a move. It's your turn!",
+          "loc-key": "%@ made a move. It's your turn!",
+          "loc-args": [
+            "alice"
+          ]
+        },
+        "sound": "default",
+        "thread-id": "game-IIEHEI"
+      },
+      "gameId": "IIEHEI"
+    },
+    "unnamed": {
+      "aps": {
+        "alert": {
+          "title": "Hex Chess",
+          "body": "Your opponent made a move. It's your turn!",
+          "loc-key": "Your opponent made a move. It's your turn!"
+        },
+        "sound": "default",
+        "thread-id": "game-IIEHEI"
+      },
+      "gameId": "IIEHEI"
+    }
+  },
+  "over": {
+    "named": {
+      "aps": {
+        "alert": {
+          "title": "Hex Chess",
+          "body": "alice made a move. The game is over.",
+          "loc-key": "%@ made a move. The game is over.",
+          "loc-args": [
+            "alice"
+          ]
+        },
+        "sound": "default",
+        "thread-id": "game-IIEHEI"
+      },
+      "gameId": "IIEHEI"
+    },
+    "unnamed": {
+      "aps": {
+        "alert": {
+          "title": "Hex Chess",
+          "body": "Your opponent made a move. The game is over.",
+          "loc-key": "Your opponent made a move. The game is over."
+        },
+        "sound": "default",
+        "thread-id": "game-IIEHEI"
+      },
+      "gameId": "IIEHEI"
+    }
+  },
+  "resigned": {
+    "named": {
+      "aps": {
+        "alert": {
+          "title": "Hex Chess",
+          "body": "alice resigned. You won!",
+          "loc-key": "%@ resigned. You won!",
+          "loc-args": [
+            "alice"
+          ]
+        },
+        "sound": "default",
+        "thread-id": "game-IIEHEI"
+      },
+      "gameId": "IIEHEI"
+    },
+    "unnamed": {
+      "aps": {
+        "alert": {
+          "title": "Hex Chess",
+          "body": "Your opponent resigned. You won!",
+          "loc-key": "Your opponent resigned. You won!"
+        },
+        "sound": "default",
+        "thread-id": "game-IIEHEI"
+      },
+      "gameId": "IIEHEI"
+    }
+  },
+  "drawOffered": {
+    "named": {
+      "aps": {
+        "alert": {
+          "title": "Hex Chess",
+          "body": "alice offers a draw.",
+          "loc-key": "%@ offers a draw.",
+          "loc-args": [
+            "alice"
+          ]
+        },
+        "sound": "default",
+        "thread-id": "game-IIEHEI"
+      },
+      "gameId": "IIEHEI"
+    },
+    "unnamed": {
+      "aps": {
+        "alert": {
+          "title": "Hex Chess",
+          "body": "Your opponent offers a draw.",
+          "loc-key": "Your opponent offers a draw."
+        },
+        "sound": "default",
+        "thread-id": "game-IIEHEI"
+      },
+      "gameId": "IIEHEI"
+    }
+  },
+  "drawAccepted": {
+    "named": {
+      "aps": {
+        "alert": {
+          "title": "Hex Chess",
+          "body": "alice accepted your draw offer.",
+          "loc-key": "%@ accepted your draw offer.",
+          "loc-args": [
+            "alice"
+          ]
+        },
+        "sound": "default",
+        "thread-id": "game-IIEHEI"
+      },
+      "gameId": "IIEHEI"
+    },
+    "unnamed": {
+      "aps": {
+        "alert": {
+          "title": "Hex Chess",
+          "body": "Your opponent accepted your draw offer.",
+          "loc-key": "Your opponent accepted your draw offer."
+        },
+        "sound": "default",
+        "thread-id": "game-IIEHEI"
+      },
+      "gameId": "IIEHEI"
+    }
+  }
+}

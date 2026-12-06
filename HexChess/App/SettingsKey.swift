@@ -59,7 +59,7 @@ enum SettingsKey: String, CaseIterable, Sendable {
     case profileImageURL
     case country
     case eloScore
-    /// The APNs token, which the server sends turn notifications to.
+    /// The APNs token, which the server sends online games' notifications to.
     case deviceToken
     /// 2.0's: the Game Center player (`teamPlayerID`) this device last signed in with.
     case gameCenterPlayerID

@@ -80,7 +80,7 @@ struct OnlineMenu: View {
         }
     }
 
-    /// The game a turn notification was tapped for. The page is on screen only while no game is.
+    /// The game a notification was tapped for. The page is on screen only while no game is.
     private func openNotifiedGame() {
         guard let code = quickActions.pendingGame else { return }
         quickActions.pendingGame = nil

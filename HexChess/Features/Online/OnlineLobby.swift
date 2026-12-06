@@ -91,7 +91,7 @@ final class OnlineLobby {
         match.leave()
     }
 
-    /// Opens the game a turn notification was about.
+    /// Opens the game a notification was about.
     func open(_ code: String) async throws -> OnlineMatch {
         let isNewHere = services.lastGame.code != code
         services.lastGame.code = code

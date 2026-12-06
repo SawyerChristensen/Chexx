@@ -57,14 +57,14 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         completionHandler(action != nil)
     }
 
-    // A notification tapped: a daily puzzle reminder opens the Puzzles tab, and a turn
-    // notification its game. The system does not promise the main thread, so this is nonisolated
+    // A notification tapped: a daily puzzle reminder opens the Puzzles tab, and one about an
+    // online game (a move, a resignation, a draw) that game. The system does not promise the main thread, so this is nonisolated
     // and hops there itself.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
     ) async {
         let request = response.notification.request
-        let game = TurnNotification.game(in: request.content.userInfo)
+        let game = GameNotification.game(in: request.content.userInfo)
         let isPuzzle = request.identifier.hasPrefix(PuzzleReminders.identifierPrefix)
         await MainActor.run {
             if let game {
@@ -75,12 +75,12 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         }
     }
 
-    // A turn notification while the app is open, on the menu say, shows as a banner too: the
+    // A game's notification while the app is open, on the menu say, shows as a banner too: the
     // server sends one only when the player has no socket open to that game.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        TurnNotification.game(in: notification.request.content.userInfo) == nil ? [] : [.banner, .list, .sound]
+        GameNotification.game(in: notification.request.content.userInfo) == nil ? [] : [.banner, .list, .sound]
     }
 
     // handle Google Sign-In callback
@@ -90,7 +90,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         let token = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
-        // The server sends turn notifications to it (`docs/CLOUDFLARE_PLAN.md` §7.4).
+        // The server sends online games' notifications to it (`docs/CLOUDFLARE_PLAN.md` §7.4).
         composition.account.setDeviceToken(token)
     }
 
@@ -139,14 +139,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         }
     }
 
-    // A notification tapped: a daily puzzle reminder opens the Puzzles tab, and a turn
-    // notification its game. The system does not promise the main thread, so this is nonisolated
+    // A notification tapped: a daily puzzle reminder opens the Puzzles tab, and one about an
+    // online game (a move, a resignation, a draw) that game. The system does not promise the main thread, so this is nonisolated
     // and hops there itself.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
     ) async {
         let request = response.notification.request
-        let game = TurnNotification.game(in: request.content.userInfo)
+        let game = GameNotification.game(in: request.content.userInfo)
         let isPuzzle = request.identifier.hasPrefix(PuzzleReminders.identifierPrefix)
         await MainActor.run {
             if let game {
@@ -157,12 +157,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         }
     }
 
-    // A turn notification while the app is open, on the menu say, shows as a banner too: the
+    // A game's notification while the app is open, on the menu say, shows as a banner too: the
     // server sends one only when the player has no socket open to that game.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        TurnNotification.game(in: notification.request.content.userInfo) == nil ? [] : [.banner, .list, .sound]
+        GameNotification.game(in: notification.request.content.userInfo) == nil ? [] : [.banner, .list, .sound]
     }
 
     // handle Google Sign-In callback
@@ -174,7 +174,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
 
     func application(_ application: NSApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         let token = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
-        // The server sends turn notifications to it (`docs/CLOUDFLARE_PLAN.md` §7.4).
+        // The server sends online games' notifications to it (`docs/CLOUDFLARE_PLAN.md` §7.4).
         composition.account.setDeviceToken(token)
     }
 
@@ -184,9 +184,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
 }
 #endif
 
-/// A turn notification from the server (`Backend/cloudflare/src/push/push.ts`): "<name> made a
-/// move. It's your turn!", with the game's code as `gameId`.
-enum TurnNotification {
+/// A notification from the server about an online game (`Backend/cloudflare/src/push/push.ts`):
+/// the opponent moved, resigned, offered a draw or accepted this player's, with the game's code as
+/// `gameId`. Its words are keys in `Localizable.xcstrings` (`loc-key`), which iOS shows in the
+/// phone's language; `WireTests` checks that every one is there.
+enum GameNotification {
     nonisolated static func game(in userInfo: [AnyHashable: Any]) -> String? {
         (userInfo["gameId"] as? String).flatMap { $0.isEmpty ? nil : $0 }
     }

@@ -154,7 +154,7 @@ struct HomeView: View {
             .background { MenuBackground().ignoresSafeArea() }
     }
 
-    /// A turn notification tapped: the Online page opens its game (`OnlineMenu`), unless it is the
+    /// A game's notification tapped: the Online page opens the game (`OnlineMenu`), unless it is the
     /// game on screen already. Another game on screen is left for it, as its Back would leave it:
     /// saved, or kept by the server, it can be resumed.
     private func openNotifiedGame() {

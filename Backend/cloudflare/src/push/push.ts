@@ -1,9 +1,16 @@
-// "Your move" notifications (CLOUDFLARE_PLAN.md §2.5): after a move, to the opponent's devices with
-// Online Turn Notification on, if the opponent has no socket open to the game. The text is what
-// 1.x's `sendMoveNotification` sends; the payload carries the game's code, and 2.0 opens the game
-// when the notification is tapped. Each device row says whether it is a build run from Xcode, whose
-// token only the APNs sandbox knows.
+// Notifications about a game (CLOUDFLARE_PLAN.md §2.5), to a player's devices with Online Turn
+// Notification on, if the player has no socket open to the game: the opponent moved and it is their
+// turn, or that move ended the game; the opponent resigned, offered a draw, or accepted theirs. A
+// draw declined tells nobody: nothing waits on the player who offered it.
 //
+// The words are keys in the app's string catalog (`HexChess/Resources/Localizable.xcstrings`), so a
+// phone shows them in its own language (`loc-key`, with the opponent's name in `loc-args`). `body` is
+// the English, for `GET /v1/dev/pushes` and for Android. `Tests/Support/Wire/pushes.json` holds every
+// one, and the app's tests check that its catalog has each in every language it speaks. The payload
+// carries the game's code, and 2.0 opens the game when the notification is tapped. A game's
+// notifications share one collapse id: the newest replaces the last.
+//
+// Each device row says whether it is a build run from Xcode, whose token only the APNs sandbox knows.
 // With no APNs key (a local run), and for Android while FCM is stubbed, what would have been sent is
 // kept in D1's `pushes`, for `GET /v1/dev/pushes`.
 
@@ -18,17 +25,33 @@ export interface PushEnv {
   BUNDLE_ID: string;
 }
 
-export function turnPayload(moverName: string, code: string) {
+/** What a player is told about one of their games. */
+export type GameNews = "turn" | "over" | "resigned" | "drawOffered" | "drawAccepted";
+
+/** Each in English, with the opponent's name, and without for an opponent who has none. The turn's
+ *  is 1.x's `sendMoveNotification`'s. */
+export const newsWords: Record<GameNews, { named: string; unnamed: string }> = {
+  turn: { named: "%@ made a move. It's your turn!", unnamed: "Your opponent made a move. It's your turn!" },
+  over: { named: "%@ made a move. The game is over.", unnamed: "Your opponent made a move. The game is over." },
+  resigned: { named: "%@ resigned. You won!", unnamed: "Your opponent resigned. You won!" },
+  drawOffered: { named: "%@ offers a draw.", unnamed: "Your opponent offers a draw." },
+  drawAccepted: { named: "%@ accepted your draw offer.", unnamed: "Your opponent accepted your draw offer." },
+};
+
+export function newsPayload(news: GameNews, opponentName: string, code: string) {
+  const { named, unnamed } = newsWords[news];
+  // A function, so that a name with `$&` in it is put in as it is.
+  const words = opponentName ? { body: named.replace("%@", () => opponentName), "loc-key": named, "loc-args": [opponentName] } : { body: unnamed, "loc-key": unnamed };
   return {
-    aps: { alert: { title: "Hex Chess", body: `${moverName || "Your opponent"} made a move. It's your turn!` }, sound: "default", "thread-id": `game-${code}` },
+    aps: { alert: { title: "Hex Chess", ...words }, sound: "default", "thread-id": `game-${code}` },
     gameId: code,
   };
 }
 
-export async function tellTurn(env: PushEnv, player: string, moverName: string, code: string, now = Date.now(), fetcher: typeof fetch = fetch): Promise<void> {
+export async function tell(env: PushEnv, player: string, news: GameNews, opponentName: string, code: string, now = Date.now(), fetcher: typeof fetch = fetch): Promise<void> {
   const devices = await env.DB.prepare("SELECT token, kind, sandbox FROM devices WHERE player = ? AND turns = 1").bind(player).all<{ token: string; kind: string; sandbox: number }>();
   if (!devices.results.length) return;
-  const payload = turnPayload(moverName, code);
+  const payload = newsPayload(news, opponentName, code);
   const config = apnsConfig(env);
   for (const device of devices.results) {
     if (device.kind === "apns" && config) {

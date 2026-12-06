@@ -7,9 +7,10 @@ referees it with a TypeScript port of Gliński's rules and works out the ratings
 and the Worker bring 1.x players over from Firebase (plan §6): an export and an import for launch
 day, the claim on first launch, and a nightly sync until D6 ends.
 
-**Nothing here is live.** No Cloudflare, Firebase or Google Cloud resource has been created for it;
-the database ids in `wrangler.toml` are placeholders. Everything below runs on the Mac. Putting it
-live is Sawyer's (plan §9.4, and *Launch day* below), and the app moves onto it in phase C3.
+**Staging is live** (`https://hexchess-staging.owlorchard.com/v1`, since 2026-12-05), and Debug and
+TestFlight builds play on it. Production is not created yet: its database id in `wrangler.toml` is a
+placeholder until launch day. Putting either live is Sawyer's (plan §9.4, and *Launch day* below);
+everything else here runs on the Mac.
 
 ## Running it
 
@@ -65,7 +66,8 @@ src/games/            the referee (match.ts), Elo as 1.x has it, results and rat
 src/durable/          GameObject (one game) and MatchmakingObject (Random Match)
 src/accounts/         sign-in and the merge rules of plan §3.4 and §3.6, profiles, the leaderboard, the sweep
 src/auth/             each proof: device secret, Game Center, Apple, Google, Firebase (the 1.x claim), Play Games
-src/push/             APNs straight from the Worker; FCM stubbed until Android
+src/push/             APNs straight from the Worker: a move, a resignation, a draw offered or accepted,
+                      in the phone's language (`loc-key`); FCM stubbed until Android
 src/avatar/           photos in R2
 src/google/           a service account's OAuth token; Firestore and Identity Toolkit, read-only
 src/legacy/           1.x players: the import's rules (players.ts), their D1 statements (rows.ts), the
@@ -96,7 +98,8 @@ test/made-up-firebase.ts  a 1.x Firebase nobody real is in; test/fixtures/legacy
 - **Accounts:** the 16 cases of `GameCenterAccountTests`, through `POST /v1/session` with a Game
   Center signature made by the test's own certificate; decision C15; Apple, Google and the 1.x claim.
 - **Games:** whole games over sockets and over HTTP, decision C10 (guests unrated, three rated
-  games a day for one pair), shadow mode, Random Match, push, the alarms, and eviction.
+  games a day for one pair), shadow mode, Random Match, the notifications (each kind, who gets it, and that the app has
+  the words: `Tests/Support/Wire/pushes.json`), the alarms, and eviction.
 - **1.x players:** the export of a made-up Firebase is the fixture, page by page; the import's
   rules (§6.1, items 4 to 7) on every case in it; the import run twice into SQLite, changing nothing
   the second time and never touching a claimed player; the claim bringing a player in, bringing one

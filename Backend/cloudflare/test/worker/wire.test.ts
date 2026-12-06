@@ -7,7 +7,7 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import type { GameView } from "../../src/games/match";
-import { turnPayload } from "../../src/push/push";
+import { newsPayload, newsWords, type GameNews } from "../../src/push/push";
 import { call, callJSON, devPlayer, openSocket } from "./helpers";
 
 type JSONValue = null | boolean | number | string | JSONValue[] | { [key: string]: JSONValue };
@@ -136,9 +136,13 @@ describe("the wire, as the app has it", () => {
     expect(drawn.body).toMatchObject({ status: "over", rated: true, end: (example("game-drawn") as { end: JSONValue }).end });
   });
 
-  it("sends a turn notification the app opens the game from", () => {
-    const push = example("push-turn") as { gameId: string };
-    expect(turnPayload("alice", push.gameId)).toEqual(push);
+  it("sends only the notifications the app has the words for, each naming its game", () => {
+    const pushes = example("pushes") as Record<string, { named: { gameId: string }; unnamed: { gameId: string } }>;
+    expect(Object.keys(pushes).sort()).toEqual(Object.keys(newsWords).sort());
+    for (const [news, { named, unnamed }] of Object.entries(pushes)) {
+      expect(newsPayload(news as GameNews, "alice", named.gameId), news).toEqual(named);
+      expect(newsPayload(news as GameNews, "", unnamed.gameId), news).toEqual(unnamed);
+    }
   });
 
   it("pairs Random Match as the app waits for it", async () => {

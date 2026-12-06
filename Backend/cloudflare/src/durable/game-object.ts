@@ -7,6 +7,8 @@
 //   opponent is connected; keep-alive pings are answered without waking it.
 // - A player may give the game up, or offer a draw the other accepts, declines, or moves on from:
 //   by HTTP or down the socket, as a move is.
+// - A player with no socket open to the game is sent a notification of each move, resignation,
+//   draw offered and draw accepted that the other makes (push/push.ts).
 // - One alarm, written only when it moves: a game nobody joins goes after 7 days, a finished game
 //   7 days after its end, and one nobody has moved in for 90 days ends unrated.
 // - At the end it writes the result and both ratings to D1 (games/results.ts), and again from the
@@ -16,7 +18,7 @@ import { DurableObject } from "cloudflare:workers";
 import type { Env } from "../env";
 import { Match, type Color, type EndingResult, type MatchRecord, type PlayedMove, type Seat } from "../games/match";
 import { recordDisagreement, recordResult, voidResult } from "../games/results";
-import { tellTurn } from "../push/push";
+import { tell, type GameNews } from "../push/push";
 import { alarmChange } from "./alarm";
 
 const day = 24 * 60 * 60 * 1000;
@@ -118,14 +120,14 @@ export class GameObject extends DurableObject<Env> {
   /** `player` gives the game up: it ends, won by the other. */
   async resign(player: string): Promise<MoveAnswer> {
     if (!this.match) return { error: "notFound" };
-    const refused = await this.settle(this.match.resign(player, Date.now()));
+    const refused = await this.settle(player, this.match.resign(player, Date.now()));
     return refused ? { refused } : { game: this.match.view() };
   }
 
   /** `player` offers a draw (`offer`), or answers the other's (`accept`, `decline`). */
   async draw(player: string, action: unknown): Promise<MoveAnswer> {
     if (!this.match) return { error: "notFound" };
-    const refused = await this.settle(this.match.draw(player, action, Date.now()));
+    const refused = await this.settle(player, this.match.draw(player, action, Date.now()));
     return refused ? { refused } : { game: this.match.view() };
   }
 
@@ -199,7 +201,7 @@ export class GameObject extends DurableObject<Env> {
       await this.report(player, frame.ply, frame.outcome);
     } else if (match && (frame.t === "resign" || frame.t === "draw")) {
       const now = Date.now();
-      const refused = await this.settle(frame.t === "resign" ? match.resign(player, now) : match.draw(player, frame.action, now));
+      const refused = await this.settle(player, frame.t === "resign" ? match.resign(player, now) : match.draw(player, frame.action, now));
       if (refused) send(ws, { t: "refused", ...refused });
     }
   }
@@ -233,32 +235,36 @@ export class GameObject extends DurableObject<Env> {
     if (result.disagreement) this.ctx.waitUntil(recordDisagreement(this.env.DB, match, "illegalMove", result.disagreement, now));
     this.broadcast({ t: "move", ply: played.ply, move: played.move });
     if (result.ended) await this.finish(now);
-    else {
-      if (result.offerLapsed) this.broadcast({ t: "draw", by: null });
-      this.notifyOpponent(match.toMove, player);
-    }
+    else if (result.offerLapsed) this.broadcast({ t: "draw", by: null });
+    this.notifyOpponent(player, result.ended ? "over" : "turn");
     return null;
   }
 
   /** Keeps and tells what a resignation or a draw's offer or answer came to; or says why it was
-   *  refused. An end tells for itself (`over`), so only an offer made or declined is a `draw`. */
-  private async settle(result: EndingResult): Promise<Refusal | null> {
+   *  refused. An end tells for itself (`over`), so only an offer made or declined is a `draw`. A
+   *  retry tells nobody again. */
+  private async settle(player: string, result: EndingResult): Promise<Refusal | null> {
     if (result.kind === "refused") return { ply: null, reason: result.reason };
     if (result.kind === "repeat") return null;
+    const record = this.match!.record;
     this.save();
     if (result.kind === "ended") await this.finish(Date.now());
-    else this.broadcast({ t: "draw", by: this.match!.record.drawOffer ?? null });
+    else this.broadcast({ t: "draw", by: record.drawOffer ?? null });
+    if (result.kind === "offered") this.notifyOpponent(player, "drawOffered");
+    else if (result.kind === "ended") this.notifyOpponent(player, record.end?.kind === "resignation" ? "resigned" : "drawAccepted");
     return null;
   }
 
-  /** The opponent, whose turn it now is, is told if no socket of theirs is open to the game. */
-  private notifyOpponent(color: Color, mover: string): void {
+  /** The other player hears `news` of what `actor` did, if no socket of theirs is open to the game. */
+  private notifyOpponent(actor: string, news: GameNews): void {
     const match = this.match!;
-    const opponent = match.seat(color);
-    if (!opponent || opponent.id === mover) return;
+    const color = match.colorOf(actor);
+    if (!color) return;
+    const opponent = match.seat(other(color));
+    if (!opponent || opponent.id === actor) return;
     if (this.ctx.getWebSockets(opponent.id).some((ws) => ws.readyState === WebSocket.OPEN)) return;
-    const name = match.colorOf(mover) === "black" ? match.record.black.name : (match.record.white?.name ?? "");
-    this.ctx.waitUntil(tellTurn(this.env, opponent.id, name, match.record.code).catch((e) => console.error(`push failed: ${e}`)));
+    const name = match.seat(color)?.name ?? "";
+    this.ctx.waitUntil(tell(this.env, opponent.id, news, name, match.record.code).catch((e) => console.error(`push failed: ${e}`)));
   }
 
   /** The game is over: the result and ratings go to D1, and both players hear. */
@@ -346,6 +352,8 @@ export async function seatOf(db: D1Database, id: string): Promise<Seat | null> {
   const row = await db.prepare("SELECT id, name, country, avatar, elo FROM players WHERE id = ?").bind(id).first<{ id: string; name: string; country: string; avatar: string | null; elo: number | null }>();
   return row ? { id: row.id, name: row.name, country: row.country, avatar: row.avatar, rating: row.elo } : null;
 }
+
+const other = (color: Color): Color => (color === "white" ? "black" : "white");
 
 function send(ws: WebSocket, frame: unknown): void {
   try {
