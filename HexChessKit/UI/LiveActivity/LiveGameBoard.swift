@@ -8,6 +8,8 @@ import SwiftUI
 public struct LiveGameBoard: View {
     let game: LiveGame
 
+    @Environment(\.appTheme) private var theme
+
     public init(game: LiveGame) { self.game = game }
 
     public var body: some View {
@@ -26,12 +28,12 @@ public struct LiveGameBoard: View {
         let board = rules.board
         let pieceSize = layout.radius * BoardTheme.pieceScale
         return ZStack(alignment: .topLeading) {
-            ForEach(BoardTheme.tiles.indices, id: \.self) { shade in
+            ForEach(theme.tiles.indices, id: \.self) { shade in
                 let tiles = board.allCells.filter { board.shade(of: $0) == shade }
                 let path = tilesPath(tiles, in: layout)
                 // The stroke covers the hairline that smoothing leaves between two tiles.
-                path.fill(BoardTheme.tiles[shade])
-                path.stroke(BoardTheme.tiles[shade], lineWidth: 0.5)
+                path.fill(theme.tiles[shade])
+                path.stroke(theme.tiles[shade], lineWidth: 0.5)
             }
             if let check = game.check, check < board.cellCount {
                 tilesPath([Cell(index: check)], in: layout).fill(BoardTheme.check.opacity(0.7))

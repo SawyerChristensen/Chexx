@@ -18,7 +18,7 @@ import {
 } from "./accounts/routes";
 import { authenticate } from "./auth/session";
 import type { Env } from "./env";
-import { createGame, gameSocket, getGame, joinGame, leaveGame, postMove, queueSocket, reportEnd, wantsSocket } from "./games/routes";
+import { createGame, drawGame, gameSocket, getGame, joinGame, leaveGame, postMove, queueSocket, reportEnd, resignGame, wantsSocket } from "./games/routes";
 import { address, clientVersion, isOlder, json, limited, notFound, signInFirst, slowDown } from "./http";
 import { keptPushes } from "./push/push";
 import { sweep } from "./accounts/sweep";
@@ -117,7 +117,7 @@ async function signedIn(request: Request, env: Env, ctx: ExecutionContext, path:
   const profile = /^\/v1\/players\/([^/]+)$/.exec(path);
   if (profile && method === "GET") return playerProfile(env, profile[1]);
 
-  const game = /^\/v1\/games\/([A-Za-z]+)(?:\/(join|moves|end|socket))?$/.exec(path);
+  const game = /^\/v1\/games\/([A-Za-z]+)(?:\/(join|moves|end|resign|draw|socket))?$/.exec(path);
   if (game) {
     const [, code, action] = game;
     if (!action && method === "GET") return getGame(env, code);
@@ -128,6 +128,8 @@ async function signedIn(request: Request, env: Env, ctx: ExecutionContext, path:
     }
     if (action === "moves" && method === "POST") return postMove(request, env, code, player);
     if (action === "end" && method === "POST") return reportEnd(request, env, code, player);
+    if (action === "resign" && method === "POST") return resignGame(env, code, player);
+    if (action === "draw" && method === "POST") return drawGame(request, env, code, player);
     if (action === "socket") return wantsSocket(request) ? gameSocket(request, env, code, player) : json({ error: "expected a socket" }, 426);
   }
   return notFound();

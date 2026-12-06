@@ -8,7 +8,7 @@ import HexChessFormats
 
 extension OnlineGame: Decodable {
     private enum Key: String, CodingKey {
-        case code, status, black, white, moves, end, rated, ratings, random
+        case code, status, black, white, moves, end, rated, ratings, random, drawOffer
     }
 
     init(from decoder: Decoder) throws {
@@ -30,6 +30,7 @@ extension OnlineGame: Decodable {
         rated = try container.decodeIfPresent(Bool.self, forKey: .rated)
         ratings = try container.decodeIfPresent(Ratings.self, forKey: .ratings)
         isRandomMatch = try container.decodeIfPresent(Bool.self, forKey: .random) ?? false
+        drawOffer = try container.decodeIfPresent(String.self, forKey: .drawOffer).flatMap(Side.init(wireName:))
     }
 }
 
@@ -69,6 +70,9 @@ enum GameFrame: Decodable, Equatable {
     case joined(white: OnlineGame.Seat, black: OnlineGame.Seat)
     /// A move, the `ply`th, counted from 0, as two numbers.
     case move(ply: Int, move: [Int])
+    /// A draw was offered by that side; or with nobody, the offer is gone: declined, or left
+    /// behind by a move.
+    case draw(by: Side?)
     /// The game is over, and whether it counted.
     case over(end: OnlineGame.End?, rated: Bool, ratings: OnlineGame.Ratings?)
     /// A move or report this device sent was turned down.
@@ -77,7 +81,7 @@ enum GameFrame: Decodable, Equatable {
     case other
 
     private enum Key: String, CodingKey {
-        case t, game, seat, black, ply, move, outcome, rated, ratings, reason
+        case t, game, seat, black, ply, move, outcome, rated, ratings, reason, by
     }
 
     init(from decoder: Decoder) throws {
@@ -91,6 +95,8 @@ enum GameFrame: Decodable, Equatable {
         case "move":
             self = .move(ply: try container.decode(Int.self, forKey: .ply),
                          move: try container.decode([Int].self, forKey: .move))
+        case "draw":
+            self = .draw(by: try container.decodeIfPresent(String.self, forKey: .by).flatMap(Side.init(wireName:)))
         case "over":
             self = .over(end: try container.decodeIfPresent(OnlineGame.End.self, forKey: .outcome),
                          rated: try container.decodeIfPresent(Bool.self, forKey: .rated) ?? false,
@@ -119,11 +125,14 @@ extension OnlineGame {
         case .move(let ply, let pair):
             guard ply == moves.count, let move = try? OnlineMoves.move(from: pair, ply: ply) else { return nil }
             game.moves.append(move)
+        case .draw(let side):
+            game.drawOffer = side
         case .over(let end, let rated, let ratings):
             game.status = .over
             game.end = end ?? game.end
             game.rated = rated
             game.ratings = ratings
+            game.drawOffer = nil
         case .refused, .other:
             return nil
         }
@@ -148,6 +157,14 @@ struct MoveRequest: Encodable {
 struct EndReport: Encodable {
     let ply: Int
     let outcome: String
+}
+
+/// An empty JSON body, `{}`: `POST /v1/games`, `…/join` and `…/resign`.
+struct EmptyRequest: Encodable {}
+
+/// `POST /v1/games/<code>/draw`: `offer`, `accept` or `decline`.
+struct DrawRequest: Encodable {
+    let action: String
 }
 
 /// `GET /v1/players/<id>`.

@@ -8,7 +8,9 @@ import Observation
 ///
 /// `OnlineMode` waits on it for the opponent's moves and `OnlineReaction` hands it this device's,
 /// so the game screen knows nothing of the server. The server referees: it plays the opponent's
-/// moves to this device as it played them, and works out both ratings when the game ends.
+/// moves to this device as it played them, and works out both ratings when the game ends. A
+/// resignation, and a draw offered and agreed, go to the server too, and the game ends when it
+/// says so (`ending(after:)`), for the player who resigned as for the other.
 @MainActor
 @Observable
 final class OnlineMatch {
@@ -19,12 +21,27 @@ final class OnlineMatch {
     let isRandomMatch: Bool
     /// The moves on the server when the match was found. A resumed game starts from them.
     let startingMoves: [Move]
+    /// How the game had ended when the match was found, if its players ended it and this device
+    /// has shown that end before: the board then opens on a game that is over, and nothing is
+    /// celebrated or counted a second time.
+    let startingEnd: Outcome?
     /// Nil until someone takes the other seat.
     private(set) var opponentID: String?
     /// Nil until the opponent's profile has been looked for. Without a name when there is none.
     private(set) var opponent: PlayerProfile?
+    /// The opponent's rating as the game began; nil for a guest, and until someone joins.
+    private(set) var opponentRating: Int?
     /// What the game did to this player's rating, once the server has said.
     private(set) var rating: RatingChange = .unknown
+    /// Someone has joined, and the server's game goes on: it may be resigned.
+    private(set) var isBeingPlayed = false
+    /// The draw offered and not yet answered, if there is one.
+    private(set) var drawOffer: DrawOffer?
+    /// This player may offer a draw: someone has joined, the game goes on, no offer stands, and
+    /// their last was a move each ago.
+    private(set) var canOfferDraw = false
+    /// This player has resigned, and the server has yet to say the game is over.
+    private(set) var isResigning = false
 
     enum RatingChange: Equatable {
         /// Not ended, or a game that did not count: against a guest, or past the day's limit.
@@ -45,6 +62,8 @@ final class OnlineMatch {
     /// The moves and the end report made here, sent one after another, in order.
     @ObservationIgnored private var outbox: Task<Void, Never>?
     @ObservationIgnored private var isLeft = false
+    /// How many moves the server had when this player last offered a draw from this device.
+    @ObservationIgnored private var offeredDrawAt: Int?
 
     /// What a match talks to.
     struct Services {
@@ -56,7 +75,11 @@ final class OnlineMatch {
     }
 
     /// Nil if `playerID` has no seat in `game`.
-    init?(game: OnlineGame, playerID: String, services: Services) {
+    ///
+    /// - Parameter isNewHere: this is not the game this device was last in. If its players have
+    ///   ended it, a resignation or a draw agreed, this device was told at the time, or was never
+    ///   in it: the end is shown and not told again (`startingEnd`).
+    init?(game: OnlineGame, playerID: String, services: Services, isNewHere: Bool = false) {
         guard let side = game.side(of: playerID) else { return nil }
         code = game.code
         self.game = game
@@ -65,10 +88,20 @@ final class OnlineMatch {
         self.side = side
         isRandomMatch = game.isRandomMatch
         startingMoves = game.moves
+        startingEnd = isNewHere && game.status == .over ? game.end?.madeByPlayers : nil
         opponentID = game.opponent(of: playerID)?.id
+        opponentRating = game.opponent(of: playerID)?.rating
+        showDrawOffer()
     }
 
     var liveActivity: any LiveActivityReporting { services.liveActivity }
+
+    /// The game the board opens on: the server's moves, played on trust, since the opponent may be
+    /// on 1.x, which only refuses a move from the wrong side, as no real game has.
+    var startingGame: Game {
+        let game = (try? Game(Self.variant, trusting: startingMoves)) ?? Game(Self.variant)
+        return startingEnd.flatMap { game.ended($0)?.game } ?? game
+    }
 
     /// `game` as the Lock Screen shows it: from this device's side, against the opponent.
     func liveGame(_ game: Game) -> LiveGame {
@@ -101,11 +134,64 @@ final class OnlineMatch {
     }
 
     /// The game is over on this device's board: the server hears what it saw, after the last
-    /// move, and answers with the ratings.
+    /// move, and answers with the ratings. An end the players made, a resignation or an agreed
+    /// draw, came from the server, which needs no telling.
     func finish(_ outcome: Outcome, in game: Game) {
         services.lastGame.code = nil
+        guard outcome.isOnTheBoard else { return }
         let ply = game.moves.count
         enqueue { try await $0.report(outcome, ply: ply, to: $1) }
+    }
+
+    // MARK: - Resigning, and agreeing a draw
+
+    /// Gives the game up. It ends once the server says so.
+    func resign() {
+        guard isBeingPlayed, !isResigning else { return }
+        isResigning = true
+        enqueue({ try await $0.resign($1) }, refused: { [weak self] in self?.isResigning = false })
+    }
+
+    /// Offers the opponent a draw, which stands until they answer or move.
+    func offerDraw() {
+        guard canOfferDraw else { return }
+        offeredDrawAt = game.moves.count
+        // Shown at once; the server's word, when it comes, is the one that counts.
+        game.drawOffer = side
+        showDrawOffer()
+        enqueue({ try await $0.draw(.offer, in: $1) }, refused: { [weak self] in self?.putAwayDrawOffer(by: self?.side) })
+    }
+
+    /// Accepts or declines the draw the opponent offered. Accepted, the game ends once the server
+    /// says so.
+    func answerDraw(accepting: Bool) {
+        guard drawOffer == .theirs else { return }
+        putAwayDrawOffer(by: side.opponent)
+        enqueue { try await $0.draw(accepting ? .accept : .decline, in: $1) }
+    }
+
+    /// How the game ended, once the server says its players ended it: one resigned, or they agreed
+    /// a draw. Not before `moves` are all of the game the server has, so that the board has the
+    /// last move first. Nil if the match is left first.
+    func ending(after moves: [Move]) async -> Outcome? {
+        for await game in updates() {
+            guard game.status == .over, let outcome = game.end?.madeByPlayers,
+                  game.moves.count <= moves.count else { continue }
+            return outcome
+        }
+        return nil
+    }
+
+    private func putAwayDrawOffer(by offerer: Side?) {
+        if game.drawOffer == offerer { game.drawOffer = nil }
+        showDrawOffer()
+    }
+
+    private func showDrawOffer() {
+        isBeingPlayed = game.status == .playing && game.white != nil
+        drawOffer = isBeingPlayed ? game.drawOffer.map { $0 == side ? .ours : .theirs } : nil
+        let isTooSoon = offeredDrawAt.map { game.moves.count < $0 + OnlineGame.movesBetweenDrawOffers } ?? false
+        canOfferDraw = isBeingPlayed && game.drawOffer == nil && !isTooSoon
     }
 
     /// The game screen is closing. A game nobody joined is left on the server too, so no one can
@@ -129,11 +215,16 @@ final class OnlineMatch {
         game = newer
         if opponentID == nil, let opponent = newer.opponent(of: playerID) {
             opponentID = opponent.id
+            opponentRating = opponent.rating
             // Someone joined while this device waited.
             services.achievements.unlock(.friendlyHexchange)
             loadOpponent(opponent.id)
         }
-        if newer.status == .over { showRating(newer) }
+        if newer.status == .over {
+            showRating(newer)
+            isResigning = false
+        }
+        showDrawOffer()
         for listener in listeners.values { listener.yield(newer) }
     }
 
@@ -185,9 +276,13 @@ final class OnlineMatch {
     }
 
     /// Runs `request` after everything sent before it, trying again while the server cannot be
-    /// reached, until it is through or turned down. A move made just before the screen closed
-    /// still goes: once the match is left, it gives up only after half a minute of tries.
-    private func enqueue(_ request: @escaping @MainActor (any OnlineServer, String) async throws -> Void) {
+    /// reached, until it is through or turned down, when `refused` runs. A move made just before
+    /// the screen closed still goes: once the match is left, it gives up only after half a minute
+    /// of tries.
+    private func enqueue(
+        _ request: @escaping @MainActor (any OnlineServer, String) async throws -> Void,
+        refused: (@MainActor () -> Void)? = nil
+    ) {
         let before = outbox
         let server = services.server
         outbox = Task { [weak self, code] in
@@ -203,6 +298,7 @@ final class OnlineMatch {
                     pause = min(pause * 2, .seconds(15))
                 } catch {
                     print("The server turned down a move or report: \(error)")
+                    refused?()
                     return
                 }
             }

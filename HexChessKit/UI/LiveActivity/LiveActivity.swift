@@ -13,10 +13,14 @@ public struct GameLiveActivityAttributes: ActivityAttributes {
     /// The opponent's Game Center photo, a small JPEG: a widget cannot download it, and ActivityKit
     /// takes at most 4 KB. Nil for a stranger from Random Match, or a player without one.
     public var opponentPhoto: Data?
+    /// The player's theme when the game started: the widget cannot read the app's settings. Nil in
+    /// an activity started before themes, which is drawn in beige.
+    public var theme: AppTheme?
 
-    public init(gameId: String, opponentPhoto: Data? = nil) {
+    public init(gameId: String, opponentPhoto: Data? = nil, theme: AppTheme? = nil) {
         self.gameId = gameId
         self.opponentPhoto = opponentPhoto
+        self.theme = theme
     }
 }
 #endif

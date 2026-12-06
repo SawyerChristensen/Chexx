@@ -45,9 +45,7 @@ enum GameSetup: Hashable {
 
         case .online(let match):
             let mode = OnlineMode(match: match)
-            // Trusted, since the opponent may be on 1.x. Only a move from the wrong side is refused,
-            // which no real game has.
-            let game = (try? Game(OnlineMatch.variant, trusting: match.startingMoves)) ?? Game(OnlineMatch.variant)
+            let game = match.startingGame
             let reactions = GameReactions.all(
                 for: mode, rulesRevision: OnlineMatch.variant.rulesRevision, services: services, saves: saves,
                 defaults: defaults)

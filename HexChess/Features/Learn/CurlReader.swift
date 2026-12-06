@@ -12,8 +12,15 @@ import UIKit
 ///
 /// VoiceOver's three-finger swipe turns too, and the table of contents turns straight to a page (the
 /// arrow keys are `TurnButtons`'). On the Mac, Books slides its pages, as `BookReader` does.
+///
+/// The leaves are as tall as the tab's space, and past it by `bleed`: on an iPhone Duo, where
+/// nothing lies across the top or the bottom of the screen, from the top of the screen to the
+/// bottom, so that the whole sheet curls over rather than a band across the middle of it.
 struct CurlReader: View {
     let geometry: BookGeometry
+    /// How far past the top and the bottom of the tab's space the leaves run (`LearnBook.bleed`);
+    /// the text stays where it is.
+    let bleed: EdgeInsets
     /// The first page on screen: where the reader is.
     @Binding var bookmark: Int
     /// A page the table of contents asks for; the reader turns to it and clears it.
@@ -21,13 +28,15 @@ struct CurlReader: View {
 
     var body: some View {
         let book = geometry.bookFrame
-        CurlBook(geometry: geometry, bookmark: $bookmark)
+        CurlBook(geometry: geometry, topBleed: bleed.top, bookmark: $bookmark)
             // The spine is set as the book is made: one page or two facing pages make a new one.
             .id(geometry.arrangement.pagesPerScreen)
             .transition(.opacity)
-            .frame(width: book.width, height: book.height)
+            .frame(width: book.width, height: book.height + bleed.top + bleed.bottom)
             .padding(.leading, book.minX)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .padding(.top, -bleed.top)
+            .padding(.bottom, -bleed.bottom)
             // From one page to two facing pages and back, one book fades into the other.
             .animation(.smooth, value: geometry.arrangement.pagesPerScreen)
             .onChange(of: request) {
@@ -51,10 +60,12 @@ struct CurlReader: View {
 /// the screen that shows `bookmark` and setting it as the reader turns.
 private struct CurlBook: UIViewControllerRepresentable {
     let geometry: BookGeometry
+    /// How far above the tab's space a leaf starts (`CurlReader.bleed`).
+    let topBleed: CGFloat
     @Binding var bookmark: Int
 
     func makeCoordinator() -> Leaves {
-        Leaves(geometry: geometry, bookmark: $bookmark)
+        Leaves(geometry: geometry, topBleed: topBleed, bookmark: $bookmark)
     }
 
     /// The page curl is bound at the left whatever the language. A book in Arabic or Hebrew is bound
@@ -98,6 +109,7 @@ private struct CurlBook: UIViewControllerRepresentable {
         leaves.typeSize = context.environment.dynamicTypeSize
         leaves.bookmark = $bookmark
         leaves.geometry = geometry
+        leaves.topBleed = topBleed
         leaves.show(bookmark, animated: true)
     }
 }
@@ -108,6 +120,13 @@ private final class Leaves: NSObject, UIPageViewControllerDataSource, UIPageView
     var geometry: BookGeometry {
         didSet {
             guard geometry != oldValue else { return }
+            for (index, leaf) in made { leaf.rootView = page(index) }
+        }
+    }
+    /// How far above the tab's space a leaf starts, which the text on it moves down by.
+    var topBleed: CGFloat {
+        didSet {
+            guard topBleed != oldValue else { return }
             for (index, leaf) in made { leaf.rootView = page(index) }
         }
     }
@@ -128,8 +147,9 @@ private final class Leaves: NSObject, UIPageViewControllerDataSource, UIPageView
     /// A turn the reader asked for is under way; another waits for it.
     private var isTurning = false
 
-    init(geometry: BookGeometry, bookmark: Binding<Int>) {
+    init(geometry: BookGeometry, topBleed: CGFloat, bookmark: Binding<Int>) {
         self.geometry = geometry
+        self.topBleed = topBleed
         self.bookmark = bookmark
     }
 
@@ -180,11 +200,12 @@ private final class Leaves: NSObject, UIPageViewControllerDataSource, UIPageView
     }
 
     /// What is printed on leaf `index`: on facing pages the even ones are on the leading side of
-    /// the spine, the odd ones on the trailing side.
+    /// the spine, the odd ones on the trailing side. Where the leaf runs above the tab's space, its
+    /// text is where it would be without.
     private func page(_ index: Int) -> LeafPage {
         LeafPage(
             page: RulesPage(rawValue: index),
-            column: geometry.column(onLeaf: index % perScreen),
+            column: geometry.column(onLeaf: index % perScreen).offsetBy(dx: 0, dy: topBleed),
             pictureHeight: geometry.pictureHeight,
             typeSize: typeSize,
             isMirrored: isMirrored)
@@ -221,7 +242,8 @@ private final class Leaf: UIHostingController<LeafPage> {
     init(index: Int, page: LeafPage) {
         self.index = index
         super.init(rootView: page)
-        // The book already sits inside the safe area; a leaf that curls over has no insets of its own.
+        // The book places its text clear of the screen's edges (`CurlReader.bleed`); a leaf that
+        // curls over has no insets of its own.
         safeAreaRegions = []
     }
 

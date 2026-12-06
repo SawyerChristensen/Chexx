@@ -2,20 +2,20 @@ import HexChessUI
 import SwiftUI
 
 /// The online submenu: be paired with a stranger, or, side by side, Host a game for a friend or
-/// Join one; under them Back, and the last game if it can be carried on. Laid out like the main
+/// Join one; under them the last game if it can be carried on, with the page's Back where it has
+/// one (`MenuBackButton`). Laid out like the main
 /// menu, whose buttons Random Match, Host and Join take the places of as the page opens
 /// (`MenuMorph`), and Host and Join open pages that turn them over again (`HostMenu`, `JoinMenu`).
 struct OnlineMenu: View {
     /// Opens another page: Host's, Join's, or the main menu.
     let open: (PlayTab.Page) -> Void
-    /// Called as a game opens, to stop the menu's music.
-    let onPlay: () -> Void
+    /// Shows a game in the menu's place (`PlayTab`).
+    let play: (GameSetup) -> Void
 
     @Environment(OnlineLobby.self) private var lobby
     @EnvironmentObject private var quickActions: QuickActionManager
+    @Environment(\.menuHasPageBack) private var hasPageBack
 
-    @State private var match: OnlineMatch?
-    @State private var showsGame = false
     @State private var showsSearch = false
     @State private var search: Task<Void, Never>?
     @State private var error: String?
@@ -37,18 +37,17 @@ struct OnlineMenu: View {
                     .morphs(as: .trailing)
             }
 
-            MenuPair {
-                MenuBackButton(slot: nil) { open(.main) }
-                if lobby.hasGameToResume {
-                    menuButton("Resume", A11y.Online.resume, size: .regular, style: .outlined, action: resume)
-                        .fadesAsPageLeaves()
+            if hasPageBack || lobby.hasGameToResume {
+                MenuPair {
+                    MenuBackButton(slot: nil) { open(.main) }
+                    if lobby.hasGameToResume {
+                        menuButton("Resume", A11y.Online.resume, size: .regular, style: .outlined, action: resume)
+                            .fadesAsPageLeaves()
+                    }
                 }
             }
         }
         .onlineErrorAlert($error)
-        .navigationDestination(isPresented: $showsGame) {
-            if let match { OnlineGameScreen(match: match, onPlay: onPlay) }
-        }
         .onChange(of: quickActions.pendingGame, initial: true, openNotifiedGame)
     }
 
@@ -60,7 +59,7 @@ struct OnlineMenu: View {
             do {
                 let found = try await lobby.findRandomMatch()
                 showsSearch = false
-                play(found)
+                play(.online(found))
             } catch is CancellationError {
             } catch {
                 showsSearch = false
@@ -77,24 +76,19 @@ struct OnlineMenu: View {
     /// A game that has gone is forgotten without a word, as in 1.x.
     private func resume() {
         Task {
-            do { try await play(lobby.resume()) } catch {}
+            do { try await play(.online(lobby.resume())) } catch {}
         }
     }
 
-    /// The game a turn notification was tapped for, unless one is open already.
+    /// The game a turn notification was tapped for. The page is on screen only while no game is.
     private func openNotifiedGame() {
-        guard let code = quickActions.pendingGame, !showsGame else { return }
+        guard let code = quickActions.pendingGame else { return }
         quickActions.pendingGame = nil
         Task {
-            do { try await play(lobby.open(code)) } catch {
+            do { try await play(.online(lobby.open(code))) } catch {
                 self.error = error.onlineMessage(otherwise: "This game is no longer available.")
             }
         }
-    }
-
-    private func play(_ match: OnlineMatch) {
-        self.match = match
-        showsGame = true
     }
 
     private func menuButton(
@@ -107,22 +101,6 @@ struct OnlineMenu: View {
         }
         .crossPlatformHoverEffect()
         .accessibilityIdentifier(identifier)
-    }
-}
-
-/// An online game's screen, opened from the Online, Host or Join page.
-struct OnlineGameScreen: View {
-    let match: OnlineMatch
-    /// Called as the game opens, to stop the menu's music.
-    let onPlay: () -> Void
-
-    @AppStorage(SettingsKey.hasEnteredOnlineGame.name) private var hasEnteredOnlineGame = false
-
-    var body: some View {
-        GameScreen(setup: .online(match)).onAppear {
-            hasEnteredOnlineGame = true
-            onPlay()
-        }
     }
 }
 

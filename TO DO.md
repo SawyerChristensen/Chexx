@@ -1,110 +1,67 @@
 # Hex Chess — To Do
 
-`[ ]` not started · `[~]` in progress · `[x]` done (open for deletion)
+`[ ]` not started · `[~]` in progress · `[x]` done (delete it once nobody needs to see it)
 🤖 agent = open tasks in `TO DO_agent.md` · 👤 human = open tasks for humans in `TO DO_human.md`
 Auto-dev works top to bottom. It never starts anything in 💡 Ideas; move an item into a section above to queue it.
 
+2.0 is the next release. Updates 1.5 to 1.8 were folded into it (decision D1), and everything they
+planned is built. How 2.0 was built and what is left: `docs/HEXCHESS_2.0_PLAN.md` §11 (the progress
+log, the device pass, *Before 2.0 ships*). The server: `docs/CLOUDFLARE_PLAN.md`.
+
 ---
 
-text within buttons moves separately than the buttons
-
-
-## Update 1.5 — Mac Port 💻
-- [~] Native Mac port — 👤 human
-- [~] "Now supports macOS" App Store update notice — 👤 human
-- [~] Remove "Designed for iPad" badge on Mac App Store — 👤 human
-- [~] App Store screenshots (iPad, Mac, localized) — 👤 human
-- [x] 120Hz in the iMessage extension
-- [x] Larger button text
-- [~] Book icon aspect ratio fix — 👤 human
-- [~] Push notifications & Live Activities for online moves — 👤 human
-- [x] Smaller CPU "Thinking" indicator
-- [x] iMessage "Waiting for opponent" reserved-space animation
-- [~] Haptics on check and game win — 👤 human
-- [x] Review prompt after 2nd CPU win
-- [x] Replace DispatchQueue with Swift concurrency (Tasks)
-- [~] Switch sound effects to PocketPoker's audio format — 👤 human
-- [~] Review StockFish and techniques it uses to run a normal chess engine. See if we can use them or if it makes sense to use them in Hexagonal Chess. — 🤖 agent · 👤 human
-
-## Update 1.6 — CPU 🤖
-- [x] Default search depth 5
-- [x] Opening book for Black's first move
-- [x] Only show "Thinking" for long searches
-- [x] Deeper endgame search
-- [x] Engine optimizations (iterative deepening, null-move pruning, LMR)
-- [~] CPU learned evaluation — 👤 human
-- [x] Move CPU training & eval files to HexChessCollection
-- [x] CPU considers knight underpromotion
-- [x] Background pondering on the player's turn
-
-## Update 1.7 — More Achievements 🏅
-- [x] Game Center achievement translations (all locales)
-- [x] Dutch Game Center achievements
-- [~] Implement remaining achievements — 👤 human
-- [~] New achievement icons — 👤 human
-
-## Update 1.8 — Multiplayer v2 􀉬
-- [x] Animated "Waiting for opponent"
-- [x] Winner color logic cleanup
-- [x] Google icon retrieval fix
-- [x] Stalemate scoring (0.75 / 0.25)
-- [x] Country flags next to usernames
-- [x] Home Screen quick actions
-- [x] Elo leaderboard
-- [x] Email verification
-- [x] Opponent Game Center avatar fallback
-- [x] Random matchmaking
-- [~] Secure online games — 👤 human
-- [~] Online on Cloudflare (2.0) — 🤖 agent · 👤 human
-- [x] Skip Elo updates for guests
-- [x] Cache country & Elo locally
-- [x] Cache profile pictures on disk
-
-## 🛑 Known Issues
-- [x] CPU wrongly finding no legal moves
-- [x] Game Center icon only loading on second visit
-- [x] Abandoned empty online games not deleted
-- [x] Mac Catalyst build break (ActivityKit)
-- [x] macOS: empty draggable split-view pane beside the main menu
-- [x] macOS: system button bezel outlining every custom button
-- [x] Board-derived state (Zobrist hash, material, slider counts) went stale during real play
-- [x] macOS: rules/tutorial diagrams missing entirely
-- [x] iMessage: opponent's move animating before the view settles
-- [~] iMessage: memory while resizing the window — 🤖 agent · 👤 human
-- [~] iMessage: "Waiting for opponent" wraps badly in Spanish — 👤 human
-- [~] iMessage: start game button sizing hardcoded per screen and language — 👤 human
-- [~] Main app target folder is grey in Xcode while the iMessage extension is blue — 🤖 agent · 👤 human
-- [x] GameSceneInteractionTests.testTappingFarOutsideTheBoardDeselectsWithoutMoving fails
-
-## 🗺️ Planned
-- [~] iMessage: per-player animated captions live transcript layouts like in deckedout/pocketpoker — 👤 human
-- [~] 50-move no-capture draw rule — 👤 human
-- [~] Threefold repetition draw rule — 👤 human
-- [~] Option to play as Black against the CPU — 👤 human
-- [~] iPad/macOS/iPhone Duo UI refinement (country picker, fonts, achievement stars) — 👤 human
-- [~] Replace remaining width/height-scaled font sizes with standard text styles — 👤 human
-- [~] Check for newly added Unicode flags — 🤖 agent · 👤 human
-- [~] Update the project to the most recent frameworks — 🤖 agent · 👤 human
-- [~] Move history above the board in chess.com-style notation — 🤖 agent · 👤 human
-- [ ] Game screen: a player bar over and under the board, as chess.com has — 🤖 agent · 👤 human
-- [ ] Game screen: captured pieces and material lead in the player bars — 🤖 agent
-- [ ] Game screen: last move's two tiles tinted — 🤖 agent
-- [ ] Game screen: step back and forward through the moves — 🤖 agent
-- [ ] Game screen: coordinates on the board's edge tiles — 🤖 agent · 👤 human
-- [ ] Game screen: Resign and Offer Draw online, Undo against the CPU and in Pass & Play — 🤖 agent · 👤 human
+## 🎮 In 2.0: the game screen, as chess.com has it
+Decided 2026-12-05: this ships in 2.0. The screenshots, the upload and TestFlight below wait for it.
+- [x] Game screen: the moves in a bar under the top bar, the move on the board marked — 👤 human
+- [x] Game screen: a player bar over and under the board, as chess.com has — 🤖 agent · 👤 human
+- [x] Game screen: captured pieces and material lead in the player bars — 🤖 agent
+- [x] Game screen: last move's two tiles tinted  (tastefully, our board is beige)— 🤖 agent
+- [x] Game screen: step back and forward through the moves — 🤖 agent
+- [x] Game screen: coordinates round the board's edge, with a setting — 🤖 agent · 👤 human
+- [x] Game screen: dots on the tiles a piece may move to, a ring where it may take — 🤖 agent
+- [x] Game screen: Resign and Offer Draw online, Undo against the CPU and in Pass & Play — 🤖 agent · 👤 human
+  - [x] built: beside the step buttons under the board, a flag (Resign, online, nearby and against the CPU) and a ½ (Offer Draw, online), which ask first, and an arrow (Undo) against the CPU and in Pass & Play; the server takes a resignation and a draw offer
+  - [ ] the server deployed to staging, and the checks on two phones (`TO DO_human.md`) — 👤 human
 - [ ] Game screen: game-over card with player names, Rematch, New Game, Review and Share — 🤖 agent · 👤 human
-- [~] Whole-project folder reorganization (after both folders are blue) — 👤 human
+  - [x] rebuilt: both players, the score, Rematch and View Board (which is the review: step back through the game); Main Menu online
+  - [ ] Share (the moves as text) and New Game
+- [x] Add an option for app themes somewhere. default to beige, but allow a green color scheme thats like chess.com's. maybe a third color scheme as well. possibly but this in settings?
+  - [x] Settings ▸ Theme: Beige (as before, the default), Green and Blue, as a row of swatches. The board, the menu's buttons and pickers, the top bar's icons, a game's bars and game-over card, the Puzzles tab and the Live Activity follow it
+  - [ ] The iMessage app stays beige: it cannot read the app's settings without an App Group — 👤 human decides
+  - [ ] The Learn tab's diagrams stay beige: they are pictures; drawn with the board, they would follow — 🤖 agent
+
+## 🚀 Ship 2.0
+In the order of *Before 2.0 ships*. Claude never uploads, deploys, merges into `main`, tags or pushes.
+- [ ] The 2.0 device pass: the Mac, iMessage, and what only a phone shows — 👤 human
+- [ ] Words: What's New for 2.0, and the drafted translations — 👤 human
+- [ ] App Store Connect: the 11 new achievements, the 2.0 versions, new screenshots — 👤 human
+- [ ] App Privacy answers and the privacy policy — 👤 human
+- [ ] Upload 2.0, and the TestFlight checks on staging — 👤 human
+- [ ] A longer TestFlight with friends — 👤 human
+- [ ] Launch day (C6): production, review with manual release, the import, release — 👤 human
+
+## 🌙 After 2.0 is out
+- [ ] Shadow mode off, two weeks after launch — 🤖 agent · 👤 human
+- [ ] 2.0 into `main`, tagged `v2.0` — 🤖 agent · 👤 human
+- [ ] 1.x wind-down (C7) — 🤖 agent · 👤 human
+- [ ] Mac App Store listing without the "Designed for iPad" badge — 👤 human
+- [ ] New achievement icons — 👤 human
+
+## ❓ Open questions (not blocking)
+- [ ] Achievements: who earns Hexplorer, Hexecutioner and Hextreme Measures — 👤 human
+- [ ] A sound of its own for a draw — 👤 human
+- [ ] Country list: territories too? — 👤 human
 
 ## 💡 Ideas
-- [ ] Android version
+- [ ] Android version (the server is ready for it: `docs/CLOUDFLARE_PLAN.md` §8)
 - [ ] Apple Games app multiplayer invites
-- [ ] Game Center access point as the profile icon
 - [ ] Game history in profile
 - [ ] Alternate board color schemes
 - [ ] Mirror-match option for local play (iPad)
 - [ ] Favorite opening in profile
-- [ ] Variants: Mathewson's, McCooey's, McQuay's
-- [ ] Delete storyboards
+- [ ] Variants: the picker back on (McCooey's is built), then Mathewson's, McQuay's and Christensen's (decision D5: their rules)
+- [ ] The moves in the iMessage app too
+- [ ] Delete the storyboards
 - [ ] Timed games, with a clock in each player bar (online)
 - [ ] Premoves in online games
 - [ ] Quick chat or emotes in online games
@@ -115,32 +72,34 @@ text within buttons moves separately than the buttons
 ## 📎 Reference
 
 ### Achievements
+All 20 are in the app. The 11 marked *new* still need their App Store Connect entries (see 🚀) and an icon.
+
 | Achievement | Description | Status | Icon graphic |
 | --- | --- | --- | --- |
-| Hexceptional Win! | Win your first game | Implemented | 1 - Gold |
-| Hex Machina | Checkmate the CPU | Implemented | Robot emoji - Blue |
-| Hexceeded Hexpectations | Win a joined game | Implemented | Hands shaking emoji - Blue |
-| Friendly Hexchange | Have a player join a game you created | Implemented | Mail emoji - Blue |
-| Hexcalibur | Underpromote a pawn to a knight | Implemented | Knight icon - Green |
-| Hexecutioner | Checkmate after capturing all enemy pieces | Implemented | Swords emoji - Red |
-| Hexperimenter | Win with 10 different openings | | |
-| Hexathon | Win 26 games | | |
-| Hexpedition | Move your king to the opposing king's starting position | Implemented | Map emoji - Blue |
-| Hexplorer | Visit every tile in a single game | | |
-| Hextra Power | Promote a pawn for the first time | Implemented | Pawn icon - Green |
-| Hexceptional Morale | Promote 3 pawns in a single game | | |
-| The Great Hexcape | Checkmate after being put in check 3 times | | |
-| Hexclusion Zone | Deliver a smothered mate | | |
-| Hextreme Measures | Checkmate using your own king | Implemented | King icons - Red |
-| Tactical Hexcellence | Checkmate without losing any pieces | | |
+| Hexceptional Win! | Win your first game | In Game Center | 1 - Gold |
+| Hex Machina | Checkmate the CPU | In Game Center | Robot emoji - Blue |
+| Hexceeded Hexpectations | Win a joined game | In Game Center | Hands shaking emoji - Blue |
+| Friendly Hexchange | Have a player join a game you created | In Game Center | Mail emoji - Blue |
+| Hexcalibur | Underpromote a pawn to a knight | In Game Center | Knight icon - Green |
+| Hexecutioner | Checkmate after capturing all enemy pieces | In Game Center | Swords emoji - Red |
+| Hexperimenter | Win with 10 different openings | new | |
+| Hexathon | Win 26 games | new | |
+| Hexpedition | Move your king to the opposing king's starting position | In Game Center | Map emoji - Blue |
+| Hexplorer | Visit every tile in a single game | new | |
+| Hextra Power | Promote a pawn for the first time | In Game Center | Pawn icon - Green |
+| Hexceptional Morale | Promote 3 pawns in a single game | new | |
+| The Great Hexcape | Checkmate after being put in check 3 times | new | |
+| Hexclusion Zone | Deliver a smothered mate | new | |
+| Hextreme Measures | Checkmate using your own king | In Game Center | King icons - Red |
+| Tactical Hexcellence | Checkmate without losing any pieces | new | |
 
 #### Secret
 | Achievement | Description | Status | Icon graphic |
 | --- | --- | --- | --- |
-| Hexpect the Unexpected | Open by moving your king | | |
-| Hexhausted | Have a game last over 100 turns | | |
-| Seasoned Hexpert | Complete all other achievements | | |
-| Un-Hexciting Finish | Deliver a stalemate | | |
+| Hexpect the Unexpected | Open by moving your king | new | |
+| Hexhausted | Have a game last over 100 turns | new | |
+| Seasoned Hexpert | Complete all other achievements | new | |
+| Un-Hexciting Finish | Deliver a stalemate | new | |
 
 ### Resources
 - [Ways to update chess AI / increase computational efficiency](https://web.archive.org/web/20071026090003/http://www.brucemo.com/compchess/programming/index.htm)

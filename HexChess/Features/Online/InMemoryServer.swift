@@ -8,7 +8,8 @@ import HexChessCore
 /// from the side to move and only if it is legal, ends the game when the rules say, and works out
 /// both ratings with `Elo`, from the ratings in the seats. A game against a guest is unrated for
 /// both, and the same two players get three rated games at most. Random Match pairs the first two
-/// to wait, the first as Black.
+/// to wait, the first as Black. A player may resign, or offer a draw the other accepts, declines
+/// or moves on from, as on the server.
 ///
 /// Every device asks through its own `session(for:)`, which knows who is asking, as the real
 /// server knows from the sign-in. Watchers hear of a change after the request that made it, never
@@ -35,6 +36,11 @@ final class InMemoryServer {
     private var queue: [(id: UUID, playerID: String, found: CheckedContinuation<String, Error>)] = []
     /// Rated games between the same two players, by the pair.
     private var ratedGames: [String: Int] = [:]
+    /// How many moves had been played when each player last offered a draw, by code and side.
+    private var drawsOffered: [String: [Side: Int]] = [:]
+    /// For UI tests, which have one device: this player joins every game made, a moment later,
+    /// never moves, and accepts any draw offered them.
+    var standIn: String?
 
     /// The same two players' rated games, as a day's limit (`docs/CLOUDFLARE_PLAN.md`, decision C10).
     static let ratedGamesPerPair = 3
@@ -74,6 +80,9 @@ final class InMemoryServer {
         }
         boards[code] = Game(OnlineMatch.variant)
         save(game)
+        if let standIn, standIn != player, white == nil {
+            Task { [weak self] in _ = try? self?.join(code, by: standIn) }
+        }
         return game
     }
 
@@ -103,8 +112,49 @@ final class InMemoryServer {
         do { board = try board.playing(move).game } catch { throw Refused.reason("illegal") }
         boards[code] = board
         game.moves.append(move)
-        if let outcome = board.outcome {
-            finish(&game, kind: Self.kind(of: outcome), winner: outcome.winner, outcome: outcome)
+        // Moving on is how a player says no to a draw without saying it.
+        if game.drawOffer == side.opponent { game.drawOffer = nil }
+        if let outcome = board.outcome { finish(&game, outcome) }
+        save(game)
+    }
+
+    /// `player` gives the game up, whoever's turn it is; again is harmless.
+    func resign(_ code: String, by player: String) throws {
+        guard var game = games[code] else { throw Refused.notFound }
+        guard let side = game.side(of: player) else { throw Refused.reason("notYourGame") }
+        let outcome = Outcome.resignation(winner: side.opponent)
+        if game.end?.madeByPlayers == outcome { return }
+        guard game.status == .playing else { throw Refused.reason("notPlaying") }
+        finish(&game, outcome)
+        save(game)
+    }
+
+    /// `player` offers a draw, or accepts or declines the other's. An offer stands until the other
+    /// answers it or moves; offering while the other's stands accepts it.
+    func draw(_ action: DrawAction, in code: String, by player: String) throws {
+        guard var game = games[code] else { throw Refused.notFound }
+        guard let side = game.side(of: player) else { throw Refused.reason("notYourGame") }
+        // A retry of the offer or acceptance that agreed it.
+        if game.end?.madeByPlayers == .agreement, action != .decline { return }
+        guard game.status == .playing else { throw Refused.reason("notPlaying") }
+        let isTheirs = game.drawOffer == side.opponent
+        switch action {
+        case .decline:
+            guard isTheirs else { return }
+            game.drawOffer = nil
+        case .offer where !isTheirs:
+            if game.drawOffer == side { return }
+            if let last = drawsOffered[code]?[side], game.moves.count < last + OnlineGame.movesBetweenDrawOffers {
+                throw Refused.reason("tooSoon")
+            }
+            game.drawOffer = side
+            drawsOffered[code, default: [:]][side] = game.moves.count
+            if let standIn, game.opponent(of: player)?.id == standIn {
+                Task { [weak self] in try? self?.draw(.accept, in: code, by: standIn) }
+            }
+        case .offer, .accept:
+            guard isTheirs else { throw Refused.reason("noOffer") }
+            finish(&game, .agreement)
         }
         save(game)
     }
@@ -114,15 +164,17 @@ final class InMemoryServer {
     /// from the server's end takes the ratings back.
     func report(_ outcome: Outcome, ply: Int, in code: String, by player: String) throws {
         guard var game = games[code] else { throw Refused.notFound }
-        guard let side = game.side(of: player) else { return }
+        // A resignation or an agreed draw is the server's to say.
+        guard let side = game.side(of: player), outcome.isOnTheBoard else { return }
         reports[code, default: [:]][side] = outcome.wireName
         switch game.status {
         case .waiting:
             return
         case .playing:
-            finish(&game, kind: "disputed", winner: nil, outcome: nil)
+            finish(&game, nil)
         case .over:
-            guard let end = game.end, end.kind != "disputed", end.kind != "abandoned" else { return }
+            // Only an end the board gave is one an app's rules may see differently.
+            guard let end = game.end, Self.boardKinds.contains(end.kind) else { return }
             let ours = end.winner.map { "\(end.kind) \($0.wireName)" } ?? end.kind
             guard ours != outcome.wireName || ply != end.ply else { return }
             takeBackRatings(&game)
@@ -207,10 +259,13 @@ final class InMemoryServer {
             avatar: player?.photo == nil ? nil : "1", rating: player?.elo)
     }
 
-    /// Ends the game, and changes both ratings if it counts.
-    private func finish(_ game: inout OnlineGame, kind: String, winner: Side?, outcome: Outcome?) {
+    /// Ends the game, and changes both ratings if it counts. With no outcome it is disputed: an
+    /// app saw an end the server's game does not have.
+    private func finish(_ game: inout OnlineGame, _ outcome: Outcome?) {
         game.status = .over
-        game.end = OnlineGame.End(kind: kind, winner: winner, ply: game.moves.count)
+        game.end = OnlineGame.End(
+            kind: outcome.map(Self.kind) ?? "disputed", winner: outcome?.winner, ply: game.moves.count)
+        game.drawOffer = nil
         game.rated = false
         guard let outcome, let white = game.white, let blackBefore = game.black.rating,
               let whiteBefore = white.rating else { return }
@@ -251,8 +306,12 @@ final class InMemoryServer {
         case .stalemate: "stalemate"
         case .quietMoveLimit: "quietMoveLimit"
         case .repetition: "repetition"
+        case .resignation: "resignation"
+        case .agreement: "agreement"
         }
     }
+
+    private static let boardKinds: Set<String> = ["checkmate", "stalemate", "quietMoveLimit", "repetition"]
 
     /// Six capital letters, as the server makes them.
     static func newCode() -> String {
@@ -264,46 +323,6 @@ final class InMemoryServer {
         case notFound
         case reason(String)
     }
-}
-
-/// One device's way to the in-memory server: the server's requests, as the player it was made for.
-@MainActor
-final class InMemorySession: OnlineServer {
-    let server: InMemoryServer
-    private let player: @MainActor () -> (id: String, isGuest: Bool)?
-
-    init(server: InMemoryServer, player: @escaping @MainActor () -> (id: String, isGuest: Bool)?) {
-        self.server = server
-        self.player = player
-    }
-
-    private func me() throws -> String {
-        guard let player = player() else { throw OnlineLobby.Failure.noPlayer }
-        server.meet(player.id, isGuest: player.isGuest)
-        return player.id
-    }
-
-    func game(_ code: String) async throws -> OnlineGame? { server.games[code] }
-    func create() async throws -> OnlineGame { server.create(by: try me()) }
-    func join(_ code: String) async throws -> OnlineGame { try server.join(code, by: try me()) }
-
-    func send(_ move: Move, ply: Int, to code: String) async throws {
-        try server.play(move, ply: ply, in: code, by: try me())
-    }
-
-    func report(_ outcome: Outcome, ply: Int, to code: String) async throws {
-        try server.report(outcome, ply: ply, in: code, by: try me())
-    }
-
-    func leave(_ code: String) async throws { server.leave(code, by: try me()) }
-
-    func watch(_ code: String, onChange: @escaping @MainActor (OnlineGame) -> Void) -> any OnlineWatch {
-        server.watch(code, onChange: onChange)
-    }
-
-    func findMatch() async throws -> String { try await server.findMatch(by: try me()) }
-    func profile(of playerID: String) async throws -> PlayerProfile? { server.profile(of: playerID) }
-    func leaderboard(limit: Int) async throws -> [LeaderboardEntry] { server.leaderboard(limit: limit) }
 }
 
 @MainActor

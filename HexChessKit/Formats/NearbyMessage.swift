@@ -10,6 +10,11 @@ public struct NearbyMessage: Codable, Equatable, Sendable {
         case hello
         /// Every move of the game so far, for the sender's partner.
         case moves
+        /// The sender's photo, for their partner.
+        case photo
+        /// The sender gives the game up, after every move of the game so far, which it carries
+        /// as `moves` does.
+        case resign
         /// The sender has stopped looking, or left the game.
         case bye
     }
@@ -32,13 +37,18 @@ public struct NearbyMessage: Codable, Equatable, Sendable {
     /// In a hello: the variant the sender would play (`Variant.ID`), and every variant they can.
     public var variant: String?
     public var variants: [String]?
-    /// In `moves`, as `MoveText` writes them, in the game's variant.
+    /// In `moves` and `resign`, as `MoveText` writes them, in the game's variant.
     public var moves: [String]?
+    /// In `photo`, a small JPEG of the sender, of `photoLimit` bytes at most.
+    public var photo: Data?
+
+    /// The most a photo may be. A phone's are about 3 KB, a couple of dozen pieces.
+    public static let photoLimit = 8 * 1024
 
     public init(
         _ kind: Kind, from sender: String, number: Int? = nil, partner: String? = nil, seen: Int? = nil,
         paired: Bool? = nil, name: String? = nil, variant: String? = nil, variants: [String]? = nil,
-        moves: [String]? = nil
+        moves: [String]? = nil, photo: Data? = nil
     ) {
         self.kind = kind
         self.sender = sender
@@ -50,6 +60,7 @@ public struct NearbyMessage: Codable, Equatable, Sendable {
         self.variant = variant
         self.variants = variants
         self.moves = moves
+        self.photo = photo
     }
 
     /// Nil if it is not a message, or of a kind this version does not know.
@@ -59,7 +70,7 @@ public struct NearbyMessage: Codable, Equatable, Sendable {
     }
 
     public var data: Data {
-        // Strings and arrays of strings, which always encode.
+        // Strings, numbers and data, which always encode.
         (try? JSONEncoder().encode(self)) ?? Data()
     }
 }

@@ -120,11 +120,11 @@ nonisolated struct MenuLayout: Layout {
     private var logoClearance: CGFloat { 48 * scale }
 
     /// How much of the spare height goes above a part, the rest below: its optical middle. Where
-    /// the space is upright, a little under half: with as much above as below the menu looked low,
-    /// the buttons being heavier than the logo, and with 40% above, high. Where it is wide, and the
-    /// logo is beside the buttons rather than over them, half: there 45% looked high.
+    /// the space is upright, 40%: with as much above as below the menu looked low, the buttons
+    /// being heavier than the logo, and Sawyer moved it up from 45% in December 2026. Where it is
+    /// wide, and the logo is beside the buttons rather than over them, half: there 45% looked high.
     private var spareAbove: CGFloat {
-        size.width > size.height ? 0.5 : 0.45
+        size.width > size.height ? 0.5 : 0.4
     }
 
     /// A part of `size` in the middle of `region` across, and up and down at the optical middle

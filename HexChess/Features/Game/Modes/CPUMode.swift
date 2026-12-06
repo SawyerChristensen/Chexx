@@ -9,12 +9,20 @@ import HexChessFormats
 final class CPUMode: GameMode {
     let players: Players
     let saveSlot: SaveSlot? = .singlePlayer
+    /// A move can be taken back against the CPU, as chess.com lets its bots' opponents (Sawyer,
+    /// December 2026), and the game earns what it would have earned without. The person can give
+    /// the game up too: it ends at once, as a loss, and leaves nothing to resume.
+    let actions: [GameAction] = [.undo, .resign]
     let person: Side
     let level: CPULevel
 
     private let cpu: CPUPlayer
     private let pace: Duration
     private var ponderTask: Task<Void, Never>?
+    /// The person has given up the game being played, and the controller has yet to end it.
+    private var hasResigned = false
+    /// Whoever is waiting to hear that: the controller, for the game as it stands.
+    private var resignation: AsyncStream<Void>.Continuation?
 
     /// - Parameter pace: the least time from the person's move to the CPU's, so that the person's
     ///   piece has landed before the CPU's sets off. A reply from the opening book is otherwise
@@ -48,8 +56,32 @@ final class CPUMode: GameMode {
         ponderTask = Task { await cpu.ponder(on: game, pickedUp: cell) }
     }
 
+    /// Also when the game has ended, or is started again: a resignation ends the game it was made
+    /// in, and not the rematch after it.
     func stop() {
         stopPondering()
+        hasResigned = false
+    }
+
+    // MARK: Giving the game up
+
+    let canResign = true
+
+    /// There is nobody to ask: the game is over as soon as the controller hears.
+    func resign() {
+        hasResigned = true
+        resignation?.yield()
+    }
+
+    /// The CPU wins once the person gives up. Asked again after every move, the earlier asking
+    /// cancelled, so only the newest is kept.
+    func ending(after game: Game) async -> Outcome? {
+        let (heard, resignation) = AsyncStream.makeStream(of: Void.self, bufferingPolicy: .bufferingNewest(1))
+        self.resignation = resignation
+        // Given up between two askings, while nobody was listening.
+        if hasResigned { resignation.yield() }
+        for await _ in heard { return .resignation(winner: person.opponent) }
+        return nil
     }
 
     private func stopPondering() {

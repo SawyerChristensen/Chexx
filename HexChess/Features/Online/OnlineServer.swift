@@ -23,6 +23,11 @@ protocol OnlineServer: AnyObject {
     func send(_ move: Move, ply: Int, to code: String) async throws
     /// The end this device saw, after `ply` moves: the server checks it against its own.
     func report(_ outcome: Outcome, ply: Int, to code: String) async throws
+    /// Gives the game up: it ends, won by the other player. Again is harmless.
+    func resign(_ code: String) async throws
+    /// Offers a draw, or accepts or declines the one the other player offered. Throws if the
+    /// server turns it down: no offer to accept, or an offer too soon after the last.
+    func draw(_ action: DrawAction, in code: String) async throws
     /// Leaves a game nobody joined, so that no one can join it later. A game under way stays.
     func leave(_ code: String) async throws
     /// Calls `onChange` with the game soon after it is called, then after every change, until the

@@ -11,40 +11,47 @@ import Observation
 final class NearbyLobby {
     @ObservationIgnored private let makeLink: (_ token: String) -> any NearbyLink
     @ObservationIgnored private let name: () -> String?
+    @ObservationIgnored private let photo: () -> Data?
     @ObservationIgnored private let defaults: UserDefaults
 
     /// - Parameters:
     ///   - makeLink: a link advertising the token it is given, if it advertises at all.
     ///   - name: the name this player goes by, if any, for the other player to see.
+    ///   - photo: this player's photo as it is sent (`NearbyPhoto`), if any.
     init(
         makeLink: @escaping (_ token: String) -> any NearbyLink, name: @escaping () -> String?,
-        defaults: UserDefaults = .standard
+        photo: @escaping () -> Data? = { nil }, defaults: UserDefaults = .standard
     ) {
         self.makeLink = makeLink
         self.name = name
+        self.photo = photo
         self.defaults = defaults
     }
 
-    /// Over Bluetooth, under the name the player signed in with.
+    /// Over Bluetooth, under the name the player signed in with, and with their Game Center photo.
     static func bluetooth(account: Account) -> NearbyLobby {
-        NearbyLobby(makeLink: { BluetoothLink(token: $0) }) { [weak account] in
-            guard let account, account.isLoggedIn, !account.displayName.isEmpty else { return nil }
-            return account.displayName
-        }
+        NearbyLobby(
+            makeLink: { BluetoothLink(token: $0) },
+            name: { [weak account] in
+                guard let account, account.isLoggedIn, !account.displayName.isEmpty else { return nil }
+                return account.displayName
+            },
+            photo: { [weak account] in account?.nearbyPhoto })
     }
 
     /// In memory, with someone else always looking in the same room, who plays Black and never
     /// moves: for UI tests, which have no Bluetooth.
     static func pretend() -> NearbyLobby {
         let room = PretendRoom()
-        return NearbyLobby(makeLink: room.link(for:)) { nil }
+        return NearbyLobby(makeLink: room.link(for:), name: { nil })
     }
 
     /// A match that has started looking for someone.
     func search() -> NearbyMatch {
         let token = NearbyMatch.newToken()
         let match = NearbyMatch(
-            token: token, name: name(), variant: VariantPicker.chosen(in: defaults), link: makeLink(token))
+            token: token, name: name(), photo: photo(), variant: VariantPicker.chosen(in: defaults),
+            link: makeLink(token))
         match.start()
         return match
     }
@@ -63,7 +70,9 @@ private final class PretendRoom {
         other?.leave()
         let air = NearbyAir()
         let other = NearbyMatch(
-            token: String(repeating: "f", count: 16), name: Self.name, variant: .glinski, link: air.link())
+            token: String(repeating: "f", count: 16), name: Self.name,
+            photo: AppEnvironment.madeUpAvatar(initial: Self.name.prefix(1), hue: 0.6), variant: .glinski,
+            link: air.link())
         other.start()
         self.air = air
         self.other = other

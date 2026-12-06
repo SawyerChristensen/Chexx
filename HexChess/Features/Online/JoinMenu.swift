@@ -2,36 +2,39 @@ import HexChessUI
 import SwiftUI
 
 /// Join's page, as Pocket Poker's Join turns its bars over: the Online page's buttons become Enter
-/// Code, Back and Bluetooth where they stand.
+/// Code and Bluetooth where they stand, with the page's Back between them in the row where it has
+/// one (`MenuBackButton`).
 ///
 /// Enter Code turns into the code's slots, with the keyboard up, and Bluetooth into Join, which
 /// takes the game the code names; Back puts the code away again. Bluetooth looks for someone nearby
 /// who pressed it too, with no code or internet (`NearbyMatch`), and says so on the featured
 /// button meanwhile; Back stops looking. Either way the board opens as soon as there is a game.
 struct JoinMenu: View {
-    /// Back to the Online page.
-    let back: () -> Void
-    /// Called as a game opens, to stop the menu's music.
-    let onPlay: () -> Void
-
-    @Environment(OnlineLobby.self) private var lobby
-    @Environment(NearbyLobby.self) private var nearby
-
-    private enum Stage {
+    /// What the page is doing. `PlayTab` holds it, since Back first returns to `choosing`.
+    enum Stage {
         /// Enter Code or Bluetooth.
         case choosing
         case typing
         case searching
     }
 
-    @State private var stage = Stage.choosing
+    @Binding var stage: Stage
+    /// One page back, which first puts away a code or a search (`PlayTab`).
+    let back: () -> Void
+    /// Shows a game in the menu's place (`PlayTab`).
+    let play: (GameSetup) -> Void
+
+    @Environment(OnlineLobby.self) private var lobby
+    @Environment(NearbyLobby.self) private var nearby
+
     /// As typed, of any case; `code` is what of it counts.
     @State private var typed = ""
     @State private var isJoining = false
     @FocusState private var isTyping: Bool
     @State private var nearbyMatch: NearbyMatch?
-    /// The game being played, once there is one.
-    @State private var game: GameSetup?
+    /// A game was found and is on the board, the game's to end from now on. The page is made anew
+    /// when the game is left, Enter Code and Bluetooth again.
+    @State private var started = false
     @State private var error: String?
 
     private var code: String { CodeSlots.cleaned(typed) }
@@ -42,30 +45,23 @@ struct JoinMenu: View {
                 .morphs(as: .featured)
 
             MenuPair {
-                MenuBackButton(action: goBack)
+                MenuBackButton(action: back)
                 trailing
             }
         }
         .background { codeField }
         .onlineErrorAlert($error)
-        .navigationDestination(item: $game) { setup in
-            if case .online(let match) = setup {
-                OnlineGameScreen(match: match, onPlay: onPlay)
-            } else {
-                GameScreen(setup: setup).onAppear(perform: onPlay)
-            }
-        }
         // Someone nearby pressed Bluetooth too.
         .onChange(of: nearbyMatch?.isPaired) {
-            if let nearbyMatch, nearbyMatch.isPaired, game == nil { game = .nearby(nearbyMatch) }
+            if let nearbyMatch, nearbyMatch.isPaired { start(.nearby(nearbyMatch)) }
         }
-        // Back from the board: Enter Code and Bluetooth again.
-        .onChange(of: game) {
-            if game == nil { reset() }
+        // Back, with a code being typed or someone being looked for; never the game's own.
+        .onChange(of: stage) {
+            if stage == .choosing, !started { reset() }
         }
         // Another tab was opened while looking.
         .onDisappear {
-            if game == nil { nearbyMatch?.leave() }
+            if !started { nearbyMatch?.leave() }
         }
     }
 
@@ -176,7 +172,7 @@ struct JoinMenu: View {
             do {
                 let match = try await lobby.join(code)
                 isTyping = false
-                game = .online(match)
+                start(.online(match))
             } catch OnlineLobby.Failure.noSuchGame {
                 error = String(localized: "No game has that code.")
             } catch OnlineLobby.Failure.gameIsFull {
@@ -188,22 +184,20 @@ struct JoinMenu: View {
         }
     }
 
+    private func start(_ game: GameSetup) {
+        guard !started else { return }
+        started = true
+        play(game)
+    }
+
     private func search() {
         nearbyMatch = nearby.search()
         withAnimation(.snappy) { stage = .searching }
     }
 
-    private func goBack() {
-        switch stage {
-        case .choosing:
-            back()
-        case .typing, .searching:
-            isTyping = false
-            withAnimation(.snappy) { reset() }
-        }
-    }
-
+    /// Puts away the code and the search.
     private func reset() {
+        isTyping = false
         nearbyMatch?.leave()
         nearbyMatch = nil
         typed = ""

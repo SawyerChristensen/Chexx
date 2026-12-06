@@ -21,6 +21,8 @@ struct OnlineGame: Equatable, Sendable {
     var ratings: Ratings?
     /// Made by Random Match, between strangers, whose photos are not shown.
     var isRandomMatch: Bool
+    /// Who has offered a draw the other has neither answered nor moved on from.
+    var drawOffer: Side?
 
     enum Status: String, Sendable {
         case waiting, playing, over
@@ -38,12 +40,23 @@ struct OnlineGame: Equatable, Sendable {
     }
 
     struct End: Equatable, Sendable {
-        /// `checkmate`, `stalemate`, `quietMoveLimit` or `repetition` on the board; `abandoned` after
-        /// 90 days without a move, or `disputed` when the two apps and the server disagreed.
+        /// `checkmate`, `stalemate`, `quietMoveLimit` or `repetition` on the board; `resignation`
+        /// (the winner is the other player) or `agreement`, a draw the players agreed; `abandoned`
+        /// after 90 days without a move, or `disputed` when the two apps and the server disagreed.
         let kind: String
         let winner: Side?
         /// How many moves had been played.
         let ply: Int
+
+        /// The end, where the players made it themselves: a resignation, or a draw agreed. Nil
+        /// for one the board gives, which the game screen sees for itself.
+        var madeByPlayers: Outcome? {
+            switch kind {
+            case "resignation": winner.map { .resignation(winner: $0) }
+            case "agreement": .agreement
+            default: nil
+            }
+        }
     }
 
     /// As the server writes them: `{black: {before, after}, white: {before, after}}`.
@@ -58,6 +71,10 @@ struct OnlineGame: Equatable, Sendable {
 
         subscript(side: Side) -> Change { side == .white ? white : black }
     }
+
+    /// After offering a draw, a player waits until this many more moves have been played to offer
+    /// another: a move each (`movesBetweenOffers` in the server's `match.ts`).
+    static let movesBetweenDrawOffers = 2
 
     /// The side `playerID` plays, nil if they are not playing.
     func side(of playerID: String) -> Side? {
@@ -77,16 +94,27 @@ struct OnlineGame: Equatable, Sendable {
 }
 
 extension Outcome {
-    /// As the server writes an end it saw: "checkmate white", "stalemate black", "repetition",
-    /// "quietMoveLimit".
+    /// As the server writes an end: "checkmate white", "stalemate black", "repetition",
+    /// "quietMoveLimit", "resignation white" (White won), "agreement".
     var wireName: String {
         switch self {
         case .checkmate(let winner): "checkmate \(winner.wireName)"
         case .stalemate(let winner): "stalemate \(winner.wireName)"
         case .quietMoveLimit: "quietMoveLimit"
         case .repetition: "repetition"
+        case .resignation(let winner): "resignation \(winner.wireName)"
+        case .agreement: "agreement"
         }
     }
+}
+
+/// What a player says about a draw (`POST /v1/games/<code>/draw`).
+enum DrawAction: String, CaseIterable, Sendable {
+    /// Offers one, which stands until the other player answers or moves. While the other's offer
+    /// stands, it accepts that.
+    case offer
+    case accept
+    case decline
 }
 
 extension Side {

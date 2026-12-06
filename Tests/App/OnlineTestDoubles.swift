@@ -60,9 +60,8 @@ final class OnlineDevice {
     /// to the server, and its opponent's come from there.
     func play(_ match: OnlineMatch) -> GameController {
         let mode = OnlineMode(match: match)
-        let game = (try? Game(OnlineMatch.variant, trusting: match.startingMoves)) ?? Game(OnlineMatch.variant)
         let controller = GameController(
-            game: game, mode: mode,
+            game: match.startingGame, mode: mode,
             reactions: [OnlineReaction(match: match, players: mode.players),
                         LiveActivityReaction(match: match, activity: liveActivity)])
         match.begin()

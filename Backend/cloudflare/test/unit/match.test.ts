@@ -170,6 +170,124 @@ describe("shadow mode", () => {
   });
 });
 
+describe("giving a game up, and agreeing a draw", () => {
+  const view = (match: Match) => match.view();
+
+  it("a resignation ends the game, won by the other, whoever's turn it is", () => {
+    const match = started();
+    match.move("wes", 0, wire("e4", "e5"), false, t0 + 2);
+    expect(match.toMove).toBe("black");
+    expect(match.resign("eve", t0 + 3)).toEqual({ kind: "refused", reason: "notYourGame" });
+    expect(match.resign("wes", t0 + 3)).toEqual({ kind: "ended" });
+    expect(match.record.end).toEqual({ kind: "resignation", winner: "black", ply: 1 });
+    expect(match.record).toMatchObject({ status: "over", ended: t0 + 3 });
+    expect(match.rateable).toBe(true);
+    expect(match.scores()).toEqual({ black: 1, white: 0 });
+    // A retry is harmless; the winner cannot resign a game they have won.
+    expect(match.resign("wes", t0 + 4)).toEqual({ kind: "repeat" });
+    expect(match.resign("bea", t0 + 4)).toEqual({ kind: "refused", reason: "notPlaying" });
+    expect(match.record.ended).toBe(t0 + 3);
+  });
+
+  it("a game nobody has joined cannot be resigned, nor a draw offered in it", () => {
+    const match = Match.waiting("game-1", "ABCDEF", seat("bea"), t0);
+    expect(match.resign("bea", t0 + 1)).toEqual({ kind: "refused", reason: "notPlaying" });
+    expect(match.draw("bea", "offer", t0 + 1)).toEqual({ kind: "refused", reason: "notPlaying" });
+  });
+
+  it("a draw offered stands until it is accepted, and then counts as a half each", () => {
+    const match = started(seat("bea", 1200), seat("wes", 1000));
+    expect(view(match).drawOffer).toBeNull();
+    expect(match.draw("bea", "accept", t0 + 2)).toEqual({ kind: "refused", reason: "noOffer" });
+    expect(match.draw("bea", "maybe", t0 + 2)).toEqual({ kind: "refused", reason: "unreadable" });
+    expect(match.draw("eve", "offer", t0 + 2)).toEqual({ kind: "refused", reason: "notYourGame" });
+    expect(match.draw("bea", "offer", t0 + 2)).toEqual({ kind: "offered" });
+    expect(view(match).drawOffer).toBe("black");
+    // Again, and accepting one's own offer, change nothing.
+    expect(match.draw("bea", "offer", t0 + 3)).toEqual({ kind: "repeat" });
+    expect(match.draw("bea", "accept", t0 + 3)).toEqual({ kind: "refused", reason: "noOffer" });
+    expect(match.draw("bea", "decline", t0 + 3)).toEqual({ kind: "repeat" });
+    expect(match.draw("wes", "accept", t0 + 4)).toEqual({ kind: "ended" });
+    expect(match.record.end).toEqual({ kind: "agreement", winner: null, ply: 0 });
+    expect(view(match)).toMatchObject({ status: "over", drawOffer: null });
+    expect(match.rateable).toBe(true);
+    expect(match.scores()).toEqual({ black: 0.5, white: 0.5 });
+    // The retry of what agreed it is harmless.
+    expect(match.draw("wes", "accept", t0 + 5)).toEqual({ kind: "repeat" });
+    expect(match.draw("bea", "offer", t0 + 5)).toEqual({ kind: "repeat" });
+    expect(match.draw("wes", "decline", t0 + 5)).toEqual({ kind: "refused", reason: "notPlaying" });
+  });
+
+  it("two offers that cross are an agreement", () => {
+    const match = started();
+    expect(match.draw("wes", "offer", t0 + 2)).toEqual({ kind: "offered" });
+    expect(match.draw("bea", "offer", t0 + 3)).toEqual({ kind: "ended" });
+    expect(match.record.end?.kind).toBe("agreement");
+  });
+
+  it("declining, or moving on, puts an offer away; the offerer's own move leaves it", () => {
+    const match = started();
+    match.draw("wes", "offer", t0 + 2);
+    // White offered and then moved: the offer still stands.
+    expect(match.move("wes", 0, wire("e4", "e5"), false, t0 + 3)).toMatchObject({ kind: "played", offerLapsed: false });
+    expect(view(match).drawOffer).toBe("white");
+    // Black moves on instead of answering.
+    expect(match.move("bea", 1, wire("e7", "e6"), false, t0 + 4)).toMatchObject({ kind: "played", offerLapsed: true });
+    expect(view(match).drawOffer).toBeNull();
+    expect(match.draw("bea", "accept", t0 + 5)).toEqual({ kind: "refused", reason: "noOffer" });
+
+    expect(match.draw("wes", "offer", t0 + 6)).toEqual({ kind: "offered" });
+    expect(match.draw("bea", "decline", t0 + 7)).toEqual({ kind: "declined" });
+    expect(view(match).drawOffer).toBeNull();
+  });
+
+  it("a player who offered waits a move each before offering again", () => {
+    const match = started();
+    expect(match.draw("wes", "offer", t0 + 2)).toEqual({ kind: "offered" });
+    match.draw("bea", "decline", t0 + 3);
+    expect(match.draw("wes", "offer", t0 + 4)).toEqual({ kind: "refused", reason: "tooSoon" });
+    match.move("wes", 0, wire("e4", "e5"), false, t0 + 5);
+    expect(match.draw("wes", "offer", t0 + 6)).toEqual({ kind: "refused", reason: "tooSoon" });
+    // The other player has made no offer yet.
+    expect(match.draw("bea", "offer", t0 + 6)).toEqual({ kind: "offered" });
+    match.move("bea", 1, wire("e7", "e6"), false, t0 + 7);
+    match.draw("wes", "decline", t0 + 8);
+    expect(match.draw("wes", "offer", t0 + 9)).toEqual({ kind: "offered" });
+  });
+
+  it("comes back from storage with its offer, and a game stored before offers has none", () => {
+    const match = started();
+    match.draw("wes", "offer", t0 + 2);
+    const again = new Match(structuredClone(match.record), structuredClone(match.moves));
+    expect(again.view().drawOffer).toBe("white");
+    expect(again.draw("bea", "accept", t0 + 3)).toEqual({ kind: "ended" });
+
+    const older = started();
+    delete older.record.drawOffer;
+    delete older.record.drawOffered;
+    expect(older.view().drawOffer).toBeNull();
+    expect(older.draw("bea", "offer", t0 + 2)).toEqual({ kind: "offered" });
+  });
+
+  it("in shadow mode, a move that crossed with the end, or an app saying it back, disputes nothing", () => {
+    const match = started();
+    match.move("wes", 0, wire("e4", "e5"), true, t0 + 2);
+    match.resign("wes", t0 + 3);
+    const late = match.move("bea", 1, wire("e7", "e6"), true, t0 + 4);
+    expect(late).toEqual({ kind: "refused", reason: "notPlaying", disagreement: undefined });
+    expect(match.report("bea", 1, "resignation black", t0 + 5)).toEqual({ ended: false });
+    expect(match.report("bea", 2, "checkmate white", t0 + 5)).toEqual({ ended: false });
+    expect(match.record.disagreed).toBe(false);
+    expect(match.rateable).toBe(true);
+
+    // Nor does an app that says a game still going was resigned end it.
+    const going = started();
+    expect(going.report("wes", 0, "resignation white", t0 + 2)).toEqual({ ended: false });
+    expect(going.report("wes", 0, "agreement", t0 + 2)).toEqual({ ended: false });
+    expect(going.record.status).toBe("playing");
+  });
+});
+
 describe("a game's code", () => {
   it("is six capital letters, as `OnlineLobby.newCode()` makes them, read in either case", () => {
     for (let i = 0; i < 100; i++) expect(newCode()).toMatch(/^[A-Z]{6}$/);

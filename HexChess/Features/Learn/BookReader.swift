@@ -1,6 +1,6 @@
-#if os(macOS)
 import SwiftUI
 
+#if os(macOS)
 /// The rules on the Mac, as Books shows a book there: one page, or two facing pages, slid sideways
 /// a page at a time by a swipe or a click towards either side (the arrow keys and the toolbar's
 /// arrows are `TurnButtons`'), so that two pages on screen move on to show the second and the next.
@@ -10,16 +10,25 @@ import SwiftUI
 ///
 /// The reader keeps its place (`bookmark`, the first page on screen) as the window is resized: the
 /// same pages move to their new places (`BookLayout`), and the screen that shows the bookmark comes
-/// up.
+/// up. A swipe slides a page on from the bookmark (`BookPaging`), so the bookmark keeps up with the
+/// pages as they move: a swipe that catches them still sliding goes on from the page they were
+/// sliding to, and a drag that carries them past a page's place goes on from there. Kept only at
+/// rest, it held every swipe until then to the page after the one the first began on, a wall a
+/// reader swiping on quickly kept running into.
 @available(macOS 15, *)
 struct BookReader: View {
     let geometry: BookGeometry
-    /// The first page on screen: where the reader is.
+    /// The first page on screen: where the reader is, and the page a swipe slides on from. While
+    /// the pages slide, the page they are bringing up.
     @Binding var bookmark: Int
     /// A page the table of contents asks for; the reader turns to it and clears it.
     @Binding var request: RulesPage?
 
     @State private var position = ScrollPosition(idType: Int.self)
+    /// Whether the reader is dragging the pages, they are sliding to a page, or they are at rest.
+    @State private var phase = ScrollPhase.idle
+    /// Whether the pages, sliding to a page, move on towards the end of the book or back.
+    @State private var slidesOn = true
     @Environment(\.layoutDirection) private var layoutDirection
 
     /// In Arabic and Hebrew the book opens from the right, and its pages turn the other way.
@@ -41,8 +50,12 @@ struct BookReader: View {
                 heldAt: geometry.offset(ofFirstPage: bookmark), step: geometry.leafSize.width,
                 end: geometry.offset(ofFirstPage: geometry.lastFirstPage)))
         .scrollIndicators(.hidden)
-        .onScrollPhaseChange { _, phase, context in
-            if phase == .idle { keepPlace(at: context.geometry.contentOffset.x) }
+        .onScrollPhaseChange { oldPhase, newPhase, context in
+            phase = newPhase
+            follow(from: oldPhase, to: newPhase, at: context.geometry.contentOffset.x)
+        }
+        .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.x } action: { old, new in
+            follow(from: old, to: new)
         }
         .onChange(of: geometry) {
             show(bookmark, animated: false)
@@ -95,6 +108,34 @@ struct BookReader: View {
         }
     }
 
+    // MARK: - Keeping place
+
+    /// As the pages start and stop: at rest, the first page on screen; a swipe that catches them
+    /// sliding to a page, the bookmark brought to that page, for the swipe to slide on from.
+    private func follow(from old: ScrollPhase, to new: ScrollPhase, at offset: CGFloat) {
+        if new == .idle {
+            keepPlace(at: offset)
+        } else if new == .tracking || new == .interacting, old == .decelerating || old == .animating {
+            bookmark = geometry.page(slidingTowards: offset, on: slidesOn)
+        }
+    }
+
+    /// As the pages move: which way they slide to a page; and, dragged past a page's place, the
+    /// bookmark brought to it, so that letting go slides on from there rather than back.
+    private func follow(from old: CGFloat, to new: CGFloat) {
+        guard new != old else { return }
+        let on = new > old
+        switch phase {
+        case .decelerating, .animating:
+            if slidesOn != on { slidesOn = on }
+        case .interacting:
+            let page = geometry.page(from: bookmark, draggedTo: new, on: on)
+            if page != bookmark { bookmark = page }
+        default:
+            break
+        }
+    }
+
     /// Once the reader stops sliding: the first page now on screen. At the end of the book, where
     /// a bookmark on the last page shows it second, the bookmark stays, so that going from two
     /// pages to one and back returns to the same page.
@@ -106,9 +147,12 @@ struct BookReader: View {
     }
 }
 
+#endif
+
 /// The pages in a row of leaves, each a page wide, which the Mac's reader slides a leaf at a time,
 /// whether one page is on screen or two. Facing pages have the same margins either side of the
 /// spine (`BookGeometry.gutter` is twice `margin`), so a page looks the same on either side.
+/// Built for every platform, for the tests, which run on an iPhone.
 extension BookGeometry {
     /// The last page that can be first on screen: the one that brings the book's last page to the
     /// end of the screen.
@@ -135,7 +179,34 @@ extension BookGeometry {
         guard count != 0, page >= 0, page <= lastFirstPage else { return nil }
         return page
     }
+
+    /// The page the row, slid to `offset` and moving on (`on`) or back, is sliding to: the next
+    /// page's place that way.
+    func page(slidingTowards offset: CGFloat, on: Bool) -> Int {
+        page(at: offset, rounded: on ? .up : .down)
+    }
+
+    /// The page a swipe slides on from once the reader has dragged the row from page `bookmark`
+    /// to `offset`, moving on (`on`) or back: the last page's place the drag has carried it past
+    /// that way, or still `bookmark` if none.
+    func page(from bookmark: Int, draggedTo offset: CGFloat, on: Bool) -> Int {
+        let passed = page(at: offset, rounded: on ? .down : .up)
+        let from = min(max(bookmark, 0), lastFirstPage)
+        return (on ? passed > from : passed < from) ? passed : bookmark
+    }
+
+    /// The page at `offset`, rounded as `rule` says, from the first page to `lastFirstPage`. Within
+    /// a fiftieth of a page of a page's place, that page: a slide that has all but arrived is there.
+    private func page(at offset: CGFloat, rounded rule: FloatingPointRoundingRule) -> Int {
+        guard leafSize.width > 0 else { return 0 }
+        let pages = offset / leafSize.width
+        let nearest = pages.rounded()
+        let page = abs(pages - nearest) < 0.02 ? nearest : pages.rounded(rule)
+        return min(max(Int(page), 0), lastFirstPage)
+    }
 }
+
+#if os(macOS)
 
 /// Places the pages in a row, one page or two facing pages to a screen (`BookGeometry`), and ends
 /// it with the last page, so that the reader stops there. One layout however wide the window, so

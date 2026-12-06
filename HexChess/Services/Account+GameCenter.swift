@@ -43,6 +43,22 @@ extension Account {
         }
     }
 
+    /// Keeps `photo`, `player`'s Game Center photo made small (`NearbyPhoto`), on the device, for
+    /// games nearby, which may be played where it cannot be loaded.
+    func keepNearbyPhoto(_ photo: Data, of player: GameCenterPlayer) {
+        defaults.set(photo, for: .nearbyPhoto)
+        defaults.set(player.id, for: .nearbyPhotoPlayerID)
+    }
+
+    /// The photo kept of the Game Center player this account is, for the player nearby to see. Nil
+    /// for a guest, or if theirs has never loaded on this device. Asks nothing of the server, so it
+    /// is there offline.
+    var nearbyPhoto: Data? {
+        guard isLoggedIn, let id = defaults.string(for: .gameCenterPlayerID),
+              id == defaults.string(for: .nearbyPhotoPlayerID) else { return nil }
+        return defaults.data(for: .nearbyPhoto)
+    }
+
     /// A made-up player for a server on the Mac, in place of Game Center, which a simulator under
     /// test does not have (`-devPlayer`). The server treats them as a Game Center player.
     func adoptDevPlayer(named name: String) async {

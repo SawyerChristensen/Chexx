@@ -59,7 +59,9 @@ private actor LiveActivityStore {
     /// How long a finished game's result stays on the Lock Screen.
     private static let resultLasts: TimeInterval = 15 * 60
 
-    func start(gameId: String, showing game: LiveGame, photo: @Sendable () async -> Data?) async {
+    func start(
+        gameId: String, showing game: LiveGame, theme: AppTheme, photo: @Sendable () async -> Data?
+    ) async {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         await end()
         await endLeftovers()
@@ -69,14 +71,16 @@ private actor LiveActivityStore {
         let picture = await photo()
         guard generation == mine, let state = latest else { return }
         // A photo that makes the activity too large is left out rather than the whole activity.
-        current = request(gameId: gameId, photo: picture, state: state)
-            ?? (picture == nil ? nil : request(gameId: gameId, photo: nil, state: state))
+        current = request(gameId: gameId, photo: picture, theme: theme, state: state)
+            ?? (picture == nil ? nil : request(gameId: gameId, photo: nil, theme: theme, state: state))
     }
 
-    private func request(gameId: String, photo: Data?, state: LiveGame) -> Activity<GameLiveActivityAttributes>? {
+    private func request(
+        gameId: String, photo: Data?, theme: AppTheme, state: LiveGame
+    ) -> Activity<GameLiveActivityAttributes>? {
         do {
             return try Activity.request(
-                attributes: GameLiveActivityAttributes(gameId: gameId, opponentPhoto: photo),
+                attributes: GameLiveActivityAttributes(gameId: gameId, opponentPhoto: photo, theme: theme),
                 content: .init(state: state, staleDate: nil)
             )
         } catch {
@@ -122,15 +126,19 @@ private actor LiveActivityStore {
 /// The real thing, on an iPhone.
 final class LiveActivityManager: LiveActivityReporting {
     private let store = LiveActivityStore()
+    private let defaults: UserDefaults
 
     /// Made at launch, when no game is open: whatever is still on the Lock Screen is left over.
-    init() {
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
         Task { [store] in await store.endLeftovers() }
     }
 
     func start(gameID: String, showing game: LiveGame, photo: PlayerPhoto?) {
+        // The theme chosen now, for the whole game: the widget cannot read the app's settings.
+        let theme = AppTheme.chosen(in: defaults)
         Task { [store] in
-            await store.start(gameId: gameID, showing: game) {
+            await store.start(gameId: gameID, showing: game, theme: theme) {
                 guard let photo else { return nil }
                 return await LiveActivityPhoto.thumbnail(of: photo)
             }

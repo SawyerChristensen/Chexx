@@ -10,6 +10,7 @@ struct LeaderboardList: View {
     let ownPlaceIsVisible: Binding<Bool>
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.appTheme) private var theme
 
     var body: some View {
         VStack(spacing: 0) {
@@ -19,7 +20,7 @@ struct LeaderboardList: View {
                     Divider().padding(.horizontal, 16)
                 }
                 LeaderboardRow(rank: index + 1, entry: entry, isYou: isYou)
-                    .background(isYou ? MenuBackground.track(colorScheme) : .clear)
+                    .background(isYou ? MenuBackground.track(colorScheme, theme) : .clear)
                     .tracksVisibility(isYou ? ownPlaceIsVisible : nil)
                     .accessibilityIdentifier(isYou ? A11y.Leaderboard.ownRow : A11y.Leaderboard.row(index + 1))
                     .id(entry.id)
@@ -136,6 +137,7 @@ struct PlayerPhotoView<Content: View, Placeholder: View>: View {
 /// "You", beside the player's own name.
 struct YouTag: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.appTheme) private var theme
 
     var body: some View {
         Text("You")
@@ -147,6 +149,6 @@ struct YouTag: View {
             .padding(.vertical, 2)
             // The darker accent the outlined buttons' words are in: white on the accent itself is
             // too faint at this size.
-            .background(MenuButtonLabel.outlinedText(colorScheme), in: Capsule())
+            .background(theme.words(in: colorScheme), in: Capsule())
     }
 }

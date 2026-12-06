@@ -1,6 +1,7 @@
+import HexChessUI
 import SwiftUI
 
-/// What the home screen sits on: white, or the system's dark grey in dark mode.
+/// What the home screen sits on: white, or the system's dark grey in dark mode, whatever the theme.
 struct MenuBackground: View {
     @Environment(\.colorScheme) private var colorScheme
 
@@ -10,8 +11,8 @@ struct MenuBackground: View {
     }
 
     /// The pale accent under the menu's pickers and text fields.
-    static func track(_ colorScheme: ColorScheme) -> Color {
-        Color.accentColor.opacity(colorScheme == .dark ? 0.18 : 0.13)
+    static func track(_ colorScheme: ColorScheme, _ theme: AppTheme) -> Color {
+        theme.accent.opacity(colorScheme == .dark ? 0.18 : 0.13)
     }
 
     var body: some View {

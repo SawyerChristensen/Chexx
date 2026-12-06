@@ -43,6 +43,9 @@ extension Main {
         case .stalemate(let side): "stalemate \(side.rawValue)"
         case .repetition: "repetition"
         case .quietMoveLimit: "quietMoveLimit"
+        // Never from the rules, which are all this tool plays by.
+        case .resignation(let winner): "resignation \(winner.rawValue)"
+        case .agreement: "agreement"
         }
     }
 

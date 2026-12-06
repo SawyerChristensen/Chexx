@@ -13,6 +13,7 @@
   "moves": [],
   "toMove": null,
   "random": false,
+  "drawOffer": null,
   "end": null,
   "rated": null,
   "ratings": null,

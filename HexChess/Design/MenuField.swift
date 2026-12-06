@@ -1,3 +1,4 @@
+import HexChessUI
 import SwiftUI
 
 extension View {
@@ -10,6 +11,7 @@ extension View {
 
 private struct MenuField: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.appTheme) private var theme
     @Environment(\.menuScale) private var scale
 
     func body(content: Content) -> some View {
@@ -19,7 +21,7 @@ private struct MenuField: ViewModifier {
             // Clear of the pointed ends, as on the buttons.
             .padding(.horizontal, Self.height * scale / 3)
             .frame(height: Self.height * scale)
-            .background { HexagonEdgeRectangleShape().fill(MenuBackground.track(colorScheme)) }
+            .background { HexagonEdgeRectangleShape().fill(MenuBackground.track(colorScheme, theme)) }
     }
 
     private static let height: CGFloat = 54

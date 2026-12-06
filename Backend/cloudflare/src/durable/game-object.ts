@@ -5,6 +5,8 @@
 // - SQLite storage: one `game` row and a `moves` table, one row a move.
 // - Sockets use the hibernation API, tagged with the player's id, so the object can tell whether the
 //   opponent is connected; keep-alive pings are answered without waking it.
+// - A player may give the game up, or offer a draw the other accepts, declines, or moves on from:
+//   by HTTP or down the socket, as a move is.
 // - One alarm, written only when it moves: a game nobody joins goes after 7 days, a finished game
 //   7 days after its end, and one nobody has moved in for 90 days ends unrated.
 // - At the end it writes the result and both ratings to D1 (games/results.ts), and again from the
@@ -12,7 +14,7 @@
 
 import { DurableObject } from "cloudflare:workers";
 import type { Env } from "../env";
-import { Match, type Color, type MatchRecord, type PlayedMove, type Seat } from "../games/match";
+import { Match, type Color, type EndingResult, type MatchRecord, type PlayedMove, type Seat } from "../games/match";
 import { recordDisagreement, recordResult, voidResult } from "../games/results";
 import { tellTurn } from "../push/push";
 import { alarmChange } from "./alarm";
@@ -113,6 +115,20 @@ export class GameObject extends DurableObject<Env> {
     return refused ? { refused } : { game: this.match.view() };
   }
 
+  /** `player` gives the game up: it ends, won by the other. */
+  async resign(player: string): Promise<MoveAnswer> {
+    if (!this.match) return { error: "notFound" };
+    const refused = await this.settle(this.match.resign(player, Date.now()));
+    return refused ? { refused } : { game: this.match.view() };
+  }
+
+  /** `player` offers a draw (`offer`), or answers the other's (`accept`, `decline`). */
+  async draw(player: string, action: unknown): Promise<MoveAnswer> {
+    if (!this.match) return { error: "notFound" };
+    const refused = await this.settle(this.match.draw(player, action, Date.now()));
+    return refused ? { refused } : { game: this.match.view() };
+  }
+
   /** Shadow mode: the end an app saw. */
   async report(player: string, ply: unknown, outcome: unknown): Promise<{ ok: boolean } | { error: "notFound" }> {
     const match = this.match;
@@ -175,11 +191,16 @@ export class GameObject extends DurableObject<Env> {
     }
     const [player] = this.ctx.getTags(ws);
     if (!player) return;
+    const match = this.match;
     if (frame.t === "move") {
       const refused = await this.play(player, frame.ply, frame.move);
       if (refused) send(ws, { t: "refused", ...refused });
     } else if (frame.t === "end") {
       await this.report(player, frame.ply, frame.outcome);
+    } else if (match && (frame.t === "resign" || frame.t === "draw")) {
+      const now = Date.now();
+      const refused = await this.settle(frame.t === "resign" ? match.resign(player, now) : match.draw(player, frame.action, now));
+      if (refused) send(ws, { t: "refused", ...refused });
     }
   }
 
@@ -212,7 +233,21 @@ export class GameObject extends DurableObject<Env> {
     if (result.disagreement) this.ctx.waitUntil(recordDisagreement(this.env.DB, match, "illegalMove", result.disagreement, now));
     this.broadcast({ t: "move", ply: played.ply, move: played.move });
     if (result.ended) await this.finish(now);
-    else this.notifyOpponent(match.toMove, player);
+    else {
+      if (result.offerLapsed) this.broadcast({ t: "draw", by: null });
+      this.notifyOpponent(match.toMove, player);
+    }
+    return null;
+  }
+
+  /** Keeps and tells what a resignation or a draw's offer or answer came to; or says why it was
+   *  refused. An end tells for itself (`over`), so only an offer made or declined is a `draw`. */
+  private async settle(result: EndingResult): Promise<Refusal | null> {
+    if (result.kind === "refused") return { ply: null, reason: result.reason };
+    if (result.kind === "repeat") return null;
+    this.save();
+    if (result.kind === "ended") await this.finish(Date.now());
+    else this.broadcast({ t: "draw", by: this.match!.record.drawOffer ?? null });
     return null;
   }
 

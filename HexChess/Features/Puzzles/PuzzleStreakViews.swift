@@ -4,31 +4,75 @@ import SwiftUI
 /// The flame at the top of the Puzzles tab, with the days in a row solved. The flame is always
 /// orange; the badge around it glows once today's puzzle is solved, and is grey while it is
 /// still to do and the streak is waiting on it.
+///
+/// Along the top on iPhone and iPad the badge is drawn over the tabs (`TopCornerStreak`), from its
+/// look here, and this one is clear.
 struct StreakBadge: View {
     let count: Int
     let isLit: Bool
+    /// Drawn clear, where the badge is drawn over the tabs in its place (`TopCorner`): kept for
+    /// VoiceOver and to say where it is.
+    var isClear = false
 
     @AppStorage(SettingsKey.lowMotionEnabled.name) private var lowMotionEnabled = false
 
+    static let symbol = "flame.fill"
+    static let flameColor = Color.orange
+    static let font = Font.system(size: 20, weight: .bold, design: .serif)
+    static let spacing: CGFloat = 7
+    /// Room either side of the flame and the number, so the capsule does not hug them.
+    static let sidePadding: CGFloat = 20
+    static let height: CGFloat = 42
+
+    /// The capsule's colour: glowing once today's puzzle is solved, grey before.
+    static func tint(isLit: Bool) -> Color {
+        isLit ? Color.orange.opacity(0.15) : Color.secondary.opacity(0.12)
+    }
+
+    /// The days in a row, uncoloured.
+    static func number(_ count: Int) -> some View {
+        Text(count, format: .number)
+            .font(font)
+            .monospacedDigit()
+            .contentTransition(.numericText(value: Double(count)))
+    }
+
     var body: some View {
-        HStack(spacing: 7) {
-            Image(systemName: "flame.fill")
-                .foregroundStyle(Color.orange)
+        HStack(spacing: Self.spacing) {
+            Image(systemName: Self.symbol)
+                .font(Self.font)
+                .foregroundStyle(isClear ? Color.clear : Self.flameColor)
                 .symbolEffect(.bounce, value: lowMotionEnabled ? 0 : count)
-            Text(count, format: .number)
-                .foregroundStyle(Color.primary)
-                .contentTransition(.numericText(value: Double(count)))
+            Self.number(count)
+                .foregroundStyle(isClear ? Color.clear : Color.primary)
         }
-        .font(.system(size: 20, weight: .bold, design: .serif))
-        .monospacedDigit()
-        // Room around the flame and the number, so the capsule does not hug them.
-        .padding(.horizontal, 20)
-        .frame(height: 42)
-        .background(isLit ? Color.orange.opacity(0.15) : Color.secondary.opacity(0.12), in: Capsule())
+        .padding(.horizontal, Self.sidePadding)
+        .frame(height: Self.height)
+        .background(isClear ? Color.clear : Self.tint(isLit: isLit), in: Capsule())
         .animation(lowMotionEnabled ? nil : .snappy, value: count)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Puzzle streak: \(count)"))
         .accessibilityIdentifier(A11y.Puzzle.streak)
+    }
+}
+
+/// The streak at the top left of the Puzzles tab, where the trophy and the contents are on the Play
+/// and Learn tabs: along the top on iPhone and iPad, drawn over the tabs in its place, so that
+/// changing tabs turns one into the other (`TopCorner`).
+struct TopCornerStreak: View {
+    let count: Int
+    let isLit: Bool
+
+    var body: some View {
+        TopCornerItem(
+            tab: .puzzles, symbol: StreakBadge.symbol, streak: TopCorner.Streak(count: count, isLit: isLit),
+            isButtonLabel: false
+        ) { isClear in
+            StreakBadge(count: count, isLit: isLit, isClear: isClear)
+                // The flame as the bar draws its items' symbols, said here so that the bar also
+                // sizes the badge for it: otherwise the flame runs into the count.
+                .imageScale(.large)
+        }
     }
 }
 
@@ -43,6 +87,7 @@ struct PuzzleFinishedNote: View {
     /// The player said no to notifications, here or in the system's Settings: no use offering.
     @State private var notificationsDenied = false
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.appTheme) private var theme
 
     var body: some View {
         // The headline and, under it, when the next puzzle comes: no more, since the status over
@@ -96,13 +141,13 @@ struct PuzzleFinishedNote: View {
         Button(action: turnOnReminders) {
             Label("Remind me when it's ready", systemImage: "bell.fill")
                 .font(.system(.callout, design: .serif).weight(.semibold))
-                .foregroundStyle(MenuButtonLabel.outlinedText(colorScheme))
+                .foregroundStyle(theme.words(in: colorScheme))
                 .lineLimit(1)
                 .padding(.horizontal, 22)
                 .frame(height: 36)
                 .background(
                     HexagonEdgeRectangleShape()
-                        .stroke(Color.accentColor, lineWidth: 1.5))
+                        .stroke(theme.accent, lineWidth: 1.5))
                 .contentShape(HexagonEdgeRectangleShape())
         }
         .buttonStyle(.plain)

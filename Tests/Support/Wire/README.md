@@ -17,9 +17,18 @@ Change a file only with both sides.
 | `game-waiting.json` | `POST /v1/games`: a game made, waiting for White |
 | `move-request.json` | `POST /v1/games/<code>/moves`, and the socket's `move` frame without its `t` |
 | `end-report.json` | `POST /v1/games/<code>/end`: the end the app saw |
-| `game-frames.json` | the game socket's frames: `game`, `joined`, `move`, `over`, `refused` |
+| `game-frames.json` | the game socket's frames: `game`, `joined`, `move`, `draw`, `over`, `refused` |
 | `game-over.json` | `GET /v1/games/<code>` once the game is over, rated |
+| `resign-request.json`, `game-resigned.json` | `POST /v1/games/<code>/resign`, and its answer: the game, over |
+| `draw-request.json`, `game-draw-offered.json` | `POST /v1/games/<code>/draw` (`offer`, `accept` or `decline`), and its answer: the game, the offer standing |
+| `game-drawn.json` | the answer to `accept`: the game, drawn by agreement |
+| `draw-refused.json` | the answer to an offer made too soon after the last: 409, as a move refused |
 | `queue-frames.json` | Random Match's socket: `waiting`, then `matched` |
 | `leaderboard.json` | `GET /v1/leaderboard?limit=100` |
 | `player.json` | `GET /v1/players/<id>` |
 | `push-turn.json` | a turn notification as APNs delivers it |
+
+The resignation and the draws are two more games, of another alice and bob who both began at
+1000, recorded from the server as its own tests run it: in QMSJQN Bob offers a draw after two
+moves, Alice declines, Bob's second offer is too soon, and Alice resigns; in YDLYAC they agree a
+draw before a move is made.

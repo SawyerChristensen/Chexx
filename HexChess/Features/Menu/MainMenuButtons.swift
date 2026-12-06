@@ -8,8 +8,8 @@ struct MainMenuButtons: View {
     /// otherwise it starts a game.
     let hasSavedPassAndPlayGame: Bool
     let open: (PlayTab.Page) -> Void
-    /// Called as a game opens, to stop the menu's music.
-    let onPlay: () -> Void
+    /// Shows a game in the menu's place (`PlayTab`).
+    let play: (GameSetup) -> Void
     /// Opens the leaderboard, from a button of the menu's own. Nil where the trophy at the top left
     /// opens it (`MenuCornerButton`): everywhere but the Mac.
     var showLeaderboard: (() -> Void)? = nil
@@ -53,23 +53,17 @@ struct MainMenuButtons: View {
         }
     }
 
-    @ViewBuilder
     private var passAndPlay: some View {
-        let label = MenuButtonLabel("Pass & Play", size: .regular, style: .outlined)
-        if PassAndPlayMenu.offersAChoice(hasSavedGame: hasSavedPassAndPlayGame) {
-            Button {
+        Button {
+            if PassAndPlayMenu.offersAChoice(hasSavedGame: hasSavedPassAndPlayGame) {
                 open(.passAndPlay)
-            } label: {
-                label
+            } else {
+                play(.passAndPlay(resume: true))
             }
-            .crossPlatformHoverEffect()
-            .accessibilityIdentifier(A11y.Menu.passAndPlay)
-        } else {
-            NavigationLink(destination: GameScreen(setup: .passAndPlay(resume: true)).onAppear(perform: onPlay)) {
-                label
-            }
-            .crossPlatformHoverEffect()
-            .accessibilityIdentifier(A11y.Menu.passAndPlay)
+        } label: {
+            MenuButtonLabel("Pass & Play", size: .regular, style: .outlined)
         }
+        .crossPlatformHoverEffect()
+        .accessibilityIdentifier(A11y.Menu.passAndPlay)
     }
 }

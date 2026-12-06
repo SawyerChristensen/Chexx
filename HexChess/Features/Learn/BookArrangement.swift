@@ -93,6 +93,12 @@ nonisolated struct BookGeometry: Equatable {
         return min(max(column.height - tallest - 1, 0), column.width)
     }
 
+    /// Whether the space has a size yet. SwiftUI first lays the tab out in none at all, which is
+    /// neither upright nor wide: nothing is drawn for it (`LearnBook`).
+    var isLaidOut: Bool {
+        size.width > 0 && size.height > 0
+    }
+
     /// Whether the pages scroll in one column (`ScrollReader`) rather than turn: where the space
     /// stands upright with room for one page, as Books, set to Scroll, shows a book on a phone.
     var scrolls: Bool {

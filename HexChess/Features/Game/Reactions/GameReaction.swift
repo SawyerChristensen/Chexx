@@ -7,6 +7,14 @@ import HexChessCore
 protocol GameReaction {
     /// - Parameter game: the game after the move that caused the event.
     func handle(_ event: GameEvent, in game: Game)
+
+    /// The players took a move back, or two: `game` is the game as it stands now, still going on.
+    /// Not an event of the game, which has no record of it; most reactions have nothing to do.
+    func tookBack(to game: Game)
+}
+
+extension GameReaction {
+    func tookBack(to game: Game) {}
 }
 
 /// Every reaction a game played on this device has.

@@ -1,4 +1,5 @@
-/// A game: a variant and the moves played. Everything else is worked out from those.
+/// A game: a variant and the moves played. Everything else is worked out from those, but an end
+/// the players made themselves: a resignation, or a draw they agreed (`ended(_:)`).
 ///
 /// A value. `playing(_:)` gives a new game and what happened; nothing changes in place.
 public struct Game: Sendable {
@@ -90,6 +91,19 @@ public struct Game: Sendable {
     }
 }
 
+// MARK: - Ending away from the board
+
+extension Game {
+    /// The game ended by its players: one resigned, or they agreed a draw. Nil if it is over
+    /// already, or `outcome` is one only the board gives.
+    public func ended(_ outcome: Outcome) -> (game: Game, events: [GameEvent])? {
+        guard self.outcome == nil, !outcome.isOnTheBoard else { return nil }
+        var game = self
+        game.outcome = outcome
+        return (game, [.ended(outcome)])
+    }
+}
+
 // MARK: - Games from older versions
 
 extension Game {
@@ -112,7 +126,8 @@ extension Game {
     }
 
     private mutating func playTrusted(_ move: Move) throws(IllegalMove) -> [GameEvent] {
-        guard position[move.from]?.side == sideToMove else {
+        // A game its players ended stays ended: only a draw the rules gave may be played past.
+        guard position[move.from]?.side == sideToMove, outcome?.isOnTheBoard != false else {
             throw IllegalMove(move: move, ply: records.count)
         }
         let board = position.board()

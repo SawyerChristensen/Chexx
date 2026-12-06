@@ -6,6 +6,7 @@ final class PassAndPlayMode: GameMode {
     let players = Players(white: .person, black: .person)
     let saveSlot: SaveSlot? = .passAndPlay
     let savedOpponent = SavedGame.Opponent.passAndPlay
+    let actions: [GameAction] = [.undo]
 
     func orientation(in game: Game) -> Side { game.sideToMove }
 }

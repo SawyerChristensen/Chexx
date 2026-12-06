@@ -19,7 +19,9 @@ struct MenuButtonStack<Content: View>: View {
 }
 
 /// Two buttons side by side, each half the width, as Pass & Play and Online are on the main menu.
-/// One alone, as Back is on a page with nothing to resume, keeps that width, in the middle.
+/// One alone, as Resume is on a page without a Back of its own, keeps that width, in the middle.
+/// A row a page empties for a while, as Join's does looking nearby, keeps its height, so nothing
+/// else moves; a page with nothing at all for a row leaves it out.
 struct MenuPair<Content: View>: View {
     @ViewBuilder let content: Content
 
@@ -29,6 +31,7 @@ struct MenuPair<Content: View>: View {
         PairLayout(spacing: 12 * scale, idealWidth: MenuButtonLabel.width * scale) {
             content
         }
+        .frame(minHeight: MenuButtonLabel.height * scale)
     }
 }
 
@@ -62,20 +65,32 @@ private struct PairLayout: Layout {
 }
 
 /// Back, at the left of the pair under a page's featured button, where the main menu has Pass &
-/// Play: in reach of a thumb, unlike the top of the screen. Escape presses it on a Mac or an iPad
-/// with a keyboard. On the Online page, where Host has that place, it stands in a row of its own
-/// and turns into nothing (`slot` nil).
+/// Play: in reach of a thumb, unlike the column down the side of an iPhone Duo, or the top of its
+/// tall screen. On the Online page, where Host has that place, it stands in a row of its own and
+/// turns into nothing (`slot` nil). Only where the system has moved the top bar's chevron from the
+/// top left (`menuHasPageBack`): elsewhere this is nothing, and the chevron is the way back
+/// (`MenuCornerButton`). Escape presses it on a keyboard.
 struct MenuBackButton: View {
     var slot: MenuSlot? = .leading
     let action: () -> Void
 
+    @Environment(\.menuHasPageBack) private var isShown
+
     var body: some View {
-        Button(action: action) {
-            MenuButtonLabel("Back", systemImage: "chevron.backward", size: .regular, style: .outlined)
+        if isShown {
+            Button(action: action) {
+                MenuButtonLabel("Back", systemImage: "chevron.backward", size: .regular, style: .outlined)
+            }
+            .crossPlatformHoverEffect()
+            .keyboardShortcut(.cancelAction)
+            .accessibilityIdentifier(A11y.Menu.pageBack)
+            .morphs(as: slot)
         }
-        .crossPlatformHoverEffect()
-        .keyboardShortcut(.cancelAction)
-        .accessibilityIdentifier(A11y.Menu.pageBack)
-        .morphs(as: slot)
     }
+}
+
+extension EnvironmentValues {
+    /// The Play tab's submenus have a Back of their own (`MenuBackButton`): where the top bar's
+    /// chevron is not at the top left, on an iPhone Duo. `PlayTab` sets it.
+    @Entry var menuHasPageBack = false
 }

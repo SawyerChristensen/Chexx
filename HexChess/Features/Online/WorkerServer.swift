@@ -20,12 +20,12 @@ final class WorkerServer: OnlineServer {
     }
 
     func create() async throws -> OnlineGame {
-        try await api.send("POST", "games", json: Nothing())
+        try await api.send("POST", "games", json: EmptyRequest())
     }
 
     func join(_ code: String) async throws -> OnlineGame {
         do {
-            return try await api.send("POST", "games/\(code)/join", json: Nothing())
+            return try await api.send("POST", "games/\(code)/join", json: EmptyRequest())
         } catch ServerError.refused(status: 404, _) {
             throw OnlineLobby.Failure.noSuchGame
         } catch ServerError.refused(status: 409, _) {
@@ -40,6 +40,15 @@ final class WorkerServer: OnlineServer {
 
     func report(_ outcome: Outcome, ply: Int, to code: String) async throws {
         try await api.send("POST", "games/\(code)/end", json: EndReport(ply: ply, outcome: outcome.wireName))
+    }
+
+    func resign(_ code: String) async throws {
+        let _: OnlineGame = try await api.send("POST", "games/\(code)/resign", json: EmptyRequest())
+    }
+
+    func draw(_ action: DrawAction, in code: String) async throws {
+        let request = DrawRequest(action: action.rawValue)
+        let _: OnlineGame = try await api.send("POST", "games/\(code)/draw", json: request)
     }
 
     func leave(_ code: String) async throws {
@@ -109,6 +118,3 @@ final class WorkerServer: OnlineServer {
         return photoURL.flatMap(URL.init(string:)).map(PlayerPhoto.url)
     }
 }
-
-/// An empty JSON body, `{}`.
-private struct Nothing: Encodable {}

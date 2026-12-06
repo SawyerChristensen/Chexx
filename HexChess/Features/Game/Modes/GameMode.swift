@@ -21,6 +21,22 @@ struct Players: Hashable, Sendable {
     var localSides: Set<Side> { Set(Side.allCases.filter { self[$0] == .person }) }
 }
 
+/// What the players of a game can do to it from under the board, besides move (`GameControls`).
+enum GameAction: Hashable, Sendable {
+    /// Take the last move back: where everyone who could object is on this device, or is the CPU.
+    /// How far back is the controller's to say (`GameController.undo`).
+    case undo
+    case resign, offerDraw
+}
+
+/// A draw one player has offered and the other has not yet answered.
+enum DrawOffer: Equatable, Sendable {
+    /// Offered from this device.
+    case ours
+    /// Offered to this device, to accept or decline.
+    case theirs
+}
+
 /// A way of playing: who plays each side, where the game is kept, and how a side that nobody here
 /// plays chooses its move. Adding a mode is one file beside this one, plus a menu row.
 @MainActor
@@ -48,6 +64,30 @@ protocol GameMode: AnyObject {
     /// The game on the board is over, and the screen still shows it. Stops anything still working
     /// on it, as `stop()` does, unless the mode has more to do before the game is left.
     func gameEnded()
+
+    // MARK: Ending the game away from the board
+
+    /// What this way of playing has under the board, in order: the buttons a game of it shows
+    /// from first move to last, whether or not they can be pressed right now.
+    var actions: [GameAction] { get }
+
+    /// Someone here may give the game up: where the opponent is on another device, or is the CPU.
+    var canResign: Bool { get }
+    /// Someone here gives the game up. `ending(after:)` says when that has ended it.
+    func resign()
+
+    /// Someone here may offer the opponent a draw now.
+    var canOfferDraw: Bool { get }
+    /// The draw offered and not yet answered, if there is one.
+    var drawOffer: DrawOffer? { get }
+    func offerDraw()
+    /// Answers the draw offered to this device.
+    func answerDraw(accepting: Bool)
+
+    /// How the game ended, once its players have ended it themselves: one resigned, or a draw was
+    /// agreed. Waits until then, and until `game` has every move made before that; nil if it never
+    /// happens, or the task asking was cancelled.
+    func ending(after game: Game) async -> Outcome?
 }
 
 extension GameMode {
@@ -55,4 +95,13 @@ extension GameMode {
     func personIsThinking(in game: Game, holding cell: Cell?) {}
     func stop() {}
     func gameEnded() { stop() }
+
+    var actions: [GameAction] { [] }
+    var canResign: Bool { false }
+    func resign() {}
+    var canOfferDraw: Bool { false }
+    var drawOffer: DrawOffer? { nil }
+    func offerDraw() {}
+    func answerDraw(accepting: Bool) {}
+    func ending(after game: Game) async -> Outcome? { nil }
 }

@@ -43,47 +43,56 @@ final class VariantChoiceTests: XCTestCase {
         XCTAssertEqual(begin(.passAndPlay(resume: false)).game.variant.id, Variant.glinski.id)
     }
 
-    func testEveryVariantPlaysInPassAndPlayAndKeepsItsVariantWhenResumed() throws {
-        for variant in Variant.all {
-            choose(variant)
-            let controller = begin(.passAndPlay(resume: false))
-            XCTAssertEqual(controller.game.variant.id, variant.id)
-            XCTAssertEqual(controller.game.position, Position(variant))
-
-            let move = try XCTUnwrap(controller.game.position.legalMoves().first)
-            controller.play(move)
-            XCTAssertEqual(controller.game.moves, [move], "\(variant.id)")
-
-            // Choosing another variant changes the next new game, not the one in progress.
-            choose(Variant.all.first { $0.id != variant.id } ?? variant)
-            let resumed = begin(.passAndPlay(resume: true))
-            XCTAssertEqual(resumed.game.variant.id, variant.id)
-            XCTAssertEqual(resumed.game.moves, [move])
-            XCTAssertEqual(saves.load(.passAndPlay, legacyOpponent: .passAndPlay)?.variant, variant.id)
-        }
+    /// Switching is off (`VariantPicker`): a variant chosen while it was on is not played.
+    func testAVariantChosenEarlierIsNotPlayed() {
+        choose(.mccooey)
+        XCTAssertEqual(begin(.passAndPlay(resume: false)).game.variant.id, Variant.glinski.id)
+        XCTAssertEqual(begin(.cpu(resume: false)).game.variant.id, Variant.glinski.id)
     }
 
-    func testTheCPUPlaysEveryVariant() async throws {
-        defaults.set("black", forKey: SettingsKey.singlePlayerHumanColor.name)
-        defaults.set("easy", forKey: SettingsKey.cpuLevel.name)
-        for variant in Variant.all {
-            choose(variant)
-            let controller = begin(.cpu(resume: false))
-            XCTAssertEqual(controller.game.variant.id, variant.id)
-
-            controller.start()  // the CPU plays White
-            for _ in 0..<500 where controller.game.moves.isEmpty {
-                try await Task.sleep(for: .milliseconds(10))
-            }
-            XCTAssertEqual(controller.game.moves.count, 1, "the CPU did not move in \(variant.id)")
-            controller.stop()
-
-            choose(Variant.all.first { $0.id != variant.id } ?? variant)
-            let resumed = begin(.cpu(resume: true))
-            XCTAssertEqual(resumed.game.variant.id, variant.id, "a resumed game keeps its variant")
-            XCTAssertEqual(resumed.game.moves, controller.game.moves)
-        }
-    }
+    // Off while variants cannot be switched.
+    //
+    // func testEveryVariantPlaysInPassAndPlayAndKeepsItsVariantWhenResumed() throws {
+    //     for variant in Variant.all {
+    //         choose(variant)
+    //         let controller = begin(.passAndPlay(resume: false))
+    //         XCTAssertEqual(controller.game.variant.id, variant.id)
+    //         XCTAssertEqual(controller.game.position, Position(variant))
+    //
+    //         let move = try XCTUnwrap(controller.game.position.legalMoves().first)
+    //         controller.play(move)
+    //         XCTAssertEqual(controller.game.moves, [move], "\(variant.id)")
+    //
+    //         // Choosing another variant changes the next new game, not the one in progress.
+    //         choose(Variant.all.first { $0.id != variant.id } ?? variant)
+    //         let resumed = begin(.passAndPlay(resume: true))
+    //         XCTAssertEqual(resumed.game.variant.id, variant.id)
+    //         XCTAssertEqual(resumed.game.moves, [move])
+    //         XCTAssertEqual(saves.load(.passAndPlay, legacyOpponent: .passAndPlay)?.variant, variant.id)
+    //     }
+    // }
+    //
+    // func testTheCPUPlaysEveryVariant() async throws {
+    //     defaults.set("black", forKey: SettingsKey.singlePlayerHumanColor.name)
+    //     defaults.set("easy", forKey: SettingsKey.cpuLevel.name)
+    //     for variant in Variant.all {
+    //         choose(variant)
+    //         let controller = begin(.cpu(resume: false))
+    //         XCTAssertEqual(controller.game.variant.id, variant.id)
+    //
+    //         controller.start()  // the CPU plays White
+    //         for _ in 0..<500 where controller.game.moves.isEmpty {
+    //             try await Task.sleep(for: .milliseconds(10))
+    //         }
+    //         XCTAssertEqual(controller.game.moves.count, 1, "the CPU did not move in \(variant.id)")
+    //         controller.stop()
+    //
+    //         choose(Variant.all.first { $0.id != variant.id } ?? variant)
+    //         let resumed = begin(.cpu(resume: true))
+    //         XCTAssertEqual(resumed.game.variant.id, variant.id, "a resumed game keeps its variant")
+    //         XCTAssertEqual(resumed.game.moves, controller.game.moves)
+    //     }
+    // }
 
     /// Where a stalemate scores a half each, nobody won it.
     func testAStalemateScoredAsADrawIsNoWin() {

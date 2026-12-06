@@ -21,7 +21,12 @@ import Observation
 /// After that, every message about the game carries all its moves (`NearbyMessage`), so one heard
 /// twice, or lost when a link drops and is made again, costs nothing: the next puts it right, and a
 /// device that comes back catches up. `NearbyMode` waits on this for the other side's moves and
-/// `NearbyReaction` hands it this device's, as for an online game.
+/// `NearbyReaction` hands it this device's, as for an online game. A player who gives the game up
+/// says so in place of the moves, with them, from then on (`resign()`).
+///
+/// A paired device also sends its player's photo, if it has one, to its partner: there is no server
+/// to fetch it from. It goes once on pairing, and again each time a link is made, in case it was
+/// lost with the last one.
 @MainActor
 @Observable
 final class NearbyMatch {
@@ -34,13 +39,18 @@ final class NearbyMatch {
     private(set) var variant = Variant.glinski
     /// The name the other player goes by, if they have one.
     private(set) var opponentName: String?
+    /// The other player's photo, a small JPEG, once it has arrived, if they have one.
+    private(set) var opponentPhoto: Data?
     /// The other player has left the game.
     private(set) var opponentLeft = false
+    /// The side that has given the game up, if either has.
+    private(set) var resigned: Side?
 
     /// The game's moves, as far as this device knows them.
     @ObservationIgnored private(set) var moves: [Move] = []
     @ObservationIgnored let token: String
     @ObservationIgnored private let name: String?
+    @ObservationIgnored private let photo: Data?
     @ObservationIgnored private let chosenVariant: Variant
     @ObservationIgnored private let link: any NearbyLink
     /// The last hello from each device in reach that is looking.
@@ -55,15 +65,21 @@ final class NearbyMatch {
     /// The `seen` of the last hello said.
     @ObservationIgnored private var reported: Int?
     @ObservationIgnored private var hasLeft = false
-    @ObservationIgnored private var listeners: [UUID: AsyncStream<[Move]>.Continuation] = [:]
+    /// Told whenever there are more moves, or the game was given up.
+    @ObservationIgnored private var listeners: [UUID: AsyncStream<Void>.Continuation] = [:]
 
     /// - Parameters:
     ///   - token: the token the link advertises, if it does (`BluetoothLink`).
     ///   - name: the name this player goes by, for the other player to see.
+    ///   - photo: this player's photo as it is sent (`NearbyPhoto`), if they have one.
     ///   - variant: the one chosen in the menu, played if this device turns out to be White's.
-    init(token: String = NearbyMatch.newToken(), name: String?, variant: Variant, link: any NearbyLink) {
+    init(
+        token: String = NearbyMatch.newToken(), name: String?, photo: Data? = nil, variant: Variant,
+        link: any NearbyLink
+    ) {
         self.token = token
         self.name = name
+        self.photo = photo
         chosenVariant = variant
         self.link = link
     }
@@ -86,7 +102,8 @@ final class NearbyMatch {
 
     /// The move after `moves`, once the other device has sent it. Nil if the match is left first.
     func move(after moves: [Move]) async -> Move? {
-        for await known in updates() {
+        for await _ in updates() {
+            let known = self.moves
             guard known.count > moves.count, known.starts(with: moves) else { continue }
             return known[moves.count]
         }
@@ -96,7 +113,26 @@ final class NearbyMatch {
     /// The game's moves, the last of them made here.
     func send(_ moves: [Move]) {
         self.moves = moves
-        sendMoves()
+        sendGame()
+    }
+
+    /// The player here gives the game up.
+    func resign() {
+        guard isPaired, !hasLeft, resigned == nil else { return }
+        resigned = side
+        sendGame()
+        changed()
+    }
+
+    /// How the game ended, once either player has given it up. Not before `moves` are all of the
+    /// game this device knows, so that the board has the last move first. Nil if the match is
+    /// left first.
+    func ending(after moves: [Move]) async -> Outcome? {
+        for await _ in updates() {
+            guard let resigned, self.moves.count <= moves.count else { continue }
+            return .resignation(winner: resigned.opponent)
+        }
+        return nil
     }
 
     /// The game screen is closing, or Join stopped looking. Says goodbye, then lets go of
@@ -119,7 +155,10 @@ final class NearbyMatch {
     private func linked() {
         guard !hasLeft else { return }
         sayHello()
-        if isPaired { sendMoves() }
+        if isPaired {
+            sendGame()
+            sendPhoto()
+        }
     }
 
     private func received(_ data: Data) {
@@ -135,20 +174,29 @@ final class NearbyMatch {
                 // The partner, not yet sure of this device, or back in reach: tell them again, and
                 // catch them up.
                 if (message.seen ?? 0) < choseAt { sayHello() }
-                sendMoves()
+                sendGame()
             } else {
                 choose()
             }
-        case .moves:
+        case .moves, .resign:
             guard isPaired, message.sender == partner, message.partner == token,
                   let theirs = moves(in: message) else { return }
+            let hasGivenUp = message.kind == .resign && resigned == nil
+            if hasGivenUp { resigned = side.opponent }
             if theirs.count > moves.count, theirs.starts(with: moves) {
                 moves = theirs
-                for listener in listeners.values { listener.yield(theirs) }
+                changed()
+            } else if hasGivenUp {
+                changed()
             } else if moves.count > theirs.count, moves.starts(with: theirs) {
                 // They missed one of ours.
-                sendMoves()
+                sendGame()
             }
+        case .photo:
+            // Perhaps before this device knows it is paired, so only the choice is asked for.
+            guard message.sender == partner, message.partner == token,
+                  let theirs = message.photo, NearbyPhoto.accepts(theirs), theirs != opponentPhoto else { return }
+            opponentPhoto = theirs
         case .bye:
             heard[message.sender] = nil
             gone.insert(message.sender)
@@ -169,6 +217,7 @@ final class NearbyMatch {
         let choice = kept ? partner : neighbour
         if choice != partner {
             partner = choice
+            opponentPhoto = nil
             sayHello()
             choseAt = said
         } else if seen != reported {
@@ -206,6 +255,7 @@ final class NearbyMatch {
         // So that the partner, who may not be sure of this device yet, is.
         sayHello()
         choseAt = said
+        sendPhoto()
     }
 
     // MARK: - Saying
@@ -220,10 +270,21 @@ final class NearbyMatch {
         ).data)
     }
 
-    private func sendMoves() {
+    /// Every move of the game so far, and that this player has given it up, if they have.
+    private func sendGame() {
         guard isPaired, !hasLeft, let partner else { return }
         let texts = moves.map { MoveText.text(for: $0, in: variant) }
-        link.send(NearbyMessage(.moves, from: token, partner: partner, moves: texts).data)
+        let kind: NearbyMessage.Kind = resigned == side ? .resign : .moves
+        link.send(NearbyMessage(kind, from: token, partner: partner, moves: texts).data)
+    }
+
+    private func changed() {
+        for listener in listeners.values { listener.yield() }
+    }
+
+    private func sendPhoto() {
+        guard isPaired, !hasLeft, let partner, let photo else { return }
+        link.send(NearbyMessage(.photo, from: token, partner: partner, photo: photo).data)
     }
 
     /// Nil if any of them cannot be read.
@@ -233,9 +294,10 @@ final class NearbyMatch {
         return moves.count == texts.count ? moves : nil
     }
 
-    /// The moves as they stand, then each time more arrive. Only the newest matters.
-    private func updates() -> AsyncStream<[Move]> {
-        let (stream, continuation) = AsyncStream.makeStream(of: [Move].self, bufferingPolicy: .bufferingNewest(1))
+    /// Now, for the game as it stands, then each time it changes: more moves, or given up. Only
+    /// the newest matters.
+    private func updates() -> AsyncStream<Void> {
+        let (stream, continuation) = AsyncStream.makeStream(of: Void.self, bufferingPolicy: .bufferingNewest(1))
         guard !hasLeft else {
             continuation.finish()
             return stream
@@ -245,11 +307,16 @@ final class NearbyMatch {
         continuation.onTermination = { [weak self] _ in
             Task { @MainActor in self?.listeners[id] = nil }
         }
-        continuation.yield(moves)
+        continuation.yield()
         return stream
     }
 
-    private static var playable: [String] { Variant.all.map(\.id.rawValue) }
+    /// Only Gliński's while switching variants is off (`VariantPicker`), so that a partner on a
+    /// build that can choose another does not bring it here.
+    private static var playable: [String] {
+        [Variant.glinski.id.rawValue]
+        // Variant.all.map(\.id.rawValue)
+    }
 }
 
 extension NearbyMatch: Hashable {

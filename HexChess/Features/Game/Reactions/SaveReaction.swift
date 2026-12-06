@@ -26,15 +26,25 @@ final class SaveReaction: GameReaction {
             // The first move of a rematch: a new game, under today's rules.
             if game.records.count == 1 { rulesRevision = game.variant.rulesRevision }
             guard game.outcome == nil else { return }
-            saves.save(
-                SavedGame(
-                    variant: game.variant.id, rulesRevision: rulesRevision, moves: game.moves,
-                    opponent: opponent, savedAt: Date()),
-                to: slot)
+            save(game)
         case .check:
             break
         case .ended:
             saves.delete(slot)
         }
+    }
+
+    /// The file holds the game as it stands, so a move taken back stays taken back after the app
+    /// is quit. Back at the start there is nothing to resume, as before the first move.
+    func tookBack(to game: Game) {
+        if game.moves.isEmpty { saves.delete(slot) } else { save(game) }
+    }
+
+    private func save(_ game: Game) {
+        saves.save(
+            SavedGame(
+                variant: game.variant.id, rulesRevision: rulesRevision, moves: game.moves,
+                opponent: opponent, savedAt: Date()),
+            to: slot)
     }
 }

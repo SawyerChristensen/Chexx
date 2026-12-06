@@ -106,6 +106,20 @@ struct LiveGameTests {
         #expect(drawn.shortStatus == "½–½")
     }
 
+    /// An end the players made: a game given up, and a draw agreed.
+    @Test func aResignationAndAnAgreedDrawAreSaidInWords() throws {
+        let resigned = try #require(Game(variant).ended(.resignation(winner: .black))?.game)
+        let loser = LiveGame(resigned, playedAs: .white, against: "Sam")
+        #expect(loser.headline == "You lost")
+        #expect(loser.endingLine == "Resignation")
+        #expect(LiveGame(resigned, playedAs: .black, against: "Ana").headline == "You won!")
+
+        let agreed = try #require(Game(variant).ended(.agreement)?.game)
+        let drawn = LiveGame(agreed, playedAs: .white, against: "Sam")
+        #expect(drawn.headline == "Draw by Agreement!")
+        #expect(drawn.shortStatus == "½–½")
+    }
+
     /// ActivityKit refuses a state over 4 KB.
     @Test func itTravelsWellUnderActivityKitsLimit() throws {
         let live = LiveGame(try game(mate.prefix(11)), playedAs: .black, against: String(repeating: "W", count: 40))
@@ -125,8 +139,10 @@ struct LiveGameTests {
             "Your turn!", "Waiting on %@…", "You won!", "You lost", "Draw by %@!", "Check!",
             "%@ to %@", "%@ took %@ on %@",
             "Make the first move!", "Your opponent moves first",
-        ] + [Outcome.checkmate(winner: .white), .stalemate(by: .white), .quietMoveLimit, .repetition]
-            .map(\.methodName)
+        ] + [
+            Outcome.checkmate(winner: .white), .stalemate(by: .white), .quietMoveLimit, .repetition,
+            .resignation(winner: .white), .agreement,
+        ].map(\.methodName)
         // English may go without: the key is the English.
         for key in keys {
             let languages = (strings[key]?["localizations"] as? [String: Any])?.keys

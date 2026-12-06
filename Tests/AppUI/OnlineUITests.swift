@@ -12,10 +12,11 @@ final class OnlineUITests: HexChessUITestCase {
 
         XCTAssertTrue(app.buttons[A11y.Online.randomMatch].exists, "expected a Random Match button")
         XCTAssertTrue(app.buttons[A11y.Online.join].exists, "expected a Join button")
-        XCTAssertTrue(app.buttons[A11y.Menu.pageBack].exists, "expected a Back button")
+        XCTAssertTrue(app.buttons[A11y.Menu.back].exists, "expected the back chevron")
+        XCTAssertFalse(app.buttons[A11y.Menu.pageBack].exists, "expected no second back button")
         XCTAssertFalse(app.buttons[A11y.Online.resume].exists, "a reset install has no game to resume")
 
-        app.buttons[A11y.Menu.pageBack].tap()
+        app.buttons[A11y.Menu.back].tap()
         require(app.buttons[A11y.Menu.singlePlayer], "the main menu again")
     }
 
@@ -52,7 +53,7 @@ final class OnlineUITests: HexChessUITestCase {
         app.buttons[A11y.Game.back].tap()
 
         require(app.buttons[A11y.Online.gameCode], "Game Code again, for a new game")
-        app.buttons[A11y.Menu.pageBack].tap()
+        app.buttons[A11y.Menu.back].tap()
         require(app.buttons[A11y.Online.host], "the Online page again")
         XCTAssertFalse(app.buttons[A11y.Online.resume].exists, "the unjoined game was deleted")
     }
@@ -83,8 +84,12 @@ final class OnlineUITests: HexChessUITestCase {
         require(app.alerts.firstMatch, "the alert for a code nobody made")
         app.alerts.firstMatch.buttons.firstMatch.tap()
 
-        app.buttons[A11y.Menu.pageBack].tap()
+        app.buttons[A11y.Menu.back].tap()
         require(app.buttons[A11y.Online.enterCode], "Enter Code again")
+
+        // With nothing to put away, the next press leaves Join for the Online page.
+        app.buttons[A11y.Menu.back].tap()
+        require(app.buttons[A11y.Online.host], "the Online page again")
     }
 
     /// Bluetooth finds the one who is always looking under UI test, and the board opens with them
@@ -105,11 +110,85 @@ final class OnlineUITests: HexChessUITestCase {
         require(app.buttons[A11y.Online.bluetooth], "Join's buttons again")
     }
 
+    // MARK: - Giving the game up, and offering a draw
+
+    /// Against someone nearby: the flag under the board asks first, Cancel changes nothing, and
+    /// Resign ends the game, which the card then says. No draw is offered nearby.
+    @MainActor
+    func testResigningAsksFirstAndEndsTheGame() {
+        let app = openOnline()
+        app.buttons[A11y.Online.join].tap()
+        require(app.buttons[A11y.Online.bluetooth], "the Bluetooth button")
+        app.buttons[A11y.Online.bluetooth].tap()
+        require(element(A11y.Game.board, in: app), "the board")
+        let flag = app.buttons[A11y.Game.resign]
+        requireEnabled(flag, "the flag under the board")
+        XCTAssertFalse(app.buttons[A11y.Game.draw].exists, "no draw by agreement nearby")
+        XCTAssertTrue(app.buttons[A11y.Game.previousMove].exists, "expected the step buttons beside it")
+
+        flag.tap()
+        require(app.buttons[A11y.Game.confirmResign], "the question, in the row's place")
+        XCTAssertFalse(app.buttons[A11y.Game.previousMove].exists, "the question takes the whole row")
+        app.buttons[A11y.Game.cancel].tap()
+        require(flag, "the flag again")
+        XCTAssertFalse(app.buttons[A11y.GameOver.viewBoard].exists, "Cancel ends nothing")
+
+        flag.tap()
+        require(app.buttons[A11y.Game.confirmResign], "the question again")
+        app.buttons[A11y.Game.confirmResign].tap()
+
+        require(app.buttons[A11y.GameOver.viewBoard], "the game-over card")
+        XCTAssertTrue(element(A11y.GameOver.result, in: app).exists, "expected the card to say who won")
+        XCTAssertFalse(app.buttons[A11y.GameOver.rematch].exists, "no rematch nearby")
+        app.buttons[A11y.GameOver.viewBoard].tap()
+        require(app.buttons[A11y.Game.previousMove], "the step buttons")
+        XCTAssertFalse(flag.exists, "a game that is over has nothing left to give up")
+    }
+
+    /// Online, the ½ asks first too. Ada, who stands in for an opponent under UI test, joins the
+    /// game made here and accepts any draw offered her: the game is over, and the flag and the ½
+    /// are gone from under the board.
+    @MainActor
+    func testADrawOfferedAndAcceptedEndsTheGame() {
+        let app = openOnline(extraArguments: ["-uiTestingOnlineOpponent"])
+        app.buttons[A11y.Online.host].tap()
+        require(app.buttons[A11y.Online.gameCode], "the Game Code button")
+        app.buttons[A11y.Online.gameCode].tap()
+        // Ada joins the moment the game is made, and the board opens by itself (`HostMenu`).
+        require(element(A11y.Game.board, in: app), "the board")
+        require(element(A11y.Online.opponent, in: app), "Ada, who joined")
+        let draw = app.buttons[A11y.Game.draw]
+        requireEnabled(draw, "the ½ under the board")
+        XCTAssertTrue(app.buttons[A11y.Game.resign].isEnabled, "expected the flag beside it")
+
+        draw.tap()
+        require(app.buttons[A11y.Game.confirmDraw], "the question, in the row's place")
+        XCTAssertFalse(app.buttons[A11y.Game.acceptDraw].exists, "nobody has offered this player one")
+        app.buttons[A11y.Game.confirmDraw].tap()
+
+        require(app.buttons[A11y.GameOver.mainMenu], "the game-over card")
+        XCTAssertTrue(element(A11y.GameOver.result, in: app).exists, "expected the card to say it was drawn")
+        app.buttons[A11y.GameOver.viewBoard].tap()
+        require(app.buttons[A11y.Game.previousMove], "the step buttons")
+        XCTAssertFalse(draw.exists, "a game that is over has no draw to offer")
+        XCTAssertFalse(app.buttons[A11y.Game.resign].exists)
+    }
+
     // MARK: -
 
+    /// Waits for a button that is there to press: one under the board is dimmed until the game
+    /// can take it.
     @MainActor
-    private func openOnline() -> XCUIApplication {
-        let app = launchApp()
+    private func requireEnabled(_ button: XCUIElement, _ description: String, line: UInt = #line) {
+        require(button, description, line: line)
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: button)
+        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: Self.timeout), .completed,
+                       "expected \(description) to be enabled", line: line)
+    }
+
+    @MainActor
+    private func openOnline(extraArguments: [String] = []) -> XCUIApplication {
+        let app = launchApp(extraArguments: extraArguments)
         require(app.buttons[A11y.Menu.online], "the Online button")
         app.buttons[A11y.Menu.online].tap()
         require(app.buttons[A11y.Online.host], "the Host button")

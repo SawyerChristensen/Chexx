@@ -37,11 +37,9 @@ struct BoardPieces: View {
                 .transition(.opacity)
             }
         }
+        // When what holds the board animates its size, the pieces glide with the tiles, which
+        // are scaled to the board's frame of the moment (`BoardTiles`).
         .animation(reducesMotion ? nil : BoardTheme.slide, value: pieces)
-        // The tiles are one picture, drawn at a new size at once (`BoardTiles`), so the pieces go
-        // straight to their tiles too, even when what holds the board animates its size: else
-        // they glide in from where the board's first frame put them. A move still slides.
-        .animation(nil, value: layout)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }

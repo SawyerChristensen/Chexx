@@ -130,6 +130,46 @@ import Testing
         #expect(Variant.glinski.draws.quietMoveLimit == 50)
     }
 
+    // MARK: - Ended by its players
+
+    @Test func aGameGivenUpIsWonByTheOtherSideAndTakesNoMoreMoves() throws {
+        let game = try Game(glinski).playing("b1 b2")
+        let (resigned, events) = try #require(game.ended(.resignation(winner: .white)))
+
+        #expect(resigned.outcome == .resignation(winner: .white))
+        #expect(events == [.ended(.resignation(winner: .white))])
+        #expect(resigned.moves == game.moves, "the board is as it was left")
+        #expect(glinski.winner(of: .resignation(winner: .white)) == .white)
+        #expect(glinski.score(of: .white, for: .resignation(winner: .white)) == 1)
+        #expect(glinski.score(of: .black, for: .resignation(winner: .white)) == 0)
+        #expect(throws: Game.IllegalMove.self) { try resigned.playing("g10 h9") }
+        // Nor one played on trust, as an opponent's is, which may go on past a draw by rule.
+        #expect(throws: Game.IllegalMove.self) { try resigned.playing(trusting: glinski.move("g10 h9")) }
+        #expect(resigned.ended(.agreement) == nil, "a game ends once")
+    }
+
+    @Test func aDrawAgreedIsAHalfEach() throws {
+        let (drawn, events) = try #require(Game(glinski).ended(.agreement))
+
+        #expect(drawn.outcome == .agreement)
+        #expect(events == [.ended(.agreement)])
+        #expect(glinski.winner(of: .agreement) == nil)
+        #expect(glinski.score(of: .white, for: .agreement) == 0.5)
+        #expect(glinski.score(of: .black, for: .agreement) == 0.5)
+    }
+
+    /// Mate, stalemate and the two draws by rule come from the moves alone.
+    @Test func onlyThePlayersEndsAreTheirsToMake() {
+        let game = Game(glinski)
+        let onTheBoard: [Outcome] = [.checkmate(winner: .white), .stalemate(by: .black), .quietMoveLimit, .repetition]
+        for outcome in onTheBoard {
+            #expect(outcome.isOnTheBoard)
+            #expect(game.ended(outcome) == nil)
+        }
+        #expect(!Outcome.resignation(winner: .black).isOnTheBoard)
+        #expect(!Outcome.agreement.isOnTheBoard)
+    }
+
     // MARK: - Variants
 
     @Test func everyVariantHasItsOwnPermanentName() {

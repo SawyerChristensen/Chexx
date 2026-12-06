@@ -3,10 +3,11 @@ import SwiftUI
 /// The Play tab's pages turn into one another rather than one fading out and the next fading in.
 /// Every page keeps the main menu's shape, a big filled button over a pair (`MenuSlot`), and the
 /// buttons that stand in the same place turn into one another, as Pocket Poker's bars do: the
-/// button stays, and only its words change. Single Player becomes a page's New Game, Pass & Play
-/// its Back and Online its Resume; on the Online page they are Random Match, Host and Join, and
-/// Host and Join turn them over again (Game Code, Back and iMessage; Enter Code, Back and
-/// Bluetooth). The logo shrinks and grows on its own, being the same view on every page.
+/// button stays, and only its words change. Single Player becomes a page's New Game and Online its
+/// Resume; on the Online page they are Random Match, Host and Join, and Host and Join turn them
+/// over again (Game Code and iMessage; Enter Code and Bluetooth). Pass & Play becomes a page's
+/// Back where it has one, on an iPhone Duo (`MenuBackButton`), and elsewhere fades. The logo
+/// shrinks and grows on its own, being the same view on every page.
 ///
 /// A button marks itself with `morphs(as:)`, naming the place it stands in; anything else on a
 /// page is marked `fadesAsPageLeaves()`. Opening a page (`PlayTab`), the next page is put under
@@ -25,7 +26,7 @@ import SwiftUI
 enum MenuSlot: Hashable {
     /// The big filled button on top: Single Player; New Game, Random Match, Game Code, Enter Code.
     case featured
-    /// The left of the pair under it: Pass & Play; Back, or Host on the Online page.
+    /// The left of the pair under it: Pass & Play; Host on the Online page, or a page's own Back.
     case leading
     /// The right of the pair: Online; Resume, Join, iMessage, Bluetooth.
     case trailing
@@ -60,6 +61,13 @@ extension EnvironmentValues {
     /// The shapes of the menu's buttons in here are gone at once: the buttons taking their places
     /// draw their own beneath.
     @Entry var menuFacesHandedOver = false
+}
+
+extension Animation {
+    /// What has no counterpart on the next page goes early in the turn (`fadesAsPageLeaves()`)...
+    static let menuFadeOut = Animation.easeOut(duration: 0.1)
+    /// ...and comes in late in it.
+    static let menuFadeIn = Animation.easeOut(duration: 0.16).delay(0.08)
 }
 
 extension AnyTransition {
@@ -101,11 +109,8 @@ private struct MenuMorph: ViewModifier {
         .transformEnvironment(\.menuFacesHandedOver) { $0 = $0 || (turnsOver && leaving != nil) }
         // Gone early in the turn and back late in it, so that it never lingers across the buttons
         // gliding past: the turn's own curve would leave it half there for most of it.
-        .animation(isShown ? Self.fadeIn : Self.fadeOut) { $0.opacity(isShown ? 1 : 0) }
+        .animation(isShown ? .menuFadeIn : .menuFadeOut) { $0.opacity(isShown ? 1 : 0) }
     }
-
-    private static let fadeOut = Animation.easeOut(duration: 0.1)
-    private static let fadeIn = Animation.easeOut(duration: 0.16).delay(0.08)
 
     /// The places with counterparts, while this page comes or goes.
     private var changing: Set<MenuSlot>? { leaving ?? arriving }

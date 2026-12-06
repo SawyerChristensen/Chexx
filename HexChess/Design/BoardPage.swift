@@ -5,7 +5,8 @@ import SwiftUI
 /// Puzzles tab and a game are both one. Where the space is wide (a Mac window, an iPad on its side)
 /// or partly folded, the heading and the footer are a column beside the board (`BoardPageLayout`).
 /// Where it stands upright, the heading is over the board and the footer under it, with equal gaps
-/// between them and the bars.
+/// between them and the bars. They are the same views either way, and glide from one place to the
+/// other as the space changes (`BoardPageLayout`).
 ///
 /// Where the system's bars run down the side of the screen (an iPhone Duo), nothing is drawn along
 /// its top and bottom: the board may go to within a tile's radius of those edges.
@@ -30,11 +31,14 @@ struct BoardPage<Board: View, Above: View, Heading: View, Footer: View>: View {
     ///   - above: Over the heading, half way between it and the top bar, in a band of its own
     ///     height that is left empty under the footer too, so the board stays centred; at the top
     ///     of the column where it is wide (a game's moves).
+    ///   - hugsBoard: The heading and the footer are against the board, as a game's player bars
+    ///     are, and `above` is a bar across the top of the space (`BoardPageLayout`).
     ///   - heading: Over the board, or at the top of the column.
     ///   - footer: Under the board, or under the heading in the column.
     init(
         shape: BoardShape,
         aboveHeight: CGFloat = 0,
+        hugsBoard: Bool = false,
         @ViewBuilder board: () -> Board,
         @ViewBuilder above: () -> Above,
         @ViewBuilder heading: () -> Heading,
@@ -42,6 +46,7 @@ struct BoardPage<Board: View, Above: View, Heading: View, Footer: View>: View {
     ) {
         self.shape = shape
         self.aboveHeight = aboveHeight
+        self.hugsBoard = hugsBoard
         self.board = board()
         self.above = above()
         self.heading = heading()
@@ -50,6 +55,7 @@ struct BoardPage<Board: View, Above: View, Heading: View, Footer: View>: View {
 
     /// The height of `above`, which the gaps over the heading and under the footer keep clear.
     private let aboveHeight: CGFloat
+    private let hugsBoard: Bool
 
     /// The least gap over the heading and under the footer: room for `above` and a margin round it.
     private var gapOutside: CGFloat { aboveHeight > 0 ? aboveHeight + 16 : 8 }
@@ -65,43 +71,25 @@ struct BoardPage<Board: View, Above: View, Heading: View, Footer: View>: View {
                 x: 0, y: insets.top, width: space.size.width,
                 height: max(0, space.size.height - insets.top - insets.bottom))
             let band = MenuFold.band(in: space)
-            if let layout = BoardPageLayout(size: space.size, safe: safe, fold: band, board: shape) {
-                // The board and the column are placed from the space's corner, so a fold lines up
-                // with the screen's.
-                ZStack {
-                    board
-                        .placed(at: layout.board)
-                    VStack(spacing: 16) {
-                        above
-                        heading
-                        footer(.column)
-                    }
-                    .placed(at: layout.column)
-                }
-                .frame(width: space.size.width, height: space.size.height)
-                // Folding and unfolding, once the page is up: from one place to the next. While the
-                // page opens, the board goes straight to its place: on an iPhone Duo the space
-                // settles over the first few passes, and it would slide there. After that, any
-                // other change of the space (an iPad turning) moves it as the system does.
-                .animation(glidesOnFolding ? .smooth : nil, value: Self.posture(band, in: space.size))
-                .transaction(value: layout) { if !glidesOnFolding { $0.animation = nil } }
-            } else {
-                // `above` takes no room of its own: it sits in the middle of the gap over the heading,
-                // which is kept tall enough for it, and the gap under the footer as tall again.
-                VStack(spacing: 0) {
-                    // The page's width: a spacer has none of its own.
-                    Spacer(minLength: gapOutside)
-                        .overlay { above.frame(width: space.size.width) }
-                    heading
-                    Spacer(minLength: 8)
-                    board
-                    Spacer(minLength: 8)
-                    footer(.stacked)
-                    Spacer(minLength: gapOutside)
-                }
-                .padding(.top, insets.top)
-                .padding(.bottom, insets.bottom)
+            let layout = BoardPageLayout(
+                size: space.size, safe: safe, fold: band, board: shape, gapOutside: gapOutside,
+                hugsBoard: hugsBoard)
+            // The same four parts in every arrangement, each one view whatever its builder gave
+            // (none, for no `above`), so that they glide from one arrangement to the next rather
+            // than being built anew in it.
+            layout {
+                VStack(spacing: BoardPageLayout.spacing) { above }
+                VStack(spacing: BoardPageLayout.spacing) { heading }
+                VStack(spacing: BoardPageLayout.spacing) { board }
+                VStack(spacing: BoardPageLayout.spacing) { footer(layout.arrangement) }
             }
+            .environment(\.boardPageArrangement, layout.arrangement)
+            // Widening, turning, folding and unfolding, once the page is up: from one arrangement
+            // to the next, as the Play tab does. While the page opens, everything goes straight
+            // to its place: on an iPhone Duo the space settles over the first few passes, and it
+            // would slide there.
+            .animation(glidesOnFolding ? .smooth : nil, value: Self.posture(layout, fold: band, in: space.size))
+            .transaction(value: layout) { if !glidesOnFolding { $0.animation = nil } }
         }
         .ignoresSafeArea(.container, edges: hasVerticalBar ? .vertical : [])
         #if canImport(UIKit)
@@ -116,9 +104,16 @@ struct BoardPage<Board: View, Above: View, Heading: View, Footer: View>: View {
         .onDisappear { glidesOnFolding = false }
     }
 
-    /// Flat (nil), or partly folded down the screen (true) or across it (false).
-    private static func posture(_ band: CGRect?, in size: CGSize) -> Bool? {
-        band.flatMap { MenuFold(band: $0, in: size) }?.isVertical
+    /// What a change of glides: the page upright, wide, or partly folded.
+    private nonisolated enum Posture: Equatable {
+        case upright, wide
+        /// Folded down the screen (an iPhone Duo held like a book), or across it.
+        case folded(down: Bool)
+    }
+
+    private static func posture(_ layout: BoardPageLayout, fold band: CGRect?, in size: CGSize) -> Posture {
+        if let fold = band.flatMap({ MenuFold(band: $0, in: size) }) { return .folded(down: fold.isVertical) }
+        return layout.beside == nil ? .upright : .wide
     }
 }
 
@@ -137,4 +132,10 @@ extension BoardPage where Above == EmptyView {
 /// `BoardPage`, whose footer's type would then depend on itself.
 enum BoardPageArrangement {
     case column, stacked
+}
+
+extension EnvironmentValues {
+    /// Where the parts of the `BoardPage` a view is in are: under the board's own width, or in the
+    /// narrower column beside it, which has margins of its own.
+    @Entry var boardPageArrangement = BoardPageArrangement.stacked
 }

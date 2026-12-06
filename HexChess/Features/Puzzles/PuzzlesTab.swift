@@ -5,9 +5,11 @@ import SwiftUI
 /// The Puzzles tab: the day's puzzle, the same for everyone, to solve on the board.
 ///
 /// No title in the top bar, as on the Play and Learn tabs: the tab bar names it, and the streak
-/// is all the top bar holds, at the right, beside the settings. Where the system's bars run down
-/// the side of the screen (an iPhone Duo) the streak stands over the heading instead, since the
-/// column beside the tab rail has no room for it; and on the Mac, whose top bar has no settings.
+/// is all the top bar holds, at the left, where the Play tab has its trophy and the Learn tab its
+/// contents, so that changing tabs turns one into the other (`TopCorner`). Where the system's bars
+/// run down the side of the screen (an iPhone Duo) the streak stands over the heading instead,
+/// since the column beside the tab rail has no room for it; and on the Mac, whose top bar is the
+/// way back alone.
 struct PuzzlesTab: View {
     /// Kept by the home screen, so that leaving the tab and coming back keeps the player's place.
     @Binding var session: PuzzleSession?
@@ -16,11 +18,14 @@ struct PuzzlesTab: View {
     @AppStorage(SettingsKey.lowMotionEnabled.name) private var lowMotionEnabled = false
     /// The system's bars run down the side of the screen (`readsVerticalBar(_:)`).
     @State private var hasVerticalBar = false
+    @Environment(\.topCorner) private var topCorner
 
     var body: some View {
         VStack(spacing: 0) {
-            HomeTopBar(trailing: {
-                if let session, !streakIsOverHeading { streak(session) }
+            HomeTopBar(leading: {
+                if let session, !streakIsOverHeading {
+                    TopCornerStreak(count: streakCount(session), isLit: streakIsLit(session))
+                }
             })
             if let session {
                 // Over and under the board, or a column beside it (`BoardPage`). The status and the
@@ -30,14 +35,7 @@ struct PuzzlesTab: View {
                 } heading: {
                     heading(session)
                 } footer: { arrangement in
-                    switch arrangement {
-                    case .column:
-                        status(session)
-                            .frame(minHeight: 44)
-                        actions(session)
-                    case .stacked:
-                        underBoard(session)
-                    }
+                    footer(session, in: arrangement)
                 }
             }
         }
@@ -58,6 +56,10 @@ struct PuzzlesTab: View {
         .onChange(of: session?.isOver) {
             // Today's done: its reminder goes, and tomorrow's speaks of the streak.
             Task { await PuzzleReminders.refresh() }
+        }
+        .onChange(of: session != nil && !streakIsOverHeading) { _, isInTopBar in
+            // Over the heading now (an iPhone Duo folding): nothing drawn at the top left either.
+            if !isInTopBar { topCorner?.record(nil, on: .puzzles) }
         }
     }
 
@@ -88,16 +90,21 @@ struct PuzzlesTab: View {
         #endif
     }
 
-    private func streak(_ session: PuzzleSession) -> some View {
-        StreakBadge(
-            count: session.streak.count(on: session.day),
-            isLit: session.streak.result(on: session.day) == .solved)
+    private func streakCount(_ session: PuzzleSession) -> Int {
+        session.streak.count(on: session.day)
+    }
+
+    /// Today's puzzle is solved: the streak's badge glows.
+    private func streakIsLit(_ session: PuzzleSession) -> Bool {
+        session.streak.result(on: session.day) == .solved
     }
 
     /// Who is to move and what to find, under the streak where the top bar has no room for it.
     private func heading(_ session: PuzzleSession) -> some View {
         VStack(spacing: 14) {
-            if streakIsOverHeading { streak(session) }
+            if streakIsOverHeading {
+                StreakBadge(count: streakCount(session), isLit: streakIsLit(session))
+            }
             VStack(spacing: 4) {
                 Text(session.puzzle.solver == .white ? sideToMove.white : sideToMove.black)
                     .font(.system(.title2, design: .serif).weight(.semibold))
@@ -120,17 +127,22 @@ struct PuzzlesTab: View {
     private static let statusHeight: CGFloat = 32
     private static let statusGap: CGFloat = 8
 
-    /// The status over the button. As much room is left under the button as the status takes over
-    /// it, so the button sits halfway between the board and the tab bar, and neither moves when
-    /// the status or the button changes. Once the puzzle is done, the note in the button's place
-    /// may use that room too.
-    private func underBoard(_ session: PuzzleSession) -> some View {
-        VStack(spacing: Self.statusGap) {
+    /// The status over the button, the same two views under the board and in the column beside it,
+    /// so that they glide from one to the other.
+    ///
+    /// Under the board, as much room is left under the button as the status takes over it, so the
+    /// button sits halfway between the board and the tab bar, and neither moves when the status or
+    /// the button changes. Once the puzzle is done, the note in the button's place may use that
+    /// room too.
+    private func footer(_ session: PuzzleSession, in arrangement: BoardPageArrangement) -> some View {
+        let isUnderBoard = arrangement == .stacked
+        return VStack(spacing: isUnderBoard ? Self.statusGap : BoardPageLayout.spacing) {
             status(session)
-                .frame(height: Self.statusHeight)
+                .frame(minHeight: isUnderBoard ? nil : 44)
+                .frame(height: isUnderBoard ? Self.statusHeight : nil)
             actions(session)
                 .frame(
-                    height: MenuButtonLabel.height + Self.statusHeight + Self.statusGap,
+                    height: isUnderBoard ? MenuButtonLabel.height + Self.statusHeight + Self.statusGap : nil,
                     alignment: .top)
         }
     }

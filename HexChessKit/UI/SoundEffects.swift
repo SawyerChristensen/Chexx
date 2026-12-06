@@ -56,6 +56,12 @@ public actor SoundEffects {
     }
 
     private func preload() {
+        #if os(iOS)
+        // Mixed with the player's own music or podcast, as the menu's music is (`MenuMusic`). With
+        // the default category, and the menu's music off, the first move or press of a menu button
+        // would stop theirs.
+        try? AVAudioSession.sharedInstance().setCategory(.ambient, options: .mixWithOthers)
+        #endif
         for sound in [Sound.move, .check] {
             guard let url = sound.url else { continue }
             for _ in 0..<Self.voices {

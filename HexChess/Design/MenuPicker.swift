@@ -1,3 +1,4 @@
+import HexChessUI
 import SwiftUI
 
 /// A choice of one among a few, in the menu's own look: the options in the menu's serif on a pale
@@ -14,6 +15,7 @@ struct MenuPicker<Value: Hashable>: View {
 
     @Environment(\.menuScale) private var scale
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.appTheme) private var theme
     @Namespace private var chosen
 
     /// The track's height on a phone.
@@ -28,7 +30,7 @@ struct MenuPicker<Value: Hashable>: View {
         .padding(3 * scale)
         .frame(height: Self.height * scale)
         .background {
-            HexagonEdgeRectangleShape().fill(MenuBackground.track(colorScheme))
+            HexagonEdgeRectangleShape().fill(MenuBackground.track(colorScheme, theme))
         }
         .accessibilityElement(children: .contain)
     }
@@ -44,7 +46,7 @@ struct MenuPicker<Value: Hashable>: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .foregroundStyle(
-                    isChosen ? MenuButtonLabel.outlinedText(colorScheme) : Color.secondary)
+                    isChosen ? theme.words(in: colorScheme) : Color.secondary)
                 .padding(.horizontal, Self.height * scale / 4)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background {
@@ -53,7 +55,7 @@ struct MenuPicker<Value: Hashable>: View {
                             .fill(MenuBackground.color(colorScheme))
                             .overlay(
                                 HexagonEdgeRectangleShape()
-                                    .stroke(Color.accentColor, lineWidth: 1.5 * scale)
+                                    .stroke(theme.accent, lineWidth: 1.5 * scale)
                                     .padding(0.75 * scale))
                             .matchedGeometryEffect(id: "chosen", in: chosen)
                     }

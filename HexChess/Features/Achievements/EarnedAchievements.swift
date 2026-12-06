@@ -78,7 +78,8 @@ enum EarnedAchievements {
             // quarters) or a draw.
             if localUserWon { earned.append(.unHexcitingFinish) }
 
-        case .quietMoveLimit, .repetition:
+        case .quietMoveLimit, .repetition, .resignation, .agreement:
+            // Nothing for how a game given up stood on the board: the winner did not finish it.
             break
         }
         return earned

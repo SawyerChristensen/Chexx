@@ -88,6 +88,8 @@ extension Main {
         case .stalemate: "stalemate"
         case .repetition: "repetition"
         case .quietMoveLimit: "50 moves"
+        case .resignation: "resignation"
+        case .agreement: "agreement"
         }
     }
 

@@ -1,8 +1,9 @@
 import HexChessUI
 import SwiftUI
 
-/// The player's rating and the country they represent, as two cards side by side. The country's
-/// card opens the list of countries.
+/// The player's rating and the country they represent, in one slim card: two cells either side of
+/// a hairline, each a small heading over a single line. The country's cell opens the list of
+/// countries.
 struct ProfileStats: View {
     @EnvironmentObject private var account: Account
 
@@ -10,22 +11,32 @@ struct ProfileStats: View {
     @State private var showsCountryPicker = false
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 0) {
             // account.elo is kept fresh without a server round trip on every appearance: Account
             // syncs it once per launch, and an online game updates it the moment it ends.
-            StatCard(title: "Rating", systemImage: "chart.line.uptrend.xyaxis") {
+            StatCell(title: "Elo Rating") {
                 Text(verbatim: "\(account.elo)")
-                    .font(.system(.title, design: .serif).weight(.bold))
+                    .font(.system(.title3, design: .serif).weight(.bold))
                     .monospacedDigit()
             }
             .accessibilityIdentifier(A11y.Profile.rating)
+
+            Divider()
+                .padding(.vertical, 12)
 
             // A list sheet (not a Menu), because a 200-item menu is unwieldy on large screens.
             Button {
                 showsCountryPicker = true
             } label: {
-                StatCard(title: "Representing", systemImage: "flag.fill", opens: true) {
-                    country
+                StatCell(title: "Representing") {
+                    HStack(spacing: 6) {
+                        country
+                        // Inside the value, so that the pair stays in the middle of the cell.
+                        Image(systemName: "chevron.right")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.tertiary)
+                            .accessibilityHidden(true)
+                    }
                 }
             }
             .buttonStyle(.plain)
@@ -33,6 +44,7 @@ struct ProfileStats: View {
             .accessibilityIdentifier(A11y.Profile.country)
         }
         .fixedSize(horizontal: false, vertical: true)
+        .profileCard()
         .sheet(isPresented: $showsCountryPicker) {
             CountryPickerSheet(countries: Country.sortedByName, selection: $selectedCountry)
         }
@@ -47,17 +59,17 @@ struct ProfileStats: View {
     @ViewBuilder
     private var country: some View {
         if let selectedCountry {
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 Text(verbatim: selectedCountry.emoji)
-                    .font(.title)
+                    .font(.title3)
                 Text(verbatim: selectedCountry.localizedName)
                     .font(.system(.headline, design: .serif))
-                    .lineLimit(2)
+                    .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
         } else {
             Text("Country")
-                .font(.system(.title3, design: .serif).weight(.semibold))
+                .font(.system(.headline, design: .serif))
                 .foregroundStyle(.secondary)
         }
     }
@@ -71,40 +83,28 @@ struct ProfileStats: View {
     }
 }
 
-/// A small heading over a value, on a card, both in the middle of it across. A chevron in the top
-/// corner says that tapping the card opens something.
-private struct StatCard<Value: View>: View {
+/// A small heading in capitals over a value on one line, both in the middle of the cell, which
+/// is half the card wide and is all of it to press.
+private struct StatCell<Value: View>: View {
     let title: LocalizedStringKey
-    let systemImage: String
-    /// Whether tapping it opens something, which a chevron says.
-    var opens = false
     @ViewBuilder let value: Value
 
     var body: some View {
-        VStack(spacing: 8) {
-            Label(title, systemImage: systemImage)
-                .font(.footnote.weight(.medium))
+        VStack(spacing: 3) {
+            Text(title)
+                .font(.caption2.weight(.semibold))
+                .textCase(.uppercase)
+                .tracking(0.8)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                // As clear of the chevron on one side as on the other, to stay in the middle.
-                .padding(.horizontal, opens ? 14 : 0)
-            Spacer(minLength: 0)
             value
         }
         .multilineTextAlignment(.center)
-        .padding(14)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .overlay(alignment: .topTrailing) {
-            if opens {
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-                    .padding(14)
-            }
-        }
-        .profileCard()
-        .contentShape(.rect(cornerRadius: 20, style: .continuous))
+        .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }
 }

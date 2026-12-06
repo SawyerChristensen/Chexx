@@ -2,140 +2,88 @@ import HexChessCore
 import HexChessUI
 import SwiftUI
 
-/// The board, with what the game says over and under it, laid out as the Puzzles tab is
-/// (`BoardPage`): over and under the board where the space stands upright, in a column beside it
-/// where it is wide. The moves are over the heading, half way up to the top bar (`MoveHistoryStrip`).
+/// The board, with what the game says around it, laid out as chess.com lays out a game: the moves
+/// in a bar across the top (`MoveHistoryStrip`), the opponent's bar against the top of the board
+/// and the player's against its foot (`PlayerBar`), and under that the buttons that step back and
+/// forward through the game (`GameControls`). Where the space is wide or folded, all but the board
+/// are a column beside it (`BoardPage`).
 ///
-/// Over the board, as the puzzle's heading is, whose move it is or how the game ended, and online
-/// and nearby the opponent over that. Under it, as the puzzle's verdict is, a line that says check,
-/// that the CPU or the opponent is thinking, or that it is the player's turn.
+/// Whose move it is, check, the CPU thinking and the score at the end are said in the bars, at
+/// their right, where chess.com has the clocks (`PlayerNote`). In a game passed between two
+/// people the board turns to whoever is to move, and the bars change places with it.
 struct GameTable: View {
     let controller: GameController
-    /// The online game, whose opponent is shown above the board.
-    var match: OnlineMatch?
-    /// The game with someone nearby, whose name is shown above the board.
+    let seats: GameSeats
+    /// The game with someone nearby, who may leave it.
     var nearby: NearbyMatch?
 
-    @State private var showsThinking = false
     @AppStorage(SettingsKey.highlightEnabled.name) private var highlightEnabled = true
+    @AppStorage(SettingsKey.coordinatesEnabled.name) private var coordinatesEnabled = true
     @AppStorage(SettingsKey.lowMotionEnabled.name) private var lowMotionEnabled = false
 
+    /// The game as it stands, which the bars speak of.
     private var game: Game { controller.game }
 
-    /// The other side is played on another device.
-    private var isAgainstSomeoneElsewhere: Bool { match != nil || nearby != nil }
-
     var body: some View {
-        BoardPage(shape: game.board, aboveHeight: MoveHistoryStrip.height) {
+        // What was taken as of the move on the board, so that stepping back gives the pieces back.
+        let material = GameMaterial(controller.shownGame)
+        BoardPage(shape: game.board, aboveHeight: MoveHistoryStrip.height, hugsBoard: true) {
             board
         } above: {
-            MoveHistoryStrip(moves: game.records.map(\.notation))
+            // Every game is Gliński's while switching variants is off (`VariantPicker`). The key
+            // misspells Gliński; its English translation does not.
+            MoveHistoryStrip(
+                title: Text("Glińkski's Variant"), moves: game.records.map(\.notation),
+                shownPly: controller.shownPly, show: controller.show)
         } heading: {
-            heading
+            bar(for: controller.orientation.opponent, material)
         } footer: { _ in
-            // Always its height, so that the board does not move as the line comes and goes.
-            status
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .frame(maxWidth: .infinity)
-                .frame(height: Self.statusHeight)
-                .accessibilityIdentifier(A11y.Game.status)
-        }
-        // Waits a moment before saying so, since most replies come sooner than that.
-        .task(id: controller.isWaitingForOpponent) {
-            showsThinking = false
-            guard controller.isWaitingForOpponent else { return }
-            try? await Task.sleep(for: .milliseconds(300))
-            showsThinking = !Task.isCancelled
+            VStack(spacing: 10) {
+                bar(for: controller.orientation, material)
+                GameControls(controller: controller)
+            }
         }
     }
 
     private var board: some View {
         BoardView(
-            game: game, orientation: controller.orientation, movable: controller.movableSides,
-            showsLegalMoves: highlightEnabled, lowMotion: lowMotionEnabled,
-            onPickUp: controller.pickedUp, onMove: controller.play
+            game: controller.shownGame, orientation: controller.orientation, movable: controller.movableSides,
+            showsLegalMoves: highlightEnabled, showsCoordinates: coordinatesEnabled,
+            lowMotion: lowMotionEnabled, onPickUp: controller.pickedUp, onMove: controller.play
         )
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(A11y.Game.board)
     }
 
-    // MARK: - Over the board
-
-    private var heading: some View {
-        VStack(spacing: 14) {
-            opponent
-            title
-                .font(.system(.title2, design: .serif).weight(.semibold))
-                .foregroundStyle(Color.primary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .accessibilityAddTraits(.isHeader)
-        }
-        .frame(maxWidth: .infinity)
-        .multilineTextAlignment(.center)
-        .padding(.horizontal, 16)
+    private func bar(for side: Side, _ material: GameMaterial) -> some View {
+        PlayerBar(
+            seat: seats[side], variant: game.variant, taken: material.taken(by: side),
+            lead: material.lead(of: side), note: note(for: side))
+            // A game passed between two people: the bars change places as the board turns.
+            .id(side)
+            .transition(.opacity)
+            .animation(.easeInOut(duration: 0.25), value: controller.orientation)
     }
 
-    private static let statusHeight: CGFloat = 32
-
-    @ViewBuilder
-    private var opponent: some View {
-        if let match { OpponentBadge(match: match) }
-        if let nearby { NearbyOpponentBadge(match: nearby) }
-    }
-
-    /// How the game ended, or whose move it is.
-    @ViewBuilder
-    private var title: some View {
+    /// What the game says of `side`, as it stands: the score once it is over, with how its players
+    /// ended it if they did; until then a draw they have offered, or something only of the side
+    /// to move.
+    private func note(for side: Side) -> PlayerNote.Kind {
         if let outcome = game.outcome {
-            Text(outcome.resultText(in: game.variant))
-        } else if game.sideToMove == .white {
-            Text("White to move")
-        } else {
-            Text("Black to move")
+            guard let winner = game.variant.winner(of: outcome) else {
+                return .score("½", won: false, how: outcome == .agreement ? .drawAgreed : nil)
+            }
+            if case .resignation = outcome, winner != side { return .score("0", won: false, how: .resigned) }
+            return .score(winner == side ? "1" : "0", won: winner == side)
         }
-    }
-
-    @ViewBuilder
-    private var status: some View {
-        if game.outcome != nil {
-            Text(verbatim: "")
-        } else if game.position.isInCheck {
-            Text("Check!")
-                .font(.system(.title3, design: .serif).weight(.bold))
-                .foregroundStyle(.red)
-        } else if nearby?.opponentLeft == true {
-            Text("Your opponent left")
-                .font(.system(.body, design: .serif))
-                .foregroundStyle(Color.secondary)
-        } else if showsThinking {
-            waiting
-        } else if isAgainstSomeoneElsewhere, controller.movableSides.contains(game.sideToMove) {
-            Text("Your turn")
-                .font(.system(.body, design: .serif).weight(.semibold))
-                .foregroundStyle(Color.accentColor)
-        } else {
-            Text(verbatim: "")
+        let seat = seats[side]
+        if nearby?.opponentLeft == true, seat.isOpponentElsewhere { return .left }
+        let isToMove = game.sideToMove == side && !seat.isEmpty
+        if isToMove, game.position.isInCheck { return .check }
+        if let offer = controller.drawOffer, (offer == .theirs) == seat.isOpponentElsewhere {
+            return .drawOffered
         }
-    }
-
-    /// "Thinking" for the CPU, "Waiting for opponent" online and nearby, then one, two and three
-    /// dots, over and over. The dots come after the words without moving them.
-    private var waiting: some View {
-        let text = !isAgainstSomeoneElsewhere
-            ? NSLocalizedString("Thinking", comment: "CPU thinking text")
-            : NSLocalizedString("Waiting for opponent", comment: "Waiting text in iMessage")
-        return TimelineView(.periodic(from: .now, by: 0.2)) { timeline in
-            let dots = Int(timeline.date.timeIntervalSinceReferenceDate * 5) % 4
-            Text(verbatim: text)
-                .overlay(alignment: .trailing) {
-                    Text(verbatim: String(repeating: ".", count: dots))
-                        .fixedSize()
-                        .alignmentGuide(.trailing) { $0[.leading] }
-                }
-                .font(.system(.body, design: .serif))
-                .foregroundStyle(Color.secondary)
-        }
+        guard isToMove else { return .none }
+        return controller.mode.players[side] == .person ? .yourTurn : .thinking
     }
 }

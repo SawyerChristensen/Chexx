@@ -24,9 +24,15 @@ enum SettingsKey: String, CaseIterable, Sendable {
     case backgroundMusicEnabled
     case highlightEnabled
     case lowMotionEnabled
+    /// 2.0's: the files' letters and the ranks' numbers on the board's edge tiles. On until
+    /// turned off.
+    case coordinatesEnabled
     case playerTurnNotifEnabled
     /// 2.0's: a notification each morning that the day's puzzle is ready (`PuzzleReminders`).
     case dailyPuzzleReminderEnabled
+    /// 2.0's: what the board and what goes with it are drawn in, an `AppTheme` id. Beige until
+    /// another is chosen (`ChosenTheme`).
+    case theme
 
     // MARK: - Remembered game choices
 
@@ -60,6 +66,10 @@ enum SettingsKey: String, CaseIterable, Sendable {
     /// 2.0's: the SHA-256 of the JPEG last put up as the player's photo, so that the same photo is
     /// not put up again at every launch.
     case avatar
+    /// 2.0's: a Game Center player's photo, made small for games nearby (`NearbyPhoto`), and whose
+    /// it is (`teamPlayerID`).
+    case nearbyPhoto
+    case nearbyPhotoPlayerID
 
     /// Spelled out for `@AppStorage`, which takes a `String`.
     var name: String { rawValue }
@@ -67,6 +77,7 @@ enum SettingsKey: String, CaseIterable, Sendable {
 
 extension UserDefaults {
     func bool(for key: SettingsKey) -> Bool { bool(forKey: key.rawValue) }
+    func data(for key: SettingsKey) -> Data? { data(forKey: key.rawValue) }
     func integer(for key: SettingsKey) -> Int { integer(forKey: key.rawValue) }
     func string(for key: SettingsKey) -> String? { string(forKey: key.rawValue) }
     func set(_ value: Any?, for key: SettingsKey) { set(value, forKey: key.rawValue) }

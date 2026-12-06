@@ -159,12 +159,17 @@ final class GameCenterManager: NSObject, ObservableObject {
             displayName: localPlayer.alias)
     }
 
+    /// The player's Game Center photo. Nil without Game Center or a photo, or where it cannot be
+    /// loaded, as it may not be with no internet.
+    func photo() async -> PlatformImage? {
+        guard localPlayer.isAuthenticated else { return nil }
+        return try? await localPlayer.loadPhoto(for: .normal)
+    }
+
     /// The player's Game Center photo as `Account.setAvatar` takes it: a JPEG 128 pixels square,
-    /// small enough that the leaderboard can read a hundred. Nil without Game Center or a photo.
+    /// small enough that the leaderboard can read a hundred. Nil without a photo.
     func avatar() async -> Data? {
-        guard localPlayer.isAuthenticated,
-              let photo = try? await localPlayer.loadPhoto(for: .normal) else { return nil }
-        return photo.squareJPEG(side: 128, quality: 0.75)
+        await photo()?.squareJPEG(side: 128, quality: 0.75)
     }
 
     /// Loads the Game Center profile image (if available)
@@ -189,6 +194,14 @@ final class GameCenterManager: NSObject, ObservableObject {
         }
     }
     
+    /// Opens Game Center over the app, as tapping its access point does: the Profile tab's button
+    /// at the top left (`ProfileCornerButton`).
+    func showGameCenter() {
+        guard localPlayer.isAuthenticated else { return }
+        // GameKit does not say which thread the handler runs on, and there is nothing to do there.
+        GKAccessPoint.shared.trigger(handler: { @Sendable in })
+    }
+
     /// Opens the player's achievements in Game Center, over the app.
     func showAchievements() {
         guard localPlayer.isAuthenticated else { return }

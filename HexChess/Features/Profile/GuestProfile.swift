@@ -12,6 +12,7 @@ import SwiftUI
 /// (`ProfileView`): the figure where a picture goes, and the card that asks them to sign in.
 struct GuestProfile: View {
     @EnvironmentObject private var gameCenter: GameCenterManager
+    @Environment(\.appTheme) private var theme
     @ScaledMetric(relativeTo: .title) private var avatarWidth: CGFloat = 116
 
     var body: some View {
@@ -41,7 +42,7 @@ struct GuestProfile: View {
                 Text("Sign in to Game Center to get an Elo rating, a place on the leaderboard and your achievements on every device.")
             } icon: {
                 Image(systemName: "gamecontroller.fill")
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(theme.accent)
             }
             .font(.subheadline)
             .foregroundStyle(.secondary)

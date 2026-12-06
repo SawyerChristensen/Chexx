@@ -1,36 +1,8 @@
 import HexChessCore
+import HexChessEngine
 import HexChessFormats
 import XCTest
 @testable import HexChess
-
-/// A mode whose opponent plays the moves it is given, in order.
-@MainActor
-private final class ScriptedMode: GameMode {
-    let players: Players
-    let saveSlot: SaveSlot? = nil
-    let savedOpponent = SavedGame.Opponent.passAndPlay
-    var replies: [Move]
-    /// How long the opponent takes to answer.
-    var thinkingTime = Duration.zero
-    private(set) var held: [Cell?] = []
-    private(set) var stops = 0
-
-    init(players: Players, replies: [Move] = []) {
-        self.players = players
-        self.replies = replies
-    }
-
-    func orientation(in game: Game) -> Side { .white }
-
-    func opponentMove(in game: Game) async -> Move? {
-        try? await Task.sleep(for: thinkingTime)
-        return replies.isEmpty ? nil : replies.removeFirst()
-    }
-
-    func personIsThinking(in game: Game, holding cell: Cell?) { held.append(cell) }
-
-    func stop() { stops += 1 }
-}
 
 @MainActor
 final class GameControllerTests: XCTestCase {
@@ -197,5 +169,148 @@ final class GameControllerTests: XCTestCase {
 
         XCTAssertEqual(controller.orientation, .black)
         XCTAssertEqual(controller.movableSides, [.white, .black])
+    }
+
+    // MARK: - Ended by the players
+
+    /// The mode says when the players have ended the game; the controller ends it then, tells
+    /// every reaction, and takes no more moves.
+    func testAGameItsPlayersEndIsOverForTheBoardAndEveryReaction() async throws {
+        let mode = ScriptedMode(players: Players(white: .person, black: .remote))
+        mode.thinkingTime = .seconds(10)
+        let (controller, reaction) = controller(mode)
+        controller.start()
+        controller.play(glinski.move("f5 f6"))
+        XCTAssertTrue(controller.isWaitingForOpponent)
+
+        mode.end = (.resignation(winner: .white), after: 1)
+        try await wait { controller.game.outcome != nil }
+
+        XCTAssertEqual(controller.game.outcome, .resignation(winner: .white))
+        XCTAssertEqual(controller.game.moves.count, 1)
+        guard case .ended(.resignation(winner: .white))? = reaction.events.last else {
+            return XCTFail("\(reaction.events)")
+        }
+        XCTAssertEqual(reaction.heard.map(\.moves), [1, 1], "the move, then the end")
+        XCTAssertFalse(controller.isWaitingForOpponent, "nobody is asked for a move in a game that is over")
+        XCTAssertEqual(controller.movableSides, [])
+        XCTAssertEqual(mode.stops, 1)
+        controller.play(glinski.move("e7 e6"))
+        XCTAssertEqual(controller.game.moves.count, 1)
+    }
+
+    /// An end that comes with a move the board has not shown yet waits for that move.
+    func testThePlayersEndWaitsForTheMovesMadeBeforeIt() async throws {
+        let mode = ScriptedMode(players: personAgainstCPU, replies: [glinski.move("e7 e6")])
+        mode.thinkingTime = .milliseconds(100)
+        let (controller, reaction) = controller(mode)
+        controller.start()
+        controller.play(glinski.move("f5 f6"))
+
+        mode.end = (.agreement, after: 2)
+        try await Task.sleep(for: .milliseconds(30))
+        XCTAssertNil(controller.game.outcome, "the reply is still on its way")
+        try await wait { controller.game.outcome != nil }
+
+        XCTAssertEqual(controller.game.outcome, .agreement)
+        XCTAssertEqual(reaction.heard.map(\.moves), [1, 2, 2])
+    }
+
+    func testLookingBackIsPutAwayWhenThePlayersEndTheGame() async throws {
+        let mode = ScriptedMode(players: Players(white: .person, black: .person))
+        let (controller, _) = controller(mode)
+        controller.start()
+        for move in ["f5 f6", "e7 e6"] { controller.play(glinski.move(move)) }
+        controller.show(ply: 0)
+
+        mode.end = (.agreement, after: 2)
+        try await wait { controller.game.outcome != nil }
+
+        XCTAssertEqual(controller.shownPly, 2)
+        controller.step(by: -1)
+        XCTAssertEqual(controller.shownPly, 1, "a finished game can still be looked back through")
+    }
+
+    /// The buttons under the board ask the controller, which asks the mode only while the game
+    /// goes on and the mode allows it.
+    func testResigningAndOfferingADrawGoToTheModeOnlyWhenItAllows() async throws {
+        let mode = ScriptedMode(players: Players(white: .person, black: .remote))
+        mode.thinkingTime = .seconds(10)
+        let (controller, _) = controller(mode)
+        controller.start()
+
+        controller.resign()
+        controller.offerDraw()
+        controller.answerDraw(accepting: true)
+        XCTAssertEqual([mode.resignations, mode.offers, mode.answers.count], [0, 0, 0], "not allowed yet")
+
+        mode.canResign = true
+        mode.canOfferDraw = true
+        XCTAssertTrue(controller.canResign && controller.canOfferDraw)
+        controller.offerDraw()
+        controller.resign()
+        XCTAssertEqual([mode.resignations, mode.offers], [1, 1])
+
+        mode.drawOffer = .ours
+        controller.answerDraw(accepting: true)
+        XCTAssertEqual(mode.answers, [], "one's own offer is not one's to answer")
+        mode.drawOffer = .theirs
+        XCTAssertEqual(controller.drawOffer, .theirs)
+        controller.answerDraw(accepting: false)
+        XCTAssertEqual(mode.answers, [false])
+
+        mode.end = (.resignation(winner: .black), after: 0)
+        try await wait { controller.game.outcome != nil }
+        XCTAssertFalse(controller.canResign || controller.canOfferDraw, "nothing is left to give up")
+        XCTAssertNil(controller.drawOffer)
+        controller.resign()
+        XCTAssertEqual(mode.resignations, 1)
+    }
+
+    /// Which buttons a game shows is its mode's to say. Where everyone is on this device, or is
+    /// the CPU, a move can be taken back (`UndoTests`). The CPU can be resigned to as well
+    /// (`CPUModeTests`); in pass and play there is nobody to resign to.
+    func testAGameOnOneDeviceOffersUndoAndAgainstTheCPUResigning() {
+        XCTAssertEqual(PassAndPlayMode().actions, [.undo])
+        XCTAssertEqual(CPUMode(person: .white, level: .easy, variant: .glinski).actions, [.undo, .resign])
+    }
+
+    // MARK: - Looking back
+
+    func testSteppingBackShowsEarlierPositionsAndLeavesTheGameAlone() {
+        let (controller, reaction) = controller(PassAndPlayMode())
+        for move in ["f5 f6", "e7 e6", "e4 e5"] { controller.play(glinski.move(move)) }
+        let heard = reaction.heard.count
+
+        controller.step(by: -1)
+        XCTAssertEqual(controller.shownPly, 2)
+        XCTAssertEqual(controller.shownGame.moves.count, 2)
+        XCTAssertEqual(controller.game.moves.count, 3, "the game itself is as it was")
+        XCTAssertTrue(controller.movableSides.isEmpty, "nothing moves on an earlier position")
+
+        controller.show(ply: 0)
+        XCTAssertEqual(controller.shownGame.position, Game(.glinski).position)
+        controller.step(by: -1)
+        XCTAssertEqual(controller.shownPly, 0, "there is nothing before the start")
+
+        controller.show(ply: 99)
+        XCTAssertEqual(controller.shownPly, 3)
+        XCTAssertEqual(controller.shownGame.position, controller.game.position)
+        XCTAssertFalse(controller.movableSides.isEmpty, "back at the newest move, the game goes on")
+        XCTAssertEqual(reaction.heard.count, heard, "looking back is no event of the game")
+    }
+
+    func testAMoveArrivingWhileLookingBackShowsTheGameAsItStands() async throws {
+        let mode = ScriptedMode(players: personAgainstCPU, replies: [glinski.move("e7 e6")])
+        mode.thinkingTime = .milliseconds(50)
+        let (controller, _) = controller(mode)
+
+        controller.play(glinski.move("f5 f6"))
+        controller.show(ply: 0)
+        XCTAssertEqual(controller.shownPly, 0)
+        try await wait { controller.game.moves.count == 2 }
+
+        XCTAssertEqual(controller.game.moves.count, 2)
+        XCTAssertEqual(controller.shownPly, 2)
     }
 }

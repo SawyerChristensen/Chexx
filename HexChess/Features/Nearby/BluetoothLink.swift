@@ -43,9 +43,17 @@ final class BluetoothLink: NSObject, NearbyLink {
     private var subscribers: [UUID: CBCentral] = [:]
     /// Notifications the peripheral could not take yet, sent as it is ready again.
     private var waiting: [Data] = []
-    /// Messages coming in, by the device they come from.
-    private var assemblies: [UUID: NearbyPieces.Assembly] = [:]
+    /// Messages coming in, by the way they come. A device connected both ways sends each message
+    /// both ways, and their pieces must not mix: one way can fall a long message behind the other.
+    private var assemblies: [Source: NearbyPieces.Assembly] = [:]
     private var messageNumber: UInt8 = 0
+
+    private enum Source: Hashable {
+        /// Notified by a device this one connected to.
+        case notification(UUID)
+        /// Written by a device connected to this one.
+        case write(UUID)
+    }
 
     private struct Outbound {
         let peripheral: CBPeripheral
@@ -96,7 +104,9 @@ final class BluetoothLink: NSObject, NearbyLink {
 
     /// The most every link takes in one write or notification, up to `pieceLimit`.
     private var pieceLimit: Int {
-        let writes = outbound.values.map { $0.peripheral.maximumWriteValueLength(for: .withoutResponse) }
+        // Only the links written to: one still connecting would cut a photo into too many pieces.
+        let writes = outbound.values.filter { $0.characteristic != nil }
+            .map { $0.peripheral.maximumWriteValueLength(for: .withoutResponse) }
         let notifications = subscribers.values.map(\.maximumUpdateValueLength)
         return (writes + notifications).reduce(Self.pieceLimit, min)
     }
@@ -116,8 +126,8 @@ final class BluetoothLink: NSObject, NearbyLink {
         }
     }
 
-    private func receive(_ piece: Data, from device: UUID) {
-        if let message = assemblies[device, default: NearbyPieces.Assembly()].add(piece) {
+    private func receive(_ piece: Data, from source: Source) {
+        if let message = assemblies[source, default: NearbyPieces.Assembly()].add(piece) {
             onReceive?(message)
         }
     }
@@ -173,7 +183,7 @@ extension BluetoothLink: CBCentralManagerDelegate, CBPeripheralDelegate {
         _ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?
     ) {
         outbound[peripheral.identifier] = nil
-        assemblies[peripheral.identifier] = nil
+        assemblies[.notification(peripheral.identifier)] = nil
     }
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
@@ -199,7 +209,7 @@ extension BluetoothLink: CBCentralManagerDelegate, CBPeripheralDelegate {
         _ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?
     ) {
         guard let piece = characteristic.value else { return }
-        receive(piece, from: peripheral.identifier)
+        receive(piece, from: .notification(peripheral.identifier))
     }
 }
 
@@ -236,12 +246,12 @@ extension BluetoothLink: CBPeripheralManagerDelegate {
         _ peripheral: CBPeripheralManager, central: CBCentral, didUnsubscribeFrom characteristic: CBCharacteristic
     ) {
         subscribers[central.identifier] = nil
-        assemblies[central.identifier] = nil
+        assemblies[.write(central.identifier)] = nil
     }
 
     func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveWrite requests: [CBATTRequest]) {
         for request in requests {
-            if let piece = request.value { receive(piece, from: request.central.identifier) }
+            if let piece = request.value { receive(piece, from: .write(request.central.identifier)) }
         }
         if let first = requests.first { peripheral.respond(to: first, withResult: .success) }
     }

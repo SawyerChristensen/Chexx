@@ -14,10 +14,19 @@ final class SoundReaction: GameReaction {
         self.defaults = defaults
     }
 
+    /// Read each time, so turning sounds off in the middle of a game takes effect at once.
+    /// On by default, as the settings switch shows it.
+    private var isOn: Bool {
+        defaults.object(forKey: SettingsKey.soundEffectsEnabled.name) as? Bool ?? true
+    }
+
+    /// A piece put back clicks as a piece put down does.
+    func tookBack(to game: Game) {
+        if isOn { sounds.play(.move) }
+    }
+
     func handle(_ event: GameEvent, in game: Game) {
-        // Read each time, so turning sounds off in the middle of a game takes effect at once.
-        // On by default, as the settings switch shows it.
-        guard defaults.object(forKey: SettingsKey.soundEffectsEnabled.name) as? Bool ?? true else { return }
+        guard isOn else { return }
 
         switch event {
         case .moved:

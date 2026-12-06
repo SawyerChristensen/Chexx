@@ -100,17 +100,15 @@ struct RulesPageContent: View {
 /// (`isBookPage`), under the menu's king.
 private struct RulesTitle: View {
     @Environment(\.isBookPage) private var isBookPage
-    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(spacing: 10) {
             if isBookPage {
                 // Smaller where the page is short of room, before the text is.
-                Image("king_stencil")
+                Image("white_king_logo")
                     .resizable()
                     .scaledToFit()
                     .frame(maxHeight: 96)
-                    .colorInvertIfDarkMode(colorScheme: colorScheme)
                     .padding(.top, 10)
                     .layoutPriority(-1)
                     .accessibilityHidden(true)

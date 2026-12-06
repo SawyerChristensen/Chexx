@@ -154,6 +154,25 @@ final class EarnedAchievementsTests: XCTestCase {
         XCTAssertEqual(EarnedAchievements.forWinning(.repetition, in: .glinski, players: passAndPlay), [])
     }
 
+    /// A game the opponent gave up is a win like any other for whoever is left; how it stood on the
+    /// board earns nothing, since nobody finished it. A draw agreed earns nobody anything.
+    func testAGameGivenUpIsAWinForTheOtherPlayerAndADrawAgreedIsNobodys() throws {
+        let joinedAsWhite = Players(white: .person, black: .remote)
+        let madeAsBlack = Players(white: .remote, black: .person)
+        let whiteWon = Outcome.resignation(winner: .white)
+        XCTAssertEqual(EarnedAchievements.forWinning(whiteWon, in: .glinski, players: joinedAsWhite),
+                       [.hexceptionalWin, .hexceededHexpectations])
+        XCTAssertEqual(EarnedAchievements.forWinning(whiteWon, in: .glinski, players: madeAsBlack), [],
+                       "whoever resigned")
+        XCTAssertEqual(EarnedAchievements.forWinning(.resignation(winner: .black), in: .glinski, players: madeAsBlack),
+                       [.hexceptionalWin, .friendlyHexchange])
+        XCTAssertEqual(EarnedAchievements.forWinning(.agreement, in: .glinski, players: joinedAsWhite), [])
+
+        let game = try XCTUnwrap(Game(.glinski).ended(whiteWon)?.game)
+        XCTAssertEqual(EarnedAchievements.atEnd(whiteWon, in: game, players: joinedAsWhite), [])
+        XCTAssertEqual(EarnedAchievements.atEnd(.agreement, in: game, players: joinedAsWhite), [])
+    }
+
     /// Online, whoever made the game plays Black and whoever joined it White, and 1.x awarded each a
     /// different achievement for winning.
     func testWinningOnlineEarnsWhat1xAwardedEachSeat() {

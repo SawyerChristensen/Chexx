@@ -16,6 +16,7 @@
       "moves": [],
       "toMove": null,
       "random": false,
+      "drawOffer": null,
       "end": null,
       "rated": null,
       "ratings": null,
@@ -48,6 +49,10 @@
       41,
       64
     ]
+  },
+  {
+    "t": "draw",
+    "by": "white"
   },
   {
     "t": "over",

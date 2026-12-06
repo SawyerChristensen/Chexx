@@ -22,6 +22,7 @@ struct HexChessApp: App {
                 let app = delegate.composition
                 HomeView()
                     .composed(by: app)
+                    .themed()
                     .customLabelButtonStyle()
                     #if os(macOS)
                     .modifier(MacWindowMinimum())
@@ -40,6 +41,7 @@ struct HexChessApp: App {
         Settings {
             SettingsView()
                 .composed(by: delegate.composition)
+                .themed()
                 .frame(width: 420)
                 .fixedSize(horizontal: false, vertical: true)
                 .scrollDisabled(true)

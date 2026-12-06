@@ -2,89 +2,61 @@ import HexChessCore
 import HexChessUI
 import SwiftUI
 
-/// A game, drawn as the Puzzles tab is: the board on the home screen's background, the way back at
-/// the top left and the settings at the top right. The board and what goes with it are a
-/// `BoardPage` (`GameTable`).
-///
-/// The top bar is the tabs' own (`HomeTopBar`), the chevron where the Play tab's stands (on the Mac
-/// in the window's toolbar, whose title is taken out), and the moves so far run across the page
-/// between it and whose move it is (`GameTable`).
-///
-/// It is pushed over the menu and covers the tabs, so that it is never left running behind another:
-/// on iPhone and iPad it hides the tab bar, and on the Mac, whose tabs are in the window's toolbar,
-/// the window's stack holds the whole tab view (`HomeView`).
-///
-/// The game begins when the screen appears, not when the menu builds the link to it, so that
-/// opening the menu never reads or deletes a saved game.
-struct GameScreen: View {
+/// A game being played in the Play tab: how it began, and the controller playing it. Kept by the
+/// home screen, as the puzzle is, so that another tab and back finds the game as it was, still
+/// going: the CPU still thinking, the online game still listening. It stops only when the player
+/// leaves it (`PlayTab`).
+struct PlayingGame {
     let setup: GameSetup
-    @Environment(\.gameServices) private var services
+    let controller: GameController
+}
 
-    @State private var controller: GameController?
+/// A game, drawn as the Puzzles tab is: the board on the home screen's background, in the Play tab
+/// in the menu's place, under the tab's own top bar, whose corner button is then the way out of
+/// the game (`PlayTab`). The tab bar stays. The board and what goes with it are a `BoardPage`
+/// (`GameTable`): the moves across the top, a bar for each player against the board. When the game
+/// ends, a card over it says how (`GameOverCard`).
+struct GameScreen: View {
+    let game: PlayingGame
+    /// Out of the game, back to the menu page it was started from.
+    let leave: () -> Void
+
     @State private var showsResult = false
-    @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var account: Account
+
+    private var controller: GameController { game.controller }
+    private var setup: GameSetup { game.setup }
 
     var body: some View {
+        let seats = GameSeats(
+            controller: controller, match: setup.match, nearby: setup.nearbyMatch, account: account)
         ZStack {
-            VStack(spacing: 0) {
-                HomeTopBar(hasTabBar: false, leadingButtons: { backButton })
-                if let controller {
-                    GameTable(controller: controller, match: setup.match, nearby: setup.nearbyMatch)
-                        .onChange(of: controller.game.outcome) { showsResult = controller.game.outcome != nil }
-                } else {
-                    Spacer(minLength: 0)
-                }
-            }
-            if showsResult, let controller, let outcome = controller.game.outcome {
-                result(outcome, of: controller)
+            GameTable(controller: controller, seats: seats, nearby: setup.nearbyMatch)
+            if showsResult, let outcome = controller.game.outcome {
+                result(outcome, seats)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { MenuBackground().ignoresSafeArea() }
-        // Hides the system's back button and its swipe, so a game is only left on purpose.
-        .navigationBarBackButtonHidden(true)
-        #if os(macOS)
-        .withoutWindowTitle()
-        #else
-        .toolbar(.hidden, for: .tabBar)
-        #endif
-        .onAppear(perform: begin)
-        .onDisappear { controller?.stop() }
-    }
-
-    private func begin() {
-        guard controller == nil else { return }
-        let controller = setup.makeController(services: services)
-        self.controller = controller
-        showsResult = controller.game.outcome != nil
-        controller.start()
-    }
-
-    /// The Play tab's chevron, in its place (`MenuCornerButton`).
-    private var backButton: some View {
-        Button { dismiss() } label: {
-            TopBarIcon(systemName: "chevron.backward")
+        .animation(.easeInOut(duration: 0.25), value: showsResult)
+        // Initially too: a resumed game that turns out to be over says so at once.
+        .onChange(of: controller.game.outcome, initial: true) {
+            showsResult = controller.game.outcome != nil
         }
-        .crossPlatformHoverEffect()
-        .accessibilityLabel("Back")
-        .accessibilityIdentifier(A11y.Game.back)
     }
 
-    /// Online and nearby, there is no rematch, and online the change to the player's rating appears
-    /// once the server has it.
-    private func result(_ outcome: Outcome, of controller: GameController) -> some View {
+    /// Online and nearby the players are named, there is no rematch, and online the change to the
+    /// player's rating appears once the server has it.
+    private func result(_ outcome: Outcome, _ seats: GameSeats) -> some View {
         let variant = controller.game.variant
-        return GameOverWindow(
-            winner: outcome.winnerName(in: variant) ?? "", method: outcome.methodName,
-            isDraw: variant.winner(of: outcome) == nil,
-            isOnlineMultiplayer: setup.match != nil || setup.nearbyMatch != nil,
-            eloText: setup.match?.rating.text ?? "",
-            completion: { action in
-                if action == "rematch" { controller.rematch() }
-            },
-            onClose: { showsResult = false }
+        let isElsewhere = setup.match != nil || setup.nearbyMatch != nil
+        return GameOverCard(
+            result: outcome.resultText(in: variant, naming: isElsewhere ? seats : nil),
+            seats: seats, variant: variant, winner: variant.winner(of: outcome),
+            rating: setup.match?.rating.text ?? "",
+            rematch: isElsewhere ? nil : { controller.rematch() },
+            leave: leave,
+            close: { showsResult = false }
         )
-        .customLabelButtonStyle()
         .transition(.opacity)
     }
 }
@@ -100,25 +72,3 @@ extension GameSetup {
         if case .nearby(let match) = self { match } else { nil }
     }
 }
-
-extension Outcome {
-    /// For example "White wins by Checkmate!", by the scoring of `variant`.
-    func resultText(in variant: Variant) -> String {
-        GameOverWindow.resultText(
-            winner: winnerName(in: variant) ?? "", method: methodName, isDraw: variant.winner(of: self) == nil)
-    }
-}
-
-#if os(macOS)
-private extension View {
-    /// No title in the window's toolbar, where the home screen has its tabs.
-    @ViewBuilder
-    func withoutWindowTitle() -> some View {
-        if #available(macOS 15, *) {
-            toolbar(removing: .title)
-        } else {
-            self
-        }
-    }
-}
-#endif

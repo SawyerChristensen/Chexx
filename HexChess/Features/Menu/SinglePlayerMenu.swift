@@ -27,41 +27,47 @@ struct SinglePlayerOptions: View {
 }
 
 /// The single-player submenu's buttons, under the options (`SinglePlayerOptions`): a new game,
-/// and under it Back and the game in progress, where the main menu has Pass & Play and Online.
+/// and under it the game in progress, if there is one, with the page's Back where it has one
+/// (`MenuBackButton`).
 struct SinglePlayerMenu: View {
     let hasSavedGame: Bool
     /// Back to the main menu.
     let back: () -> Void
-    /// Called as a game opens, to stop the menu's music.
-    let onPlay: () -> Void
+    /// Shows a game in the menu's place (`PlayTab`).
+    let play: (GameSetup) -> Void
+
+    @Environment(\.menuHasPageBack) private var hasPageBack
 
     var body: some View {
         MenuButtonStack {
-            NavigationLink(destination: GameScreen(setup: .cpu(resume: false)).onAppear(perform: onPlay)) {
+            Button { play(.cpu(resume: false)) } label: {
                 MenuButtonLabel("New Game")
             }
             .crossPlatformHoverEffect()
             .accessibilityIdentifier(A11y.Menu.newGame)
             .morphs(as: .featured)
 
-            MenuPair {
-                MenuBackButton(action: back)
-                if hasSavedGame {
-                    ResumeLink(setup: .cpu(resume: true), onPlay: onPlay)
+            if hasPageBack || hasSavedGame {
+                MenuPair {
+                    MenuBackButton(action: back)
+                    if hasSavedGame {
+                        ResumeButton(setup: .cpu(resume: true), play: play)
+                    }
                 }
             }
         }
     }
 }
 
-/// Resume, at the right of the pair under New Game, where the main menu has Online.
-struct ResumeLink: View {
+/// Resume, in the row under New Game: at the right beside the page's Back, where the main menu has
+/// Online, or alone in the middle.
+struct ResumeButton: View {
     let setup: GameSetup
-    /// Called as a game opens, to stop the menu's music.
-    let onPlay: () -> Void
+    /// Shows a game in the menu's place (`PlayTab`).
+    let play: (GameSetup) -> Void
 
     var body: some View {
-        NavigationLink(destination: GameScreen(setup: setup).onAppear(perform: onPlay)) {
+        Button { play(setup) } label: {
             MenuButtonLabel("Resume", size: .regular, style: .outlined)
         }
         .crossPlatformHoverEffect()

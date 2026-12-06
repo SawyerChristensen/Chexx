@@ -9,7 +9,8 @@ import XCTest
 /// request the app makes must be the example, key for key; an answer must read.
 ///
 /// The examples are one game, recorded from `npm run dev`: Alice makes IIEHEI, Bob joins as White,
-/// and Alice mates at the 16th move; both were 1000.
+/// and Alice mates at the 16th move; both were 1000. The resignation and the draws are two games
+/// more, of another alice and bob (`Tests/Support/Wire/README.md`).
 @MainActor
 final class WireTests: XCTestCase {
     private func example(_ name: String) throws -> Data {
@@ -138,7 +139,7 @@ final class WireTests: XCTestCase {
 
     func testTheGameSocketsFramesAreReadAndApplied() throws {
         let frames = try decode([GameFrame].self, from: "game-frames")
-        guard frames.count == 5, case .game(var game) = frames[0] else { return XCTFail("\(frames)") }
+        guard frames.count == 6, case .game(var game) = frames[0] else { return XCTFail("\(frames)") }
 
         XCTAssertEqual(game.status, .waiting)
         game = try XCTUnwrap(game.applying(frames[1]))
@@ -148,13 +149,72 @@ final class WireTests: XCTestCase {
         XCTAssertEqual(game.moves.count, 1)
         XCTAssertEqual(try OnlineMoves.pair(for: game.moves[0]), [41, 64])
         XCTAssertNil(game.applying(frames[2]), "a move out of turn waits for the next game frame")
+        XCTAssertNil(game.drawOffer)
         game = try XCTUnwrap(game.applying(frames[3]))
+        XCTAssertEqual(game.drawOffer, .white)
+        XCTAssertEqual(game.status, .playing, "an offer ends nothing")
+        game = try XCTUnwrap(game.applying(frames[4]))
         XCTAssertEqual(game.status, .over)
         XCTAssertEqual(game.end?.winner, .black)
         XCTAssertEqual(game.rated, true)
         XCTAssertEqual(game.ratings?[.black].after, 1016)
-        XCTAssertEqual(frames[4], .refused(ply: 0, reason: "notYourTurn"))
-        XCTAssertNil(game.applying(frames[4]))
+        XCTAssertNil(game.drawOffer, "no offer outlives the game")
+        XCTAssertEqual(frames[5], .refused(ply: 0, reason: "notYourTurn"))
+        XCTAssertNil(game.applying(frames[5]))
+    }
+
+    /// An offer gone, declined or left behind by a move, is the same frame with nobody's name.
+    func testADrawFrameWithNobodyPutsTheOfferAway() throws {
+        var game = try decode(OnlineGame.self, from: "game-draw-offered")
+        let frame = try HexChessAPI.decoder.decode(GameFrame.self, from: Data(#"{"t": "draw", "by": null}"#.utf8))
+
+        XCTAssertEqual(frame, .draw(by: nil))
+        game = try XCTUnwrap(game.applying(frame))
+        XCTAssertNil(game.drawOffer)
+    }
+
+    // MARK: - Giving a game up, and agreeing a draw
+
+    func testAResignationAndADrawOfferAreSentAsTheServerReadsThem() throws {
+        try assertSends(EmptyRequest(), as: "resign-request")
+        try assertSends(DrawRequest(action: DrawAction.offer.rawValue), as: "draw-request")
+        XCTAssertEqual(DrawAction.allCases.map(\.rawValue), ["offer", "accept", "decline"])
+    }
+
+    func testAGameWithADrawOnOfferIsRead() throws {
+        let game = try decode(OnlineGame.self, from: "game-draw-offered")
+
+        XCTAssertEqual(game.status, .playing)
+        XCTAssertEqual(game.drawOffer, .white)
+        XCTAssertEqual(game.moves.count, 2)
+        XCTAssertNil(game.end)
+        XCTAssertNil(try decode(OnlineGame.self, from: "game-over").drawOffer)
+    }
+
+    /// The ends only the server says: the app waits for them, and never reports one.
+    func testAGameResignedAndAGameDrawnByAgreementAreRead() throws {
+        let resigned = try decode(OnlineGame.self, from: "game-resigned")
+        XCTAssertEqual(resigned.status, .over)
+        XCTAssertEqual(resigned.end, OnlineGame.End(kind: "resignation", winner: .white, ply: 2))
+        XCTAssertEqual(resigned.end?.madeByPlayers, .resignation(winner: .white))
+        XCTAssertEqual(resigned.rated, true)
+        XCTAssertEqual(resigned.ratings?[.white], .init(before: 1000, after: 1016))
+
+        let drawn = try decode(OnlineGame.self, from: "game-drawn")
+        XCTAssertEqual(drawn.end, OnlineGame.End(kind: "agreement", winner: nil, ply: 0))
+        XCTAssertEqual(drawn.end?.madeByPlayers, .agreement)
+        XCTAssertEqual(drawn.ratings?[.black], .init(before: 984, after: 985))
+
+        XCTAssertNil(try decode(OnlineGame.self, from: "game-over").end?.madeByPlayers, "the board ended that one")
+    }
+
+    /// An offer too soon after the last comes back as a move refused does: 409, `refused`.
+    func testADrawOfferRefusedIsARefusal() throws {
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: example("draw-refused")) as? [String: Any])
+
+        XCTAssertEqual(body["reason"] as? String, "tooSoon")
+        XCTAssertEqual(ServerError(status: 409, error: try XCTUnwrap(body["error"] as? String)),
+                       .refused(status: 409, error: "refused"))
     }
 
     func testRandomMatchsFramesAreRead() throws {

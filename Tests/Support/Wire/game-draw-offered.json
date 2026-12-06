@@ -1,0 +1,38 @@
+{
+  "id": "8b7bf130-b53c-47a2-bdfd-e404c74ca354",
+  "code": "QMSJQN",
+  "status": "playing",
+  "black": {
+    "id": "inFumJlimRWCRNxKRlmZYd5TmRHE",
+    "name": "alice",
+    "country": "",
+    "avatar": null,
+    "rating": 1000
+  },
+  "white": {
+    "id": "BC04ltOGkTN6xXUZkaGEYocNrtVR",
+    "name": "bob",
+    "country": "",
+    "avatar": null,
+    "rating": 1000
+  },
+  "moves": [
+    [
+      41,
+      64
+    ],
+    [
+      76,
+      74
+    ]
+  ],
+  "toMove": "white",
+  "random": false,
+  "drawOffer": "white",
+  "end": null,
+  "rated": null,
+  "ratings": null,
+  "created": 1796517217950,
+  "started": 1796517217968,
+  "ended": null
+}

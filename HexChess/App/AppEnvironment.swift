@@ -25,6 +25,9 @@ enum AppEnvironment {
         case seedSinglePlayerGame = "-uiTestingSeedSinglePlayerGame"
         /// Fill the in-memory server's leaderboard with made-up players, this device's among them.
         case seedLeaderboard = "-uiTestingSeedLeaderboard"
+        /// Someone joins every online game this device makes, a moment later: Ada, who never
+        /// moves and accepts any draw offered her (`InMemoryServer.standIn`).
+        case onlineOpponent = "-uiTestingOnlineOpponent"
         /// Start signed in as a player who has moved to Game Center, with a few achievements.
         case seedGameCenterProfile = "-uiTestingSeedGameCenterProfile"
         /// Start signed in as a 1.x player who has not: Google, and a name of their own choosing.
@@ -174,7 +177,7 @@ enum AppEnvironment {
 
     /// A stand-in for a Game Center photo: an initial on a colour, a JPEG as `Account.setAvatar`
     /// puts it up.
-    private static func madeUpAvatar(initial: Substring, hue: Double) -> Data? {
+    static func madeUpAvatar(initial: Substring, hue: Double) -> Data? {
         let renderer = ImageRenderer(content: Text(initial)
             .font(.system(size: 64, weight: .semibold, design: .rounded))
             .foregroundStyle(.white)

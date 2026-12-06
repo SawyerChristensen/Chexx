@@ -1,0 +1,51 @@
+{
+  "id": "8b7bf130-b53c-47a2-bdfd-e404c74ca354",
+  "code": "QMSJQN",
+  "status": "over",
+  "black": {
+    "id": "inFumJlimRWCRNxKRlmZYd5TmRHE",
+    "name": "alice",
+    "country": "",
+    "avatar": null,
+    "rating": 1000
+  },
+  "white": {
+    "id": "BC04ltOGkTN6xXUZkaGEYocNrtVR",
+    "name": "bob",
+    "country": "",
+    "avatar": null,
+    "rating": 1000
+  },
+  "moves": [
+    [
+      41,
+      64
+    ],
+    [
+      76,
+      74
+    ]
+  ],
+  "toMove": null,
+  "random": false,
+  "drawOffer": null,
+  "end": {
+    "kind": "resignation",
+    "winner": "white",
+    "ply": 2
+  },
+  "rated": true,
+  "ratings": {
+    "black": {
+      "before": 1000,
+      "after": 984
+    },
+    "white": {
+      "before": 1000,
+      "after": 1016
+    }
+  },
+  "created": 1796517217950,
+  "started": 1796517217968,
+  "ended": 1796517217997
+}

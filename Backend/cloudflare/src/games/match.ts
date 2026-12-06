@@ -22,9 +22,18 @@ export interface Seat {
   rating: number | null;
 }
 
-/** How a game ended: on the board, by nobody moving for 90 days, or, in shadow mode, by an app
- *  saying it had ended where the server's rules said it had not. */
-export type EndKind = OutcomeKind | "abandoned" | "disputed";
+/** How a game ended: on the board; by a player giving it up (`winner` is the other) or the two
+ *  agreeing a draw; by nobody moving for 90 days; or, in shadow mode, by an app saying it had ended
+ *  where the server's rules said it had not. */
+export type EndKind = OutcomeKind | "resignation" | "agreement" | "abandoned" | "disputed";
+
+/** The ends the rules give, which an app's own rules may see differently (shadow mode). The others
+ *  are made here, and no app can have seen another. */
+const isOnTheBoard = (kind: EndKind): kind is OutcomeKind => kind === "checkmate" || kind === "stalemate" || kind === "quietMoveLimit" || kind === "repetition";
+
+/** After offering a draw, a player waits until this many more moves have been played to offer
+ *  another: a move each. */
+export const movesBetweenOffers = 2;
 
 export interface End {
   kind: EndKind;
@@ -60,6 +69,11 @@ export interface MatchRecord {
   /** In shadow mode, the end each app said it saw. */
   reports: Partial<Record<Color, string>>;
   lastMove: number | null;
+  /** Who has offered a draw that stands: the other player has neither answered nor moved. Missing
+   *  from games stored before a draw could be offered, as `drawOffered` is. */
+  drawOffer?: Color | null;
+  /** How many moves had been played when each player last offered a draw. */
+  drawOffered?: Partial<Record<Color, number>>;
 }
 
 export interface PlayedMove {
@@ -72,9 +86,17 @@ export interface PlayedMove {
 }
 
 export type MoveResult =
-  | { kind: "played"; played: PlayedMove; ended: boolean; disagreement?: string }
+  /** `offerLapsed`: the mover had been offered a draw, and moving declined it. */
+  | { kind: "played"; played: PlayedMove; ended: boolean; offerLapsed: boolean; disagreement?: string }
   | { kind: "repeat" }
   | { kind: "refused"; reason: "notPlaying" | "notYourGame" | "notYourTurn" | "ply" | "unreadable" | "illegal"; disagreement?: string };
+
+/** What came of a resignation, or of a draw offered, accepted or declined: the game `ended`, an
+ *  offer now stands (`offered`) or no longer does (`declined`), or nothing changed (`repeat`: a
+ *  retry, which is harmless). */
+export type EndingResult =
+  | { kind: "ended" | "offered" | "declined" | "repeat" }
+  | { kind: "refused"; reason: "notPlaying" | "notYourGame" | "noOffer" | "tooSoon" | "unreadable" };
 
 export class Match {
   readonly record: MatchRecord;
@@ -128,9 +150,9 @@ export class Match {
       return Array.isArray(value) && value[0] === earlier[0] && value[1] === earlier[1] ? { kind: "repeat" } : { kind: "refused", reason: "ply" };
     }
     if (this.record.status !== "playing") {
+      // A move after a resignation or an agreed draw only crossed with it on the way here.
       const kind = this.record.end?.kind;
-      const onTheBoard = kind !== undefined && kind !== "abandoned" && kind !== "disputed";
-      const disagreement = shadow && onTheBoard ? `a move after the end (${kind})` : undefined;
+      const disagreement = shadow && kind !== undefined && isOnTheBoard(kind) ? `a move after the end (${kind})` : undefined;
       if (disagreement) this.record.disagreed = true;
       return { kind: "refused", reason: "notPlaying", disagreement };
     }
@@ -154,9 +176,55 @@ export class Match {
     const played: PlayedMove = { ply, move: encodeMove(move), at: now, trusted: disagreement !== undefined };
     this.moves.push(played);
     this.record.lastMove = now;
+    // Moving on is how a player says no to a draw without saying it.
+    const offer = this.record.drawOffer ?? null;
+    const offerLapsed = offer !== null && offer !== color;
+    if (offerLapsed) this.record.drawOffer = null;
     const outcome = this.game.outcome;
     if (outcome) this.finish({ kind: outcome.kind, winner: outcome.winner === null ? null : colorOf(outcome.winner), ply: this.moves.length }, now);
-    return { kind: "played", played, ended: outcome !== null, disagreement };
+    return { kind: "played", played, ended: outcome !== null, offerLapsed, disagreement };
+  }
+
+  /** `player` gives the game up, whoever's turn it is: it ends, won by the other. */
+  resign(player: string, now: number): EndingResult {
+    const color = this.colorOf(player);
+    if (!color) return { kind: "refused", reason: "notYourGame" };
+    const winner: Color = color === "white" ? "black" : "white";
+    const end = this.record.end;
+    if (end?.kind === "resignation" && end.winner === winner) return { kind: "repeat" };
+    if (this.record.status !== "playing") return { kind: "refused", reason: "notPlaying" };
+    this.finish({ kind: "resignation", winner, ply: this.moves.length }, now);
+    return { kind: "ended" };
+  }
+
+  /** `player` offers a draw, or accepts or declines the one the other offered. An offer stands
+   *  until the other answers it or moves; offering while the other's offer stands accepts it. A
+   *  player who has offered waits a move each (`movesBetweenOffers`) before offering again. */
+  draw(player: string, action: unknown, now: number): EndingResult {
+    const color = this.colorOf(player);
+    if (!color) return { kind: "refused", reason: "notYourGame" };
+    if (action !== "offer" && action !== "accept" && action !== "decline") return { kind: "refused", reason: "unreadable" };
+    // A retry of the offer or acceptance that agreed it.
+    if (this.record.end?.kind === "agreement" && action !== "decline") return { kind: "repeat" };
+    if (this.record.status !== "playing") return { kind: "refused", reason: "notPlaying" };
+    const offer = this.record.drawOffer ?? null;
+    const theirs = offer !== null && offer !== color;
+    if (action === "decline") {
+      if (!theirs) return { kind: "repeat" };
+      this.record.drawOffer = null;
+      return { kind: "declined" };
+    }
+    if (theirs) {
+      this.finish({ kind: "agreement", winner: null, ply: this.moves.length }, now);
+      return { kind: "ended" };
+    }
+    if (action === "accept") return { kind: "refused", reason: "noOffer" };
+    if (offer === color) return { kind: "repeat" };
+    const last = this.record.drawOffered?.[color];
+    if (last !== undefined && this.moves.length < last + movesBetweenOffers) return { kind: "refused", reason: "tooSoon" };
+    this.record.drawOffer = color;
+    this.record.drawOffered = { ...this.record.drawOffered, [color]: this.moves.length };
+    return { kind: "offered" };
   }
 
   /** Shadow mode: the end an app saw, as "checkmate white", "stalemate black", "repetition" or
@@ -165,6 +233,9 @@ export class Match {
   report(player: string, ply: unknown, outcome: unknown, now: number): { disagreement?: string; ended: boolean } {
     const color = this.colorOf(player);
     if (!color || typeof outcome !== "string" || outcome.length > 40) return { ended: false };
+    // A resignation or an agreed draw is the server's to say, and it tells the apps: one saying
+    // so back has seen nothing of its own.
+    if (/^(resignation|agreement)\b/.test(outcome)) return { ended: false };
     this.record.reports[color] = `${outcome} @${ply}`;
     if (this.record.status === "playing") {
       this.record.disagreed = true;
@@ -174,7 +245,7 @@ export class Match {
     if (this.record.status !== "over" || !this.record.end) return { ended: false };
     const end = this.record.end;
     const ours = end.winner ? `${end.kind} ${end.winner}` : end.kind;
-    if (end.kind === "abandoned" || end.kind === "disputed" || (ours === outcome && ply === end.ply)) return { ended: false };
+    if (!isOnTheBoard(end.kind) || (ours === outcome && ply === end.ply)) return { ended: false };
     this.record.disagreed = true;
     return { disagreement: `the app saw "${outcome}" after ${ply} moves; the server "${ours}" after ${end.ply}`, ended: false };
   }
@@ -185,16 +256,18 @@ export class Match {
   }
 
   /** Whether the result may count for ratings, before the daily limit (C10): both players rated,
-   *  an ending on the board, and nothing disputed. */
+   *  an ending on the board, a resignation or an agreed draw, and nothing disputed. */
   get rateable(): boolean {
     const { black, white, end, disagreed } = this.record;
     return black.rating !== null && white?.rating != null && !disagreed && end !== null && end.kind !== "abandoned" && end.kind !== "disputed";
   }
 
-  /** Each side's score, for the ratings. */
+  /** Each side's score, for the ratings: a resignation is a loss, an agreed draw a half each. */
   scores(): { black: number; white: number } | null {
     const end = this.record.end;
     if (!end || end.kind === "abandoned" || end.kind === "disputed") return null;
+    if (end.kind === "agreement") return { black: 0.5, white: 0.5 };
+    if (end.kind === "resignation") return { black: end.winner === "black" ? 1 : 0, white: end.winner === "white" ? 1 : 0 };
     const outcome = { kind: end.kind, winner: end.winner === null ? null : sideOf(end.winner) };
     return { black: scoreOf(1, outcome), white: scoreOf(0, outcome) };
   }
@@ -203,6 +276,7 @@ export class Match {
     this.record.status = "over";
     this.record.end = end;
     this.record.ended = now;
+    this.record.drawOffer = null;
   }
 
   /** The game as the app sees it: `GET /v1/games/<code>` and the socket's first frame. */
@@ -217,6 +291,7 @@ export class Match {
       moves: this.moves.map((m) => m.move),
       toMove: r.status === "playing" ? this.toMove : null,
       random: r.random ?? false,
+      drawOffer: r.drawOffer ?? null,
       end: r.end,
       rated: r.rated,
       ratings: r.ratings,

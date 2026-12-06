@@ -77,7 +77,7 @@ final class BookArrangementTests: XCTestCase {
         XCTAssertEqual(spread.screens(for: pages), 5)
         XCTAssertEqual(spread.screen(of: 5), 2)
         XCTAssertEqual(spread.firstPage(on: 2), 4)
-        XCTAssertEqual(spread.screen(at: 2 * book.width + 30), 2)
+        XCTAssertEqual(spread.firstPage(at: 2 * book.width + 30), 4)
         XCTAssertEqual(spread.firstPage(turning: 1, from: 3), 4)
         XCTAssertEqual(spread.firstPage(turning: -1, from: 3), 0)
         XCTAssertNil(spread.firstPage(turning: -1, from: 1), "nothing before the first pages")
@@ -90,5 +90,32 @@ final class BookArrangementTests: XCTestCase {
         XCTAssertNil(page.firstPage(turning: 1, from: 8))
         XCTAssertEqual(page.slots[0].width, readable)
         XCTAssertEqual(page.slots[0].midX, book.width / 2)
+    }
+
+    /// On the Mac a swipe slides a page on from the bookmark, which keeps up with the pages as they
+    /// move (`BookReader`): swipe after swipe turns page after page, with no wall a page from where
+    /// the first swipe began.
+    func testASwipeSlidesOnFromWhereThePagesAre() {
+        let spread = BookGeometry(arrangement: .spread, size: book, readableWidth: readable)
+        let leaf = spread.leafSize.width
+        // Caught sliding on from page 2 to page 3, or back to it from page 4: from page 3.
+        XCTAssertEqual(spread.page(slidingTowards: 2.4 * leaf, on: true), 3)
+        XCTAssertEqual(spread.page(slidingTowards: 3.6 * leaf, on: false), 3)
+        // All but there, a little past it or short of it.
+        XCTAssertEqual(spread.page(slidingTowards: 3.01 * leaf, on: true), 3)
+        XCTAssertEqual(spread.page(slidingTowards: 2.99 * leaf, on: false), 3)
+        // Never past either end of the book.
+        XCTAssertEqual(spread.page(slidingTowards: 7.5 * leaf, on: true), 7)
+        XCTAssertEqual(spread.page(slidingTowards: -0.3 * leaf, on: false), 0)
+
+        // Dragged on from page 2: short of page 3's place, still from page 2; past it, from there.
+        XCTAssertEqual(spread.page(from: 2, draggedTo: 2.8 * leaf, on: true), 2)
+        XCTAssertEqual(spread.page(from: 2, draggedTo: 3.3 * leaf, on: true), 3)
+        XCTAssertEqual(spread.page(from: 2, draggedTo: 4.1 * leaf, on: true), 4)
+        XCTAssertEqual(spread.page(from: 3, draggedTo: 1.7 * leaf, on: false), 2)
+        // Caught sliding on to page 3 and dragged on, short of it: still from page 3.
+        XCTAssertEqual(spread.page(from: 3, draggedTo: 2.7 * leaf, on: true), 3)
+        // At the end, where the last page is second on screen, a bookmark on it stays.
+        XCTAssertEqual(spread.page(from: 8, draggedTo: 7 * leaf, on: true), 8)
     }
 }

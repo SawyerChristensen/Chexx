@@ -34,6 +34,7 @@ struct ScrollReader: View {
         }
         .scrollPosition(id: $top, anchor: .top)
         .scrollBounceBehavior(.basedOnSize)
+        .softTopEdge()
         .onAppear {
             // From the pages turned on a screen on its side, the page that was up.
             if bookmark > 0 { top = bookmark }

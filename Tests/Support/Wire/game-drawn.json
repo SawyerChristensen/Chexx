@@ -1,0 +1,42 @@
+{
+  "id": "da659114-06b7-4447-886c-12c6a73deef6",
+  "code": "YDLYAC",
+  "status": "over",
+  "black": {
+    "id": "inFumJlimRWCRNxKRlmZYd5TmRHE",
+    "name": "alice",
+    "country": "",
+    "avatar": null,
+    "rating": 984
+  },
+  "white": {
+    "id": "BC04ltOGkTN6xXUZkaGEYocNrtVR",
+    "name": "bob",
+    "country": "",
+    "avatar": null,
+    "rating": 1016
+  },
+  "moves": [],
+  "toMove": null,
+  "random": false,
+  "drawOffer": null,
+  "end": {
+    "kind": "agreement",
+    "winner": null,
+    "ply": 0
+  },
+  "rated": true,
+  "ratings": {
+    "black": {
+      "before": 984,
+      "after": 985
+    },
+    "white": {
+      "before": 1016,
+      "after": 1015
+    }
+  },
+  "created": 1796517218004,
+  "started": 1796517218009,
+  "ended": 1796517218016
+}

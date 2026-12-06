@@ -29,6 +29,8 @@ extension Outcome {
         case .stalemate: "Stalemate"
         case .quietMoveLimit: "Fifty-Move Rule"
         case .repetition: "Threefold Repetition"
+        case .resignation: "Resignation"
+        case .agreement: "Agreement"
         }
     }
 }

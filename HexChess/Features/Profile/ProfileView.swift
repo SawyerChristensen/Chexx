@@ -35,18 +35,7 @@ struct ProfileView: View {
     private static let middleGap: CGFloat = 16
 
     var body: some View {
-        Group {
-            if let parting {
-                halves(either: parting.band, isVertical: parting.isVertical)
-            } else {
-                VStack(spacing: 0) {
-                    column(profile)
-                        .padding(.vertical)
-                    achievements
-                        .padding(.top, 8) // 24 in all from the profile
-                }
-            }
-        }
+        halves
         // Folding, unfolding, turning and widening: from one arrangement to the next.
         .animation(.smooth, value: arrangement)
         .onAppear {
@@ -73,33 +62,47 @@ struct ProfileView: View {
         }
     }
 
-    /// The profile before `band` and the achievements after it, the band clear between them. One
-    /// layout for a band down the page and one across it, so that widening a Mac window, turning an
-    /// iPad, folding a flat iPhone Duo or turning a partly open one from a book to a laptop keeps
-    /// each half, and how far it is scrolled.
-    private func halves(either band: CGRect, isVertical: Bool) -> some View {
+    /// The profile before the parting's band and the achievements after it, the band clear between
+    /// them; upright, with no parting, the profile over the achievements, as tall as it is. The
+    /// same views in every arrangement, in a stack down the page or across it, so that widening a
+    /// Mac window, turning an iPad, folding a flat iPhone Duo or turning a partly open one from a
+    /// book to a laptop glides each half to its new place and keeps how far it is scrolled.
+    private var halves: some View {
+        let band = parting?.band
+        let isVertical = parting?.isVertical ?? false
         let layout = isVertical ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
         return layout {
             ScrollView {
                 // Side by side, or held like a book, the profile's half runs from the top of the
-                // screen to the bottom; held like a laptop, from the top to the fold.
+                // screen to the bottom; held like a laptop, from the top to the fold. Upright it
+                // is the profile's own height, from the top.
                 OpticalMiddle(
-                    height: isVertical ? size.height : band.minY,
-                    above: beyond.above,
+                    height: isVertical ? size.height : band?.minY ?? 0,
+                    above: band == nil ? 0 : beyond.above,
                     below: isVertical ? beyond.below : 0
                 ) {
                     column(profile)
-                        .padding(.vertical)
+                        .padding(.top)
+                        .padding(.bottom, band == nil ? 4 : 16)
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
-            .frame(width: isVertical ? band.minX : nil, height: isVertical ? nil : band.minY)
+            .softTopEdge()
+            #if os(macOS)
+            // No scroll bar on the Mac, whose window is always tall enough for the profile: the
+            // half is exactly as tall as what it holds, and as the window is resized or the halves
+            // glide, the two differ for a moment, which flashed a mouse's scroll bar in and out.
+            .scrollIndicators(.never)
+            #endif
+            // Upright, as tall as the profile, which has no need to scroll.
+            .fixedSize(horizontal: false, vertical: band == nil)
+            .frame(width: isVertical ? band?.minX : nil, height: isVertical ? nil : band?.minY)
 
             Color.clear
-                .frame(width: isVertical ? band.width : nil, height: isVertical ? nil : band.height)
+                .frame(width: isVertical ? band?.width : nil, height: isVertical ? nil : band?.height ?? 0)
 
             achievements
-                .padding(.top)
+                .padding(.top, band == nil ? 8 : 16) // upright, 12 in all from the profile
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
@@ -146,7 +149,7 @@ struct ProfileView: View {
 }
 
 /// The profile in its half of a wide or partly folded screen, at the half's optical middle, placed
-/// as the Play tab places its logo in its half (`MenuLayout`): 45% of the spare height above it and
+/// much as the Play tab places its logo in its half (`MenuLayout`): 45% of the spare height above it and
 /// 55% below, with the half running on to the screen's edge where it runs to a bar, though nothing
 /// goes under the bar; but at least a third of the spare height either side, so as not to be
 /// pressed against a bar. From the top, for the half to scroll, where the profile does not fit.

@@ -25,4 +25,14 @@ final class NearbyMode: GameMode {
     func stop() {
         match.leave()
     }
+
+    /// No draw by agreement nearby: the two can say so across the table, and one resign.
+    let actions: [GameAction] = [.resign]
+    /// Until the other player has gone, when there is nobody to tell.
+    var canResign: Bool { !match.opponentLeft }
+    func resign() { match.resign() }
+
+    func ending(after game: Game) async -> Outcome? {
+        await match.ending(after: game.moves)
+    }
 }

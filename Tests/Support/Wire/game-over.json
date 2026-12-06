@@ -84,6 +84,7 @@
   ],
   "toMove": null,
   "random": false,
+  "drawOffer": null,
   "end": {
     "kind": "checkmate",
     "winner": "black",

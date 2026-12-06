@@ -10,10 +10,9 @@ import AppKit
 /// bottom on an iPhone and an iPhone Duo held upright, across the top on an iPad, down the side
 /// of an iPhone Duo closed or open like a book, and in the window's toolbar on the Mac.
 ///
-/// A game covers the tabs, so that it is never left running behind another tab (a game stops when
-/// it disappears). On iPhone and iPad a game is pushed onto the Play tab's own `NavigationStack`
-/// and hides the tab bar (`GameScreen`). On the Mac no view can hide the tabs, so there the stack
-/// holds the whole tab view and a game is pushed over all of it.
+/// A game is shown in the Play tab in the menu's place, as the day's puzzle is in the Puzzles tab,
+/// and the tab bar stays (`PlayTab`). This view keeps the game, as it keeps the puzzle, so that
+/// another tab and back finds it still going.
 struct HomeView: View {
     @AppStorage(SettingsKey.backgroundMusicEnabled.name) private var backgroundMusicEnabled = true
     @StateObject private var audioManager = AudioManager()
@@ -22,12 +21,20 @@ struct HomeView: View {
     @EnvironmentObject private var quickActionManager: QuickActionManager
 
     @State private var tab = HomeTab.play
+    /// What stands at the top left of each tab, which turns into the next tab's as the tabs change.
+    @State private var corner = TopCorner()
     @State private var playPage = PlayTab.Page.main
+    @State private var game: PlayingGame?
     @State private var puzzle: PuzzleSession?
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         stacked
+            .environment(\.topCorner, corner)
+            // Over the tabs, the icon at the top left, which turns from one tab's into the next's.
+            .overlay { TopCornerOverlay(corner: corner) }
+            // A tab changed from here (a quick action, a notification) as well as by the tab bar.
+            .onChange(of: tab) { corner.show(tab) }
             .onAppear {
                 authenticateGameCenter()
                 if backgroundMusicEnabled {
@@ -49,16 +56,13 @@ struct HomeView: View {
             .onChange(of: quickActionManager.pendingAction) {
                 handlePendingQuickAction() // covers a quick action tapped while already running
             }
-            .onChange(of: quickActionManager.pendingGame, initial: true) {
-                // A turn notification tapped: the Online page opens its game.
-                guard quickActionManager.pendingGame != nil else { return }
-                tab = .play
-                withAnimation { playPage = .online }
-            }
+            .onChange(of: quickActionManager.pendingGame, initial: true, openNotifiedGame)
     }
 
-    /// NavigationStack, not NavigationView, whose default style on the Mac is a two-column split:
-    /// the home screen as a sidebar, an empty column beside it.
+    /// On the Mac the window's NavigationStack holds the whole tab view, as it did when a game was
+    /// pushed over the tabs; the tabs' way back is laid out in its toolbar. NavigationStack, not
+    /// NavigationView, whose default style on the Mac is a two-column split: the home screen as a
+    /// sidebar, an empty column beside it.
     @ViewBuilder
     private var stacked: some View {
         #if os(macOS)
@@ -68,23 +72,34 @@ struct HomeView: View {
         #endif
     }
 
+    /// The tab shown. As the player changes it, the top left is told first, before the tab is drawn,
+    /// so that the icon there turns into the next tab's where it stands (`TopCorner`).
+    private var selection: Binding<HomeTab> {
+        Binding {
+            tab
+        } set: { newTab in
+            corner.show(newTab)
+            tab = newTab
+        }
+    }
+
     @ViewBuilder
     private var tabs: some View {
         if #available(iOS 18, macOS 15, *) {
             // Each tab written out, not in a `ForEach`: a `Tab` made in a `ForEach` loses its
             // accessibility identifier on the way to the tab bar's button, and the UI tests find
             // the tabs by it.
-            TabView(selection: $tab) {
+            TabView(selection: selection) {
                 homeTab(.play)
                 homeTab(.puzzles)
                 homeTab(.learn)
                 homeTab(.profile)
             }
-            // Not `.sidebarAdaptable`: its sidebar button stays on an iPad while a game hides the
-            // tabs, and the sidebar would let the player leave the game running behind another tab.
+            // Not `.sidebarAdaptable`: an iPad keeps the tab bar across its top, which the tabs'
+            // top bars are laid out around (`HomeTopBar`).
             .tabViewStyle(.tabBarOnly)
         } else { // iOS 17 and macOS 14, which have no `Tab`
-            TabView(selection: $tab) {
+            TabView(selection: selection) {
                 ForEach(HomeTab.allCases) { tab in
                     page(tab)
                         .tabItem { Label(tab.title, systemImage: tab.symbol) }
@@ -105,7 +120,7 @@ struct HomeView: View {
     }
 
     /// On iPhone and iPad each tab is the root of a `NavigationStack`, whose bar holds the tab's top
-    /// bar (`HomeTopBar`); the Play tab's also takes a game.
+    /// bar (`HomeTopBar`).
     @ViewBuilder
     private func page(_ tab: HomeTab) -> some View {
         #if os(macOS)
@@ -130,13 +145,30 @@ struct HomeView: View {
     }
 
     private var playTab: some View {
-        PlayTab(page: $playPage, onPlay: audioManager.stopBackgroundMusic)
+        PlayTab(page: $playPage, game: $game, onPlay: audioManager.stopBackgroundMusic)
     }
 
     private func onBackground(_ page: some View) -> some View {
         page
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background { MenuBackground().ignoresSafeArea() }
+    }
+
+    /// A turn notification tapped: the Online page opens its game (`OnlineMenu`), unless it is the
+    /// game on screen already. Another game on screen is left for it, as its Back would leave it:
+    /// saved, or kept by the server, it can be resumed.
+    private func openNotifiedGame() {
+        guard let code = quickActionManager.pendingGame else { return }
+        tab = .play
+        if let game, game.setup.match?.code == code {
+            quickActionManager.pendingGame = nil
+            return
+        }
+        game?.controller.stop()
+        withAnimation {
+            game = nil
+            playPage = .online
+        }
     }
 
     // Jumps to the submenu matching a Home Screen quick action tap, or to the Puzzles tab for a

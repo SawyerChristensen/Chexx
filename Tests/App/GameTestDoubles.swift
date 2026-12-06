@@ -1,5 +1,6 @@
 import Foundation
 import HexChessCore
+import HexChessFormats
 @testable import HexChess
 
 /// Records what it was asked to do instead of doing it.
@@ -28,10 +29,71 @@ final class SpyReviewPrompting: ReviewPrompting {
 @MainActor
 final class RecordingReaction: GameReaction {
     private(set) var heard: [(event: GameEvent, moves: Int)] = []
+    /// How many moves the game had left each time one was taken back.
+    private(set) var takenBack: [Int] = []
 
     var events: [GameEvent] { heard.map(\.event) }
 
     func handle(_ event: GameEvent, in game: Game) { heard.append((event, game.moves.count)) }
+    func tookBack(to game: Game) { takenBack.append(game.moves.count) }
+}
+
+/// A mode whose opponent plays the moves it is given, in order.
+@MainActor
+final class ScriptedMode: GameMode {
+    let players: Players
+    let saveSlot: SaveSlot? = nil
+    let savedOpponent = SavedGame.Opponent.passAndPlay
+    var replies: [Move]
+    /// How long the opponent takes to answer.
+    var thinkingTime = Duration.zero
+    private(set) var held: [Cell?] = []
+    private(set) var stops = 0
+
+    init(players: Players, replies: [Move] = []) {
+        self.players = players
+        self.replies = replies
+    }
+
+    func orientation(in game: Game) -> Side { .white }
+
+    func opponentMove(in game: Game) async -> Move? {
+        try? await Task.sleep(for: thinkingTime)
+        return replies.isEmpty ? nil : replies.removeFirst()
+    }
+
+    func personIsThinking(in game: Game, holding cell: Cell?) { held.append(cell) }
+
+    func stop() { stops += 1 }
+
+    // Ending the game away from the board: what the test says the players did, told to whoever
+    // waits once the board has `endsAfter` moves.
+    var actions: [GameAction] = []
+    var canResign = false
+    var canOfferDraw = false
+    var drawOffer: DrawOffer?
+    private(set) var resignations = 0
+    private(set) var offers = 0
+    private(set) var answers: [Bool] = []
+    /// How the players end the game, and after how many moves.
+    var end: (outcome: Outcome, after: Int)? {
+        didSet { for waiter in waiters { waiter.yield() } }
+    }
+    private var waiters: [AsyncStream<Void>.Continuation] = []
+
+    func resign() { resignations += 1 }
+    func offerDraw() { offers += 1 }
+    func answerDraw(accepting: Bool) { answers.append(accepting) }
+
+    func ending(after game: Game) async -> Outcome? {
+        let (stream, waiter) = AsyncStream.makeStream(of: Void.self)
+        waiters.append(waiter)
+        waiter.yield()
+        for await _ in stream {
+            if let end, game.moves.count >= end.after { return end.outcome }
+        }
+        return nil
+    }
 }
 
 extension Variant {

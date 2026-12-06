@@ -53,8 +53,13 @@ xcodebuild build -project HexChess.xcodeproj -scheme HexChessMessages -destinati
 xcodebuild build -project HexChess.xcodeproj -scheme HexChessWidgets -destination 'generic/platform=iOS Simulator' -skipPackagePluginValidation
 ```
 
-After a UI run: `xcrun simctl shutdown all`. Booted simulators pin several cores. Killing a UI run
-mid-flight orphans `/usr/libexec/testmanagerd`; kill that too.
+After a UI run, shut down the simulator or simulators you used, and only those: `xcrun simctl
+shutdown <udid>` for each (`test.sh` prints it, `Simulator: …`). Booted simulators pin several
+cores, but several sessions share this folder and its simulators, and `shutdown all` cuts their
+runs off mid-test. Leave alone any simulator or `xcodebuild` you did not start; if the script's
+iPhone 17 is already booted by another session, pick another model with `--device`. Killing your
+own UI run mid-flight orphans `/usr/libexec/testmanagerd`; kill that only when no other
+`xcodebuild test` is running (`pgrep -fl "xcodebuild test"`).
 
 **"PosterBoard quit unexpectedly" on the Mac means a simulator is broken: fix it at once.** Sawyer
 sees every one of those notices, every few seconds. PosterBoard is the simulator's wallpaper
@@ -105,6 +110,17 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
 - **No singletons.** `AppComposition` (`HexChess/App/`) builds the long-lived objects once and
   `composed(by:)` hands them to the views through the environment. Add one there, not as a
   `static let shared`.
+- **Colours come from the theme, never `Color.accentColor`.** `AppTheme`
+  (`HexChessKit/UI/Board/AppTheme.swift`: beige, green, blue) holds the board's three shades, the
+  last move's tint, the legal-move dots, the coordinates, the accent and the accent's words
+  (`words(in:)`). Settings ▸ Theme (`ThemePicker`) stores its id under `SettingsKey.theme`, and
+  `themed()` (`ChosenTheme`), on the window and the Mac's Settings, puts it in the environment and
+  in `.tint`. A view reads `@Environment(\.appTheme)`. `Color.accentColor` is the asset
+  catalogue's beige whatever the theme or the tint: a view that uses it stays beige in every theme
+  and every test passes. The Live Activity is drawn in the theme chosen when its game started
+  (`GameLiveActivityAttributes.theme`). The iMessage app reads no app setting (there is no App
+  Group) and stays beige, as the Learn tab's diagrams do, which are pictures. `AppThemeTests`
+  checks each theme's contrast, in light and dark mode: a new theme must pass it.
 - **The CPU thinks off the main thread.** `HexChessEngine`'s `CPUPlayer` is an actor;
   `CPUMode` awaits it. Don't call the engine synchronously or wrap it in anything that searches on
   the caller's thread: every test still passes, and the board freezes for up to two seconds.
@@ -125,10 +141,11 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   VariantCatalog build plugin (`HexChessKit/Plugins/`) writes `Variant.all` from that folder while
   Core builds, and `VariantCatalogTests` fails if anything else that ships names a variant. Never
   write `if variant == …`. Xcode asks once to *Trust & Enable* the plugin; command-line builds pass
-  `-skipPackagePluginValidation`.
+  `-skipPackagePluginValidation`. Switching variants in the app is off for now (Sawyer, December
+  2026): every new game is Gliński's. `VariantPicker`'s comment says how to turn it back on.
 - **A Play page must fit without scrolling.** `MenuNavigationUITests.testTheTallestSubmenuFitsOnScreen`
   opens the tallest page (single player, with a game to resume) and fails if the title is behind the
-  top bar, or Back or Resume, the page's last row, is off screen or behind the tab bar. `PlayTab`
+  top bar, or Resume, the page's last row, is off screen or behind the tab bar. `PlayTab`
   scrolls a page that does not fit rather than squeezing it, so a page that grew too tall still
   looks fine and only that test notices. The Mac window's minimum (`MacWindowMinimum` in
   `HexChessApp`) is sized for that page: 420 × 750 while the logo is over the buttons, 540 tall
@@ -193,63 +210,119 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
 - **Home.** `HomeView` (`HexChess/Features/Home/`) is the first screen: the system's `TabView`, a
   tab per `HomeTab` (Play, Puzzles, Learn, Profile) on `MenuBackground`, in the `.tabBarOnly`
   style. Its bar is the platform's own: Liquid Glass along an iPhone's bottom, across an iPad's
-  top, a rail down the side of an iPhone Duo, in the Mac window's toolbar. A game must cover the
-  tabs, since one left behind another tab stops: on iPhone and iPad `GameScreen` hides the tab
-  bar, and on the Mac, where nothing can hide it, the window's `NavigationStack` holds the whole
-  `TabView` and a game is pushed over it. `.sidebarAdaptable` would leave an iPad's sidebar
-  button up during a game. Every tab starts with a `HomeTopBar`. On iPhone and iPad its buttons
+  top, a rail down the side of an iPhone Duo, in the Mac window's toolbar. A game is shown in
+  the Play tab in the menu's place, as the day's puzzle is in its tab, and the tab bar stays
+  (Sawyer, December 2026). `HomeView` keeps the game (`PlayingGame`), as it keeps the puzzle, so
+  another tab and back finds it still going; only its way back stops it. Don't push a game over
+  the tabs or hide them: the top bar is rebuilt and the gear blinks. On the Mac the window's
+  `NavigationStack` still holds the whole `TabView`. Every tab starts with a `HomeTopBar`. On iPhone and iPad its buttons
   are toolbar items (each tab is the root of a `NavigationStack`), so the system places them: on
   an iPhone Duo closed or open like a book, in the column beside the tab rail, the settings gear
   first (`readsVerticalBar`); on an iPhone Duo held upright, open or partly open like a laptop,
   where the tab bar floats along the bottom with room either side, a page's button (the trophy or
   the way back, or Learn's contents) and the gear are in glass circles left and right of it
   (`BesideTabBar`, `readsTabBarSides`), and only what is shown for information, such as the
-  streak, stays at the top; elsewhere along the top, the gear at the right. A game has no tab bar, so its buttons stay at the top. The settings pop-up
+  streak, stays at the top; elsewhere along the top, the gear at the right. The Play tab's
+  trophy, the Puzzles tab's streak and Learn's contents stand in the same place, at the top left,
+  and changing tabs turns one into the next where it stands (`TopCorner`): the symbol is replaced,
+  and into the streak its capsule and count grow out of the icon. Each tab's bar is its own, and
+  the system redraws a tab's bar only once it is back on screen, so along the top that icon is one
+  view drawn over the tabs (`TopCornerOverlay`) and what is in the bars is drawn clear, to press
+  and for VoiceOver (`TopCornerItem`). A page that scrolls up under the bar takes `softTopEdge()`, so what scrolls
+  under it blurs into it: iOS 27 otherwise draws a frosted band there, cut off level with the
+  bottom of the icons, with a line along it. The settings pop-up
   on a partly folded Duo sits in the half after the fold (`SettingsPopup`). On the Mac it is the
   way back alone, the toolbar's own button at the left of the window's toolbar, as in other Mac
   apps, and takes no room in the tab; the settings are in the app menu (⌘,). A pop-up a top-bar button opens is presented from outside the toolbar item, since the
   system rebuilds the items when a Duo folds. The Play tab (`Features/Menu/PlayTab`) swaps the
-  main menu for a submenu in place. Its top-left button is the leaderboard's trophy on the main
-  menu and the way back on a submenu: one button that changes (`MenuCornerButton`), so that the
+  main menu for a submenu, or for a game, in place. Its top-left button is the leaderboard's
+  trophy on the main menu, the way back on a submenu and the way out of a game: one button that changes (`MenuCornerButton`), so that the
   trophy turns into the chevron where it stands; don't split it in two. On the Mac the main menu
   has a Leaderboard button instead, in a row under the pair, and only a submenu has the way back.
   The Puzzles tab's streak stands over its heading there, and the Learn tab puts its contents and
   a back-and-forward pair at the left of the toolbar, as Safari does (`LearnBook`), not arrows at
-  the foot of the pages, and its two facing pages slide on one page at a time (`BookReader`). The
+  the foot of the pages, and its two facing pages slide on one page at a time (`BookReader`). On
+  an iPhone Duo the pair is in the column beside the tab rail, in a glass of its own under the
+  contents, and a page curls over from the top of the screen to the bottom (`CurlReader.bleed`);
+  an iPad keeps its arrows at the foot of the pages. The
   window opens wider than tall. The logo
   sits over the buttons where the space is upright and beside them where it is wide (an iPad on its side, most
   Mac windows); on a partly folded Duo the logo and the page part at the fold (`MenuArrangement`,
   `MenuLayout`). Up and down, the group sits at the optical middle of the whole screen, bars
-  included: 45% of the spare height above it where the space is upright, half where it is wide
+  included: 40% of the spare height above it where the space is upright, half where it is wide
   (`MenuLayout.spareAbove`); Sawyer chose both by eye. The screen is the page's frame grown by
   its safe area (`readsScreen`): on the Mac the whole window, its toolbar with the tabs included.
-  A submenu also has a Back of its own, one page back, in its last row (`MenuBackButton`), where a
-  thumb reaches it. A page's options (pickers) sit between the logo and its buttons. Every page's
+  Where the chevron is at the top left (iPhone, iPad, Mac) it is a submenu's only way back and
+  goes one page back, on Join first putting away the code or the search (`PlayTab.goBack`). Where
+  the system moves it, on an iPhone Duo, it goes to the main menu and a submenu also has a Back of
+  its own, one page back, in its last row (`MenuBackButton`), where a thumb reaches it;
+  `HomeTopBar` says which (`leadingButtonsMoved`). Never show both at the top left. A page's options (pickers) sit between the logo and its buttons. Every page's
   buttons are a featured button over a pair (`MenuButtonStack`, `MenuPair`, which centres a lone
   button), and opening a page turns each button over into the one in the same place, `MenuSlot`
   `featured`, `leading` or `trailing` (`MenuMorph`), as Pocket Poker's bars do: Single Player into
-  New Game, Pass & Play into Back, Online into Resume; from Online, Random Match, Host and Join
-  into Host's Game Code, Back and iMessage, or Join's Enter Code, Back and Bluetooth. The turn is
+  New Game, Online into Resume, and Pass & Play into a page's own Back where it has one; from
+  Online, Random Match, Host and Join into Host's Game Code and iMessage, or Join's Enter Code and
+  Bluetooth (Host into Back, on a Duo). A button alone in its row stands in the middle. The turn is
   one 0.3 s animation: a button's shape glides with its words, the old words blurring out as the
   new ones blur in, so it is never blank; whatever has no counterpart fades out first and in last.
   Both pages are on screen and live for the whole turn (`PlayTab`'s `leavingPage`), because a view
   leaving by a transition no longer hears the environment that hides its words. A button marks
   itself `morphs(as:)` with its slot; everything else is `fadesAsPageLeaves()`. While a page
   turns, the buttons take no presses, so a second tap cannot land on a button half way to another.
-- **Games.** `GameScreen` (`HexChess/Features/Game/`) shows a `GameController`, which plays a
+  A button that goes off knocks like a piece put down and, on a phone, taps, as Pocket Poker's do
+  (`MenuButtonPressStyle`, `MenuPressFeedback`); a button on a page gets it from the style `PlayTab`
+  puts on them all, so one given a style of its own loses it. A page's buttons stand off it on a
+  soft shadow, lighter than the game-over card's (Sawyer, December 2026): one shadow cast by both
+  pages' buttons together (the compositing group in `LogoAndButtons`), so that a page turning does
+  not cast two. The pickers stay flat.
+- **Games.** `GameScreen` (`HexChess/Features/Game/`), in the Play tab in the menu's place, shows
+  a `GameController`, which plays a
   `HexChessCore` `Game`, asks its `GameMode` (`Modes/`: pass and play, CPU, online) for the moves
   nobody on this device makes, and hands each `GameEvent` to the reactions in `Reactions/`:
   sound, haptics, saves, achievements, review prompt, online, Live Activity. `GameSetup` builds
-  one from the menu's choices. A new mode is a file in `Modes/`, a new reaction a file in
+  one from the menu's choices, only when a button is pressed (`PlayTab.play`), so that drawing a
+  page never reads or deletes a saved game. A new mode is a file in `Modes/`, a new reaction a file in
   `Reactions/`, and neither edits the other. The reactions reach achievements and the review
   prompt through `GameServices` in the environment; tests pass spies (`GameReactionTests`).
-  A game looks like the Puzzles tab: both are a `BoardPage` (`HexChess/Design/`, laid out by
-  `BoardPageLayout`) on `MenuBackground`, the heading over the board and the rest under it, or a
-  column beside it where the space is wide or folded. `GameScreen`'s `HomeTopBar` puts its back
-  chevron where the Play tab's stands and the gear at the right (none on the Mac), and the moves run under it
-  (`MoveHistoryStrip`): from the left, the oldest pushed off the left edge, fading, once the newest
-  reaches the right. On the Mac the chevron is in the window's toolbar, whose title the game
-  removes.
+  A game is a `BoardPage` (`HexChess/Design/`, laid out by `BoardPageLayout`) on `MenuBackground`,
+  as the Puzzles tab is, but one that hugs its board (`hugsBoard`), laid out as chess.com lays out
+  a game (`GameTable`): the moves in a bar across the top (`MoveHistoryStrip`: from the left, the
+  oldest pushed off the left edge, fading, once the newest reaches the right; "Gliński's Variant"
+  until the first move), the opponent's `PlayerBar` against the top of the board and the player's
+  against its foot, and under that the buttons that step back and forward (`GameControls`). A bar
+  is a `GameSeat`: the side's king, bare, or the player's photo in a hexagon (`SeatPortrait`),
+  the name, flag and rating, under the name the pieces taken and the lead (`GameMaterial`), and at
+  the right what the game says of them (`PlayerNote`: your turn, thinking, check, the score).
+  Where the space is wide or folded, all but the board are a column beside it. Looking back is
+  the controller's (`GameController.show(ply:)`, `shownGame`): the board shows the game as it was
+  and takes no moves until it is back at the newest, and a move that arrives brings it back.
+  Before the step buttons, in the same row, stands what the game's mode lets its players do to
+  it besides move (`GameMode.actions`, a `GameAction`): an arrow that takes a move back, against
+  the CPU and in pass and play; a flag that resigns, online, nearby and against the CPU; a ½ that
+  offers a draw, online. A new button there is a new `GameAction` case. Undo acts at one press
+  (`GameController.undo`): back to before the last move made on this device, so the CPU's reply
+  goes too, or the person's move alone while the CPU thinks. The reactions hear `tookBack(to:)`,
+  which one that keeps something about the moves must follow, as `SaveReaction` does with the
+  file; a finished game is not undone, so its win is counted once, and a game with an undo earns
+  what it would have (Sawyer, December 2026). Resign and Offer Draw ask first: the row turns into
+  the question, Cancel beside Resign. A draw the opponent offers lights the ½, and pressing that
+  turns the row into Decline beside Accept Draw; the row never turns into a question by itself,
+  so a button that ends the game never arrives under a thumb. The button does not end the game:
+  the mode asks (the server, or the device nearby) and the controller ends it when the mode says
+  it is over (`GameMode.ending(after:)`, asked again after every move; `Game.ended(_:)` with
+  `Outcome.resignation` or `.agreement`), so both devices end alike and after the same moves. A
+  bar then says "Resigned" or "Draw agreed" beside the score. Against the CPU there is nobody to
+  ask: `CPUMode` answers at once, the game is the person's loss, its saved file goes, and the
+  card offers a rematch (Sawyer, December 2026).
+  `BoardView` tints the last move's two tiles (`BoardTint`), puts a dot on each tile a picked-up
+  piece may go to and a ring round a piece it may take (`BoardTargets`), and prints the files'
+  letters and the ranks' numbers outside its rim (`BoardCoordinates`; Settings ▸ Show
+  Coordinates), which go round with the board when it turns: `BoardPageLayout` keeps room for the
+  letters over and under it. When the game ends `GameOverCard` is over the board: both players,
+  the score, Rematch and View Board, or View Board and Main Menu online and nearby. Over a game
+  stays the Play tab's own `HomeTopBar`, its corner button now the way out of the game
+  (`MenuCornerButton`'s `leavesGame`, `A11y.Game.back`) and the gear untouched. On the Mac the
+  chevron is in the window's toolbar.
 - **Online.** The Online page is Random Match over Host and Join, as in Pocket Poker. Host
   (`HostMenu`) makes a game whose code takes Game Code's place, a letter to a slot, and shares it;
   or sends the game into Messages from the app (`MessagesInvite`, iPhone and iPad only), as an
@@ -262,6 +335,13 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   (`[from, to]`, the ply counted from 0) and the end it saw, and hears the opponent's over a
   websocket (`GameSocket`, which reconnects and pings), with push for a game not on screen. A
   turn notification's tap opens its game (`AppDelegate`, `QuickActionManager.pendingGame`).
+  A resignation and a draw offer are requests too (`POST …/resign`, `…/draw`, or the socket's
+  `resign` and `draw`): the server ends the game (`resignation`, rated as a win and a loss;
+  `agreement`, a half each) and the apps never report such an end. An offer stands until the
+  other player answers or moves, and the offerer then waits two moves (`tooSoon`). A players' end
+  is announced once on a device (its sound, its achievements, its win): a game opened again from
+  its code opens already over (`OnlineMatch.startingEnd`). Under UI test
+  `-uiTestingOnlineOpponent` gives a hosted game an opponent, Ada, who accepts any draw.
   `OnlineTests` plays whole games between two devices. `Tests/Support/Wire` holds an example of
   every request and answer, recorded from the server, which `WireTests` and the server's own
   `wire.test.ts` both check against: change one only with both sides.
@@ -270,8 +350,11 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   central and peripheral; MultipeerConnectivity is deprecated), `NearbyAir` in memory for tests
   and UI tests, where someone is always looking (`NearbyLobby.pretend`). `NearbyMode` and
   `NearbyReaction` plug it into the controller. What the devices say is `NearbyMessage`
-  (`HexChessFormats`); 1.x never plays nearby. `NearbyTests` pairs and plays devices in memory;
-  only two real phones test Bluetooth itself.
+  (`HexChessFormats`); 1.x never plays nearby. A `resign` message carries the moves before it;
+  there is no draw by agreement nearby. Each sends its partner its player's Game Center
+  photo, a few KB (`NearbyPhoto`) kept on the device at each Game Center sign-in
+  (`Account.nearbyPhoto`), since a game nearby may have no internet, where GameKit cannot load it.
+  `NearbyTests` pairs and plays devices in memory; only two real phones test Bluetooth itself.
 - **iMessage.** `MessagesViewController` turns what Messages hands it into a `MessageGame`;
   `MessagesGameView` shows it on `BoardView` and `MessagesGameModel` plays the moves.
 - `Account` is the player on this device (profile, rating, sign-in) behind an `AccountBackend`.

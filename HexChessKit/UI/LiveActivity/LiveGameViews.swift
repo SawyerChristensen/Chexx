@@ -6,11 +6,11 @@ import UIKit
 import AppKit
 #endif
 
-/// What a Live Activity is drawn in: the board's colours on a dark ground.
+/// What a Live Activity is drawn in: the board's colours on a dark ground. The theme is the one
+/// chosen when the game started (`GameLiveActivityAttributes.theme`), which the widget puts in the
+/// environment.
 public enum LiveGameStyle {
     public static let background = Color.black.opacity(0.8)
-    /// The board's warm tile: the opponent's move, awaited.
-    public static let accent = BoardTheme.accent
     static let gold = Color(red: 1, green: 0.8, blue: 0.25)
     /// The last move, over the board's warm tiles and its pieces.
     static let arrow = Color(red: 0.93, green: 0.4, blue: 0.08).opacity(0.85)
@@ -18,14 +18,13 @@ public enum LiveGameStyle {
 
 extension LiveGame {
     /// Where the game stands, in one colour wherever it is said: white for this player's move, the
-    /// board's warm tile while the opponent's is awaited, gold for a win and a check's red for a
-    /// loss.
-    var tint: Color {
+    /// theme's accent while the opponent's is awaited, gold for a win and a check's red for a loss.
+    func tint(in theme: AppTheme) -> Color {
         switch result {
         case .won: LiveGameStyle.gold
         case .lost: BoardTheme.check
         case .drawn: .white
-        case nil: isYourMove ? .white : LiveGameStyle.accent
+        case nil: isYourMove ? .white : theme.accent
         }
     }
 }
@@ -179,10 +178,12 @@ struct LiveGameHeadline: View {
     let game: LiveGame
     let font: Font
 
+    @Environment(\.appTheme) private var theme
+
     var body: some View {
         Text(game.headline)
             .font(font.weight(.bold))
-            .foregroundStyle(game.tint)
+            .foregroundStyle(game.tint(in: theme))
             .lineLimit(2)
             .minimumScaleFactor(0.6)
     }
@@ -261,11 +262,13 @@ extension Image {
 public struct LiveGameMark: View {
     let game: LiveGame
 
+    @Environment(\.appTheme) private var theme
+
     public init(game: LiveGame) { self.game = game }
 
     public var body: some View {
         Hexagon()
-            .fill(game.tint)
+            .fill(game.tint(in: theme))
             .frame(width: 18, height: 18)
             .accessibilityLabel(game.headline)
     }
@@ -275,6 +278,8 @@ public struct LiveGameMark: View {
 /// result.
 public struct LiveGameShortStatus: View {
     let game: LiveGame
+
+    @Environment(\.appTheme) private var theme
 
     public init(game: LiveGame) { self.game = game }
 
@@ -289,7 +294,7 @@ public struct LiveGameShortStatus: View {
             }
         }
         .font(.caption.weight(.semibold))
-        .foregroundStyle(game.tint)
+        .foregroundStyle(game.tint(in: theme))
         .accessibilityLabel(game.headline)
     }
 }

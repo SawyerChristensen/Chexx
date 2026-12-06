@@ -10,9 +10,8 @@ extension View {
     /// iPhone Duo's runs down the side when it is closed or open like a book. An iPad's, along the
     /// top, keeps the top bar's buttons beside it as they are.
     ///
-    /// The tab bar is measured where it is laid out on screen. While it is hidden or away (a game
-    /// hides it), the last measure stands, and a page with no tab bar does not ask
-    /// (`HomeTopBar`'s `hasTabBar`).
+    /// The tab bar is measured where it is laid out on screen. While it is hidden or away, the last
+    /// measure stands.
     func readsTabBarSides(_ pill: Binding<CGRect?>) -> some View {
         background(TabBarSideReader(pill: pill).allowsHitTesting(false))
     }

@@ -21,6 +21,8 @@ final class AppComposition {
     /// Games with someone nearby, over Bluetooth.
     let nearby: NearbyLobby
     let gameServices: GameServices
+    /// The knock and tap of the menu's buttons (`MenuButtonPressStyle`).
+    let menuPress = MenuPressFeedback()
 
     init() {
         let accountBackend: any AccountBackend
@@ -62,6 +64,10 @@ final class AppComposition {
             if AppEnvironment.contains(.seedLeaderboard) {
                 AppEnvironment.seedLeaderboard(into: inMemory, you: accountBackend.player?.id)
             }
+            if AppEnvironment.contains(.onlineOpponent) {
+                inMemory.putPlayer("ada", name: "Ada", country: "GB")
+                inMemory.standIn = "ada"
+            }
             server = inMemory.session { [weak account] in
                 account?.playerID.map { ($0, account?.isGuest ?? true) }
             }
@@ -79,6 +85,12 @@ final class AppComposition {
                 if account.isGameCenterAccount, let avatar = await gameCenter.avatar() {
                     account.setAvatar(avatar)
                 }
+            }
+            // Kept for games nearby. On its own, since it needs no server, and should not wait for
+            // one that cannot be reached.
+            Task {
+                guard let photo = await gameCenter?.photo(), let small = NearbyPhoto.jpeg(from: photo) else { return }
+                account?.keepNearbyPhoto(small, of: player)
             }
         }
         if let name = AppEnvironment.devPlayer {
@@ -107,5 +119,6 @@ extension View {
             .environment(app.nearby)
             .environment(\.gameServices, app.gameServices)
             .environment(\.imageCache, app.images)
+            .environment(\.menuPressFeedback, app.menuPress)
     }
 }

@@ -1,14 +1,23 @@
 import HexChessCore
 import SwiftUI
 
-/// The empty board. Drawn once, then only moved about as a picture.
+/// The empty board. Drawn once, then only moved about as a picture, until the theme changes.
 struct BoardTiles: View {
     let board: BoardShape
     let layout: BoardLayout
 
+    @Environment(\.appTheme) private var theme
+
     var body: some View {
-        Canvas { context, _ in
-            for (shade, color) in BoardTheme.tiles.enumerated() {
+        Canvas { context, size in
+            // `layout` is the board at the size it is going to; while its frame glides there (a
+            // page changing arrangement), the canvas is the size of the moment, and cuts off what
+            // goes past its edges. Scaled to it, the tiles grow and shrink with the frame, as the
+            // pieces glide with it. At rest the scale is one.
+            if layout.size.width > 0, layout.size.height > 0 {
+                context.scaleBy(x: size.width / layout.size.width, y: size.height / layout.size.height)
+            }
+            for (shade, color) in theme.tiles.enumerated() {
                 let tiles = board.allCells.filter { board.shade(of: $0) == shade }
                 let path = Path(tiles: tiles, in: layout)
                 context.fill(path, with: .color(color))
@@ -17,6 +26,61 @@ struct BoardTiles: View {
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// Tiles tinted flat, under the pieces: where the last move left and where it went. Still, unlike a
+/// glow, and never animated: the move's own piece slides, the tint is simply there.
+struct BoardTint: View {
+    let tiles: [Cell]
+    let color: Color
+    let layout: BoardLayout
+
+    var body: some View {
+        ScaledToFrame(path: Path(tiles: tiles, in: layout), size: layout.size)
+            .fill(color)
+            .animation(nil, value: tiles)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Where the piece picked up may go, as chess.com marks it: a dot in the middle of an empty tile,
+/// and a ring round the edge of a tile whose piece would be taken. Not a tint, which is the last
+/// move's (`BoardTint`), and still.
+struct BoardTargets: View {
+    let tiles: [Cell]
+    /// The tiles that hold a piece.
+    let occupied: Set<Cell>
+    let layout: BoardLayout
+
+    @Environment(\.appTheme) private var theme
+
+    var body: some View {
+        let ring = layout.radius * 0.13
+        ZStack {
+            ScaledToFrame(path: dots, size: layout.size)
+                .fill(theme.target)
+            // Inside the tile's edge by the line's own width, so two rings side by side stay two.
+            ScaledToFrame(
+                path: Path(tiles: tiles.filter(occupied.contains), in: layout, inset: ring), size: layout.size
+            )
+            .stroke(theme.target, lineWidth: ring)
+        }
+        .animation(nil, value: tiles)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private var dots: Path {
+        let radius = layout.radius * 0.3
+        var path = Path()
+        for tile in tiles where !occupied.contains(tile) {
+            let center = layout.center(of: tile)
+            path.addEllipse(in: CGRect(
+                x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius))
+        }
+        return path
     }
 }
 
@@ -41,12 +105,28 @@ struct BoardGlow: View {
 
     private var glow: some View {
         let width = layout.radius * 0.18
-        let path = Path(tiles: tiles, in: layout, inset: width * 0.3)
+        let path = ScaledToFrame(
+            path: Path(tiles: tiles, in: layout, inset: width * 0.3), size: layout.size)
         return ZStack {
             path.fill(color.opacity(0.3))
             path.stroke(color, lineWidth: width)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// A path drawn for a board of `size`, scaled to the frame it is drawn in, which is another size
+/// only while the board's frame glides to `size`: so that it grows and shrinks with the tiles
+/// (`BoardTiles`).
+private struct ScaledToFrame: Shape {
+    let path: Path
+    let size: CGSize
+
+    func path(in rect: CGRect) -> Path {
+        guard size.width > 0, size.height > 0 else { return path }
+        return path.applying(
+            CGAffineTransform(translationX: rect.minX, y: rect.minY)
+                .scaledBy(x: rect.width / size.width, y: rect.height / size.height))
     }
 }

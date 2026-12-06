@@ -20,6 +20,7 @@ struct LeaderboardView: View {
 
     @Environment(OnlineLobby.self) private var lobby
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.appTheme) private var theme
     @Environment(\.dismiss) private var dismiss
 
     @State private var board: Board = .loading
@@ -239,7 +240,7 @@ struct LeaderboardView: View {
                 .background {
                     HexagonEdgeRectangleShape()
                         .fill(MenuBackground.color(colorScheme))
-                        .overlay(HexagonEdgeRectangleShape().stroke(Color.accentColor, lineWidth: 2).padding(1))
+                        .overlay(HexagonEdgeRectangleShape().stroke(theme.accent, lineWidth: 2).padding(1))
                         .shadow(color: .black.opacity(colorScheme == .dark ? 0.4 : 0.1), radius: 10, y: 3)
                 }
                 .contentShape(HexagonEdgeRectangleShape())
@@ -271,7 +272,7 @@ struct LeaderboardView: View {
         VStack(spacing: 20) {
             Image(systemName: symbol)
                 .font(.system(size: 44, weight: .medium))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(theme.accent)
             Text(text)
                 .font(.system(.title3, design: .serif))
                 .foregroundStyle(.secondary)

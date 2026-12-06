@@ -1,3 +1,4 @@
+import HexChessUI
 import SwiftUI
 
 /// The words on one of the menu's hexagon-ended buttons, with a symbol before them if it has one
@@ -53,11 +54,6 @@ struct MenuButtonLabel: View {
         .minimumScaleFactor(0.6)
         .menuButtonFace(style)
     }
-
-    /// The accent darkened in light mode: the accent itself on white is too faint to read.
-    static func outlinedText(_ colorScheme: ColorScheme) -> Color {
-        colorScheme == .dark ? .accentColor : Color(red: 0.64, green: 0.40, blue: 0.18)
-    }
 }
 
 extension View {
@@ -70,25 +66,43 @@ extension View {
     }
 }
 
-/// How the Play tab's buttons answer a press: pressed in a little. The system's own fades the
-/// button nearly away, which left a filled button white for a moment before its page turned.
-struct MenuButtonPressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.snappy(duration: 0.15), value: configuration.isPressed)
-    }
-}
-
 private struct MenuButtonFace: ViewModifier {
     let style: MenuButtonLabel.Style
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.appTheme) private var theme
     @Environment(\.menuScale) private var scale
     @Environment(\.menuWordsHidden) private var wordsHidden
     @Environment(\.menuFacesHandedOver) private var faceHandedOver
+    @Environment(\.pointerIsOver) private var pointerIsOver
+    @Environment(\.isEnabled) private var isEnabled
 
     func body(content: Content) -> some View {
+        words(content)
+            .foregroundStyle(style == .filled ? filledWords : theme.words(in: colorScheme))
+            .overlay {
+                #if os(macOS)
+                if style == .outlined {
+                    // The same words in the filled buttons' colour, shown where the accent has
+                    // swept, so each letter turns as the edge crosses it (`MenuButtonHover`).
+                    words(content)
+                        .foregroundStyle(filledText)
+                        .mask { swipe.animation(MenuSwipe.animation, value: isLit) }
+                        .accessibilityHidden(true)
+                }
+                #endif
+            }
+            .background {
+                shape
+                    .opacity(faceHandedOver ? 0 : 1)
+                    .animation(nil, value: faceHandedOver)
+            }
+            .contentShape(HexagonEdgeRectangleShape())
+            .preference(key: ShowsItsOwnHover.self, value: true)
+    }
+
+    /// The label, out of sight while a page turns, padded and framed to the button's size.
+    private func words(_ content: Content) -> some View {
         content
             .blur(radius: wordsHidden ? 8 * scale : 0)
             .opacity(wordsHidden ? 0 : 1)
@@ -98,30 +112,45 @@ private struct MenuButtonFace: ViewModifier {
             .padding(.horizontal, MenuButtonLabel.height * scale / 4)
             .frame(maxWidth: .infinity)
             .frame(height: MenuButtonLabel.height * scale)
-            .foregroundStyle(style == .filled ? filledText : MenuButtonLabel.outlinedText(colorScheme))
-            .background {
-                shape
-                    .opacity(faceHandedOver ? 0 : 1)
-                    .animation(nil, value: faceHandedOver)
-            }
-            .contentShape(HexagonEdgeRectangleShape())
     }
 
     @ViewBuilder
     private var shape: some View {
         switch style {
         case .filled:
-            HexagonEdgeRectangleShape().fill(Color.accentColor)
+            HexagonEdgeRectangleShape().fill(isLit ? theme.lightTile : theme.accent)
         case .outlined:
             HexagonEdgeRectangleShape()
                 .fill(MenuBackground.color(colorScheme))
+                .overlay {
+                    swipe
+                        .fill(theme.accent)
+                        .animation(MenuSwipe.animation, value: isLit)
+                        .clipShape(HexagonEdgeRectangleShape())
+                }
                 .overlay(
-                    HexagonEdgeRectangleShape().stroke(Color.accentColor, lineWidth: 2 * scale)
+                    HexagonEdgeRectangleShape().stroke(theme.accent, lineWidth: 2 * scale)
                         .padding(scale))
         }
     }
 
+    /// How far the accent has swept across an outlined button under the pointer.
+    private var swipe: MenuSwipe {
+        MenuSwipe(progress: isLit ? 1 : 0)
+    }
+
+    /// The pointer is over the button, which can be pressed. Only ever on the Mac.
+    private var isLit: Bool {
+        pointerIsOver && isEnabled
+    }
+
     private var filledText: Color {
         colorScheme == .dark ? MenuBackground.color(colorScheme) : .white
+    }
+
+    /// A filled button's words: on the lightest tile's colour under the pointer, the darkened
+    /// accent, which reads on it in either mode.
+    private var filledWords: Color {
+        isLit ? theme.words(in: .light) : filledText
     }
 }

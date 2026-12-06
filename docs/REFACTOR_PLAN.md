@@ -52,8 +52,9 @@ Running the tests:
 ```
 
 **Two cautions learned the hard way.** UI runs boot simulators, whose poster extensions
-can pin several cores; run `xcrun simctl shutdown all` afterwards. And killing a UI run
-mid-flight orphans `/usr/libexec/testmanagerd`, which is worth killing too.
+can pin several cores; shut down the ones you used afterwards (not `shutdown all`: other
+sessions share them, see CLAUDE.md). And killing a UI run mid-flight orphans
+`/usr/libexec/testmanagerd`, which is worth killing too when no other run is using it.
 
 `Chexx/HCLiquidGlass.icon/icon.json` is left uncommitted on purpose — Icon Composer
 autosaved it (glass layers on, `lighting` individual, shadow `neutral` → `none`). That

@@ -5,8 +5,8 @@ import HexChessFormats
 import XCTest
 @testable import HexChess
 
-/// Playing the CPU: the menu's choices reaching the game, and the board staying alive while the
-/// CPU thinks.
+/// Playing the CPU: the menu's choices reaching the game, giving a game up, and the board staying
+/// alive while the CPU thinks.
 @MainActor
 final class CPUModeTests: XCTestCase {
     private var saves: SavedGames!
@@ -32,6 +32,11 @@ final class CPUModeTests: XCTestCase {
     private func choose(side: String, level: String) {
         defaults.set(side, forKey: SettingsKey.singlePlayerHumanColor.name)
         defaults.set(level, forKey: SettingsKey.cpuLevel.name)
+    }
+
+    /// Lets the controller's tasks run until `done`, for at most two seconds.
+    private func wait(until done: () -> Bool) async throws {
+        for _ in 0..<200 where !done() { try await Task.sleep(for: .milliseconds(10)) }
     }
 
     // MARK: - The menu's choices
@@ -90,6 +95,101 @@ final class CPUModeTests: XCTestCase {
 
         XCTAssertTrue(controller.game.moves.isEmpty)
         XCTAssertFalse(saves.exists(.singlePlayer))
+    }
+
+    // MARK: - Giving the game up
+
+    /// Through the menu's own setup: the flag under the board ends the game as the person's loss,
+    /// and its file goes, so the menu offers nothing to resume.
+    func testResigningToTheCPUEndsTheGameAndLeavesNothingToResume() async throws {
+        choose(side: "white", level: "easy")
+        let (controller, mode) = try begin(.cpu(resume: false))
+        XCTAssertEqual(mode.actions, [.undo, .resign])
+        controller.start()
+        controller.play(Variant.glinski.move("e4 e5"))
+        try await wait { controller.game.moves.count == 2 }
+        XCTAssertTrue(saves.exists(.singlePlayer))
+        XCTAssertTrue(controller.canResign)
+
+        controller.resign()
+        try await wait { controller.game.outcome != nil }
+
+        XCTAssertEqual(controller.game.outcome, .resignation(winner: .black))
+        XCTAssertEqual(controller.game.moves.count, 2, "the moves stay, to look back over")
+        XCTAssertEqual(controller.movableSides, [])
+        XCTAssertFalse(controller.canResign || controller.canUndo, "a game that is over is neither given up nor undone")
+        XCTAssertFalse(saves.exists(.singlePlayer), "a game given up is not offered to resume")
+    }
+
+    /// Given up the moment the move is made, before the controller listens for the new position
+    /// and while the CPU thinks: the game still ends, the reply is never played, and the loss
+    /// earns nothing.
+    func testResigningWhileTheCPUThinksEndsTheGameBeforeItsReply() async throws {
+        let mode = CPUMode(person: .white, level: .easy, variant: .glinski, pace: .milliseconds(300))
+        let reaction = RecordingReaction()
+        let achievements = SpyAchievementService()
+        let controller = GameController(
+            game: Game(.glinski), mode: mode,
+            reactions: [reaction, AchievementReaction(players: mode.players, achievements: achievements)])
+        controller.start()
+        controller.play(Variant.glinski.move("e4 e5"))
+        XCTAssertTrue(controller.isWaitingForOpponent)
+
+        controller.resign()
+        try await wait { controller.game.outcome != nil }
+
+        XCTAssertEqual(controller.game.outcome, .resignation(winner: .black))
+        XCTAssertFalse(controller.isWaitingForOpponent)
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertEqual(controller.game.moves.count, 1, "what the CPU was thinking of playing is forgotten")
+        XCTAssertEqual(reaction.events.last, .ended(.resignation(winner: .black)))
+        XCTAssertEqual(reaction.events.count, 2, "the person's move, and the end, once")
+        XCTAssertEqual(achievements.unlocked, [])
+        XCTAssertEqual(achievements.recordedWins, [])
+    }
+
+    /// The resignation ends the game it was made in, and not the rematch after it.
+    func testARematchAfterResigningIsANewGame() async throws {
+        let mode = CPUMode(person: .white, level: .easy, variant: .glinski, pace: .zero)
+        let controller = GameController(game: Game(.glinski), mode: mode, reactions: [])
+        controller.start()
+        controller.play(Variant.glinski.move("e4 e5"))
+        try await wait { controller.game.moves.count == 2 }
+        controller.resign()
+        try await wait { controller.game.outcome != nil }
+
+        controller.rematch()
+        try await Task.sleep(for: .milliseconds(100))
+
+        XCTAssertNil(controller.game.outcome)
+        XCTAssertTrue(controller.game.moves.isEmpty)
+        XCTAssertEqual(controller.movableSides, [.white])
+        controller.play(Variant.glinski.move("f5 f6"))
+        try await wait { controller.game.moves.count == 2 }
+        XCTAssertEqual(controller.game.moves.count, 2, "the CPU plays on")
+        XCTAssertNil(controller.game.outcome)
+
+        controller.resign()
+        try await wait { controller.game.outcome != nil }
+        XCTAssertEqual(controller.game.outcome, .resignation(winner: .black), "and can be given up in its turn")
+    }
+
+    /// A move taken back does not take the flag with it.
+    func testAGameWithAMoveTakenBackCanStillBeGivenUp() async throws {
+        let mode = CPUMode(person: .black, level: .easy, variant: .glinski, pace: .zero)
+        let controller = GameController(game: Game(.glinski), mode: mode, reactions: [])
+        controller.start()
+        try await wait { controller.game.moves.count == 1 }
+        controller.play(Variant.glinski.move("e7 e6"))
+        try await wait { controller.game.moves.count == 3 }
+        controller.undo()
+        XCTAssertEqual(controller.game.moves.count, 1)
+
+        controller.resign()
+        try await wait { controller.game.outcome != nil }
+
+        XCTAssertEqual(controller.game.outcome, .resignation(winner: .white), "the CPU, playing White, wins")
+        XCTAssertEqual(controller.game.moves.count, 1)
     }
 
     // MARK: - Off the main thread

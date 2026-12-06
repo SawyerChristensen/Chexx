@@ -1,16 +1,9 @@
 import SwiftUI
 
+/// The board's sizes and motions, and the red of a check. Its colours are the player's
+/// `AppTheme`'s.
 enum BoardTheme {
-    /// By `BoardShape.shade(of:)`.
-    static let tiles = [
-        Color(red: 0xE8 / 255, green: 0xAB / 255, blue: 0x6F / 255),
-        Color(red: 0xD1 / 255, green: 0x8B / 255, blue: 0x47 / 255),
-        Color(red: 0xFF / 255, green: 0xCE / 255, blue: 0x9E / 255),
-    ]
-    static let target = Color.yellow
     static let check = Color.red
-    /// For buttons and panels over the board.
-    static let accent = tiles[0]
 
     /// A piece's width, in tile radii.
     static let pieceScale: CGFloat = 1.7

@@ -29,4 +29,19 @@ final class OnlineMode: GameMode {
     /// Nothing to stop: the match still sends the last move and the end seen here, and hears
     /// the server's end and ratings, which the game-over window shows. It leaves with the screen.
     func gameEnded() {}
+
+    // MARK: Resigning, and agreeing a draw: the server's to settle, through the match
+
+    let actions: [GameAction] = [.resign, .offerDraw]
+    var canResign: Bool { match.isBeingPlayed && !match.isResigning }
+    func resign() { match.resign() }
+
+    var canOfferDraw: Bool { match.canOfferDraw }
+    var drawOffer: DrawOffer? { match.drawOffer }
+    func offerDraw() { match.offerDraw() }
+    func answerDraw(accepting: Bool) { match.answerDraw(accepting: accepting) }
+
+    func ending(after game: Game) async -> Outcome? {
+        await match.ending(after: game.moves)
+    }
 }

@@ -456,6 +456,8 @@ request after sign-in carries `Authorization: Bearer <token>`, and every request
 | `POST /v1/games/<code>/join` | takes the White seat; for the player's own game it is a resume | the game; 404 no such game; 409 full |
 | `POST /v1/games/<code>/moves` `{ply, move}` | the app sends every move this way, in order, and tries again while the server cannot be reached | the game; 409 `{refused: {ply, reason}}` |
 | `POST /v1/games/<code>/end` `{ply, outcome}` | the end the app saw (`"checkmate white"`, `"stalemate black"`, `"repetition"`, `"quietMoveLimit"`); shadow mode compares it (section 5) | `{ok}` |
+| `POST /v1/games/<code>/resign` `{}` | gives the game up, whoever is to move: the other player wins by `resignation`, rated as any win. The app never reports this end itself (`…/end`); it waits for the server's `over`. Again is harmless. | the game; 409 `{error: "refused", ply: null, reason}` (`notPlaying`: nobody has joined, or it is over) |
+| `POST /v1/games/<code>/draw` `{action}` | `"offer"` asks the other player for a draw; `"accept"` agrees to theirs, and the game is over by `agreement`, a half each; `"decline"` turns it down. An offer stands until the other player answers it or moves, and offering while theirs stands accepts it. After offering, a player waits until two more moves have been made before offering again (`tooSoon`). | the game; 409 as above (`noOffer`, `tooSoon`, `notPlaying`) |
 | `DELETE /v1/games/<code>` | leaves a game nobody joined (`OnlineMatch.leave`) | |
 | `GET /v1/games/<code>/socket` | the game's socket (frames below) | |
 | `GET /v1/queue/socket` | Random Match; closing it leaves the queue | `{t:"waiting"}`, then `{t:"matched", code}` |
@@ -465,6 +467,7 @@ request after sign-in carries `Authorization: Bearer <token>`, and every request
 | From the app | |
 | --- | --- |
 | `{t:"move", ply, move}` | `ply` counts from 0. A repeated move with the same `ply` is ignored, so a retry is harmless. The iPhone app sends its moves by `POST …/moves` instead, which answers each. |
+| `{t:"resign"}`, `{t:"draw", action}` | as `POST …/resign` and `POST …/draw`, which the iPhone app uses |
 | `{t:"ping"}` | every 25 seconds; the server answers `{t:"pong"}` without waking the game. The app reconnects when nothing comes back within 10. |
 
 | From the server | |
@@ -473,12 +476,15 @@ request after sign-in carries `Authorization: Bearer <token>`, and every request
 | `{t:"joined", seat, black}` | the second player sat down: White's seat, and Black's with its rating as the game began |
 | `{t:"move", ply, move}` | a move by either player |
 | `{t:"over", outcome, rated, ratings}` | the end; `rated` false for a game that does not count (a guest, the day's limit for the pair, a dispute), and `ratings`, each side's `{before, after}`, when it does. In shadow mode a second `over` with `rated: false` can follow, when an app's end report disagrees: the change is taken back. |
-| `{t:"refused", ply, reason}` | the move was not played (not your turn, illegal) |
+| `{t:"draw", by}` | a draw is on offer from `by` (`"white"` or `"black"`), or with `by: null` no longer is: it was declined, or the other player moved. An offer accepted is an `over`. |
+| `{t:"refused", ply, reason}` | the move was not played (not your turn, illegal); with `ply: null`, a resignation or a draw offer was not taken |
 
 **A game**, as `GET /v1/games/<code>` and the `game` frame give it: `code`, `status` (`waiting`,
 `playing`, `over`), `black` and `white` seats (`{id, name, country, avatar, rating}`, `rating`
 null for a guest), `moves`, `toMove`, `random` (made by Random Match, whose players' photos are not
-shown), `end` (`{kind, winner, ply}`), `rated`, `ratings`. `Tests/Support/Wire` has an example of
+shown), `drawOffer` (the side whose offer of a draw stands, or null), `end` (`{kind, winner, ply}`;
+`kind` is how the board ended it, or `resignation`, `agreement`, `abandoned` or `disputed`),
+`rated`, `ratings`. `Tests/Support/Wire` has an example of
 every request, answer and frame, recorded from the server; the app's `WireTests` and the server's
 `wire.test.ts` both check them.
 
@@ -584,17 +590,26 @@ account when they first open 2.0, and brings anything they earned on 1.x after t
 ### 6.1 The bulk import
 
 1. A service account reads Firebase (section 9.4, *Google Cloud*).
-2. An import script reads every Firebase sign-in (`listUsers`) and every `users` document. It
-   writes one file, never committed, with each player's uid, name, flag, rating, achievements,
-   photo, when they joined, and their Apple and Google ids.
-3. A second script turns that file into D1 rows and R2 photos. It is rehearsed against a local
+2. An export script (`npm run export`) reads every Firebase sign-in (Identity Toolkit's
+   `accounts:batchGet`) and every `users` document. It writes one file, never committed (it holds
+   names, emails and photos; `import/` is git-ignored), with each player's uid, name, flag, rating,
+   achievements and progress, photo, when they joined, and their Apple and Google ids.
+3. An import script (`npm run import`) turns that file into D1 rows and R2 photos, through
+   `wrangler`: the photos first, then one `.sql` file. Every statement carries its own guard, so it
+   is safe to run twice, and `--dry-run` says what it would do. It is rehearsed against a local
    database first (phase C4), where the counts are checked: players, rated players, and the top 100
    the same as Firestore's. On launch day it runs against production, just before 2.0 is released.
+   The commands are in `Backend/cloudflare/README.md`, *Bringing 1.x players over*.
 4. **Every player keeps their Firebase uid as their player id** (C13). Nothing that remembers an
    id has to change.
 5. Guests (anonymous Firebase users) are not imported. They have no document and keep nothing.
+   Nor is a `users` document with no sign-in (an account deleted in 1.x left it behind), or a
+   sign-in with no document (it never played online).
 6. Email-and-password players come over with their email but no password: Firebase's password
    hashes cannot be checked on a Worker. They are joined by the claim.
+   1.x named them after their email address, which 2.0's leaderboard would show to strangers, so a
+   name that is an address keeps only the part before the @ (decided 2026-12-05; 5 of the 61
+   players in the rehearsal export).
 7. A `gc.apple.com` id is imported only if it starts `T:` (a `teamPlayerID`, which is what 2.0
    uses). Only test accounts have one (section 3.1).
 
@@ -608,11 +623,20 @@ Firebase on that device, because an update keeps the keychain. On first launch:
    Firebase token as `legacy`.
 3. The Worker checks the token. If the uid was imported, this device joins that account. If not
    (the player signed up after the import, or the server is staging, which imports nobody), the
-   Worker reads `users/{uid}` from Firestore right then and imports it.
-4. Either way, it reads `users/{uid}` once more, so a rating or an achievement earned on 1.x after
-   the import comes along.
+   Worker reads `users/{uid}` from Firestore right then and imports it. Nothing 2.0 has seen vouches
+   for that rating, so one above 1200 comes in at 1000 and is held, as the sync holds (6.3).
+4. Either way, it takes `users/{uid}` as it is now (one read), so a rating or an achievement earned
+   on 1.x after the import comes along; a rise of more than 200 is held, as in 6.3.
 5. The account is marked `claimed`. From then on Firestore is ignored for that player.
-6. The app signs out of Firebase.
+6. The session's answer says `legacy: "claimed"`, or `"none"` (no `users` document: nothing in 1.x
+   to bring), and the app signs out of Firebase. If Firestore could not be read just then, it says
+   `"later"`: the device signs in all the same, and the app keeps the Firebase sign-in and sends it
+   again at the next launch.
+
+**Any first sign-in claims.** Steps 4 and 5 also run when a player reaches an imported account
+that is not yet `claimed` any other way: Apple or Google on a new device, or linking Google from
+the Profile tab. Otherwise the nightly sync would keep writing 1.x's rating over the one 2.0 now
+keeps.
 
 Then the Game Center rules of section 3.4 run as usual: a 1.x account that gets Game Center keeps
 its id and everything with it.
@@ -641,6 +665,16 @@ Every rated 1.x player is on it from the start, with their rating as of the impo
    is held back and logged, for Sawyer to let through or not. A win is worth at most 32, so 200 is
    seven straight wins against stronger players in a day: rare for a real player, easy for a
    faked one.
+
+As built (C4, `src/legacy/sync.ts`): it reads 300 documents a page, and the sign-ins of the uids
+it hasn't seen, so a document whose sign-in is gone or a guest is skipped as the import skips it. A
+rating new to 2.0 is held against 1000. A held rating waits in `players.held_elo`, kept current,
+until Sawyer lets it through with one D1 query, or the player's rating falls back within reach
+(`Backend/cloudflare/README.md`, *The nightly sync*). Each run adds a line to a `legacy_runs`
+table, and the sync does nothing until the launch-day import has added its line there, so a
+production Worker deployed before launch day brings nobody over early. `LEGACY_SYNC` in
+`wrangler.toml` turns it on: `"true"` in production, `"false"` in staging. If Google fails mid-way,
+it stops, keeps what it did, and tries again the next night.
 
 So a 1.x player's rating reaches 2.0's leaderboard a day late at most, and on updating the claim
 brings the very latest. The sync costs one Firestore read per 1.x player a night (Firestore's free
@@ -687,7 +721,7 @@ document, and 1.x never signs in with Game Center.
 | When | What | How |
 | --- | --- | --- |
 | 2.0 ships | Firestore keeps serving 1.x players among themselves. The functions stay undeployed; nothing needs them. | nothing to do |
-| D6 ends (six months after 2.0) | Firestore refuses new games, moves and rating writes; the nightly sync (6.3) runs once more, then is turned off | Claude writes the rules; Sawyer runs `firebase deploy --only firestore:rules` |
+| D6 ends (six months after 2.0) | Firestore refuses new games, moves and rating writes; the nightly sync (6.3) runs once more, then is turned off | Claude writes the rules; Sawyer runs `firebase deploy --only firestore:rules`; the next day `LEGACY_SYNC = "false"` in `wrangler.toml` and `npm run deploy` |
 | 12 months after 2.0 | the Firebase sign-ins and `users` go; the next version drops FirebaseAuth from the app | Firebase console ▸ Firestore ▸ delete the collections; Authentication ▸ delete the users |
 | for good | the project stays, for FCM (Android's push) and the Android app's `google-services.json` | nothing |
 
@@ -933,6 +967,10 @@ never stops the other's notifications.
    Admin**. (The role names are as Google listed them in 2026; pick the nearest if they differ.)
 4. Open the new account ▸ Keys ▸ Add key ▸ Create new key ▸ JSON. A file downloads.
 
+Each use gets a key of its own, deleted when it is done with: one for the rehearsal export in phase
+C4 (`Backend/cloudflare/README.md`, *What Sawyer does*), one for the Worker below, and one on
+launch day.
+
 **Cloudflare.** In Terminal, in `Backend/cloudflare`:
 
 1. `npm install`, once, then `npx wrangler login`. A browser opens; sign in to the Cloudflare
@@ -977,12 +1015,16 @@ production.
    choose **Manually release this version**. The reviewers play on production, which is live but
    empty of 1.x players until the import.
 
-**Launch day** (phase C6), once Apple has approved 2.0:
+**Launch day** (phase C6), once Apple has approved 2.0. The exact commands are in
+`Backend/cloudflare/README.md`, *Launch day (phase C6)*:
 
-1. Tell Claude. It gives you the import command, run from `Backend/cloudflare`.
-2. Run it. It prints the counts: players, rated players, and the top ten. Check the top ten
-   against the leaderboard in 1.x (or the Firebase console). If they differ, stop and tell Claude.
-3. App Store Connect ▸ Hex Chess ▸ the 2.0 version ▸ **Release This Version**.
+1. A fresh key, and `npm run export` with it.
+2. `npm run import -- <the export> --remote --dry-run`: it writes nothing, and says what it would do.
+3. The same without `--dry-run`; it asks for `yes`. It prints the counts: players, rated players,
+   the top 100 the same as the export's, and the top ten. Check the top ten against the leaderboard
+   in 1.x (or the Firebase console). If anything says `✗`, stop and tell Claude.
+4. App Store Connect ▸ Hex Chess ▸ the 2.0 version ▸ **Release This Version**.
+5. Delete the key. The next morning, check the first night's sync ran (one D1 query).
 
 ---
 

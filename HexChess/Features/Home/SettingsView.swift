@@ -1,8 +1,8 @@
 import HexChessUI
 import SwiftUI
 
-/// The player's preferences: what the board shows, what the app plays, and whether it says when
-/// it is your turn online or the day's puzzle is ready. Grouped rows in the system's own type and switches, so they read like
+/// The player's preferences: the theme, what the board shows, what the app plays, and whether it
+/// says when it is your turn online or the day's puzzle is ready. Grouped rows in the system's own type and switches, so they read like
 /// every other settings screen on the device.
 ///
 /// On iPhone and iPad the gear shows them in a pop-up over the menu (`SettingsPopup`). On the Mac
@@ -11,10 +11,12 @@ import SwiftUI
 struct SettingsView: View {
     @AppStorage(SettingsKey.highlightEnabled.name) private var highlightEnabled = true
     @AppStorage(SettingsKey.lowMotionEnabled.name) private var lowMotionEnabled = false
+    @AppStorage(SettingsKey.coordinatesEnabled.name) private var coordinatesEnabled = true
     @AppStorage(SettingsKey.backgroundMusicEnabled.name) private var backgroundMusicEnabled = true
     @AppStorage(SettingsKey.soundEffectsEnabled.name) private var soundEffectsEnabled = true
     @AppStorage(SettingsKey.playerTurnNotifEnabled.name) private var playerTurnNotifEnabled = false
     @AppStorage(SettingsKey.dailyPuzzleReminderEnabled.name) private var puzzleReminderEnabled = false
+    @AppStorage(SettingsKey.theme.name) private var theme = AppTheme.beige
 
     @EnvironmentObject private var account: Account
 
@@ -61,7 +63,11 @@ struct SettingsView: View {
     private var groups: some View {
         Form {
             Section {
+                themeChoice
+            }
+            Section {
                 legalMoves
+                coordinates
                 lowMotion
             }
             Section {
@@ -79,7 +85,12 @@ struct SettingsView: View {
     private var groups: some View {
         VStack(spacing: isCompact ? 12 : 20) {
             SettingsGroup {
+                row(themeChoice)
+            }
+            SettingsGroup {
                 row(legalMoves)
+                RowSeparator()
+                row(coordinates)
                 RowSeparator()
                 row(lowMotion)
             }
@@ -105,11 +116,27 @@ struct SettingsView: View {
 
     // MARK: - The settings
 
+    private var themeChoice: some View {
+        HStack(spacing: 12) {
+            SettingLabel("Theme", systemImage: "paintpalette")
+            Spacer(minLength: 0)
+            ThemePicker(selection: $theme)
+        }
+        .padding(.vertical, 6)
+    }
+
     private var legalMoves: some View {
         Toggle(isOn: $highlightEnabled) {
             SettingLabel("Show Legal Moves", systemImage: "hexagon")
         }
         .accessibilityIdentifier(A11y.Settings.highlightToggle)
+    }
+
+    private var coordinates: some View {
+        Toggle(isOn: $coordinatesEnabled) {
+            SettingLabel("Show Coordinates", systemImage: "textformat.abc")
+        }
+        .accessibilityIdentifier(A11y.Settings.coordinatesToggle)
     }
 
     private var lowMotion: some View {
@@ -154,6 +181,8 @@ private struct SettingLabel: View {
     let title: LocalizedStringKey
     let systemImage: String
 
+    @Environment(\.appTheme) private var theme
+
     init(_ title: LocalizedStringKey, systemImage: String) {
         self.title = title
         self.systemImage = systemImage
@@ -162,7 +191,7 @@ private struct SettingLabel: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: systemImage)
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(theme.accent)
                 .frame(width: 28)
             Text(title)
         }

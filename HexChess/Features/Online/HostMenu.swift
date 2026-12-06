@@ -2,28 +2,29 @@ import HexChessUI
 import SwiftUI
 
 /// Host's page, as Pocket Poker's Host turns its bars over: the Online page's buttons become Game
-/// Code, Back and iMessage where they stand.
+/// Code and iMessage where they stand, with the page's Back between them in the row where it has
+/// one (`MenuBackButton`).
 ///
 /// Game Code makes a game on the server and becomes its code, a letter to a slot, which a press
 /// then shares. The maker plays Black (`OnlineLobby.create`). Once there is a code, iMessage gives
 /// way to Start, which opens the board to wait there; the board opens by itself the moment a friend
 /// joins. iMessage sends the game into a conversation instead, to be played in the iMessage app
-/// (`MessagesInvite`); there is no iMessage on a Mac, or without Messages, so Back stands alone.
+/// (`MessagesInvite`); there is no iMessage on a Mac, or without Messages.
 /// Leaving the page throws away a code nobody used.
 struct HostMenu: View {
     /// Back to the Online page.
     let back: () -> Void
-    /// Called as a game opens, to stop the menu's music.
-    let onPlay: () -> Void
+    /// Shows a game in the menu's place (`PlayTab`).
+    let play: (GameSetup) -> Void
 
     @Environment(OnlineLobby.self) private var lobby
     @Environment(\.menuScale) private var scale
 
     @State private var match: OnlineMatch?
     @State private var isMaking = false
-    /// The board was opened for the game made here, which is then the game screen's to end.
+    /// The board was opened for the game made here, which is then the game's to end. The page
+    /// is made anew when the game is left, Game Code new again.
     @State private var started = false
-    @State private var showsGame = false
     @State private var showsMessages = false
     @State private var error: String?
 
@@ -58,19 +59,9 @@ struct HostMenu: View {
             MessagesInvite { _ in showsMessages = false }
                 .ignoresSafeArea()
         }
-        .navigationDestination(isPresented: $showsGame) {
-            if let match { OnlineGameScreen(match: match, onPlay: onPlay) }
-        }
         // A friend typed the code in: to the board.
         .onChange(of: match?.opponentID) {
             if match?.opponentID != nil, !started { start() }
-        }
-        // Back from the board: the game was the game screen's to end, and Game Code is new again.
-        .onChange(of: showsGame) {
-            if !showsGame, started {
-                match = nil
-                started = false
-            }
         }
         // Back, or another tab: a game nobody has joined is deleted, as when its board is left, so
         // nobody can join it later.
@@ -137,7 +128,8 @@ struct HostMenu: View {
     }
 
     private func start() {
+        guard let match else { return }
         started = true
-        showsGame = true
+        play(.online(match))
     }
 }

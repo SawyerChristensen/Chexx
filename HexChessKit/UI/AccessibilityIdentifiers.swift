@@ -20,9 +20,10 @@ public enum A11y {
         public static let resumeGame = "menu.resumeGame"
         public static let levelPicker = "menu.levelPicker"
         public static let variantPicker = "menu.variantPicker"
-        /// The chevron at the top left of a submenu, back to the main menu.
+        /// The chevron at the top left of a submenu, one page back; on an iPhone Duo, which moves
+        /// it, back to the main menu.
         public static let back = "menu.back"
-        /// Back in a submenu's last row, one page back (`MenuBackButton`).
+        /// Back in a submenu's last row on an iPhone Duo, one page back (`MenuBackButton`).
         public static let pageBack = "menu.pageBack"
     }
 
@@ -67,8 +68,31 @@ public enum A11y {
         public static let board = "game.board"
         public static let back = "game.back"
         public static let moveHistory = "game.moveHistory"
-        /// The line under the board: check, the CPU or the opponent thinking, or the player's turn.
+        /// What the bar of the side to move says at its right: your turn, thinking, check; and
+        /// once the game is over, each side's score.
         public static let status = "game.status"
+        /// A player's bar, over or under the board, by the side it is for.
+        public static let whiteBar = "game.playerBar.white"
+        public static let blackBar = "game.playerBar.black"
+        public static func playerBar(_ side: Side) -> String { side == .white ? whiteBar : blackBar }
+        /// Under the board: to the start, a move back, a move on, and to the newest move.
+        public static let firstMove = "game.firstMove"
+        public static let previousMove = "game.previousMove"
+        public static let nextMove = "game.nextMove"
+        public static let newestMove = "game.newestMove"
+        /// Beside those, against the CPU and in pass and play: the arrow that takes a move back.
+        public static let undo = "game.undo"
+        /// Against someone on another device: the flag that gives the game up, and the ½ that
+        /// offers a draw, or answers the one offered.
+        public static let resign = "game.resign"
+        public static let draw = "game.draw"
+        /// The two buttons that take the row's place to ask "sure?": the one that goes through
+        /// with it, and Cancel. For a draw the opponent offered, Accept and Decline.
+        public static let confirmResign = "game.confirmResign"
+        public static let confirmDraw = "game.confirmDraw"
+        public static let acceptDraw = "game.acceptDraw"
+        public static let declineDraw = "game.declineDraw"
+        public static let cancel = "game.cancel"
     }
 
     public enum Puzzle {
@@ -86,6 +110,10 @@ public enum A11y {
     public enum GameOver {
         public static let viewBoard = "gameOver.viewBoard"
         public static let rematch = "gameOver.rematch"
+        /// Online and nearby, where there is no rematch: out of the game.
+        public static let mainMenu = "gameOver.mainMenu"
+        /// The line that says who won and how.
+        public static let result = "gameOver.result"
     }
 
     public enum Board {
@@ -117,6 +145,8 @@ public enum A11y {
         public static let deleteAccount = "profile.deleteAccount"
         /// A guest's way in: Game Center.
         public static let gameCenterSignIn = "profile.gameCenterSignIn"
+        /// A Game Center player's button at the top left, which opens Game Center over the app.
+        public static let gameCenter = "profile.gameCenter"
         /// The guest's small link that unfolds Apple and Google, for a 1.x account.
         public static let returningSignIn = "profile.returningSignIn"
         /// An achievement's row, by its local id, such as "hex_machina".
@@ -140,10 +170,14 @@ public enum A11y {
     public enum Settings {
         public static let highlightToggle = "settings.highlight"
         public static let lowMotionToggle = "settings.lowMotion"
+        public static let coordinatesToggle = "settings.coordinates"
         public static let soundEffectsToggle = "settings.soundEffects"
         public static let backgroundMusicToggle = "settings.backgroundMusic"
         public static let turnNotificationToggle = "settings.turnNotification"
         public static let puzzleReminderToggle = "settings.puzzleReminder"
+        /// The row of theme swatches, and each swatch by its `AppTheme` id ("green").
+        public static let themePicker = "settings.theme"
+        public static func theme(_ id: String) -> String { "settings.theme.\(id)" }
         /// The sheet's close button, on iPhone and iPad. The Mac's settings are a window of their own.
         public static let close = "settings.close"
     }

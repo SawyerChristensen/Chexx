@@ -8,6 +8,8 @@ public struct BoardView: View {
     private let orientation: Side
     private let movable: Set<Side>
     private let showsLegalMoves: Bool
+    private let showsLastMove: Bool
+    private let showsCoordinates: Bool
     private let lowMotion: Bool
     private let onPickUp: (Cell?) -> Void
     private let onMove: (Move) -> Void
@@ -24,23 +26,29 @@ public struct BoardView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dragMeter) private var meter
+    @Environment(\.appTheme) private var theme
 
     /// - Parameters:
     ///   - orientation: The side at the bottom.
     ///   - movable: The sides whose pieces may be picked up, when it is their turn.
     ///   - showsLegalMoves: Whether to light up where a picked-up piece can go.
+    ///   - showsLastMove: Whether the tile the last move left and the one it went to are tinted.
+    ///   - showsCoordinates: Whether the edge tiles carry their file's letter and rank's number.
     ///   - lowMotion: As well as the system's own setting.
     ///   - onPickUp: Called with the piece's tile, or nil when it is put down.
     ///   - onMove: Called with a legal move.
     public init(
         game: Game, orientation: Side = .white, movable: Set<Side> = [.white, .black],
-        showsLegalMoves: Bool = true, lowMotion: Bool = false,
+        showsLegalMoves: Bool = true, showsLastMove: Bool = true, showsCoordinates: Bool = false,
+        lowMotion: Bool = false,
         onPickUp: @escaping (Cell?) -> Void = { _ in }, onMove: @escaping (Move) -> Void
     ) {
         self.game = game
         self.orientation = orientation
         self.movable = movable
         self.showsLegalMoves = showsLegalMoves
+        self.showsLastMove = showsLastMove
+        self.showsCoordinates = showsCoordinates
         self.lowMotion = lowMotion
         self.onPickUp = onPickUp
         self.onMove = onMove
@@ -51,6 +59,13 @@ public struct BoardView: View {
     /// itself; this leaves it above and below too.
     public static func size(of shape: BoardShape, clearOfEdgesIn space: CGSize) -> CGSize {
         BoardLayout.size(of: shape, clearOfEdgesIn: space)
+    }
+
+    /// How far past a board drawn `width` wide its files' letters reach, under it for White and
+    /// over it for Black, which whatever is put there keeps clear of (`showsCoordinates`).
+    public static func roomForCoordinates(beside shape: BoardShape, width: CGFloat) -> CGFloat {
+        BoardLayout(shape, fitting: CGSize(width: width, height: .greatestFiniteMagnitude)).radius
+            * BoardCoordinates.overflow
     }
 
     public var body: some View {
@@ -83,12 +98,16 @@ public struct BoardView: View {
         let turn = orientation == .white ? Angle.zero : .degrees(180)
         return ZStack {
             BoardTiles(board: game.board, layout: layout)
+            BoardTint(tiles: lastMoveTiles, color: theme.lastMove, layout: layout)
+            if showsCoordinates {
+                BoardCoordinates(board: game.board, layout: layout, turn: turn, reducesMotion: reducesMotion)
+            }
             BoardGlow(
                 tiles: game.outcome == nil ? game.position.checkers : [], color: BoardTheme.check,
                 layout: layout, reducesMotion: reducesMotion)
-            BoardGlow(
-                tiles: showsLegalMoves ? interaction.targets : [], color: BoardTheme.target,
-                layout: layout, reducesMotion: reducesMotion)
+            BoardTargets(
+                tiles: showsLegalMoves ? interaction.targets : [],
+                occupied: Set(game.placedPieces.map(\.cell)), layout: layout)
             BoardPieces(
                 pieces: shownPieces, variant: game.variant, layout: layout,
                 lifted: interaction.selected, lastMovedTo: game.lastMove?.move.to,
@@ -101,6 +120,12 @@ public struct BoardView: View {
     }
 
     private var reducesMotion: Bool { lowMotion || reduceMotion }
+
+    /// Where the last move left and where it went.
+    private var lastMoveTiles: [Cell] {
+        guard showsLastMove, let move = game.lastMove?.move else { return [] }
+        return [move.from, move.to]
+    }
 
     /// A pawn waiting to be promoted is shown where it is going.
     private var shownPieces: [PlacedPiece] {

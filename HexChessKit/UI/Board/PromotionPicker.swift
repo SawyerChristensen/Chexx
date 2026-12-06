@@ -9,6 +9,8 @@ struct PromotionPicker: View {
     let choose: (Move) -> Void
     let cancel: () -> Void
 
+    @Environment(\.appTheme) private var theme
+
     var body: some View {
         ZStack {
             Color.clear
@@ -51,7 +53,7 @@ struct PromotionPicker: View {
                     .padding(9)
                     .frame(maxWidth: 64)
                     .aspectRatio(2 / CGFloat(3).squareRoot(), contentMode: .fit)
-                    .background(BoardTheme.accent, in: Hexagon())
+                    .background(theme.accent, in: Hexagon())
                     .contentShape(Hexagon())
             }
             .buttonStyle(.plain)

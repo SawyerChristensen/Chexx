@@ -63,13 +63,17 @@ final class OnlineLobby {
     /// The game this device was last in. One that is gone, or that this player is not in, is
     /// forgotten.
     func resume() async throws -> OnlineMatch {
+        try await resume(isNewHere: false)
+    }
+
+    private func resume(isNewHere: Bool) async throws -> OnlineMatch {
         let me = try await currentPlayer()
         guard let code = services.lastGame.code else { throw Failure.noSuchGame }
         guard let game = try await server.game(code), game.side(of: me) != nil else {
             forget()
             throw Failure.noSuchGame
         }
-        return try started(game, me)
+        return try started(game, me, isNewHere: isNewHere)
     }
 
     /// Waits until the server pairs this player with someone, then opens that game. Cancelling
@@ -89,14 +93,19 @@ final class OnlineLobby {
 
     /// Opens the game a turn notification was about.
     func open(_ code: String) async throws -> OnlineMatch {
+        let isNewHere = services.lastGame.code != code
         services.lastGame.code = code
-        return try await resume()
+        return try await resume(isNewHere: isNewHere)
     }
 
     // MARK: - Helpers
 
-    private func started(_ game: OnlineGame, _ me: String) throws -> OnlineMatch {
-        guard let match = OnlineMatch(game: game, playerID: me, services: services) else {
+    /// - Parameter isNewHere: the game is not the one this device was last in; nil to see for
+    ///   itself. The game a device was last in is forgotten when it ends on that device's screen,
+    ///   so one still remembered has an end its player has not been shown.
+    private func started(_ game: OnlineGame, _ me: String, isNewHere: Bool? = nil) throws -> OnlineMatch {
+        let isNewHere = isNewHere ?? (services.lastGame.code != game.code)
+        guard let match = OnlineMatch(game: game, playerID: me, services: services, isNewHere: isNewHere) else {
             throw Failure.noSuchGame
         }
         services.lastGame.code = game.code

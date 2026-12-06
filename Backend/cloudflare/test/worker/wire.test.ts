@@ -63,6 +63,11 @@ describe("the wire, as the app has it", () => {
     await socket.next("game");
     await callJSON(`/v1/games/${made.body.code}/join`, { method: "POST", token: bob.token });
     await socket.next("joined");
+    // A draw offered before a move is made, which Alice's first move turns down without a word:
+    // the socket's `draw` frame, and a game that goes on as if nobody had asked.
+    const offer = await call(`/v1/games/${made.body.code}/draw`, { method: "POST", token: bob.token, body: example("draw-request") });
+    expect(offer.status).toBe(200);
+    await socket.next("draw");
 
     // The example game, a 1.x game that ends in mate, each move sent as the app sends one.
     const moves = (example("game-over") as { moves: [number, number][] }).moves;
@@ -91,6 +96,44 @@ describe("the wire, as the app has it", () => {
 
     expectShape((await callJSON("/v1/leaderboard?limit=100", { token: alice.token })).body, example("leaderboard"));
     expectShape((await callJSON(`/v1/players/${bob.player.id}`, { token: alice.token })).body, example("player"));
+  });
+
+  it("takes a draw offered and a game given up as the app sends them, and answers as the app reads", async () => {
+    const [alice, bob] = await Promise.all(["alice", "bob"].map((n) => devPlayer(n)));
+    const start = async () => {
+      const made = await callJSON<GameView>("/v1/games", { method: "POST", token: alice.token });
+      await callJSON(`/v1/games/${made.body.code}/join`, { method: "POST", token: bob.token });
+      return `/v1/games/${made.body.code}`;
+    };
+    const send = (path: string, player: typeof alice, body: unknown) => callJSON<GameView>(path, { method: "POST", token: player.token, body });
+
+    // The example game: two moves, Bob offers, Alice declines, Bob asks again too soon, Alice resigns.
+    const resignedExample = example("game-resigned") as { moves: [number, number][]; end: JSONValue };
+    const game = await start();
+    for (const [ply, move] of resignedExample.moves.entries()) {
+      expect((await send(`${game}/moves`, ply % 2 === 0 ? bob : alice, { ply, move })).status).toBe(200);
+    }
+    const offered = await send(`${game}/draw`, bob, example("draw-request"));
+    expect(offered.status).toBe(200);
+    expectShape(offered.body, example("game-draw-offered"));
+    expect(offered.body).toMatchObject({ status: "playing", drawOffer: "white" });
+    const declined = await send(`${game}/draw`, alice, { action: "decline" });
+    expect(declined.body).toMatchObject({ status: "playing", drawOffer: null });
+    const tooSoon = await send(`${game}/draw`, bob, example("draw-request"));
+    expect(tooSoon.status).toBe(409);
+    expect(tooSoon.body).toEqual(example("draw-refused"));
+    const resigned = await send(`${game}/resign`, alice, example("resign-request"));
+    expect(resigned.status).toBe(200);
+    expectShape(resigned.body, example("game-resigned"));
+    expect(resigned.body).toMatchObject({ status: "over", rated: true, end: resignedExample.end });
+
+    // And a draw agreed before a move.
+    const second = await start();
+    await send(`${second}/draw`, alice, example("draw-request"));
+    const drawn = await send(`${second}/draw`, bob, { action: "accept" });
+    expect(drawn.status).toBe(200);
+    expectShape(drawn.body, example("game-drawn"));
+    expect(drawn.body).toMatchObject({ status: "over", rated: true, end: (example("game-drawn") as { end: JSONValue }).end });
   });
 
   it("sends a turn notification the app opens the game from", () => {

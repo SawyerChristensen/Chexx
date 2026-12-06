@@ -110,9 +110,11 @@ enum PlatformTextInputAutocapitalization {
 #if os(macOS)
 /// Pointer-hover highlight for native macOS, standing in for `.hoverEffect()`
 /// on the app's custom-shaped buttons (which get no automatic AppKit hover
-/// styling since they aren't standard controls).
+/// styling since they aren't standard controls). A menu button's face answers the pointer itself
+/// (`MenuButtonHover`): this tells it the pointer is over it, and leaves its own darkening out.
 private struct NativeMacHoverEffect: ViewModifier {
     @State private var isHovering = false
+    @State private var showsItsOwnHover = false
     /// In the window's toolbar, which highlights its buttons its own way (`HomeTopBar`).
     @Environment(\.topBarIsInGlass) private var isInToolbar
 
@@ -120,11 +122,17 @@ private struct NativeMacHoverEffect: ViewModifier {
         if isInToolbar {
             content
         } else {
+            let darkens = isHovering && !showsItsOwnHover
             content
-                .brightness(isHovering ? -0.06 : 0)
-                .scaleEffect(isHovering ? 1.03 : 1.0)
-                .animation(.easeOut(duration: 0.12), value: isHovering)
+                .environment(\.pointerIsOver, isHovering)
+                // Only the darkening is eased: a face's sweep keeps its own pace, and its beige
+                // comes at once.
+                .animation(.easeOut(duration: 0.12)) {
+                    $0.brightness(darkens ? -0.06 : 0)
+                        .scaleEffect(darkens ? 1.03 : 1.0)
+                }
                 .onHover { isHovering = $0 }
+                .onPreferenceChange(ShowsItsOwnHover.self) { showsItsOwnHover = $0 }
         }
     }
 }

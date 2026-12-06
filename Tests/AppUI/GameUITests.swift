@@ -21,7 +21,6 @@ final class GameUITests: HexChessUITestCase {
     func testAPassAndPlayGameIsPlayedToCheckmateAndARematchStartsAgain() {
         let app = launchApp()
         openPassAndPlay(in: app)
-        app.buttons[A11y.Menu.newGame].tap()
         require(tile("f5", in: app), "the board")
 
         var played: [String] = []
@@ -32,11 +31,56 @@ final class GameUITests: HexChessUITestCase {
             waitForTheBoardToTurn()
         }
 
-        require(app.buttons[A11y.GameOver.rematch], "the game-over window's Rematch button")
+        require(app.buttons[A11y.GameOver.rematch], "the game-over card's Rematch button")
+        XCTAssertTrue(element(A11y.GameOver.result, in: app).exists, "expected the card to say who won")
         app.buttons[A11y.GameOver.rematch].tap()
         waitForTheBoardToTurn()
 
         tap("f5", then: "f6", in: app)
+        waitForMoves("f6", in: app)
+    }
+
+    /// The buttons under the board step back through the game and forward again. The game and its
+    /// list of moves stay as they are, and each player has a bar.
+    @MainActor
+    func testSteppingBackShowsTheBoardAsItWas() {
+        let app = launchApp()
+        openPassAndPlay(in: app)
+        require(tile("f5", in: app), "the board")
+        XCTAssertTrue(element(A11y.Game.whiteBar, in: app).exists, "expected White's bar")
+        XCTAssertTrue(element(A11y.Game.blackBar, in: app).exists, "expected Black's bar")
+        XCTAssertFalse(app.buttons[A11y.Game.previousMove].isEnabled, "nothing to step back to yet")
+
+        tap("f5", then: "f6", in: app)
+        waitForMoves("f6", in: app)
+        waitForTheBoardToTurn()
+
+        // An empty tile's label is its name alone; a tile with a piece on it names the piece too.
+        app.buttons[A11y.Game.previousMove].tap()
+        waitForLabel("f6", of: tile("f6", in: app))
+        XCTAssertNotEqual(tile("f5", in: app).label, "f5", "expected the pawn back on f5")
+        XCTAssertEqual(element(A11y.Game.moveHistory, in: app).value as? String, "f6")
+        XCTAssertFalse(app.buttons[A11y.Game.previousMove].isEnabled, "that was the first move")
+
+        app.buttons[A11y.Game.nextMove].tap()
+        waitForLabel("f5", of: tile("f5", in: app))
+        XCTAssertFalse(app.buttons[A11y.Game.nextMove].isEnabled, "that is the newest move")
+    }
+
+    /// Another tab and back finds the game where it was: the home screen keeps it (`PlayingGame`).
+    @MainActor
+    func testAGameIsStillThereAfterAnotherTab() {
+        let app = launchApp()
+        openPassAndPlay(in: app)
+        require(tile("f5", in: app), "the board")
+        tap("f5", then: "f6", in: app)
+        waitForMoves("f6", in: app)
+
+        app.buttons[A11y.Tab.puzzles].tap()
+        require(element(A11y.Puzzle.board, in: app), "the puzzle's board")
+        app.buttons[A11y.Tab.play].tap()
+
+        require(element(A11y.Game.board, in: app), "the game's board again")
         waitForMoves("f6", in: app)
     }
 
@@ -51,6 +95,86 @@ final class GameUITests: HexChessUITestCase {
         tap("f5", then: "f6", in: app)
 
         waitForMoves(matching: #"f6 \S+"#, in: app)
+    }
+
+    /// The arrow under the board takes a move back, one move in Pass & Play, and whoever made it
+    /// plays something else. Where both players hold this device there is nobody to resign to.
+    @MainActor
+    func testUndoTakesAMoveBackInPassAndPlay() {
+        let app = launchApp()
+        openPassAndPlay(in: app)
+        require(tile("f5", in: app), "the board")
+        let undo = app.buttons[A11y.Game.undo]
+        require(undo, "the Undo button")
+        XCTAssertFalse(undo.isEnabled, "nothing to take back yet")
+        XCTAssertFalse(app.buttons[A11y.Game.resign].exists, "nobody to resign to on one device")
+        XCTAssertFalse(app.buttons[A11y.Game.draw].exists)
+
+        tap("f5", then: "f6", in: app)
+        waitForMoves("f6", in: app)
+        waitForTheBoardToTurn()
+        tap("e7", then: "e6", in: app)
+        waitForMoves("f6 e6", in: app)
+        waitForTheBoardToTurn()
+
+        undo.tap()
+        waitForMoves("f6", in: app)
+        waitForTheBoardToTurn()
+
+        tap("g7", then: "g6", in: app)
+        waitForMoves("f6 g6", in: app)
+    }
+
+    /// Against the CPU the arrow takes back its reply as well, so the player is to move again.
+    @MainActor
+    func testUndoAgainstTheCPUTakesBackItsReplyToo() {
+        let app = launchApp()
+        openSinglePlayer(in: app)
+        element(A11y.Menu.levelPicker, in: app).buttons.element(boundBy: 0).tap()  // Easy
+        app.buttons[A11y.Menu.newGame].tap()
+        require(tile("f5", in: app), "the board")
+        let undo = app.buttons[A11y.Game.undo]
+        tap("f5", then: "f6", in: app)
+        waitForMoves(matching: #"f6 \S+"#, in: app)
+
+        undo.tap()
+
+        // Both moves are gone: nothing is left to take back, and the pawn is on f5 again.
+        let dimmed = expectation(for: NSPredicate(format: "isEnabled == false"), evaluatedWith: undo)
+        XCTAssertEqual(XCTWaiter.wait(for: [dimmed], timeout: Self.timeout), .completed,
+                       "expected nothing left to take back")
+        waitForLabel("f6", of: tile("f6", in: app))
+        tap("e4", then: "e5", in: app)
+        waitForMoves(matching: #"e5 \S+"#, in: app)
+    }
+
+    /// Against the CPU the flag asks first, ends the game as a loss, and the card offers a rematch.
+    @MainActor
+    func testResigningToTheCPUAsksFirstAndEndsTheGame() {
+        let app = launchApp()
+        openSinglePlayer(in: app)
+        app.buttons[A11y.Menu.newGame].tap()
+        require(tile("f5", in: app), "the board")
+        let flag = app.buttons[A11y.Game.resign]
+        require(flag, "the flag under the board")
+        XCTAssertTrue(app.buttons[A11y.Game.undo].exists, "expected Undo beside it")
+        XCTAssertFalse(app.buttons[A11y.Game.draw].exists, "the CPU agrees to no draw")
+
+        flag.tap()
+        require(app.buttons[A11y.Game.confirmResign], "the question, in the row's place")
+        app.buttons[A11y.Game.cancel].tap()
+        require(flag, "the flag again")
+        XCTAssertFalse(app.buttons[A11y.GameOver.rematch].exists, "Cancel ends nothing")
+
+        flag.tap()
+        require(app.buttons[A11y.Game.confirmResign], "the question again")
+        app.buttons[A11y.Game.confirmResign].tap()
+
+        require(app.buttons[A11y.GameOver.rematch], "the game-over card, with a rematch")
+        XCTAssertTrue(element(A11y.GameOver.result, in: app).exists, "expected the card to say who won")
+        app.buttons[A11y.GameOver.viewBoard].tap()
+        require(app.buttons[A11y.Game.previousMove], "the step buttons")
+        XCTAssertFalse(flag.exists, "a game that is over has nothing left to give up")
     }
 
     @MainActor
@@ -70,29 +194,32 @@ final class GameUITests: HexChessUITestCase {
         waitForMoves(matching: #"\S+"#, in: relaunched)
     }
 
-    /// Another variant is chosen in the menu like a level. McCooey's is the second.
-    @MainActor
-    func testAVariantChosenInTheMenuIsTheOnePlayed() {
-        let app = launchApp()
-        openPassAndPlay(in: app)
-        require(element(A11y.Menu.variantPicker, in: app), "the variant picker")
-        element(A11y.Menu.variantPicker, in: app).buttons.element(boundBy: 1).tap()
-        app.buttons[A11y.Menu.newGame].tap()
-        require(tile("c1", in: app), "the board")
-
-        // A pawn's first move. In Gliński's game a rook stands on c1, behind a pawn.
-        tap("c1", then: "c3", in: app)
-
-        waitForMoves("c3", in: app)
-    }
+    // Off while variants cannot be switched.
+    //
+    // /// Another variant is chosen in the menu like a level. McCooey's is the second.
+    // @MainActor
+    // func testAVariantChosenInTheMenuIsTheOnePlayed() {
+    //     let app = launchApp()
+    //     openPassAndPlay(in: app)
+    //     require(element(A11y.Menu.variantPicker, in: app), "the variant picker")
+    //     element(A11y.Menu.variantPicker, in: app).buttons.element(boundBy: 1).tap()
+    //     app.buttons[A11y.Menu.newGame].tap()
+    //     require(tile("c1", in: app), "the board")
+    //
+    //     // A pawn's first move. In Gliński's game a rook stands on c1, behind a pawn.
+    //     tap("c1", then: "c3", in: app)
+    //
+    //     waitForMoves("c3", in: app)
+    // }
 
     // MARK: - Helpers
 
+    /// With no game to resume, Pass & Play starts one at once.
     @MainActor
     private func openPassAndPlay(in app: XCUIApplication) {
         require(app.buttons[A11y.Menu.passAndPlay], "the Pass & Play button")
         app.buttons[A11y.Menu.passAndPlay].tap()
-        require(app.buttons[A11y.Menu.newGame], "the New Game button")
+        // require(app.buttons[A11y.Menu.newGame], "the New Game button")  // with variants to switch
     }
 
     @MainActor
@@ -106,6 +233,15 @@ final class GameUITests: HexChessUITestCase {
     /// XCUITest does not wait for a SwiftUI animation: a tap meanwhile lands on whatever is passing.
     private func waitForTheBoardToTurn() {
         _ = XCTWaiter.wait(for: [XCTestExpectation(description: "the board turns")], timeout: 0.7)
+    }
+
+    @MainActor
+    private func waitForLabel(_ expected: String, of element: XCUIElement,
+                              file: StaticString = #filePath, line: UInt = #line) {
+        let shown = expectation(for: NSPredicate(format: "label == %@", expected), evaluatedWith: element)
+        let result = XCTWaiter.wait(for: [shown], timeout: Self.timeout)
+        XCTAssertEqual(result, .completed, "expected the label \"\(expected)\", saw \"\(element.label)\"",
+                       file: file, line: line)
     }
 
     @MainActor

@@ -1,3 +1,4 @@
+import HexChessUI
 import SwiftUI
 
 /// Shown while the matchmaking queue looks for an opponent.
@@ -5,6 +6,7 @@ struct RandomMatchSheet: View {
     let onCancel: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.appTheme) private var theme
 
     var body: some View {
         VStack {
@@ -19,7 +21,7 @@ struct RandomMatchSheet: View {
                     .font(.system(size: 26, weight: .semibold, design: .serif))
                     .padding()
                     .frame(minWidth: 200, maxHeight: 60)
-                    .background(Color.accentColor)
+                    .background(theme.accent)
                     .foregroundColor(colorScheme == .dark ? Color.platformSystemGray6 : .white)
                     .clipShape(HexagonEdgeRectangleShape())
             }

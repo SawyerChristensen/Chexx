@@ -148,6 +148,34 @@ final class GameCenterAccountTests: XCTestCase {
         XCTAssertFalse(account.isGuest)
     }
 
+    // MARK: - The photo for games nearby
+
+    func testThePhotoKeptIsTheAccountsGameCenterPlayers() async throws {
+        let hexie = ServerPlayer.signedIn("gc", name: "Hexie", [.gameCenter])
+        let (_, account) = account(answer: SignInResult(player: hexie, happened: .linked))
+        let photo = Data([1, 2, 3])
+        account.keepNearbyPhoto(photo, of: player)
+        XCTAssertNil(account.nearbyPhoto, "a guest shows no photo")
+
+        await account.adoptGameCenter(player, proof: { self.proof() })
+
+        XCTAssertEqual(account.nearbyPhoto, photo)
+        account.keepNearbyPhoto(Data([4]), of: GameCenterPlayer(id: "T:other", alias: "Other"))
+        XCTAssertNil(account.nearbyPhoto, "someone else's is never shown")
+    }
+
+    /// Games nearby are played with no internet: the next launch has the photo without the server.
+    func testThePhotoIsThereOffline() {
+        defaults.set(true, for: .isLoggedIn)
+        defaults.set(player.id, for: .gameCenterPlayerID)
+        defaults.set(Data([1, 2, 3]), for: .nearbyPhoto)
+        defaults.set(player.id, for: .nearbyPhotoPlayerID)
+
+        let account = Account(backend: UnreachableAccountBackend(), defaults: defaults)
+
+        XCTAssertEqual(account.nearbyPhoto, Data([1, 2, 3]))
+    }
+
     // MARK: - Google, for Android
 
     func testLinkingGoogle() async throws {

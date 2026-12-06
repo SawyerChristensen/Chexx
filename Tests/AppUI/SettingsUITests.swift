@@ -90,6 +90,30 @@ final class SettingsUITests: HexChessUITestCase {
         )
     }
 
+    /// Choosing a theme marks its swatch at once, and it is still the one chosen after a relaunch.
+    /// That the board and the buttons change colour with it is for a person to look at: XCUITest
+    /// cannot read a colour.
+    @MainActor
+    func testAChosenThemeSurvivesRelaunch() {
+        let app = openSettings()
+
+        let beige = app.buttons[A11y.Settings.theme("beige")]
+        let green = app.buttons[A11y.Settings.theme("green")]
+        require(green, "the green theme's swatch")
+        XCTAssertTrue(beige.isSelected, "beige should be chosen until another is")
+        XCTAssertFalse(green.isSelected)
+
+        green.tap()
+        expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: green)
+        waitForExpectations(timeout: HexChessUITestCase.timeout)
+        XCTAssertFalse(beige.isSelected, "only one theme is chosen at a time")
+
+        let relaunched = openSettings(resetState: false)
+        let reopened = relaunched.buttons[A11y.Settings.theme("green")]
+        require(reopened, "the green theme's swatch after relaunch")
+        XCTAssertTrue(reopened.isSelected, "the theme chosen before relaunch did not persist")
+    }
+
     @MainActor
     func testTheLearnTabShowsTheRules() {
         let app = launchApp()

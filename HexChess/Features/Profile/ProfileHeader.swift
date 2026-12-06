@@ -5,7 +5,9 @@ import SwiftUI
 /// their name under it.
 ///
 /// A Game Center player's name is their Game Center name (the server names them at sign-in), with
-/// nothing to edit. A 1.x player without Game Center names themself, with the pencil beside it.
+/// nothing to edit; that they signed in with Game Center is said under the achievements
+/// (`ProfileAccountButtons`). A 1.x player without Game Center names themself, with the pencil
+/// beside it.
 struct ProfileHeader: View {
     /// Shown when the account has no picture of its own.
     let gameCenterImage: PlatformImage?
@@ -18,12 +20,7 @@ struct ProfileHeader: View {
             ProfileAvatar(image: gameCenterImage, url: account.profileImageURL, name: account.displayName,
                           width: avatarWidth)
             if account.isGameCenterAccount {
-                VStack(spacing: 4) {
-                    name
-                    Label("Signed in with Game Center", systemImage: "gamecontroller.fill")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
+                name
             } else {
                 EditableName()
             }
@@ -44,6 +41,7 @@ struct ProfileHeader: View {
 private struct EditableName: View {
     @EnvironmentObject private var account: Account
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.appTheme) private var theme
     @FocusState private var focus: ProfileField?
     @State private var isEditing = false
     @State private var newName = ""
@@ -59,7 +57,7 @@ private struct EditableName: View {
                 .textFieldStyle(.plain)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
-                .background(MenuBackground.track(colorScheme), in: Capsule())
+                .background(MenuBackground.track(colorScheme, theme), in: Capsule())
                 .frame(maxWidth: 300)
                 .onAppear { focus = .displayName }
                 .onSubmit(finish)
@@ -80,7 +78,7 @@ private struct EditableName: View {
                         .font(.body.weight(.semibold))
                         .foregroundStyle(.secondary)
                         .padding(8)
-                        .background(MenuBackground.track(colorScheme), in: Circle())
+                        .background(MenuBackground.track(colorScheme, theme), in: Circle())
                 }
                 .buttonStyle(.plain)
                 .crossPlatformHoverEffect()
@@ -107,17 +105,18 @@ struct ProfileAvatar: View {
     let width: CGFloat
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.appTheme) private var theme
 
     private var height: CGFloat { width * CGFloat(3).squareRoot() / 2 }
 
     var body: some View {
         ZStack {
-            FlatHexagon().fill(MenuBackground.track(colorScheme))
+            FlatHexagon().fill(MenuBackground.track(colorScheme, theme))
             picture
                 .frame(width: width, height: height)
                 .clipShape(FlatHexagon())
             FlatHexagon()
-                .stroke(Color.accentColor, lineWidth: 3)
+                .stroke(theme.accent, lineWidth: 3)
                 .padding(1.5)
         }
         .frame(width: width, height: height)
@@ -148,11 +147,11 @@ struct ProfileAvatar: View {
         if let letter = name.first {
             Text(verbatim: String(letter).uppercased())
                 .font(.system(size: width * 0.38, weight: .semibold, design: .serif))
-                .foregroundStyle(MenuButtonLabel.outlinedText(colorScheme))
+                .foregroundStyle(theme.words(in: colorScheme))
         } else {
             Image(systemName: "person.fill")
                 .font(.system(size: width * 0.34))
-                .foregroundStyle(MenuButtonLabel.outlinedText(colorScheme))
+                .foregroundStyle(theme.words(in: colorScheme))
         }
     }
 }

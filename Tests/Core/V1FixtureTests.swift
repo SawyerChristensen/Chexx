@@ -43,6 +43,8 @@ import Testing
         case .stalemate: "stalemate"
         case .repetition: "threefold"
         case .quietMoveLimit: "fiftyMove"
+        // 1.x has neither, and no game played on the board alone ends so.
+        case .resignation, .agreement: "endedByThePlayers"
         }
     }
 }

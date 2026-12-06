@@ -16,11 +16,10 @@ struct MessagesMainMenuView: View {
             VStack {
                 
                 HStack {
-                    Image("king_stencil240")
+                    Image("white_king_logo")
                         .resizable()
                         .scaledToFit()
                         .frame(height: viewModel.presentationStyle == .compact ? screenWidth * 0.1 : screenWidth * 0.15)
-                        .colorInvertIfDarkMode(colorScheme: colorScheme)
                         .padding(.trailing, 5)
                     
                     Text("Hex Chess")
@@ -109,25 +108,6 @@ nonisolated struct HexagonEdgeRectangleShape: Shape {
         path.closeSubpath()
 
         return path
-    }
-}
-
-extension View {
-    func colorInvertIfDarkMode(colorScheme: ColorScheme) -> some View {
-        self.modifier(ColorInvertIfDarkModeModifier(colorScheme: colorScheme))
-    }
-}
-
-struct ColorInvertIfDarkModeModifier: ViewModifier {
-    let colorScheme: ColorScheme
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if colorScheme == .dark {
-            content.colorInvert()
-        } else {
-            content
-        }
     }
 }
 
