@@ -104,9 +104,10 @@ private struct AchievementRow: View {
             Spacer(minLength: 8)
 
             if achievement.isUnlocked {
+                // In the same gold gradient as the trophy's disc beside it.
                 Image(systemName: "checkmark.seal.fill")
                     .font(.title3)
-                    .foregroundStyle(Medal.color(forPlace: 1))
+                    .foregroundStyle(Medal.color(forPlace: 1).gradient)
             }
         }
         .padding(.horizontal, 14)

@@ -4,10 +4,12 @@ import SwiftUI
 
 /// What stands at the top left of the tabs, which changing tabs turns from one into the next where
 /// it stands: the leaderboard's trophy (or a submenu's way back), the puzzle streak, the table of
-/// contents and a Game Center player's Game Center. One symbol replaces the other (Magic Replace, where the
-/// two share a part); into the streak, the trophy or the contents turns into its flame, and the
-/// badge grows around the flame with the count beside it, and back out of it they shrink into the
-/// button's icon.
+/// contents and a Game Center player's Game Center bubbles. One symbol replaces the other (Magic
+/// Replace, where the two share a part); into the streak, the trophy or the contents turns into its
+/// flame, and the badge grows around the flame with the count beside it, and back out of it they
+/// shrink into the button's icon. Into Game Center's bubbles, which are no symbol, the icon shrinks
+/// away into a blur as the bubbles come in from the back (`GameCenterBubbles`), and back out of them
+/// it grows again once they have gone.
 ///
 /// Each tab has a navigation bar of its own, and the system redraws a tab's bar only once the tab
 /// is on screen again, so anything in either bar would come up as it was left before it could turn.
@@ -93,7 +95,8 @@ extension EnvironmentValues {
 /// Every such button is as wide and as tall as the largest of their icons (`symbols`), so that
 /// each icon has the same middle: one turns into the next where it stands, the trophy into the way
 /// back and changing tabs alike. The bar holds an item by its outer edge, and an icon a few points
-/// wider than the last would stand half that to the side.
+/// wider than the last would stand half that to the side. Profile's Game Center bubbles, which are
+/// no symbol, take the same room (`BarBubbles`).
 struct TopCornerIcon: View {
     let tab: HomeTab
     let systemName: String
@@ -200,9 +203,10 @@ struct TopCornerOverlay: View {
 }
 
 /// A top-left icon as the bar draws it: a button's bare icon (`TopBarItem`, `TopBarIcon`), its
-/// size, in the accent colour; or the streak's badge (`StreakBadge`), the flame in the icon's
-/// place. One view for both, so that the one turns into the other: the symbol is replaced, and the
-/// badge's capsule and count grow out of the icon or back into it.
+/// size, in the accent colour; the streak's badge (`StreakBadge`), the flame in the icon's place; or
+/// Game Center's bubbles. One view for all, so that the one turns into the other: the symbol is
+/// replaced, the badge's capsule and count grow out of the icon or back into it, and the symbol goes
+/// for the bubbles and comes back after them.
 private struct TopCornerSymbol: View {
     let icon: TopCorner.Icon
 
@@ -210,10 +214,29 @@ private struct TopCornerSymbol: View {
     @Environment(\.appTheme) private var theme
     /// Counts the days the streak has grown while it was shown, for its flame to bounce.
     @State private var bounces = 0
+    /// The last SF Symbol shown, which goes as Game Center's bubbles come.
+    @State private var lastSymbol = LeaderboardView.symbol
 
     var body: some View {
+        ZStack {
+            symbolOrStreak
+                // Away as the bubbles come in, as a replaced symbol goes; back once they have gone.
+                .scaleEffect(isBubbles && !lowMotionEnabled ? 0.4 : 1)
+                .blur(radius: isBubbles && !lowMotionEnabled ? 6 : 0)
+                .opacity(isBubbles ? 0 : 1)
+                .animation(
+                    isBubbles ? .easeIn(duration: 0.15) : .spring(duration: 0.4, bounce: 0.3).delay(0.2),
+                    value: isBubbles)
+            GameCenterBubbles(pointSize: icon.size ?? TopBarIcon.size, isShown: isBubbles)
+        }
+        .onChange(of: icon.symbol, initial: true) {
+            if !isBubbles { lastSymbol = icon.symbol }
+        }
+    }
+
+    private var symbolOrStreak: some View {
         HStack(spacing: streak == nil ? 0 : StreakBadge.spacing) {
-            Image(systemName: icon.symbol)
+            Image(systemName: isBubbles ? lastSymbol : icon.symbol)
                 .font(streak == nil ? .system(size: icon.size ?? TopBarIcon.size) : StreakBadge.font)
                 // As a toolbar draws its items' symbols, the streak's flame too.
                 .imageScale(.large)
@@ -240,5 +263,9 @@ private struct TopCornerSymbol: View {
 
     private var streak: TopCorner.Streak? {
         icon.streak
+    }
+
+    private var isBubbles: Bool {
+        icon.symbol == GameCenterBubbles.symbol
     }
 }
