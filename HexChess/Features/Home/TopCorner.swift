@@ -56,7 +56,6 @@ final class TopCorner {
     }
 
     func record(_ icon: Icon?, on tab: HomeTab) {
-        print("TOPCORNER record tab=\(tab) symbol=\(icon?.symbol ?? "nil") center=\(String(describing: icon?.center)) t=\(Date().timeIntervalSince1970)") // DEBUG-TOPCORNER
         guard icons[tab] != icon else { return }
         icons[tab] = icon
         if tab == selected, icon != nil { held = nil }
@@ -90,13 +89,21 @@ extension EnvironmentValues {
 
 /// The icon of a tab's button at the top left (`TopBarIcon`). Along the top it is clear, and the
 /// icon is drawn over the tabs in its place (`TopCorner`); in glass, as the system draws it.
+///
+/// Every such button is as wide and as tall as the largest of their icons (`symbols`), so that
+/// each icon has the same middle: one turns into the next where it stands, the trophy into the way
+/// back and changing tabs alike. The bar holds an item by its outer edge, and an icon a few points
+/// wider than the last would stand half that to the side.
 struct TopCornerIcon: View {
     let tab: HomeTab
     let systemName: String
 
+    /// Every icon of a button at the top left, on any tab. One added there goes here too.
+    static let symbols = [MenuCornerButton.backSymbol, LeaderboardView.symbol, LearnTab.contentsSymbol]
+
     var body: some View {
         TopCornerItem(tab: tab, symbol: systemName) { isClear in
-            TopBarIcon(systemName: systemName)
+            TopBarIcon(systemName: systemName, sizedFor: Self.symbols)
                 .foregroundStyle(isClear ? AnyShapeStyle(Color.clear) : AnyShapeStyle(.foreground))
                 .contentTransition(.symbolEffect(.replace))
         }
@@ -127,7 +134,6 @@ struct TopCornerItem<Content: View>: View {
     var body: some View {
         content(isDrawnOver)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { newFrame in
-                print("TOPCORNER geo tab=\(tab) symbol=\(symbol) frame=\(newFrame) t=\(Date().timeIntervalSince1970)") // DEBUG-TOPCORNER
                 // The bar also lays its items out away from the screen, to size them.
                 guard newFrame.minX >= 0, newFrame.minY >= 0 else { return }
                 frame = newFrame

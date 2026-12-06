@@ -15,6 +15,9 @@ import SwiftUI
 /// as Books and Safari have them (`LearnBook`); on an iPhone Duo, under the contents in the column
 /// beside the tab rail.
 struct LearnTab: View {
+    /// The table of contents' icon.
+    static let contentsSymbol = "list.bullet"
+
     /// A page the table of contents asks for, until the reader turns to it.
     @State private var request: RulesPage?
 
@@ -48,9 +51,9 @@ private struct LearnContents: View {
             entry(.acknowledgements)
         } label: {
             #if os(macOS)
-            Label("Contents", systemImage: "list.bullet")
+            Label("Contents", systemImage: LearnTab.contentsSymbol)
             #else
-            TopCornerIcon(tab: .learn, systemName: "list.bullet")
+            TopCornerIcon(tab: .learn, systemName: LearnTab.contentsSymbol)
             #endif
         }
         .menuIndicator(.hidden)

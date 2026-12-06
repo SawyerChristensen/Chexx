@@ -26,10 +26,13 @@ struct MenuCornerButton: View {
 
     @EnvironmentObject private var account: Account
 
+    /// The way back's icon.
+    static let backSymbol = "chevron.backward"
+
     var body: some View {
         Button(action: action) {
             // Changing to the Learn tab, it turns into the table of contents there (`TopCorner`).
-            TopCornerIcon(tab: .play, systemName: isBack || leavesGame ? "chevron.backward" : LeaderboardView.symbol)
+            TopCornerIcon(tab: .play, systemName: isBack || leavesGame ? Self.backSymbol : LeaderboardView.symbol)
         }
         .crossPlatformHoverEffect()
         .keyboardShortcut(isBack && isOnlyBack && !leavesGame ? .cancelAction : nil)

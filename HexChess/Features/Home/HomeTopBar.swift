@@ -269,6 +269,12 @@ struct TopBarTitle: View {
 /// iPad and on a Mac page's row; in the system's own bar, the size it gives it (`topBarIsInGlass`).
 struct TopBarIcon: View {
     let systemName: String
+    /// Symbols that take this one's place where it stands: the Play tab's trophy and its way back,
+    /// and the other tabs' icons at the top left (`TopCornerIcon`). Bare, the icon is as wide and
+    /// as tall as the largest of them, so that each stands where the last stood. Otherwise the bar,
+    /// which holds an item by its outer edge, moves the middle by half the difference, and the icon
+    /// drawn over the tabs (`TopCorner`) moves with it. In glass, the glass is larger than any.
+    var sizedFor: [String] = []
 
     @Environment(\.topBarIsInGlass) private var isInGlass
     @Environment(\.topBarGlassSize) private var glassSize
@@ -288,6 +294,7 @@ struct TopBarIcon: View {
             inSystemBar
         } else {
             Image(systemName: systemName)
+                .sizedLike(sizedFor)
                 .font(.system(size: barIconSize ?? Self.size))
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
@@ -305,6 +312,19 @@ struct TopBarIcon: View {
             .frame(minWidth: glassSize, minHeight: glassSize)
             .contentShape(Rectangle())
         #endif
+    }
+}
+
+extension View {
+    /// The view over unseen copies of `symbols`, in the font around it: as wide and as tall as the
+    /// largest of them, or as itself where it is larger (`TopBarIcon.sizedFor`).
+    func sizedLike(_ symbols: [String]) -> some View {
+        ZStack {
+            ForEach(symbols, id: \.self) { symbol in
+                Image(systemName: symbol).hidden()
+            }
+            self
+        }
     }
 }
 
