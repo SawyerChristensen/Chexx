@@ -6,7 +6,10 @@ import SwiftUI
 /// it and the player's under it. Their king or their photo, their name with their flag and
 /// rating, under the name the pieces they have taken and how far ahead they are, and at the right,
 /// where chess.com has the clock, what the game says of them (`PlayerNote`): that it is their
-/// turn, that they are thinking, that they are in check, and at the end their score.
+/// turn, that they are thinking, that they are in check, and at the end their score. The picture
+/// and the name are large: who you are playing matters (Sawyer, December 2026). In the column
+/// beside a board, which is narrow, they are a size smaller: at the larger a CPU's name had to
+/// shrink to make room for "Thinking..." and grow back after it, at every move.
 struct PlayerBar: View {
     let seat: GameSeat
     let variant: Variant
@@ -18,15 +21,23 @@ struct PlayerBar: View {
 
     @Environment(\.boardPageArrangement) private var arrangement
 
-    static let height: CGFloat = 46
+    static let height: CGFloat = 52
 
     /// There is something to show under the name.
     private var hasTaken: Bool { !taken.isEmpty || lead != nil }
 
+    /// In the column beside a board.
+    private var isNarrow: Bool { arrangement == .column }
+
+    /// The name's, and the CPU's chip's before it.
+    private var nameFont: Font {
+        isNarrow ? .system(.headline, design: .serif) : .system(.title3, design: .serif).weight(.semibold)
+    }
+
     var body: some View {
         HStack(spacing: 10) {
-            SeatPortrait(seat: seat, variant: variant, width: 44)
-            VStack(alignment: .leading, spacing: 3) {
+            SeatPortrait(seat: seat, variant: variant, width: isNarrow ? 48 : 56, isBesideWords: true)
+            VStack(alignment: .leading, spacing: 2) {
                 name
                 if hasTaken {
                     TakenPieces(pieces: taken, lead: lead, variant: variant)
@@ -42,23 +53,24 @@ struct PlayerBar: View {
         .frame(height: Self.height)
         // In from the edges as far as the board's widest row; the column beside a board has its
         // own margins.
-        .padding(.horizontal, arrangement == .column ? 0 : 16)
+        .padding(.horizontal, isNarrow ? 0 : 16)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: seat.name))
         .accessibilityIdentifier(A11y.Game.playerBar(seat.side))
     }
 
-    /// The name, before it the CPU's chip, after it the flag and the rating.
+    /// The name, before it the CPU's chip, as large as the name, and after it the flag and the
+    /// rating.
     private var name: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: isNarrow ? 5 : 6) {
             if seat.isCPU {
                 Image(systemName: "cpu")
-                    .font(.footnote.weight(.semibold))
+                    .font(isNarrow ? .headline : .title3.weight(.semibold))
                     .foregroundStyle(Color.secondary)
                     .accessibilityHidden(true)
             }
             Text(verbatim: seat.name)
-                .font(.system(.headline, design: .serif))
+                .font(nameFont)
                 .foregroundStyle(seat.isEmpty ? Color.secondary : Color.primary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -89,11 +101,20 @@ struct SeatPortrait: View {
     let variant: Variant
     /// The room it takes is a tile's, this wide; the king is as tall as that.
     let width: CGFloat
+    /// It stands beside a line of words, as in a `PlayerBar`: the king is then put by its weight
+    /// and not by its picture. Its cross is thin and stands over a heavy crown, so a king whose
+    /// picture is level with the words looks lower than they are (Sawyer, December 2026).
+    var isBesideWords = false
 
     @Environment(\.appTheme) private var theme
 
+    /// How far under the middle of the king's picture the middle of its weight is, for each point
+    /// of the picture's height: measured from the artwork, white's and black's alike.
+    private static let kingsWeight: CGFloat = 0.067
+
+    private var height: CGFloat { width * CGFloat(3).squareRoot() / 2 }
+
     var body: some View {
-        let height = width * CGFloat(3).squareRoot() / 2
         Group {
             if let photo = seat.photo {
                 PlayerPhotoView(photo: photo) { image in
@@ -123,6 +144,7 @@ struct SeatPortrait: View {
         let piece = Piece(seat.side, .king)
         return PieceImage(piece: piece, variant: variant)
             .modifier(PieceOutline(width: 1.2))
+            .offset(y: isBesideWords ? -height * Self.kingsWeight : 0)
     }
 }
 

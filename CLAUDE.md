@@ -289,10 +289,16 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   a game (`GameTable`): the moves in a bar across the top (`MoveHistoryStrip`: from the left, the
   oldest pushed off the left edge, fading, once the newest reaches the right; "Gliński's Variant"
   until the first move), the opponent's `PlayerBar` against the top of the board and the player's
-  against its foot, and under that the buttons that step back and forward (`GameControls`). A bar
+  against its foot, and under that the buttons that step back and forward (`GameControls`).
+  Upright, the board is in the middle of the screen, bars included, the moves half way between
+  the top bar's buttons and the opponent's bar, and the step buttons half way between the
+  player's bar and the tab bar (Sawyer, December 2026; `BoardPageLayout.placeHugging`). A bar
   is a `GameSeat`: the side's king, bare, or the player's photo in a hexagon (`SeatPortrait`),
   the name, flag and rating, under the name the pieces taken and the lead (`GameMaterial`), and at
   the right what the game says of them (`PlayerNote`: your turn, thinking, check, the score).
+  The picture and the name are large, a size smaller in the column, which is narrow. A king
+  there is raised until its weight, not its picture, is level with the name: its cross is thin
+  over a heavy crown, and it looked low (`SeatPortrait.isBesideWords`).
   Where the space is wide or folded, all but the board are a column beside it. Looking back is
   the controller's (`GameController.show(ply:)`, `shownGame`): the board shows the game as it was
   and takes no moves until it is back at the newest, and a move that arrives brings it back.

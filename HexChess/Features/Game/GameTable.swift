@@ -5,8 +5,10 @@ import SwiftUI
 /// The board, with what the game says around it, laid out as chess.com lays out a game: the moves
 /// in a bar across the top (`MoveHistoryStrip`), the opponent's bar against the top of the board
 /// and the player's against its foot (`PlayerBar`), and under that the buttons that step back and
-/// forward through the game (`GameControls`). Where the space is wide or folded, all but the board
-/// are a column beside it (`BoardPage`).
+/// forward through the game (`GameControls`). The board is in the middle of the screen, the moves
+/// half way between the top bar's buttons and the opponent's bar, and the step buttons half way
+/// between the player's bar and the tab bar (`BoardPageLayout`). Where the space is wide or
+/// folded, all but the board are a column beside it (`BoardPage`).
 ///
 /// Whose move it is, check, the CPU thinking and the score at the end are said in the bars, at
 /// their right, where chess.com has the clocks (`PlayerNote`). In a game passed between two
@@ -38,9 +40,14 @@ struct GameTable: View {
         } heading: {
             bar(for: controller.orientation.opponent, material)
         } footer: { _ in
-            VStack(spacing: 10) {
+            // Under a board in the middle of the screen the footer has room to spare
+            // (`BoardPageLayout`): the step buttons are in the middle of it, half way between
+            // the player's bar and the tab bar. In the column beside a board there is none.
+            VStack(spacing: 0) {
                 bar(for: controller.orientation, material)
+                Spacer(minLength: 10)
                 GameControls(controller: controller)
+                Spacer(minLength: 0)
             }
         }
     }

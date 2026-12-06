@@ -31,8 +31,10 @@ struct BoardPage<Board: View, Above: View, Heading: View, Footer: View>: View {
     ///   - above: Over the heading, half way between it and the top bar, in a band of its own
     ///     height that is left empty under the footer too, so the board stays centred; at the top
     ///     of the column where it is wide (a game's moves).
-    ///   - hugsBoard: The heading and the footer are against the board, as a game's player bars
-    ///     are, and `above` is a bar across the top of the space (`BoardPageLayout`).
+    ///   - hugsBoard: The board is in the middle of the screen, the heading and the footer are
+    ///     against it, as a game's player bars are, `above` is a bar across the space, half way
+    ///     between the top bar and the heading, and the footer has the room down to the bottom of
+    ///     the space (`BoardPageLayout`).
     ///   - heading: Over the board, or at the top of the column.
     ///   - footer: Under the board, or under the heading in the column.
     init(
@@ -71,9 +73,11 @@ struct BoardPage<Board: View, Above: View, Heading: View, Footer: View>: View {
                 x: 0, y: insets.top, width: space.size.width,
                 height: max(0, space.size.height - insets.top - insets.bottom))
             let band = MenuFold.band(in: space)
+            // Where the space is clear of the bars, those insets are how far the screen goes on
+            // past it, which says where the screen's middle is.
             let layout = BoardPageLayout(
                 size: space.size, safe: safe, fold: band, board: shape, gapOutside: gapOutside,
-                hugsBoard: hugsBoard)
+                hugsBoard: hugsBoard, bars: hasVerticalBar ? EdgeInsets() : space.safeAreaInsets)
             // The same four parts in every arrangement, each one view whatever its builder gave
             // (none, for no `above`), so that they glide from one arrangement to the next rather
             // than being built anew in it.
