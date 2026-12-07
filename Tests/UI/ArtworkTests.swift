@@ -30,7 +30,7 @@ struct ArtworkTests {
         let variants = Variant.all.map { "variant_\($0.id.rawValue)" }
         for key in kinds.map({ "piece_\($0)" }) + Side.allCases.map(\.name) + variants {
             let languages = strings[key]?["localizations"] as? [String: Any]
-            #expect(languages?.count == 25, "\(key)")
+            #expect(languages?.count == 29, "\(key)")
         }
     }
 

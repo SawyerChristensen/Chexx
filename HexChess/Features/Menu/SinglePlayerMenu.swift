@@ -14,13 +14,19 @@ struct SinglePlayerOptions: View {
             VariantPicker()
 
             MenuOption("Play as") {
-                MenuPicker(selection: $side, options: ["white", "black"]) { side in
+                // Chosen, a side looks like its pieces: white outlined in black, or black in white,
+                // on a grey track rather than the theme's.
+                MenuPicker(
+                    selection: $side, options: ["white", "black"],
+                    look: { $0 == "white" ? .whitePiece : .blackPiece },
+                    greyTrack: true
+                ) { side in
                     side == "white" ? Text("white") : Text("black")
                 }
                 .accessibilityIdentifier(A11y.Menu.playAsPicker)
             }
 
-            CPULevelPicker()
+            CPULevelPicker(personSide: side)
         }
         .fadesAsPageLeaves()
     }

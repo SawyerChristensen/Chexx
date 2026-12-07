@@ -16,6 +16,12 @@
             "value" : "হেক্স চেস"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexašachy"
+          }
+        },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
@@ -136,10 +142,28 @@
             "value" : "Hexschack"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "หมากรุกเฮกซ์"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altıgen Satranç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Гекс-шахи"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cờ lục giác"
           }
         },
         "zh-Hans" : {
@@ -170,6 +194,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "হেক্স চেস"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexašachy"
           }
         },
         "da" : {
@@ -292,10 +322,28 @@
             "value" : "Hexschack"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "หมากรุกเฮกซ์"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altıgen Satranç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Гекс-шахи"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cờ lục giác"
           }
         },
         "zh-Hans" : {

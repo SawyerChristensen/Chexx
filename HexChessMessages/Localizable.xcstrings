@@ -16,6 +16,12 @@
             "value" : "%1$@ %2$@-এ"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ na %2$@"
+          }
+        },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
@@ -136,10 +142,28 @@
             "value" : "%1$@ till %2$@"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ไปที่ %2$@"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ - %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ на %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ đến %2$@"
           }
         },
         "zh-Hans" : {
@@ -169,6 +193,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ জিতেছে %2$@ এর মাধ্যমে!"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ vyhrává %2$@!"
           }
         },
         "da" : {
@@ -291,10 +321,28 @@
             "value" : "%1$@ vinner genom %2$@!"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ ชนะ%2$@!"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@ ile kazandı!"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@! Переможець: %1$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ thắng do %2$@!"
           }
         },
         "zh-Hans" : {
@@ -324,6 +372,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "কালো"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Černý"
           }
         },
         "da" : {
@@ -446,10 +500,28 @@
             "value" : "Svart"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ฝ่ายดำ"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Siyah"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Чорні"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đen"
           }
         },
         "zh-Hans" : {
@@ -479,6 +551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "চেক!"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Šach!"
           }
         },
         "da" : {
@@ -595,10 +673,28 @@
             "value" : "Schack!"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "รุก!"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Şah!"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Шах!"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chiếu!"
           }
         },
         "zh-Hans" : {
@@ -628,6 +724,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "কিস্তিমাত"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "matem"
           }
         },
         "da" : {
@@ -744,10 +846,28 @@
             "value" : "Schackmatt"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ด้วยการรุกจน"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Şah Mat"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Мат"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "chiếu hết"
           }
         },
         "zh-Hans" : {
@@ -778,6 +898,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ এর মাধ্যমে ড্র!"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remíza %@!"
           }
         },
         "da" : {
@@ -900,10 +1026,28 @@
             "value" : "Remi genom %@!"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "เสมอ%@!"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ ile berabere!"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Нічия %@!"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hòa do %@!"
           }
         },
         "zh-Hans" : {
@@ -934,6 +1078,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "50-চালের নিয়ম"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "podle pravidla 50 tahů"
           }
         },
         "da" : {
@@ -1056,10 +1206,28 @@
             "value" : "50-dragsregeln"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ตามกฎ 50 ตา"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "50 hamle kuralı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "за правилом 50 ходів"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "luật 50 nước"
           }
         },
         "zh-Hans" : {
@@ -1088,6 +1256,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "খেলা শেষ!"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Konec hry!"
           }
         },
         "da" : {
@@ -1204,10 +1378,28 @@
             "value" : "Spelet är slut!"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "จบเกม!"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oyun Bitti!"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Кінець гри!"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ván cờ kết thúc!"
           }
         },
         "zh-Hans" : {
@@ -1236,6 +1428,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "হেক্স চেস"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexašachy"
           }
         },
         "da" : {
@@ -1352,10 +1550,28 @@
             "value" : "Hexschack"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "หมากรุกเฮกซ์"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altıgen Satranç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Гекс-шахи"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cờ lục giác"
           }
         },
         "zh-Hans" : {
@@ -1385,6 +1601,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "হেক্স চেস – কালোর চাল!"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexašachy – na tahu je černý!"
           }
         },
         "da" : {
@@ -1501,10 +1723,28 @@
             "value" : "Hexschack – svarts tur!"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "หมากรุกเฮกซ์ – ตาฝ่ายดำ!"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altıgen Satranç – sıra siyahta!"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Гекс-шахи – хід чорних!"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cờ lục giác – lượt của Đen!"
           }
         },
         "zh-Hans" : {
@@ -1534,6 +1774,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "হেক্স চেস – সাদার চাল!"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexašachy – na tahu je bílý!"
           }
         },
         "da" : {
@@ -1650,10 +1896,28 @@
             "value" : "Hexschack – vits tur!"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "หมากรุกเฮกซ์ – ตาฝ่ายขาว!"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altıgen Satranç – sıra beyazda!"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Гекс-шахи – хід білих!"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cờ lục giác – lượt của Trắng!"
           }
         },
         "zh-Hans" : {
@@ -1683,6 +1947,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "আমি হেক্স চেসে জিতেছি!"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Moje výhra v Hexašachách!"
           }
         },
         "da" : {
@@ -1799,10 +2069,28 @@
             "value" : "Jag vann i Hexschack!"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ฉันชนะหมากรุกเฮกซ์!"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altıgen Satranç'ta kazandım!"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Моя перемога в Гекс-шахах!"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tôi đã thắng ván cờ lục giác!"
           }
         },
         "zh-Hans" : {
@@ -1832,6 +2120,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "আসুন হেক্স চেস খেলি!"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zahrajme si Hexašachy!"
           }
         },
         "da" : {
@@ -1948,10 +2242,28 @@
             "value" : "Låt oss spela Hexschack!"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "มาเล่นหมากรุกเฮกซ์กัน!"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hadi Altıgen Satranç Oynayalım!"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Зіграймо в Гекс-шахи!"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cùng chơi cờ lục giác nhé!"
           }
         },
         "zh-Hans" : {
@@ -1980,6 +2292,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "পুনরায় ম্যাচ"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odveta"
           }
         },
         "da" : {
@@ -2096,10 +2414,28 @@
             "value" : "Returmatch"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "แก้มือ"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rövanş"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Реванш"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đấu lại"
           }
         },
         "zh-Hans" : {
@@ -2129,6 +2465,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "স্টেলমেট"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "patem"
           }
         },
         "da" : {
@@ -2245,10 +2587,28 @@
             "value" : "Patt"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ด้วยการอับ"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pat"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Пат"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "pat"
           }
         },
         "zh-Hans" : {
@@ -2278,6 +2638,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "খেলা শুরু করুন!"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Začít hru!"
           }
         },
         "da" : {
@@ -2394,10 +2760,28 @@
             "value" : "Starta spel!"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "เริ่มเกม!"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oyunu Başlat!"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Почати гру!"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bắt đầu!"
           }
         },
         "zh-Hans" : {
@@ -2428,6 +2812,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "তিনবার পুনরাবৃত্তি"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "trojím opakováním pozice"
           }
         },
         "da" : {
@@ -2550,10 +2940,28 @@
             "value" : "trefaldig upprepning"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "จากตำแหน่งซ้ำสามครั้ง"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Üç kez konum tekrarı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "через триразове повторення"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "lặp lại ba lần"
           }
         },
         "zh-Hans" : {
@@ -2584,6 +2992,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "মোট জয়: %lld"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Celkem výher: %lld"
           }
         },
         "da" : {
@@ -2700,10 +3114,28 @@
             "value" : "Totalt antal vinster: %lld"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ชนะทั้งหมด: %lld"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toplam Galibiyet: %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Усього перемог: %lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Số ván thắng: %lld"
           }
         },
         "zh-Hans" : {
@@ -2732,6 +3164,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "বোর্ড দেখুন"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zobrazit šachovnici"
           }
         },
         "da" : {
@@ -2848,10 +3286,28 @@
             "value" : "Visa bräde"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ดูกระดาน"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tahtayı Görüntüle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Показати дошку"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xem bàn cờ"
           }
         },
         "zh-Hans" : {
@@ -2881,6 +3337,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "প্রতিপক্ষের জন্য অপেক্ষা করা হচ্ছে"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Čekání na soupeře"
           }
         },
         "da" : {
@@ -2997,10 +3459,28 @@
             "value" : "Väntar på motståndare"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "กำลังรอคู่แข่ง"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rakip bekleniyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Очікування суперника"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đang chờ đối thủ"
           }
         },
         "zh-Hans" : {
@@ -3030,6 +3510,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "সাদা"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bílý"
           }
         },
         "da" : {
@@ -3152,10 +3638,28 @@
             "value" : "Vit"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ฝ่ายขาว"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beyaz"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Білі"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trắng"
           }
         },
         "zh-Hans" : {
@@ -3185,6 +3689,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "আপনি হেক্স চেসে জিতেছেন!"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vítězíte v Hexašachách!"
           }
         },
         "da" : {
@@ -3301,10 +3811,28 @@
             "value" : "Du vann i Hexschack!"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "คุณชนะหมากรุกเฮกซ์!"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altıgen Satranç'ta kazandın!"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ви перемогли в Гекс-шахах!"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bạn đã thắng ván cờ lục giác!"
           }
         },
         "zh-Hans" : {
@@ -3334,6 +3862,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "হেক্স চেসে আপনার চাল!"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jste na tahu v Hexašachách!"
           }
         },
         "da" : {
@@ -3450,10 +3984,28 @@
             "value" : "Din tur i Hexschack!"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ถึงตาคุณในหมากรุกเฮกซ์!"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altıgen Satranç'ta sıra sende!"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ваш хід у Гекс-шахах!"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đến lượt bạn trong ván cờ lục giác!"
           }
         },
         "zh-Hans" : {

@@ -16,6 +16,12 @@
             "value" : "হেক্স চেস"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexašachy"
+          }
+        },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
@@ -136,10 +142,28 @@
             "value" : "Hexschack"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "หมากรุกเฮกซ์"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altıgen Satranç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Гекс-шахи"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cờ lục giác"
           }
         },
         "zh-Hans" : {
@@ -171,6 +195,12 @@
             "value" : "হেক্স চেস"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexašachy"
+          }
+        },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
@@ -291,10 +321,28 @@
             "value" : "Hexschack"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "หมากรุกเฮกซ์"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altıgen Satranç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Гекс-шахи"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cờ lục giác"
           }
         },
         "zh-Hans" : {
@@ -315,10 +363,22 @@
       "comment" : "Privacy - Bluetooth Always Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Přes Bluetooth najdete kamaráda poblíž, který také klepl na Bluetooth, takže můžete hrát i bez připojení k internetu."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Bluetooth finds a friend near you who pressed Bluetooth too, so you can play without an internet connection."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "บลูทูธช่วยค้นหาเพื่อนที่อยู่ใกล้คุณซึ่งกดบลูทูธเช่นกัน คุณจึงเล่นด้วยกันได้โดยไม่ต้องใช้อินเทอร์เน็ต"
           }
         }
       }
@@ -335,6 +395,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "অনলাইন"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Online"
           }
         },
         "da" : {
@@ -451,10 +517,28 @@
             "value" : "Online"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ออนไลน์"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Çevrimiçi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Онлайн"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trực tuyến"
           }
         },
         "zh-Hans" : {
@@ -483,6 +567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "পাস এবং প্লে"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hra ve dvou"
           }
         },
         "da" : {
@@ -599,10 +689,28 @@
             "value" : "Skicka & Spela"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "เล่นสองคน"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sırayla Oyna"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Гра вдвох"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chơi chung máy"
           }
         },
         "zh-Hans" : {
@@ -631,6 +739,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "সিপিইউ-এর বিরুদ্ধে"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Proti počítači"
           }
         },
         "da" : {
@@ -747,10 +861,28 @@
             "value" : "Mot CPU:n"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "เล่นกับคอมพิวเตอร์"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Bilgisayara Karşı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Проти комп’ютера"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đấu với máy"
           }
         },
         "zh-Hans" : {
