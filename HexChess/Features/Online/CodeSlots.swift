@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// A game's code on the featured button, a letter to a slot, as Pocket Poker shows a table's: the
-/// code Host made, in place of Game Code, or the one being typed on Join's page, in place of Enter
-/// Code, with the slots still to be typed left as dashes.
+/// The code being typed on Join's page, on the featured button in place of Enter Code, a letter to
+/// a slot, as Pocket Poker shows a table's, with the slots still to be typed left as dashes. The
+/// code Host made is shown in the page's title instead (`MenuTitle`).
 struct CodeSlots: View {
     let code: String
 
@@ -35,16 +35,5 @@ struct CodeSlots: View {
     /// server), is left out.
     static func cleaned(_ text: String) -> String {
         String(text.uppercased().filter { ("A"..."Z").contains($0) }.prefix(length))
-    }
-}
-
-/// The featured button while it waits on something: a spinner where its words were, in the colour
-/// of a filled button's words.
-struct MenuButtonSpinner: View {
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        ProgressView()
-            .tint(colorScheme == .dark ? MenuBackground.color(colorScheme) : .white)
     }
 }

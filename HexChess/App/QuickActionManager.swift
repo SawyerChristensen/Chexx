@@ -26,4 +26,6 @@ final class QuickActionManager: ObservableObject {
     @Published var pendingAction: QuickAction?
     /// The code of the online game a notification was tapped for, until the Online page opens it.
     @Published var pendingGame: String?
+    /// The code of the game an invite link was opened for (`GameLink`), until Join joins it.
+    @Published var pendingInvite: String?
 }

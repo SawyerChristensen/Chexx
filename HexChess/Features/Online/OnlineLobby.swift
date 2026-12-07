@@ -10,6 +10,9 @@ final class OnlineLobby {
     /// Whether there is a game to offer to resume. It changes as games are made, left and ended.
     var hasGameToResume: Bool { services.lastGame.code != nil }
 
+    /// The code of the game this device was last in, as one made on Host's page.
+    var lastGameCode: String? { services.lastGame.code }
+
     @ObservationIgnored private let services: OnlineMatch.Services
     /// The last game this device made since launch. A new one leaves it on the server, as 1.x
     /// deleted it, so a game cannot be left waiting for ever.

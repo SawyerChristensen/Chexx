@@ -29,16 +29,21 @@ struct MenuButtonLabel: View {
     let systemImage: String?
     let size: Size
     let style: Style
+    /// The button waits on something: a spinner in the words' place, on the button's own shape.
+    /// Only on a filled button, whose words' colour it takes.
+    let isWaiting: Bool
 
     @Environment(\.menuScale) private var scale
 
     init(
-        _ title: LocalizedStringKey, systemImage: String? = nil, size: Size = .large, style: Style = .filled
+        _ title: LocalizedStringKey, systemImage: String? = nil, size: Size = .large, style: Style = .filled,
+        isWaiting: Bool = false
     ) {
         self.title = title
         self.systemImage = systemImage
         self.size = size
         self.style = style
+        self.isWaiting = isWaiting
     }
 
     var body: some View {
@@ -53,6 +58,22 @@ struct MenuButtonLabel: View {
         .lineLimit(1)
         .minimumScaleFactor(0.6)
         .menuButtonFace(style)
+        // Out here, so that the face hides only the words, still there to keep the button's size.
+        .transformEnvironment(\.menuWordsHidden) { $0 = $0 || isWaiting }
+        .overlay {
+            if isWaiting { MenuButtonSpinner() }
+        }
+    }
+}
+
+/// A filled button while it waits on something: a spinner where its words were, in the colour of
+/// a filled button's words.
+struct MenuButtonSpinner: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        ProgressView()
+            .tint(colorScheme == .dark ? MenuBackground.color(colorScheme) : .white)
     }
 }
 

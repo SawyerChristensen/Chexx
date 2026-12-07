@@ -9,6 +9,7 @@ import SwiftUI
 /// takes the game the code names; Back puts the code away again. Bluetooth looks for someone nearby
 /// who pressed it too, with no code or internet (`NearbyMatch`), and says so on the featured
 /// button meanwhile; Back stops looking. Either way the board opens as soon as there is a game.
+/// An invite link opened (`GameLink`) types its code in and joins, as if the player had.
 struct JoinMenu: View {
     /// What the page is doing. `PlayTab` holds it, since Back first returns to `choosing`.
     enum Stage {
@@ -26,6 +27,7 @@ struct JoinMenu: View {
 
     @Environment(OnlineLobby.self) private var lobby
     @Environment(NearbyLobby.self) private var nearby
+    @EnvironmentObject private var quickActions: QuickActionManager
 
     /// As typed, of any case; `code` is what of it counts.
     @State private var typed = ""
@@ -63,6 +65,7 @@ struct JoinMenu: View {
         .onDisappear {
             if !started { nearbyMatch?.leave() }
         }
+        .onChange(of: quickActions.pendingInvite, initial: true, acceptInvite)
     }
 
     // MARK: - The buttons
@@ -182,6 +185,19 @@ struct JoinMenu: View {
             }
             isJoining = false
         }
+    }
+
+    /// An invite link's code (`GameLink`, sent here by `HomeView`): the slots show it, with the
+    /// spinner, and Join takes it, as if the player had typed it in. Looking nearby stops.
+    private func acceptInvite() {
+        guard let invited = quickActions.pendingInvite else { return }
+        quickActions.pendingInvite = nil
+        guard !started, !isJoining else { return }
+        nearbyMatch?.leave()
+        nearbyMatch = nil
+        typed = invited
+        withAnimation(.snappy) { stage = .typing }
+        join()
     }
 
     private func start(_ game: GameSetup) {

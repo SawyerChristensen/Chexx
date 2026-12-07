@@ -262,7 +262,13 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   goes one page back, on Join first putting away the code or the search (`PlayTab.goBack`). Where
   the system moves it, on an iPhone Duo, it goes to the main menu and a submenu also has a Back of
   its own, one page back, in its last row (`MenuBackButton`), where a thumb reaches it;
-  `HomeTopBar` says which (`leadingButtonsMoved`). Never show both at the top left. A page's options (pickers) sit between the logo and its buttons. Every page's
+  `HomeTopBar` says which (`leadingButtonsMoved`). Never show both at the top left. Under the
+  king the title names the page: Hex Chess on the main menu, elsewhere the words on the button
+  that opened it, and on Host's page, once it has made a game, the game's code (`MenuTitle`;
+  Sawyer, December 2026). As a page turns, the old name's letters
+  blur away one after another and the new name's blur in, rising going deeper and dropping coming
+  back, drawn by a `TextRenderer` inside the title's slow breathing scale, so the two never
+  animate one value. A page's options (pickers) sit between the logo and its buttons. Every page's
   buttons are a featured button over a pair (`MenuButtonStack`, `MenuPair`, which centres a lone
   button), and opening a page turns each button over into the one in the same place, `MenuSlot`
   `featured`, `leading` or `trailing` (`MenuMorph`), as Pocket Poker's bars do: Single Player into
@@ -336,8 +342,14 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   (`MenuCornerButton`'s `leavesGame`, `A11y.Game.back`) and the gear untouched. On the Mac the
   chevron is in the window's toolbar.
 - **Online.** The Online page is Random Match over Host and Join, as in Pocket Poker. Host
-  (`HostMenu`) makes a game whose code takes Game Code's place, a letter to a slot, and shares it;
-  or sends the game into Messages from the app (`MessagesInvite`, iPhone and iPad only), as an
+  (`HostMenu`) makes a game, a spinner on Game Code's own shape at once; its code then takes the
+  title's place, in Host's, and Game Code turns into Share Code (Sawyer, December 2026), which
+  shares the code in words and as a link, `https://owlorchard.com/hexchess/join/ABCDEF`
+  (`GameLink`), as Pocket Poker's invites go out on pocketpoker.app. Where the app is installed
+  the link opens it (`applinks:owlorchard.com` in both entitlements files, and the association
+  file the studio site serves, which is the OwlOrchardWebsite repository's `tools/build.py`), and
+  Join takes the code and joins; anywhere else it is that site's invite page. `-invite <link>` at
+  launch stands in for the tap. Or Host sends the game into Messages from the app (`MessagesInvite`, iPhone and iPad only), as an
   invitation the iMessage app plays (`MessageGame.inviter`). Join (`JoinMenu`) takes a code, or
   looks for someone nearby over Bluetooth. `OnlineLobby` makes, joins, resumes and matchmakes; an
   `OnlineMatch` is one game; `OnlineMode` and `OnlineReaction` plug it into the controller. The

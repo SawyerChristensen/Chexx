@@ -43,8 +43,10 @@ public enum A11y {
         public static let resume = "online.resume"
         /// Host's featured button, before it has made a game.
         public static let gameCode = "online.gameCode"
-        /// The code of the game Host made, in Game Code's place.
+        /// The code of the game Host made, in the page's title.
         public static let code = "online.code"
+        /// Host's featured button once it has made a game, in Game Code's place: shares the code.
+        public static let shareCode = "online.shareCode"
         /// Host's iMessage button.
         public static let messages = "online.messages"
         /// Opens the game Host made before anyone has joined it.

@@ -599,9 +599,12 @@ phone. Both need the internet.
 the staging server: real games, on a test leaderboard.
 
 13. On each phone, open the Profile tab at the bottom and write down its Elo rating.
-14. **New phone makes the game.** New phone: Online ▸ Host ▸ Game Code. The button turns into a
-    six-letter code; tap Start. (Tapping the code itself shares it.) Old phone: Online ▸ Join
-    Game, type the code, Join. The old phone plays White and
+14. **New phone makes the game.** New phone: Online ▸ Host ▸ Game Code. A spinner shows on the
+    button at once; then a six-letter code takes the place of the title under the king, and the
+    button says Share Code. Tap Share Code and send it to the old phone in Messages: the code in
+    words and a link. Tap Start. Old phone: tap the link in Messages. Hex Chess should open on
+    Join with the code already in and join at once. (If Safari opens instead, the website change
+    is not live yet: in the app press Online ▸ Join, type the code, Join.) The old phone plays White and
     moves first. The new phone should show the old phone's name and flag above the board, and its
     move a moment later. About five moves each; the pieces must stand the same on both phones.
 15. **Old phone makes the game.** The same the other way round: the new phone joins with Online ▸

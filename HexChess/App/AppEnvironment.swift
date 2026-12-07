@@ -39,6 +39,10 @@ enum AppEnvironment {
         /// Debug builds only, with `-serverURL`: sign in as this made-up player in place of Game
         /// Center, which the local server allows (`-devPlayer alice`).
         case devPlayer = "-devPlayer"
+        /// Opens with this invite link, as if it had been tapped (`GameLink`): `-invite
+        /// https://owlorchard.com/hexchess/join/ABCDEF`. The simulator cannot be handed one until
+        /// the site's association file is live.
+        case invite = "-invite"
     }
 
     /// Whether this process was launched by the UI tests.

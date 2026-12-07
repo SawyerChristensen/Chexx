@@ -1,14 +1,22 @@
-import HexChessUI
 import SwiftUI
 
-/// The king and the title: full size, but smaller over the single-player page.
+/// The king and, under it, the page's name (`MenuTitle`): full size, but smaller over the
+/// single-player page.
 struct MenuHeader: View {
-    let isFull: Bool
+    /// The pages on screen: the page, and while it comes in, the one it replaces.
+    let pages: [PlayTab.Page]
+    /// The page the layout is sized to, whose name is shown.
+    let shown: PlayTab.Page
+    /// The code of the game Host made, which then names Host's page.
+    let code: String?
+    let arrangement: MenuArrangement
+    /// The page turning in is further from the main menu than the one it replaces.
+    let goesDeeper: Bool
 
     @Environment(\.menuScale) private var scale
-    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        let isFull = shown.logoIsFull(in: arrangement)
         VStack(spacing: (isFull ? 10 : 4) * scale) {
             // The white king, filled white and outlined in black. In dark mode the asset's dark
             // variant adds a white outline round that, so the king stands out from the page
@@ -17,32 +25,15 @@ struct MenuHeader: View {
                 .resizable()
                 .scaledToFit()
                 .frame(height: (isFull ? 136 : 72) * scale)
-            PulsingTitleText(
-                fontSize: (isFull ? 40 : 30) * scale,
-                color: colorScheme == .dark ? .white : .black)
+            MenuTitle(pages: pages, shown: shown, code: code, arrangement: arrangement, goesDeeper: goesDeeper)
         }
     }
 }
 
-// Isolated in its own view so the repeatForever scale animation's implicit
-// transaction only ever re-renders this Text, not all of PlayTab's body.
-private struct PulsingTitleText: View {
-    let fontSize: CGFloat
-    let color: Color
-
-    @State private var scale: CGFloat = 0.98
-
-    var body: some View {
-        Text("Hex Chess")
-            .font(.system(size: fontSize, weight: .semibold, design: .serif))
-            .foregroundColor(color)
-            .multilineTextAlignment(.center)
-            .scaleEffect(scale)
-            .accessibilityIdentifier(A11y.Menu.title)
-            .onAppear {
-                withAnimation(.easeInOut(duration: 2).repeatForever(autoreverses: true)) {
-                    scale = 1.02
-                }
-            }
+extension PlayTab.Page {
+    /// The logo is full size over the page: on every page but single player, whose three pickers
+    /// leave no room for it, unless it is beside them or has half a folded screen to itself.
+    func logoIsFull(in arrangement: MenuArrangement) -> Bool {
+        self != .singlePlayer || arrangement != .stacked
     }
 }

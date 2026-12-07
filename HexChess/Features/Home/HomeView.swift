@@ -19,6 +19,7 @@ struct HomeView: View {
     // Built by AppComposition and handed down; this view owns none of them.
     @EnvironmentObject private var gameCenter: GameCenterManager
     @EnvironmentObject private var quickActionManager: QuickActionManager
+    @Environment(OnlineLobby.self) private var lobby
 
     @State private var tab = HomeTab.play
     /// What stands at the top left of each tab, which turns into the next tab's as the tabs change.
@@ -41,6 +42,7 @@ struct HomeView: View {
                     audioManager.playBackgroundMusic(fileName: "carmen-habanera", fileType: "mp3")
                 }
                 handlePendingQuickAction() // covers a cold launch from a Home Screen quick action
+                takeInviteFromLaunch()
             }
             .onChange(of: scenePhase, initial: true) {
                 // Each time the app comes to the front: the week's puzzle reminders, planned again.
@@ -57,6 +59,11 @@ struct HomeView: View {
                 handlePendingQuickAction() // covers a quick action tapped while already running
             }
             .onChange(of: quickActionManager.pendingGame, initial: true, openNotifiedGame)
+            // A game's invite link, tapped in Messages, Mail or a web page (`GameLink`).
+            .onOpenURL { url in
+                if let code = GameLink.code(from: url) { quickActionManager.pendingInvite = code }
+            }
+            .onChange(of: quickActionManager.pendingInvite, initial: true, openInvite)
     }
 
     /// On the Mac the window's NavigationStack holds the whole tab view, as it did when a game was
@@ -169,6 +176,32 @@ struct HomeView: View {
             game = nil
             playPage = .online
         }
+    }
+
+    /// An invite link opened (`GameLink`): Join takes its code and joins the game (`JoinMenu`).
+    /// Another game on screen is left for it, as for a notification's. The player's own game stays:
+    /// on its board, or on Host's page that made it, which would delete it on leaving.
+    private func openInvite() {
+        guard let code = quickActionManager.pendingInvite else { return }
+        tab = .play
+        let isOwnGameOnHost = game == nil && playPage == .host && lobby.lastGameCode == code
+        if game?.setup.match?.code == code || isOwnGameOnHost {
+            quickActionManager.pendingInvite = nil
+            return
+        }
+        game?.controller.stop()
+        withAnimation {
+            game = nil
+            playPage = .join
+        }
+    }
+
+    /// `-invite <link>` at launch, standing in for a tap on the link (`LaunchArgument.invite`).
+    private func takeInviteFromLaunch() {
+        guard let link = AppEnvironment.value(of: .invite), let url = URL(string: link),
+              let code = GameLink.code(from: url)
+        else { return }
+        quickActionManager.pendingInvite = code
     }
 
     // Jumps to the submenu matching a Home Screen quick action tap, or to the Puzzles tab for a

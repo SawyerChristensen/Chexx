@@ -5,20 +5,22 @@ import SwiftUI
 /// Code and iMessage where they stand, with the page's Back between them in the row where it has
 /// one (`MenuBackButton`).
 ///
-/// Game Code makes a game on the server and becomes its code, a letter to a slot, which a press
-/// then shares. The maker plays Black (`OnlineLobby.create`). Once there is a code, iMessage gives
-/// way to Start, which opens the board to wait there; the board opens by itself the moment a friend
-/// joins. iMessage sends the game into a conversation instead, to be played in the iMessage app
-/// (`MessagesInvite`); there is no iMessage on a Mac, or without Messages.
-/// Leaving the page throws away a code nobody used.
+/// Game Code makes a game on the server, a spinner in its words' place at once, on the button's own
+/// shape. The game's code then takes the page's title, in Host's place (`MenuTitle`), and the
+/// button turns into Share Code, which shares it in words and as a link (`GameLink`). The maker plays Black (`OnlineLobby.create`).
+/// Once there is a code, iMessage gives way to Start, which opens the board to wait there; the
+/// board opens by itself the moment a friend joins. iMessage sends the game into a conversation
+/// instead, to be played in the iMessage app (`MessagesInvite`); there is no iMessage on a Mac, or
+/// without Messages. Leaving the page throws away a code nobody used.
 struct HostMenu: View {
+    /// The code of the game made here, which the title shows (`PlayTab`); nil until there is one.
+    @Binding var code: String?
     /// Back to the Online page.
     let back: () -> Void
     /// Shows a game in the menu's place (`PlayTab`).
     let play: (GameSetup) -> Void
 
     @Environment(OnlineLobby.self) private var lobby
-    @Environment(\.menuScale) private var scale
 
     @State private var match: OnlineMatch?
     @State private var isMaking = false
@@ -63,41 +65,35 @@ struct HostMenu: View {
         .onChange(of: match?.opponentID) {
             if match?.opponentID != nil, !started { start() }
         }
+        // Into the title. A page made anew, after a game, clears the last one's code.
+        .onChange(of: match?.code, initial: true) { _, made in code = made }
         // Back, or another tab: a game nobody has joined is deleted, as when its board is left, so
-        // nobody can join it later.
+        // nobody can join it later, and Game Code is new again for when the page is back.
         .onDisappear {
-            if let match, !started { lobby.discard(match) }
+            guard let match, !started else { return }
+            lobby.discard(match)
+            self.match = nil
+            code = nil
         }
     }
 
     // MARK: - Game Code
 
-    /// Game Code, a spinner while the server makes the game, then the game's code, which shares it.
+    /// Game Code, a spinner in its words' place while the server makes the game, then Share Code,
+    /// the game's code being in the title.
     @ViewBuilder
     private var codeButton: some View {
         if let match {
-            ShareLink(item: Self.invitation(to: match.code)) {
-                HStack(spacing: 14 * scale) {
-                    CodeSlots(code: match.code)
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 22 * scale, weight: .semibold))
-                        .accessibilityHidden(true)
-                }
-                .menuButtonFace(.filled)
+            // The code in words, and the link that opens the game in the app (`GameLink`).
+            ShareLink(item: GameLink.url(for: match.code), message: Text(Self.invitation(to: match.code))) {
+                MenuButtonLabel("Share Code", systemImage: "square.and.arrow.up")
             }
             .crossPlatformHoverEffect()
-            .accessibilityLabel(Text(verbatim: match.code))
-            .accessibilityHint(Text("Shares the code"))
-            .accessibilityIdentifier(A11y.Online.code)
+            .accessibilityIdentifier(A11y.Online.shareCode)
             .transition(.menuWordsReplace)
         } else {
             Button(action: make) {
-                ZStack {
-                    // Kept underneath, so the button keeps its size.
-                    MenuButtonLabel("Game Code")
-                        .opacity(isMaking ? 0 : 1)
-                    if isMaking { MenuButtonSpinner() }
-                }
+                MenuButtonLabel("Game Code", isWaiting: isMaking)
             }
             .crossPlatformHoverEffect()
             .disabled(isMaking)

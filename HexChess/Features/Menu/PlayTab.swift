@@ -8,7 +8,9 @@ import SwiftUI
 /// menu and a submenu has a Back of its own too, in the pair (`MenuBackButton`). The logo
 /// is full size on every page but single player, whose three pickers leave no room for it: there it
 /// is smaller, unless it is beside them or has half a folded screen to itself. A page is its options
-/// (pickers, which the main menu and the online pages have none of) over its buttons.
+/// (pickers, which the main menu and the online pages have none of) over its buttons. Under the
+/// king the title names the page, and turns into the next page's name with it (`MenuTitle`); on
+/// Host's page, once it has made a game, the title is the game's code.
 ///
 /// The logo and the buttons are one group, a fixed gap apart: the logo over the buttons where the
 /// space is upright (an iPhone, an iPad held upright), beside them where it is wide (an iPad on its
@@ -34,7 +36,7 @@ import SwiftUI
 /// button, stops it and shows the page it was started from.
 struct PlayTab: View {
     /// Which buttons show under the title.
-    enum Page {
+    enum Page: CaseIterable {
         case main, singlePlayer, passAndPlay, online
         /// Under Online: a game for a friend, by its code or in iMessage (`HostMenu`).
         case host
@@ -63,6 +65,8 @@ struct PlayTab: View {
     @State private var isTurned = false
     /// The places whose buttons have counterparts on both pages (`MenuMorph`).
     @State private var counterparts: Set<MenuSlot> = []
+    /// The page coming in is further from the main menu than the one it replaces (`MenuTitle`).
+    @State private var goesDeeper = true
     /// The whole screen, bars and all, in global coordinates: what the group is centred in. On the
     /// Mac the whole window, its title bar and toolbar with the tabs included (`readsScreen`).
     @State private var screen = CGRect.zero
@@ -70,6 +74,8 @@ struct PlayTab: View {
     /// The system has the top bar's chevron somewhere other than the top left (`HomeTopBar`).
     @State private var isCornerMoved = false
     @State private var joinStage = JoinMenu.Stage.choosing
+    /// The code of the game Host's page made, which the title shows in Host's place (`HostMenu`).
+    @State private var hostCode: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -242,6 +248,7 @@ struct PlayTab: View {
         guard next != page, leavingPage == nil else { return }
         if next == .join { joinStage = .choosing }
         counterparts = slots(on: page).intersection(slots(on: next))
+        goesDeeper = next.depth > page.depth
         leavingPage = page
         page = next
     }
@@ -278,12 +285,12 @@ struct PlayTab: View {
     private func logoAndButtons(
         _ arrangement: MenuArrangement, in size: CGSize, beyond: (above: CGFloat, below: CGFloat)
     ) -> some View {
-        // Over single player, the one long page, the logo makes room for it; beside it, or in a half
-        // of its own, it need not.
         let shown = laidOutPage
-        let isFull = shown != .singlePlayer || arrangement != .stacked
-        return LogoAndButtons(arrangement: arrangement, size: size, beyond: beyond, logoIsFull: isFull) {
-            MenuHeader(isFull: isFull)
+        return LogoAndButtons(
+            arrangement: arrangement, size: size, beyond: beyond, logoIsFull: shown.logoIsFull(in: arrangement)
+        ) {
+            MenuHeader(
+                pages: shownPages, shown: shown, code: hostCode, arrangement: arrangement, goesDeeper: goesDeeper)
         } options: {
             ForEach(shownPages, id: \.self) { page in
                 asPage(page, options(for: page))
@@ -313,7 +320,7 @@ struct PlayTab: View {
         case .online:
             OnlineMenu(open: go(to:), play: play)
         case .host:
-            HostMenu(back: goBack, play: play)
+            HostMenu(code: $hostCode, back: goBack, play: play)
         case .join:
             JoinMenu(stage: $joinStage, back: goBack, play: play)
         case .singlePlayer:
