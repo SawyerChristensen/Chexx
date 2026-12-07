@@ -150,7 +150,6 @@ class MessagesViewController: MSMessagesAppViewController {
                 invite: { [weak self] in self?.stageInvitation() },
                 send: { [weak self] in self?.send($0) },
                 expand: { [weak self] in self?.requestPresentationStyle(.expanded) },
-                collapse: { [weak self] in self?.requestPresentationStyle(.compact) },
                 settled: settling.wait))
         self.scene = scene
         #if DEBUG

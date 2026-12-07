@@ -12,10 +12,10 @@ import SwiftUI
 ///     xcrun simctl get_app_container <udid> SawyerChristensen.Chexx groups    # prints the folder
 ///     echo game > <that folder>/MessagesTrial.txt
 ///
-/// `game` (a game on the table, this device to move), `check`, `waiting`, `over`, `resigned` (the
-/// other person gave the game up), or `bubbles` (the bubbles themselves, in the window, as the
-/// conversation would show them). Read when the
-/// app is opened in Messages; delete the file to have the app as it ships.
+/// `game` (a game on the table, this device to move), `white` (the same, this device playing
+/// White), `check`, `waiting`, `over`, `resigned` (the other person gave the game up), or
+/// `bubbles` (the bubbles themselves, in the window, as the conversation would show them). Read
+/// when the app is opened in Messages; delete the file to have the app as it ships.
 enum MessagesTrial {
     private static var asked: String? {
         let folder = FileManager.default.containerURL(
@@ -45,6 +45,7 @@ enum MessagesTrial {
     static var game: MessageGame? {
         switch asked {
         case "game": MessageGame(link(after: 11), viewerID: "black", viewerSentIt: false)
+        case "white": MessageGame(link(after: 12), viewerID: "white", viewerSentIt: false)
         case "check": MessageGame(link(after: 13), viewerID: "black", viewerSentIt: false)
         case "waiting": MessageGame(link(after: 12), viewerID: "black", viewerSentIt: true)
         case "over": MessageGame(link(after: 17), viewerID: "black", viewerSentIt: false)

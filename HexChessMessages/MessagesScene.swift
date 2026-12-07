@@ -25,6 +25,16 @@ struct MessagesScene: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Nothing glides until the window has been laid out once.
     @State private var glides = false
+    /// The layout the board has come to rest in. The letters and numbers round it are drawn only
+    /// then, beside it: drawn while it glided, they stood where it was going and it came to them
+    /// (Sawyer, December 2026).
+    @State private var settled: MessagesLayout?
+    /// The size the board is laid out at: its size where it last came to rest. Gliding to another
+    /// place it is only scaled, turned and moved, as one picture, and laid out at its new size once
+    /// there, where that changes nothing that is seen. Laid out at each size as it went, on a phone
+    /// what is drawn as a shape, the last move's tint, stood a few points off the tiles until the
+    /// board was at rest (Sawyer, December 2026). No simulator showed it.
+    @State private var boardFrame: CGSize?
 
     private let variant = MessageGame.variant
 
@@ -37,13 +47,14 @@ struct MessagesScene: View {
         GeometryReader { space in
             let layout = MessagesLayout(
                 arrangement, size: space.size, bottomInset: space.safeAreaInsets.bottom, board: variant.board,
-                showsCoordinates: showsCoordinates)
+                showsCoordinates: showsCoordinates, whiteAtFoot: scene.table?.side == .white)
             ZStack {
                 board(layout)
                 around(layout)
             }
             .frame(width: space.size.width, height: space.size.height)
             .animation(glide, value: layout)
+            .task(id: layout) { await settle(in: layout) }
         }
         .background(MessagesPage.color(colorScheme).ignoresSafeArea())
         .overlay { result }
@@ -57,7 +68,22 @@ struct MessagesScene: View {
     /// The board going from one place to another, and the window growing or shrinking under it.
     private var glide: Animation? {
         guard glides else { return nil }
-        return lowMotion || reduceMotion ? .easeInOut(duration: 0.2) : .smooth(duration: 0.45)
+        return lowMotion || reduceMotion ? .easeInOut(duration: glideTime) : .smooth(duration: glideTime)
+    }
+
+    private var glideTime: Double { lowMotion || reduceMotion ? 0.2 : 0.45 }
+
+    /// Marks the board at rest in `layout` once it has glided there, and lays it out at its size
+    /// there (`boardFrame`). A layout that changes again first cancels the wait, so a window that
+    /// grows in steps settles once, after the last.
+    private func settle(in layout: MessagesLayout) async {
+        if settled != nil, glide != nil {
+            do { try await Task.sleep(for: .seconds(glideTime)) } catch { return }
+        }
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) { boardFrame = layout.boardSize }
+        withAnimation(.easeOut(duration: 0.15)) { settled = layout }
     }
 
     // MARK: - The board
@@ -65,12 +91,16 @@ struct MessagesScene: View {
     private func board(_ layout: MessagesLayout) -> some View {
         let isTable = layout.arrangement == .table
         let movable: Set<Side> = isTable && scene.table?.canMove == true ? [scene.boardSide] : []
+        let frame = boardFrame ?? layout.boardSize
         return BoardView(
             game: scene.boardGame, orientation: scene.boardSide, movable: movable,
-            showsLegalMoves: showsLegalMoves, showsCoordinates: showsCoordinates && isTable,
+            showsLegalMoves: showsLegalMoves, showsCoordinates: showsCoordinates && isTable && settled == layout,
             lowMotion: lowMotion, onMove: { scene.table?.play($0) }
         )
-        .frame(width: layout.boardSize.width, height: layout.boardSize.height)
+        .frame(width: frame.width, height: frame.height)
+        .scaleEffect(
+            x: frame.width > 0 ? layout.boardSize.width / frame.width : 1,
+            y: frame.height > 0 ? layout.boardSize.height / frame.height : 1)
         .rotationEffect(layout.boardAngle)
         .position(layout.boardCenter)
         // In the menus it is a picture of the game, and the way to it.
@@ -82,12 +112,9 @@ struct MessagesScene: View {
 
     @ViewBuilder
     private func around(_ layout: MessagesLayout) -> some View {
-        // One name for the menus and a game, so that it stays where it is when a game opens.
-        let isLarge = layout.arrangement == .menuExpanded
-        MessagesTitle(isLarge: isLarge)
-            .padding(.top, layout.titleTop)
-            .padding(.leading, isLarge ? 0 : 16)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: isLarge ? .top : .topLeading)
+        // One name for the menus and a game, so that it stays at the top when a game opens.
+        MessagesTitleName(scale: layout.nameScale)
+            .position(layout.nameCenter)
         if layout.arrangement == .table, let table = scene.table {
             moves(of: table, layout)
             bars(of: table, layout)
@@ -97,6 +124,24 @@ struct MessagesScene: View {
                 .transition(Self.afterTheBoard)
         } else {
             menu(layout)
+        }
+        // One king too, which goes from beside the name to the opponent's bar when a game against
+        // someone playing White opens, over whatever is between, and back when it is put away:
+        // left beside the name, it made three kings on the screen (Sawyer, December 2026). It is
+        // carried as a piece is picked up, larger and on a shadow, and set down when the board is
+        // at rest: at a piece's size it crossed the board as one of its pieces, and the name
+        // seemed to lose it. Where the player here plays White it fades out where it stands, and
+        // in again beside the name, and their own bar draws its king (`MessagesLayout.showsKing`).
+        if layout.showsKing {
+            let carried = !(lowMotion || reduceMotion) && settled.map { $0.kingInBar != layout.kingInBar } == true
+            MessagesTitleKing()
+                .scaleEffect(carried ? MessagesTitle.carriedScale : 1)
+                .shadow(color: .black.opacity(carried ? 0.4 : 0), radius: 6, y: 5)
+                .animation(.snappy(duration: 0.2), value: carried)
+                .frame(width: layout.kingSide, height: layout.kingSide)
+                .position(layout.kingCenter)
+                .allowsHitTesting(false)
+                .transition(Self.kingFades)
         }
         MessagesSettingsButton(action: scene.openSettings)
             .padding(.top, MessagesLayout.rowMiddle - MessagesSettingsButton.side / 2)
@@ -118,20 +163,44 @@ struct MessagesScene: View {
         }
         MessagesMenuPanel(
             menu: scene.menu, wins: scene.wins.count, lastMove: scene.lastMove, isLarge: isLarge,
-            start: scene.startGame, open: scene.openBoard
+            toWindowMiddle: layout.menu.midX - layout.size.width / 2,
+            windowLineWidth: max(0, layout.size.width - 32), start: scene.startGame, open: scene.openBoard
         )
-        .frame(width: layout.menu.width, height: layout.menu.height)
-        .position(x: layout.menu.midX, y: layout.menu.midY)
-        .transition(.opacity)
+        // At full height Start Game stands at the menu's top, whatever the line under it says.
+        .frame(width: layout.menu.width, height: layout.menu.height, alignment: isLarge ? .top : .center)
+        // `position` mirrors in a right-to-left language, so this is toward the window's middle
+        // there too.
+        .position(x: layout.menu.midX - startShift(isLarge: isLarge), y: layout.menu.midY)
+        .animation(.easeInOut(duration: 0.2), value: startShift(isLarge: isLarge))
+        .transition(Self.menuGoes)
         if !isLarge, scene.menu == .waiting {
             MessagesWaitingLine()
                 .frame(width: max(0, layout.size.width - 32))
                 .position(layout.waitingLine)
                 // The board under it is the way to the game.
                 .allowsHitTesting(false)
-                .transition(.opacity)
+                .transition(Self.menuGoes)
         }
     }
+
+    /// The menu as a game opens: gone quickly, before the board is far on its way to the middle.
+    /// Over the whole glide it lingered on the board coming up under it (Sawyer, December 2026).
+    /// When the game is put away it comes back with the board.
+    private static let menuGoes = AnyTransition.asymmetric(
+        insertion: .opacity, removal: .opacity.animation(.easeOut(duration: 0.12)))
+
+    /// How far toward the window's middle the menu stands in the keyboard's place while it says
+    /// Start Game (`MessagesLayout.smallStartShift`).
+    private func startShift(isLarge: Bool) -> CGFloat {
+        guard !isLarge, scene.menu == .start || scene.menu == .invitationWaits else { return 0 }
+        return MessagesLayout.smallStartShift
+    }
+
+    /// The title's king where the player here plays White: gone as the name sets off for the top
+    /// row, so that it is not left behind there, and back as the name comes to it again.
+    private static let kingFades = AnyTransition.asymmetric(
+        insertion: .opacity.animation(.easeIn(duration: 0.2).delay(0.2)),
+        removal: .opacity.animation(.easeOut(duration: 0.2)))
 
     /// Round a game, after the board has set off for the middle.
     private static let afterTheBoard = AnyTransition.opacity.animation(.easeInOut(duration: 0.25).delay(0.15))
@@ -158,7 +227,9 @@ struct MessagesScene: View {
         ForEach([table.side.opponent, table.side], id: \.self) { seat in
             MessagesSeatBar(
                 side: seat, isPlayer: seat == table.side, variant: variant,
-                taken: material.taken(by: seat), lead: material.lead(of: seat), note: note(for: seat, at: table)
+                taken: material.taken(by: seat), lead: material.lead(of: seat), note: note(for: seat, at: table),
+                // The title's king stands in the opponent's bar when they play White.
+                drawsKing: seat == table.side || !layout.kingInBar
             )
             .frame(width: layout.barWidth)
             .position(
@@ -201,10 +272,10 @@ struct MessagesScene: View {
     }
 
     private var settings: some View {
-        let isShown = scene.showsSettings && scene.isExpanded
+        let isShown = scene.showsSettings
         return ZStack {
             if isShown {
-                MessagesSettingsCard(close: scene.closeSettings)
+                MessagesSettingsCard(isCompact: !scene.isExpanded, close: scene.closeSettings)
                     .transition(.opacity)
             }
         }

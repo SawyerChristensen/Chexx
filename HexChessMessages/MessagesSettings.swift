@@ -10,14 +10,18 @@ struct MessagesSettingsButton: View {
 
     /// The room it takes presses in, the symbol in its middle.
     static let side: CGFloat = 44
-    /// From the window's edge to that room, which leaves the symbol as far in as the name is at
-    /// the other end of the row.
-    static let margin: CGFloat = 6
+    /// From the window's edge to that room, which leaves the symbol as far in from the side as it
+    /// is down from the window's top edge, over the room Messages keeps for its grabber (Sawyer,
+    /// December 2026). It was 6, and the gear stood close to the side.
+    static let margin: CGFloat = 25
+    /// The symbol's size. It was 22, and a little small beside the name, then 25 (Sawyer,
+    /// December 2026).
+    private static let symbol: CGFloat = 28
 
     var body: some View {
         Button(action: action) {
             Image(systemName: "gearshape.fill")
-                .font(.system(size: 22, weight: .semibold))
+                .font(.system(size: Self.symbol, weight: .semibold))
                 .foregroundStyle(theme.accent)
                 .frame(width: Self.side, height: Self.side)
                 .contentShape(.rect)
@@ -32,7 +36,13 @@ struct MessagesSettingsButton: View {
 /// dimmed window, as the app shows its own. They are the app's settings too
 /// (`SharedSetting`), so a theme chosen here is the app's the next time it opens, and one chosen
 /// there is this app's.
+///
+/// In the keyboard's place the card is shown there, not in a window grown for it (Sawyer,
+/// December 2026), and is shorter to fit it: over the name and the gear's row, the switches in one
+/// group of lower rows, and less room round it.
 struct MessagesSettingsCard: View {
+    /// In the keyboard's place.
+    var isCompact = false
     let close: () -> Void
 
     @AppStorage(.theme) private var theme: AppTheme
@@ -55,16 +65,28 @@ struct MessagesSettingsCard: View {
     }
 
     private var card: some View {
+        Group {
+            if isCompact { compactRows } else { rows }
+        }
+        .toggleStyle(.switch)
+        .font(.body)
+        .foregroundStyle(Color.primary)
+        .padding(isCompact ? 12 : 16)
+        .frame(maxWidth: 380)
+        // The grouped list's grey with white rows in light mode; in dark mode a step lighter than
+        // the page, rows lighter again, so the card stands off the dimmed window behind it.
+        .background(
+            Color(.secondarySystemBackground),
+            in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .shadow(color: .black.opacity(0.18), radius: 30, y: 10)
+        .padding(isCompact ? 8 : 20)
+        .accessibilityAction(.escape, close)
+    }
+
+    /// At full height: the title over the theme, the board's two switches, and the sound's.
+    private var rows: some View {
         VStack(spacing: 16) {
-            ZStack {
-                Text("Settings")
-                    .font(.headline)
-                    .accessibilityAddTraits(.isHeader)
-                HStack {
-                    Spacer()
-                    closeButton
-                }
-            }
+            title
             group {
                 row(themeChoice)
             }
@@ -77,19 +99,36 @@ struct MessagesSettingsCard: View {
                 row(soundEffects)
             }
         }
-        .toggleStyle(.switch)
-        .font(.body)
-        .foregroundStyle(Color.primary)
-        .padding(16)
-        .frame(maxWidth: 380)
-        // The grouped list's grey with white rows in light mode; in dark mode a step lighter than
-        // the page, rows lighter again, so the card stands off the dimmed window behind it.
-        .background(
-            Color(.secondarySystemBackground),
-            in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .shadow(color: .black.opacity(0.18), radius: 30, y: 10)
-        .padding(20)
-        .accessibilityAction(.escape, close)
+    }
+
+    /// In the keyboard's place: the title over the theme, and the three switches together.
+    private var compactRows: some View {
+        VStack(spacing: 10) {
+            title
+            group {
+                row(themeChoice)
+            }
+            group {
+                row(legalMoves)
+                separator
+                row(coordinates)
+                separator
+                row(soundEffects)
+            }
+        }
+    }
+
+    /// "Settings", with the way out at the right.
+    private var title: some View {
+        ZStack {
+            Text("Settings")
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            HStack {
+                Spacer()
+                closeButton
+            }
+        }
     }
 
     @ViewBuilder
@@ -124,7 +163,7 @@ struct MessagesSettingsCard: View {
             Spacer(minLength: 0)
             ThemePicker(selection: $theme)
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, isCompact ? 2 : 6)
     }
 
     private var legalMoves: some View {
@@ -160,8 +199,8 @@ struct MessagesSettingsCard: View {
 
     private func row(_ setting: some View) -> some View {
         setting
-            .padding(.horizontal, 16)
-            .frame(minHeight: 50)
+            .padding(.horizontal, isCompact ? 14 : 16)
+            .frame(minHeight: isCompact ? 44 : 50)
     }
 
     /// The hairline between two rows of a group, starting where their names do.

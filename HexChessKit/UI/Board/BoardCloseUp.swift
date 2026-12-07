@@ -19,6 +19,10 @@ public struct BoardCloseUp: View {
 
     @State private var hasPlayed = false
 
+    /// Before the first move, the page left under the board: the army is at its foot, which stood
+    /// on an invitation's caption (Sawyer, December 2026).
+    static let armyFootRoom: CGFloat = 8
+
     /// - Parameters:
     ///   - side: The side at the bottom: whoever is looking.
     ///   - replaysLastMove: Whether the last move is played a moment after this appears.
@@ -36,7 +40,8 @@ public struct BoardCloseUp: View {
         GeometryReader { space in
             // Framed on the move as it ends, so the picture keeps still while the piece slides.
             let framing = BoardFraming(
-                game.board, seenFrom: side, showing: focus, keeping: game.lastMove?.move.to, in: space.size)
+                game.board, seenFrom: side, showing: focus, keeping: game.lastMove?.move.to,
+                footRoom: game.lastMove == nil ? Self.armyFootRoom : 0, in: space.size)
             BoardView(
                 game: replaysLastMove && !hasPlayed ? before : game, orientation: side, movable: [],
                 showsLegalMoves: false, lowMotion: lowMotion, onMove: { _ in }
@@ -83,7 +88,12 @@ struct BoardFraming: Equatable {
     /// the next.
     static let room: CGFloat = 1.6
 
-    init(_ board: BoardShape, seenFrom side: Side, showing cells: [Cell], keeping primary: Cell?, in frame: CGSize) {
+    /// - Parameter footRoom: How far under the board's foot the frame goes, in points, when it is
+    ///   held to the board there.
+    init(
+        _ board: BoardShape, seenFrom side: Side, showing cells: [Cell], keeping primary: Cell?,
+        footRoom: CGFloat = 0, in frame: CGSize
+    ) {
         // The board a thousand points wide, to measure on.
         let unit = BoardLayout(board, fitting: CGSize(width: 1000, height: CGFloat.greatestFiniteMagnitude))
         guard frame.width > 0, frame.height > 0, unit.radius > 0, !cells.isEmpty else {
@@ -114,11 +124,13 @@ struct BoardFraming: Equatable {
             middle.x = min(max(middle.x, kept.x - acrossSlack), kept.x + acrossSlack)
             middle.y = min(max(middle.y, kept.y - downSlack), kept.y + downSlack)
         }
-        // On the board: a frame wider or taller than the board has it in the middle.
+        // On the board, but for `footRoom` under it: a frame wider or taller than the board has it
+        // in the middle.
         middle.x = unit.size.width <= 2 * halfWidth
             ? unit.size.width / 2 : min(max(middle.x, halfWidth), unit.size.width - halfWidth)
         middle.y = unit.size.height <= 2 * halfHeight
-            ? unit.size.height / 2 : min(max(middle.y, halfHeight), unit.size.height - halfHeight)
+            ? unit.size.height / 2
+            : min(max(middle.y, halfHeight), unit.size.height + footRoom / scale - halfHeight)
 
         boardSize = CGSize(width: unit.size.width * scale, height: unit.size.height * scale)
         origin = CGPoint(x: frame.width / 2 - middle.x * scale, y: frame.height / 2 - middle.y * scale)

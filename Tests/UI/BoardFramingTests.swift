@@ -67,6 +67,18 @@ struct BoardFramingTests {
         }
     }
 
+    @Test func anArmyAtTheFootStandsClearOfItByTheRoomAsked() {
+        for side in [Side.white, .black] {
+            let army = Game(.glinski).placedPieces.filter { $0.piece.side == side }.map(\.cell)
+            func foot(_ room: CGFloat) -> CGFloat {
+                let framing = BoardFraming(board, seenFrom: side, showing: army, keeping: nil, footRoom: room, in: frame)
+                return framing.origin.y + framing.boardSize.height
+            }
+            #expect(abs(foot(0) - frame.height) < 0.001)
+            #expect(abs(foot(8) - (frame.height - 8)) < 0.001)
+        }
+    }
+
     @Test func blackSeesTheSameMoveFromTheOtherSide() {
         let white = framing(["b3", "c4"], seenFrom: .white)
         let black = framing(["b3", "c4"], seenFrom: .black)

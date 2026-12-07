@@ -880,7 +880,7 @@
       }
     },
     "Checkmate!" : {
-      "comment" : "iMessage bubble, after the move in words: the move the person looking received mated them.",
+      "comment" : "iMessage bubble: the person looking was mated",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6623,6 +6623,7 @@
       }
     },
     "Your turn" : {
+      "comment" : "iMessage bubble: the person looking is to move",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

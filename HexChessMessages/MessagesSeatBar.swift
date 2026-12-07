@@ -30,12 +30,21 @@ struct MessagesSeatBar: View {
     /// By how much this side is ahead on the board, if it is.
     let lead: Int?
     let note: MessagesSeatNote
+    /// The opponent's bar leaves its king out at a table when they play White: the title's king
+    /// stands there instead (`MessagesTitleKing`), having come down from beside the name. The
+    /// player's own bar always draws its king.
+    var drawsKing = true
 
     /// The flag under the player's bar is as wide (`MessagesControls`), and stands right under it.
     static let kingWidth: CGFloat = 52
-    /// How far under the middle of the king's picture the middle of its weight is, for each point
-    /// of the picture's height: its cross is thin over a heavy crown (the app's `SeatPortrait`).
-    private static let kingsWeight: CGFloat = 0.067
+    /// In from the bar's edges, as far as the board's widest row.
+    static let inset: CGFloat = 16
+    /// The king's picture is square, and as tall as the room it is given.
+    static let kingSide = kingWidth * CGFloat(3).squareRoot() / 2
+    /// How far over the bar's middle the king's picture is drawn. The middle of its weight is
+    /// under the middle of the picture by this much for each point of its height: its cross is
+    /// thin over a heavy crown (the app's `SeatPortrait`).
+    static let kingRaise = kingSide * 0.067
 
     private var hasTaken: Bool { !taken.isEmpty || lead != nil }
 
@@ -59,18 +68,17 @@ struct MessagesSeatBar: View {
                 .layoutPriority(1)
         }
         .frame(height: MessagesLayout.barHeight)
-        // In from the edges as far as the board's widest row.
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Self.inset)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(A11y.Game.playerBar(side))
     }
 
     private var king: some View {
-        let height = Self.kingWidth * CGFloat(3).squareRoot() / 2
-        return PieceImage(piece: Piece(side, .king), variant: variant)
+        PieceImage(piece: Piece(side, .king), variant: variant)
             .modifier(PieceOutline(width: 1.2))
-            .offset(y: -height * Self.kingsWeight)
-            .frame(width: Self.kingWidth, height: height)
+            .offset(y: -Self.kingRaise)
+            .opacity(drawsKing ? 1 : 0)
+            .frame(width: Self.kingWidth, height: Self.kingSide)
             .accessibilityHidden(true)
     }
 }

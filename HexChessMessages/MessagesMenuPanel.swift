@@ -1,37 +1,6 @@
 import HexChessUI
 import SwiftUI
 
-/// The king and "Hex Chess": small at the top left in the keyboard's place, large over the menu
-/// at the window's full height. One view, so that it grows and moves from one to the other.
-struct MessagesTitle: View {
-    let isLarge: Bool
-
-    /// How much smaller it is drawn in the keyboard's place.
-    private static let smallScale: CGFloat = 0.64
-    /// The king's height: in the keyboard's place, before it is drawn smaller, it is the taller,
-    /// so that the king is large beside its name there (Sawyer, December 2026).
-    private static let kingHeight: CGFloat = 46
-    private static let smallKingHeight: CGFloat = 64
-    /// How tall it is as drawn in the keyboard's place: the king's height.
-    static let smallHeight = smallKingHeight * smallScale
-
-    var body: some View {
-        HStack(spacing: 8) {
-            Image("white_king_logo")
-                .resizable()
-                .scaledToFit()
-                .frame(height: isLarge ? Self.kingHeight : Self.smallKingHeight)
-                .accessibilityHidden(true)
-            Text("Hex Chess")
-                .font(.system(size: 36, weight: .semibold, design: .serif))
-                .lineLimit(1)
-                .fixedSize()
-        }
-        .scaleEffect(isLarge ? 1 : Self.smallScale, anchor: isLarge ? .top : .topLeading)
-        .accessibilityAddTraits(.isHeader)
-    }
-}
-
 /// After a move is sent: "Waiting for opponent" and its dots, typed one after another. Over the
 /// menu's button at the window's full height; in the keyboard's place it is in the middle of the
 /// window, over the board and the menu both (`MessagesLayout.waitingLine`).
@@ -55,7 +24,8 @@ struct MessagesWaitingLine: View {
 ///
 /// Only what can be pressed is drawn as a button. Whose move it is is said in words beside a dot,
 /// with the move just made under them: on a filled shape over View Board it was taken for a
-/// second button (Sawyer, December 2026).
+/// second button (Sawyer, December 2026). In the keyboard's place those words stand in the middle
+/// of the window, as the waiting line does, not over the button (Sawyer, December 2026).
 struct MessagesMenuPanel: View {
     let menu: MessagesMenu
     let wins: Int
@@ -63,6 +33,10 @@ struct MessagesMenuPanel: View {
     let lastMove: String?
     /// At the window's full height.
     let isLarge: Bool
+    /// In the keyboard's place: how far the window's middle is from this column's, toward its
+    /// leading edge, and how wide a line there may be.
+    var toWindowMiddle: CGFloat = 0
+    var windowLineWidth: CGFloat = 0
     /// Start Game, New Game and Rematch.
     let start: () -> Void
     /// The board, at the window's full height.
@@ -71,12 +45,24 @@ struct MessagesMenuPanel: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.appTheme) private var theme
 
+    /// In the keyboard's place, how much higher than its place in the column whose move it is
+    /// stands, and how much further under a button a second thing to do, or the wins, is: all
+    /// were close to the button (Sawyer, December 2026). `MessagesLayout.smallMenuPair` counts the
+    /// second.
+    static let compactStatusRaise: CGFloat = 10
+    static let compactSecondGap: CGFloat = 7
+    /// At full height, the more room between Start Game and the wins under it: 10 and 30 were not
+    /// enough (Sawyer, December 2026). Start Game stays where it is: the menu stands at the top of
+    /// a frame of its own height (`MessagesLayout.largeMenuHeight`), which has room for it.
+    static let largeSecondGap: CGFloat = 46
+
     var body: some View {
         VStack(spacing: isLarge ? 14 : 9) {
             switch menu {
             case .start:
                 button("Start Game!", A11y.Messages.start, action: start)
                 winsLine
+                    .padding(.top, isLarge ? Self.largeSecondGap : Self.compactSecondGap)
             case .invitationWaits:
                 button("Start Game!", A11y.Messages.start, action: start)
                 hint
@@ -135,6 +121,7 @@ struct MessagesMenuPanel: View {
                 .contentShape(.rect)
         }
         .buttonStyle(MessagesButtonPress())
+        .padding(.top, isLarge ? 0 : Self.compactSecondGap)
         .accessibilityIdentifier(identifier)
     }
 
@@ -160,6 +147,10 @@ struct MessagesMenuPanel: View {
         .lineLimit(1)
         .minimumScaleFactor(0.7)
         .padding(.bottom, 3)
+        .modifier(InWindowMiddle(shift: isLarge ? nil : max(0, toWindowMiddle), width: windowLineWidth))
+        .offset(y: isLarge ? 0 : -Self.compactStatusRaise)
+        // The board under it is the way to the game.
+        .allowsHitTesting(false)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(A11y.Game.status)
     }
@@ -206,5 +197,23 @@ struct MessagesMenuPanel: View {
             .lineLimit(2)
             .multilineTextAlignment(.center)
             .minimumScaleFactor(0.7)
+    }
+}
+
+/// A line of the menu moved from the middle of its column to the middle of the window, a `shift`
+/// toward the column's leading edge. Aligned in a wider frame rather than offset, so that it goes
+/// the right way in a right-to-left language too, where the column is on the window's other side.
+private struct InWindowMiddle: ViewModifier {
+    let shift: CGFloat?
+    let width: CGFloat
+
+    func body(content: Content) -> some View {
+        if let shift {
+            content
+                .frame(width: width)
+                .frame(width: width + 2 * shift, alignment: .leading)
+        } else {
+            content
+        }
     }
 }

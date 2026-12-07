@@ -423,28 +423,44 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   2026). Round a game it is laid out as the app's games are, with the same views
   (`HexChessKit/UI/Game`): the moves in a `MoveHistoryStrip` under the name and the gear, half
   way between their row and the opponent's bar, and under the player's bar a flag and the four
-  `MoveSteps` (`MessagesControls`). Looking back is
+  `MoveSteps` (`MessagesControls`). The letters and numbers round the board are drawn only once
+  it is at rest there (`MessagesScene.settled`): drawn while it glided, they stood where it was
+  going. Looking back is
   `MessagesGameModel`'s (`show(ply:)`, `onBoard`), as it is `GameController`'s in the app: the
   board shows the game as it was and takes no move until it is back at the newest, and a move
   that arrives brings it back. In the menu only what can be pressed is drawn as a button: whose
-  move it is is words beside a dot, with the move just made under them; "Waiting for opponent"
-  alone is in the middle of the window in the keyboard's place, over the board and the menu
-  both (`MessagesLayout.waitingLine`). Until there is a game the board is seen from Black's side: whoever invites plays Black,
+  move it is is words beside a dot, with the move just made under them, which in the keyboard's
+  place stand in the middle of the window, over the board and the menu both, as "Waiting for
+  opponent" does there alone (`MessagesLayout.waitingLine`). Until there is a game the board is seen from Black's side: whoever invites plays Black,
   and `BoardView` turns half a circle when its side changes. Start Game puts an invitation in the
   message field for the person to send, which they can only do in the keyboard's place; once it
   is sent (`didStartSending`) its game is on the table, waiting. A move made here is sent at once
   (`conversation.send`), or put in the message field if Messages refuses. The gear, at the top
   right as in the app but the symbol alone, in no glass (Sawyer, December 2026), opens
   `MessagesSettingsCard`: the theme and the shared switches (above). The king and "Hex Chess",
-  small at the top left, are level with it (`MessagesLayout.rowMiddle`) in the keyboard's place
-  and stay there over a game; only the menu at full height has them large, over its button.
+  small, are level with it (`MessagesLayout.rowMiddle`) in the keyboard's place, in the middle
+  of the row, or from its leading edge where the language makes the name long
+  (`MessagesTitle.widestCentered`); only the menu at full height has them large, over its
+  button. When a game against someone playing White opens, the king leaves the name and is
+  carried, larger and on a shadow as a piece picked up, into their bar as their king
+  (`MessagesTitleKing`, `MessagesLayout.kingInBar`), and back when the game is put away: left
+  beside the name, it made three kings on the screen. Where the player plays White it fades out
+  where it stands, and in again when the game is put away, and their own bar has its king
+  (`MessagesLayout.showsKing`): carried there, it went the length of the screen (Sawyer,
+  December 2026). The table's layout is worked out a frame before Messages grows the window
+  (`willTransition`), so it never lays the board out at no size: that frame drew the pieces with
+  no tiles under them. While the board glides it keeps the size it was laid out at where it last
+  came to rest, and is only scaled, turned and moved, as one picture (`MessagesScene.boardFrame`):
+  laid out at each size as it went, on a phone the last move's tint stood a few points off the
+  tiles until the board was at rest. No simulator showed it.
   `MessagesGameModel` plays the moves and shows the last move of an opened bubble being played;
   whose turn it is and what a bubble says are `MessageGame`'s and `MessageBubble`'s
   (`HexChessFormats`), where they are tested. A bubble is a live layout (`MSMessageLiveLayout`,
   drawn by `MessagesBubbleView`): the board close up on the move just made (`BoardCloseUp`,
   framed by `BoardFraming`), which is played again as the bubble appears, over a bar with one
   line in its middle, as Decked Out's and Pocket Poker's bubbles have (`CaptionTextView` there),
-  all on white, or black in dark mode, as the conversation behind it is (Sawyer, December 2026).
+  the board on white, or black in dark mode, as the conversation behind it is, and the bar on
+  Decked Out's bar's grey, `secondarySystemBackground` (Sawyer, December 2026).
   To whoever receives a move it says the move and then what it leaves them with, "Bishop to a4 ·
   Your turn" (`Game.lastMoveLine`), or "· Check!" or "· Checkmate!"; to whoever sent it,
   "Waiting for opponent" and its dots, typed one after another (`WaitingWords`, which the menu

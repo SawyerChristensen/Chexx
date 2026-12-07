@@ -33,7 +33,6 @@ final class MessagesSceneModel {
         /// Sends the game, just after a move made here.
         var send: (MessageGame) -> Void
         var expand: () -> Void
-        var collapse: () -> Void
         /// Returns once Messages has finished moving the window.
         var settled: () async -> Void
     }
@@ -45,13 +44,12 @@ final class MessagesSceneModel {
     private(set) var table: MessagesGameModel?
     /// An invitation made here is in the message field, waiting to be sent.
     private(set) var invitationWaits = false
-    /// The settings were asked for. They are shown once the window is at its full height.
+    /// The settings are over the window, at whatever height it is: in the keyboard's place too,
+    /// where the gear grew the window to show them before (Sawyer, December 2026).
     private(set) var showsSettings = false
     let wins: WinCount
 
     @ObservationIgnored private let actions: Actions
-    /// The window was in the keyboard's place when the gear was pressed, and goes back there.
-    @ObservationIgnored private var expandedForSettings = false
     /// The board before the first move, for the menu when no game is on the table.
     @ObservationIgnored private let newGame = Game(MessageGame.variant)
 
@@ -89,8 +87,6 @@ final class MessagesSceneModel {
         guard isExpanded != self.isExpanded else { return }
         self.isExpanded = isExpanded
         if !isExpanded {
-            showsSettings = false
-            expandedForSettings = false
             // In the keyboard's place the board is a picture of the game as it stands.
             table?.show(ply: .max)
         }
@@ -148,18 +144,11 @@ final class MessagesSceneModel {
     }
 
     func openSettings() {
-        if !isExpanded {
-            expandedForSettings = true
-            actions.expand()
-        }
         showsSettings = true
     }
 
     func closeSettings() {
         showsSettings = false
-        guard expandedForSettings else { return }
-        expandedForSettings = false
-        actions.collapse()
     }
 }
 

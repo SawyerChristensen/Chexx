@@ -108,6 +108,9 @@ public struct BoardView: View {
             BoardTint(tiles: lastMoveTiles, color: theme.lastMove, layout: layout)
             if showsCoordinates {
                 BoardCoordinates(board: game.board, layout: layout, turn: turn, reducesMotion: reducesMotion)
+                    // They go at once: faded out while the board moved, they stood where it had
+                    // been (the iMessage app, whose board glides, shows them once it is at rest).
+                    .transition(.asymmetric(insertion: .opacity, removal: .identity))
             }
             BoardGlow(
                 tiles: game.outcome == nil ? game.position.checkers : [], color: BoardTheme.check,

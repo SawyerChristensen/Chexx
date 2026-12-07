@@ -104,8 +104,8 @@ struct MessagesBubbleView: View {
                 .frame(height: Self.pictureHeight)
             caption
         }
-        // White, or black in dark mode, as the conversation behind it is: round the board and
-        // under it the bubble is the page (Sawyer, December 2026).
+        // White, or black in dark mode, as the conversation behind it is: round the board the
+        // bubble is the page (Sawyer, December 2026). The bar under it is a step off it.
         .background(colorScheme == .dark ? Color.black : Color.white)
         .contentShape(.rect)
         .onTapGesture(perform: open)
@@ -138,6 +138,8 @@ struct MessagesBubbleView: View {
         .padding(.bottom, 12)
         .frame(maxWidth: .infinity)
         .frame(height: Self.captionHeight)
+        // Decked Out's bar's grey, a step off the page in either mode (Sawyer, December 2026).
+        .background(Color(.secondarySystemBackground))
         // The bubble's height is fixed, so its one line is held to sizes that fit it.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
