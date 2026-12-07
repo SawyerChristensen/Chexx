@@ -23,20 +23,27 @@ struct PlayerBar: View {
 
     static let height: CGFloat = 52
 
+    /// The picture's width. The buttons at the left of the row under the player's bar are as wide
+    /// (`GameControls`), so that the picture stands right over the first of them.
+    static func portraitWidth(in arrangement: BoardPageArrangement) -> CGFloat {
+        arrangement == .column ? 48 : 56
+    }
+
     /// There is something to show under the name.
     private var hasTaken: Bool { !taken.isEmpty || lead != nil }
 
     /// In the column beside a board.
     private var isNarrow: Bool { arrangement == .column }
 
-    /// The name's, and the CPU's chip's before it.
+    /// The name's.
     private var nameFont: Font {
         isNarrow ? .system(.headline, design: .serif) : .system(.title3, design: .serif).weight(.semibold)
     }
 
     var body: some View {
         HStack(spacing: 10) {
-            SeatPortrait(seat: seat, variant: variant, width: isNarrow ? 48 : 56, isBesideWords: true)
+            SeatPortrait(
+                seat: seat, variant: variant, width: Self.portraitWidth(in: arrangement), isBesideWords: true)
             VStack(alignment: .leading, spacing: 2) {
                 name
                 if hasTaken {
@@ -59,14 +66,18 @@ struct PlayerBar: View {
         .accessibilityIdentifier(A11y.Game.playerBar(seat.side))
     }
 
-    /// The name, before it the CPU's chip, as large as the name, and after it the flag and the
-    /// rating.
+    /// The name, before it the CPU's chip, a little smaller than the name, and after it the flag
+    /// and the rating. The chip is half way between the king and the name as they are seen: the
+    /// king's picture has room of its own at its sides, so the chip stands a little into the gap
+    /// before the words and further from the name.
     private var name: some View {
         HStack(spacing: isNarrow ? 5 : 6) {
             if seat.isCPU {
                 Image(systemName: "cpu")
-                    .font(isNarrow ? .headline : .title3.weight(.semibold))
+                    .font(isNarrow ? .subheadline.weight(.semibold) : .headline)
                     .foregroundStyle(Color.secondary)
+                    .padding(.leading, isNarrow ? -5 : -4.5)
+                    .padding(.trailing, isNarrow ? 7 : 8.5)
                     .accessibilityHidden(true)
             }
             Text(verbatim: seat.name)

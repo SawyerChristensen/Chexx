@@ -101,7 +101,8 @@ struct GameControls: View {
 
     // MARK: - Taking a move back, giving the game up, and offering a draw
 
-    /// A hexagon of its own for each, at the left of the steps.
+    /// A hexagon of its own for each, at the left of the steps, as wide as the picture in the bar
+    /// over them: the first stands right under it.
     @ViewBuilder
     private func actionButton(_ action: GameAction) -> some View {
         switch action {
@@ -140,7 +141,7 @@ struct GameControls: View {
             symbol()
                 .foregroundStyle(isLit ? onAccent : theme.words(in: colorScheme))
                 .opacity(isOn ? 1 : 0.3)
-                .frame(width: Self.height * 1.2, height: Self.height)
+                .frame(width: PlayerBar.portraitWidth(in: arrangement), height: Self.height)
                 .background(isLit ? theme.accent : track, in: HexagonEdgeRectangleShape())
                 .contentShape(HexagonEdgeRectangleShape())
         }
