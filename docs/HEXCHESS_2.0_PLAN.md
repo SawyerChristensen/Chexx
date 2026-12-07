@@ -678,6 +678,11 @@ Mac can reach those, so:
 19. Settings ▸ turn on Online Turn Notification, and allow notifications when asked.
 20. Single Player on Extra Hard: while the computer thinks, can you still drag a piece around
     smoothly? When you give check, and when a game is won, do you feel a tap?
+20a. **Your own music.** Ring/Silent switch on ring. Start a song in Spotify or Music, then open
+    Hex Chess: the menu's music stays off and your song keeps playing. Pause your song (Control
+    Center or headphones): within a few seconds the menu's music fades in. Play your song again:
+    the menu's music fades out. Start a game with your song playing: the pieces' sounds are heard
+    over it.
 21. All through parts 2 to 4: if Hex Chess or the iMessage app ever closes by itself, write down
     what you had just done.
 
