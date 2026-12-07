@@ -108,13 +108,14 @@ final class WorkerServer: OnlineServer {
         return answer.rows.map { row in
             LeaderboardEntry(
                 id: row.id, name: row.name ?? "Player", country: row.country ?? "", elo: row.elo,
-                photo: row.avatar.map { .url(api.avatarURL(of: row.id, version: $0)) })
+                photo: photo(of: row.id, avatar: row.avatar, photoURL: row.photoURL))
         }
     }
 
-    /// The Game Center photo on the server, or else 1.x's Google photo.
+    /// The Google account's picture, or else the Game Center photo on the server: the order the
+    /// player sees their own in (`Account.picture`).
     private func photo(of playerID: String, avatar: String?, photoURL: String?) -> PlayerPhoto? {
-        if let avatar { return .url(api.avatarURL(of: playerID, version: avatar)) }
-        return photoURL.flatMap(URL.init(string:)).map(PlayerPhoto.url)
+        if let url = photoURL.flatMap(URL.init(string:)) { return .url(url) }
+        return avatar.map { .url(api.avatarURL(of: playerID, version: $0)) }
     }
 }

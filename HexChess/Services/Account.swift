@@ -21,7 +21,7 @@ final class Account: ObservableObject {
     /// The ways into the account: Game Center, and Google for Android, say.
     @Published private(set) var providers: Set<AccountProvider> = []
     @Published private(set) var displayName = ""
-    /// 1.x's Google photo, which a 1.x player without Game Center still shows.
+    /// The picture of the Google account linked, shown ahead of Game Center's (`picture`).
     @Published private(set) var profileImageURL: URL?
     /// A country code, such as "PL", or empty.
     @Published private(set) var country = ""
@@ -37,6 +37,11 @@ final class Account: ObservableObject {
     let defaults: UserDefaults
     /// Google's sign-in sheet, handing back the ID token the server checks. Offline, it says so.
     private let googleIDToken: () async throws -> String
+    /// Loads a picture from its link and makes it small for games nearby (`NearbyPhoto`). Offline,
+    /// nothing.
+    let smallPicture: (URL) async -> Data?
+    /// The Google picture being made small now, so that each is loaded once.
+    var loadingPicture: URL?
     /// The flag a signed-in player starts with (`Country.ofDevice`).
     private let deviceCountry: String?
     /// The launch's sign-in with the device's secret, which every later sign-in waits for.
@@ -48,11 +53,13 @@ final class Account: ObservableObject {
     private var appleNonce: String?
 
     init(backend: any AccountBackend, defaults: UserDefaults = .standard, deviceCountry: String? = nil,
-         googleIDToken: @escaping () async throws -> String = { throw AccountError.other("Signing in needs the internet.") }) {
+         googleIDToken: @escaping () async throws -> String = { throw AccountError.other("Signing in needs the internet.") },
+         smallPicture: @escaping (URL) async -> Data? = { _ in nil }) {
         self.backend = backend
         self.defaults = defaults
         self.deviceCountry = deviceCountry
         self.googleIDToken = googleIDToken
+        self.smallPicture = smallPicture
         isLoggedIn = defaults.bool(for: .isLoggedIn)
         if isLoggedIn { loadFromDevice() }
         launchSignIn = Task { await signInOnLaunch() }
@@ -247,6 +254,7 @@ final class Account: ObservableObject {
         profileImageURL = player.photoURL
         elo = player.elo ?? Elo.start
         saveToDevice()
+        keepGooglePicture()
         // A player who has chosen no flag starts with the device's. Not a guest, whose profile has
         // nowhere to change it.
         if isLoggedIn, country.isEmpty, let deviceCountry { setCountry(deviceCountry) }
@@ -263,6 +271,7 @@ final class Account: ObservableObject {
         gameCenterPlayer = nil
         let keys: [SettingsKey] = [
             .isLoggedIn, .email, .displayName, .profileImageURL, .country, .eloScore, .gameCenterPlayerID, .avatar,
+            .nearbyGooglePhoto, .nearbyGooglePhotoURL,
         ]
         for key in keys { defaults.removeObject(for: key) }
         onSignOut()

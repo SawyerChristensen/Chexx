@@ -28,7 +28,7 @@ final class NearbyLobby {
         self.defaults = defaults
     }
 
-    /// Over Bluetooth, under the name the player signed in with, and with their Game Center photo.
+    /// Over Bluetooth, under the name the player signed in with, and with their profile's picture.
     static func bluetooth(account: Account) -> NearbyLobby {
         NearbyLobby(
             makeLink: { BluetoothLink(token: $0) },

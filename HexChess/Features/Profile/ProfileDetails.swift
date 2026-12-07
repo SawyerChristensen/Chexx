@@ -4,7 +4,7 @@ import SwiftUI
 /// The top of a signed-in player's profile, which stays in place as the achievements scroll
 /// (`ProfileView`): their picture and name, and their rating and flag side by side.
 struct ProfileDetails: View {
-    /// Shown when the account has no picture of its own.
+    /// Shown when no Google account gives the player a picture.
     let gameCenterImage: PlatformImage?
 
     var body: some View {

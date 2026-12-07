@@ -70,6 +70,10 @@ enum SettingsKey: String, CaseIterable, Sendable {
     /// it is (`teamPlayerID`).
     case nearbyPhoto
     case nearbyPhotoPlayerID
+    /// 2.0's: the picture of the Google account linked, made small for games nearby too, and the
+    /// link it was made from (`Account.keepGooglePicture`).
+    case nearbyGooglePhoto
+    case nearbyGooglePhotoURL
 
     /// Spelled out for `@AppStorage`, which takes a `String`.
     var name: String { rawValue }

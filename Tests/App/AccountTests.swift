@@ -55,6 +55,7 @@ final class AccountTests: XCTestCase {
         XCTAssertEqual(defaults.string(for: .displayName), "Anka")
         XCTAssertEqual(defaults.integer(for: .eloScore), 1100)
         XCTAssertEqual(defaults.string(for: .profileImageURL), "https://example.com/ana.png")
+        XCTAssertEqual(account.picture, .url(try XCTUnwrap(URL(string: "https://example.com/ana.png"))))
     }
 
     /// 2.0 makes no new accounts with Apple or Google: the server says so, and the profile shows why.

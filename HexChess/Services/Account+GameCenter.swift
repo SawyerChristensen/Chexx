@@ -50,13 +50,43 @@ extension Account {
         defaults.set(player.id, for: .nearbyPhotoPlayerID)
     }
 
-    /// The photo kept of the Game Center player this account is, for the player nearby to see. Nil
-    /// for a guest, or if theirs has never loaded on this device. Asks nothing of the server, so it
-    /// is there offline.
+    /// Keeps the Google account's picture, made small (`NearbyPhoto`), on the device for games
+    /// nearby, as Game Center's is: loaded once for each picture the server names, whenever it
+    /// names one this device has not kept.
+    func keepGooglePicture() {
+        guard let url = profileImageURL, url != loadingPicture,
+              url.absoluteString != defaults.string(for: .nearbyGooglePhotoURL) else { return }
+        loadingPicture = url
+        Task {
+            let photo = await smallPicture(url)
+            if loadingPicture == url { loadingPicture = nil }
+            // Not if the account has moved on to another picture, or none, while it loaded.
+            guard let photo, profileImageURL == url else { return }
+            defaults.set(photo, for: .nearbyGooglePhoto)
+            defaults.set(url.absoluteString, for: .nearbyGooglePhotoURL)
+        }
+    }
+
+    /// The photo the player nearby sees: the profile's picture (`picture`), as it was kept on this
+    /// device, the Google account's where one is linked, else the Game Center player's this account
+    /// is. Nil for a guest, or if theirs has never loaded on this device. Asks nothing of the
+    /// server, so it is there offline.
     var nearbyPhoto: Data? {
-        guard isLoggedIn, let id = defaults.string(for: .gameCenterPlayerID),
+        guard isLoggedIn else { return nil }
+        if let url = profileImageURL, url.absoluteString == defaults.string(for: .nearbyGooglePhotoURL),
+           let google = defaults.data(for: .nearbyGooglePhoto) {
+            return google
+        }
+        guard let id = defaults.string(for: .gameCenterPlayerID),
               id == defaults.string(for: .nearbyPhotoPlayerID) else { return nil }
         return defaults.data(for: .nearbyPhoto)
+    }
+
+    /// The player's picture, as their own seat in a game and the profile show it: their Google
+    /// account's where one is linked, else their Game Center photo. None for a guest. Opponents and
+    /// the leaderboard are shown the same one (`WorkerServer`).
+    var picture: PlayerPhoto? {
+        profileImageURL.map { .url($0) } ?? nearbyPhoto.map { .jpeg($0) }
     }
 
     /// A made-up player for a server on the Mac, in place of Game Center, which a simulator under

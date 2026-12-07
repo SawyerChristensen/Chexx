@@ -164,6 +164,33 @@ final class GameCenterAccountTests: XCTestCase {
         XCTAssertNil(account.nearbyPhoto, "someone else's is never shown")
     }
 
+    /// The player nearby sees the profile's picture: a linked Google account's ahead of Game Center's,
+    /// loaded once for each picture, and forgotten with the player.
+    func testTheGooglePictureIsSentAheadOfGameCenters() async throws {
+        let google = try XCTUnwrap(URL(string: "https://lh3.googleusercontent.com/a/hexie=s96-c"))
+        let hexie = ServerPlayer.signedIn("gc", name: "Hexie", [.gameCenter, .google], photoURL: google)
+        let backend = FakeAccountBackend()
+        backend.answer = { _ in SignInResult(player: hexie, happened: .linked) }
+        var asked: [URL] = []
+        let account = Account(backend: backend, defaults: defaults, smallPicture: { url in
+            asked.append(url)
+            return Data([9])
+        })
+        account.keepNearbyPhoto(Data([1, 2, 3]), of: player)
+
+        await account.adoptGameCenter(player, proof: { self.proof() })
+        try await waitFor("the Google picture kept") { account.nearbyPhoto == Data([9]) }
+        await account.loadFromServer()
+
+        XCTAssertEqual(asked, [google], "once for each picture")
+        XCTAssertEqual(account.picture, .url(google), "the same picture as the player's own seat shows")
+
+        account.signOut()
+        try await waitFor("a guest again") { !account.isLoggedIn }
+        XCTAssertNil(account.nearbyPhoto)
+        XCTAssertNil(defaults.data(for: .nearbyGooglePhoto), "the next player never sends it")
+    }
+
     /// Games nearby are played with no internet: the next launch has the photo without the server.
     func testThePhotoIsThereOffline() {
         defaults.set(true, for: .isLoggedIn)

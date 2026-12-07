@@ -65,7 +65,7 @@ struct PlayerProfile: Equatable, Sendable {
     var name: String?
     /// A region code such as "NZ", or empty.
     var country: String = ""
-    /// Their Game Center photo, or 1.x's Google photo; nil for neither.
+    /// Their Google picture, or their Game Center photo; nil for neither.
     var photo: PlayerPhoto?
 }
 
@@ -76,7 +76,6 @@ struct LeaderboardEntry: Identifiable, Equatable, Sendable {
     let name: String
     let country: String
     let elo: Int
-    /// Their Game Center photo (Play Games on Android). Nil for a player who has not moved to
-    /// either yet.
+    /// Their Google picture, or their Game Center photo (Play Games on Android); nil for neither.
     let photo: PlayerPhoto?
 }

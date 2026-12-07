@@ -126,8 +126,8 @@ export async function appleProof(sub: string) {
   return { kind: "apple", nonce, identityToken: await idToken({ iss: "https://appleid.apple.com", aud: env.BUNDLE_ID, sub, nonce: await sha256Hex(nonce) }) };
 }
 
-export async function googleProof(sub: string) {
-  return { kind: "google", idToken: await idToken({ iss: "https://accounts.google.com", aud: env.GOOGLE_CLIENT_IDS.split(",")[0], sub }) };
+export async function googleProof(sub: string, picture?: string) {
+  return { kind: "google", idToken: await idToken({ iss: "https://accounts.google.com", aud: env.GOOGLE_CLIENT_IDS.split(",")[0], sub, ...(picture ? { picture } : {}) }) };
 }
 
 /** A 1.x player's Firebase ID token. `identities` is its `firebase.identities` claim: each way in

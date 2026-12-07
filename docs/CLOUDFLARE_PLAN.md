@@ -156,7 +156,7 @@ CREATE TABLE players (
   name TEXT,
   country TEXT NOT NULL DEFAULT '',
   elo INTEGER,                      -- NULL: no rating (guests)
-  photo_url TEXT,                   -- 1.x's Google photo, kept as a link
+  photo_url TEXT,                   -- the Google account's picture, kept as a link
   avatar TEXT,                      -- the version of the photo in R2, or NULL
   achievements TEXT NOT NULL DEFAULT '{}',   -- JSON: the same map and progress the users document holds
   created INTEGER NOT NULL,

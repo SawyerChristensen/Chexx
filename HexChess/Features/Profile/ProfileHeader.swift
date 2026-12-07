@@ -10,7 +10,7 @@ import SwiftUI
 /// player's picture does in Pocket Poker. A 1.x player without Game Center names themself, with
 /// the pencil beside it.
 struct ProfileHeader: View {
-    /// Shown when the account has no picture of its own.
+    /// Shown when no Google account gives the player a picture.
     let gameCenterImage: PlatformImage?
 
     @EnvironmentObject private var account: Account
@@ -120,8 +120,8 @@ private struct EditableName: View {
     }
 }
 
-/// The player's picture in a hexagon edged with the accent: Game Center's, else Google's, else
-/// their initial, else (a guest's) a figure.
+/// The player's picture in a hexagon edged with the accent: Google's, else Game Center's (as
+/// `Account.picture` has them), else their initial, else (a guest's) a figure.
 struct ProfileAvatar: View {
     let image: PlatformImage?
     let url: URL?
@@ -149,18 +149,18 @@ struct ProfileAvatar: View {
 
     @ViewBuilder
     private var picture: some View {
-        if let image {
-            Image(platformImage: image)
-                .resizable()
-                .scaledToFill()
-        } else if let url {
-            CachedAsyncImage(url: url) { image in
+        if let url {
+            CachedAsyncImage(url: url.sharperPicture) { image in
                 image
                     .resizable()
                     .scaledToFill()
             } placeholder: {
                 initial
             }
+        } else if let image {
+            Image(platformImage: image)
+                .resizable()
+                .scaledToFill()
         } else {
             initial
         }

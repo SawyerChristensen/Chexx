@@ -28,7 +28,7 @@ struct ServerPlayer: Equatable, Sendable {
     var providers: Set<AccountProvider>
     /// The version of their photo on the server, nil without one.
     var avatar: String?
-    /// 1.x's Google photo, kept as a link.
+    /// The Google account's picture, kept as a link: 1.x's, or the one linked since.
     var photoURL: URL?
     var achievements: [String: Bool]
     var progress: AchievementProgress

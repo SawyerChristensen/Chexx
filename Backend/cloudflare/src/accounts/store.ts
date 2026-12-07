@@ -102,6 +102,10 @@ export class AccountStore {
     return this.db.prepare("UPDATE players SET name = ? WHERE id = ?").bind(name, id);
   }
 
+  picture(id: string, url: string): D1PreparedStatement {
+    return this.db.prepare("UPDATE players SET photo_url = ? WHERE id = ?").bind(url, id);
+  }
+
   seen(id: string): D1PreparedStatement {
     return this.db.prepare("UPDATE players SET seen = ? WHERE id = ?").bind(this.now, id);
   }

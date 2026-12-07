@@ -16,7 +16,7 @@ final class AppComposition {
     let achievements: AchievementManager
     let gameCenter: GameCenterManager
     let quickActions = QuickActionManager()
-    let images = ImageCache()
+    let images: ImageCache
     let lobby: OnlineLobby
     /// Games with someone nearby, over Bluetooth.
     let nearby: NearbyLobby
@@ -51,12 +51,19 @@ final class AppComposition {
             #endif
         }
 
+        let images = ImageCache()
+        self.images = images
+        let isOnline = api != nil && !AppEnvironment.isOffline
         account = Account(
             backend: accountBackend,
             deviceCountry: Country.ofDevice()?.code,
-            googleIDToken: api == nil || AppEnvironment.isOffline
-                ? { throw AccountError.other(String(localized: "Signing in needs the internet.")) }
-                : GoogleSignInSheet.idToken)
+            googleIDToken: isOnline
+                ? GoogleSignInSheet.idToken
+                : { throw AccountError.other(String(localized: "Signing in needs the internet.")) },
+            // The same picture as the profile shows, from the same cache.
+            smallPicture: isOnline
+                ? { url in await images.load(url.sharperPicture).flatMap(NearbyPhoto.jpeg(from:)) }
+                : { _ in nil })
         let server: any OnlineServer
         if let api {
             server = WorkerServer(api: api)

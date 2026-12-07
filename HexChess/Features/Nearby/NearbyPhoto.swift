@@ -5,9 +5,10 @@ import ImageIO
 /// A player's photo as it goes to the player nearby: small, since every byte goes phone to phone
 /// over Bluetooth, as Pocket Poker's nearby tables send theirs.
 ///
-/// It is made from the Game Center photo each time GameKit says who is signed in, and kept on the
-/// device (`Account.keepNearbyPhoto`): games nearby may be played with no internet, where GameKit
-/// cannot load the photo.
+/// It is the profile's picture: the Google account's where one is linked, made when the server
+/// names a new one (`Account.keepGooglePicture`), else the Game Center photo, made each time GameKit
+/// says who is signed in (`Account.keepNearbyPhoto`). Both are kept on the device, since games
+/// nearby may be played with no internet, where neither could be loaded.
 enum NearbyPhoto {
     /// Pixels square: it is shown 40 points across.
     static let side = 112

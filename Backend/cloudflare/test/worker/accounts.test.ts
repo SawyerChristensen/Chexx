@@ -187,9 +187,9 @@ describe("Game Center (GameCenterAccountTests, on the server)", () => {
 
   it("links Google", async () => {
     const session = await gameCenter(newDevice());
-    const { status, body } = await callJSON<{ player: Session["player"]; happened: string }>("/v1/me/identities", { method: "POST", token: session.token, body: { proof: await googleProof("g.link") } });
+    const { status, body } = await callJSON<{ player: Session["player"]; happened: string }>("/v1/me/identities", { method: "POST", token: session.token, body: { proof: await googleProof("g.link", "https://lh3.googleusercontent.com/a/link=s96-c") } });
     expect(status).toBe(200);
-    expect(body).toMatchObject({ happened: "linked", player: { id: session.player.id, identities: ["gamecenter", "google"] } });
+    expect(body).toMatchObject({ happened: "linked", player: { id: session.player.id, identities: ["gamecenter", "google"], photoURL: "https://lh3.googleusercontent.com/a/link=s96-c" } });
   });
 
   it("a Google account with an account of its own is the same person: the two become the older (decision C15)", async () => {

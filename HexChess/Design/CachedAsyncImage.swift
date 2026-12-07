@@ -37,6 +37,45 @@ final class ImageCache {
         try? data.write(to: diskURL)
     }
 
+    /// The picture at `url`, from the cache or else downloaded, and then kept. Nil if it cannot be
+    /// loaded.
+    func load(_ url: URL) async -> PlatformImage? {
+        if let cached = image(for: url) { return cached }
+        guard let downloaded = await Self.download(url) else { return nil }
+        insert(downloaded, for: url)
+        return downloaded
+    }
+
+    /// Downloads the picture at `url`, trying three times.
+    ///
+    /// A transient failure (bad network at the moment the picture was asked for) shouldn't blank it
+    /// for good, since the URL is often stable across app sessions (e.g. Google's avatar URL is the
+    /// same every sign-in) and nothing else would ever trigger another attempt. So it retries a
+    /// couple of times with a short backoff before giving up.
+    static func download(_ url: URL) async -> PlatformImage? {
+        for attempt in 0..<3 {
+            if attempt > 0 {
+                try? await Task.sleep(nanoseconds: 500_000_000 * UInt64(attempt))
+            }
+            // Bypass URLCache: a transient failure can otherwise get cached
+            // as the "response" for this URL, permanently blanking the
+            // image on every future load.
+            let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
+            do {
+                let (data, response) = try await URLSession.shared.data(for: request)
+                guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200,
+                      let downloaded = PlatformImage(data: data) else {
+                    print("ImageCache: failed to decode image from \(url) (attempt \(attempt + 1))")
+                    continue
+                }
+                return downloaded
+            } catch {
+                print("ImageCache: failed to load \(url) (attempt \(attempt + 1)): \(error.localizedDescription)")
+            }
+        }
+        return nil
+    }
+
     // Swift's String.hashValue is randomized per process, so it can't be used
     // as a stable on-disk filename across launches — hash the URL ourselves.
     private func diskCacheURL(for url: URL) -> URL? {
@@ -81,36 +120,15 @@ struct CachedAsyncImage<Content: View, Placeholder: View>: View {
             uiImage = nil
             return
         }
-        if let cached = cache?.image(for: url) {
-            uiImage = cached
-            return
-        }
-        // A transient failure (bad network at the moment this view appeared)
-        // shouldn't blank the image for good, since the URL is often stable
-        // across app sessions (e.g. Google's avatar URL is the same every
-        // sign-in) and nothing else would ever trigger another attempt.
-        // Retry a couple of times with a short backoff before giving up.
-        for attempt in 0..<3 {
-            if attempt > 0 {
-                try? await Task.sleep(nanoseconds: 500_000_000 * UInt64(attempt))
-            }
-            // Bypass URLCache: a transient failure can otherwise get cached
-            // as the "response" for this URL, permanently blanking the
-            // image on every future load.
-            let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
-            do {
-                let (data, response) = try await URLSession.shared.data(for: request)
-                guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200,
-                      let downloaded = PlatformImage(data: data) else {
-                    print("CachedAsyncImage: failed to decode image from \(url) (attempt \(attempt + 1))")
-                    continue
-                }
-                cache?.insert(downloaded, for: url)
-                uiImage = downloaded
-                return
-            } catch {
-                print("CachedAsyncImage: failed to load \(url) (attempt \(attempt + 1)): \(error.localizedDescription)")
-            }
-        }
+        let loaded = if let cache { await cache.load(url) } else { await ImageCache.download(url) }
+        if let loaded { uiImage = loaded }
+    }
+}
+
+extension URL {
+    /// A Google picture's link asks for one 96 pixels wide (`=s96-c`), soft in the profile's
+    /// hexagon: this asks for one four times as wide. Any other link stays as it is.
+    var sharperPicture: URL {
+        URL(string: absoluteString.replacingOccurrences(of: "=s96-c", with: "=s384-c")) ?? self
     }
 }

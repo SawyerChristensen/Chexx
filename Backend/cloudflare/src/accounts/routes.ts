@@ -31,7 +31,7 @@ export async function session(request: Request, env: Env): Promise<Response> {
       legacy = { uid: person.sub, signIn: signInFromToken(person.firebase ?? {}, person.email ?? null) };
     }
     const store = new AccountStore(env.DB);
-    const answer = await signIn(store, { identity: proved.identity, device, alias: proved.alias, legacy, google: proved.google }, legacyFor(env));
+    const answer = await signIn(store, { identity: proved.identity, device, alias: proved.alias, picture: proved.picture, legacy, google: proved.google }, legacyFor(env));
     const { token, expires } = await issueToken(answer.player.id, env.SESSION_SECRET);
     return json({ token, expires, player: ownView(answer.player), happened: answer.happened, ...(answer.legacy ? { legacy: answer.legacy } : {}) });
   } catch (e) {
@@ -48,7 +48,7 @@ export async function addIdentity(request: Request, env: Env, player: string): P
   try {
     const proved = await checkProof(body.proof, env);
     if (!proved.identity) return json({ error: "nothingToLink" }, 400);
-    const answer = await link(new AccountStore(env.DB), player, proved.identity, proved.alias, legacyFor(env));
+    const answer = await link(new AccountStore(env.DB), player, proved.identity, proved.alias, legacyFor(env), proved.picture);
     // The two accounts became the other one: the app signs in as it from now on.
     const switched = answer.player.id !== player ? await issueToken(answer.player.id, env.SESSION_SECRET) : null;
     return json({ player: ownView(answer.player), happened: answer.happened, ...(switched ?? {}) });

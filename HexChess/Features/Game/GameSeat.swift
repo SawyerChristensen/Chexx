@@ -59,9 +59,8 @@ struct GameSeats: Equatable {
     @MainActor
     private static func player(_ account: Account, side: Side, isRated: Bool) -> GameSeat {
         let name = account.displayName.isEmpty ? NSLocalizedString("You", comment: "") : account.displayName
-        let photo: PlayerPhoto? = account.profileImageURL.map { .url($0) } ?? account.nearbyPhoto.map { .jpeg($0) }
         return GameSeat(
-            side: side, name: name, photo: photo, country: account.country,
+            side: side, name: name, photo: account.picture, country: account.country,
             rating: isRated && !account.isGuest ? account.elo : nil)
     }
 

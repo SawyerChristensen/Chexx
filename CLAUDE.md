@@ -377,9 +377,10 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   and UI tests, where someone is always looking (`NearbyLobby.pretend`). `NearbyMode` and
   `NearbyReaction` plug it into the controller. What the devices say is `NearbyMessage`
   (`HexChessFormats`); 1.x never plays nearby. A `resign` message carries the moves before it;
-  there is no draw by agreement nearby. Each sends its partner its player's Game Center
-  photo, a few KB (`NearbyPhoto`) kept on the device at each Game Center sign-in
-  (`Account.nearbyPhoto`), since a game nearby may have no internet, where GameKit cannot load it.
+  there is no draw by agreement nearby. Each sends its partner its player's profile picture,
+  a few KB (`NearbyPhoto`): the Google account's where one is linked, kept when the server names a
+  new one (`Account.keepGooglePicture`), else the Game Center photo, kept at each Game Center
+  sign-in (`Account.nearbyPhoto`), since a game nearby may have no internet to load either.
   `NearbyTests` pairs and plays devices in memory; only two real phones test Bluetooth itself.
 - **iMessage.** `MessagesViewController` turns what Messages hands it into a `MessageGame`;
   `MessagesGameView` shows it on `BoardView` and `MessagesGameModel` plays the moves.
@@ -395,8 +396,11 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   a 1.x account, folded under "Signed in before 2.0?" (`GuestProfile`); the server makes no new
   account with either. A Game Center player's name is their Game Center alias, which the server
   takes from the proof: the profile has no pencil, Sign Out or Delete Account for them, only for
-  a 1.x player without it. The leaderboard's photo is their Game Center photo, put up as a small
-  JPEG (`Account.setAvatar`) and served from the server's own address. Settings ▸ Online Turn
+  a 1.x player without it. A player's picture is their Google account's where one is linked (a link,
+  which the server keeps from the Google proof), else their Game Center photo, put up as a small
+  JPEG (`Account.setAvatar`) and served from the server's own address. The profile, their own seat
+  (`Account.picture`), their opponents and the leaderboard (`WorkerServer`) take it in that order;
+  a guest has none. A game nearby sends the same, made small and kept on the device. Settings ▸ Online Turn
   Notification is sent per device (`setDevice`), so each of a player's phones keeps its own.
 - Achievements are `AchievementID` cases; `unlock(_:)` on the injected `AchievementManager` also
   reports to Game Center.

@@ -26,6 +26,8 @@ export interface SignIn {
   device: Identity;
   /** The name a Game Center (or Play Games) player goes by: their alias. */
   alias?: string;
+  /** The picture of the Google account proved, which the player then goes by. */
+  picture?: string;
   /** A 1.x player's Firebase sign-in, still on the phone: their uid, and what the token says of
    *  their ways in. */
   legacy?: { uid: string; signIn: LegacySignIn };
@@ -64,7 +66,7 @@ export async function signIn(store: AccountStore, request: SignIn, legacy: Legac
   else if (identity.kind === "apple" || identity.kind === "google") step = await idTokenSignIn(store, current, identity, request.device);
   else throw new Error(`no sign-in with ${identity.kind}`);
 
-  await settle(store, step.account, identity, request.alias);
+  await settle(store, step.account, identity, request.alias, request.picture);
   let player = (await store.account(step.account))!;
   if (await claimIfImported(store, player, legacy)) player = (await store.account(step.account))!;
   const happened = step.happened === "signedIn" && claim?.happened ? claim.happened : step.happened;
@@ -74,7 +76,7 @@ export async function signIn(store: AccountStore, request: SignIn, legacy: Legac
 /** Adds a way in to the account signed in (`POST /v1/me/identities`). One that already leads to
  *  another account is the same person's: the two become one, by the same rules as Game Center
  *  (decision C15), so the answer may name another account. */
-export async function link(store: AccountStore, playerID: string, identity: Identity, alias?: string, legacy: Legacy = noLegacy): Promise<Answer> {
+export async function link(store: AccountStore, playerID: string, identity: Identity, alias?: string, legacy: Legacy = noLegacy, picture?: string): Promise<Answer> {
   const current = await store.account(playerID);
   if (!current) throw new NoAccount();
   const holder = await store.holder(identity);
@@ -85,7 +87,7 @@ export async function link(store: AccountStore, playerID: string, identity: Iden
     await store.run(store.add(identity, current.id));
     step = { account: current.id, happened: "linked" };
   } else step = await oneOfTwo(store, current, holder);
-  await settle(store, step.account, identity, alias);
+  await settle(store, step.account, identity, alias, picture);
   let player = (await store.account(step.account))!;
   if (await claimIfImported(store, player, legacy)) player = (await store.account(step.account))!;
   return { player, happened: step.happened };
@@ -210,9 +212,11 @@ function giveWay(store: AccountStore, guest: Account, holder: Account): D1Prepar
 }
 
 /** A Game Center player goes by their alias, whichever account they end in: a 1.x name gives way to
- *  it, and so does a name changed elsewhere, at the next sign-in (`takeGameCenterName`). */
-async function settle(store: AccountStore, account: string, identity: Identity | null, alias?: string): Promise<void> {
+ *  it, and so does a name changed elsewhere, at the next sign-in (`takeGameCenterName`). Linking or
+ *  signing in with Google keeps that account's picture, which the apps show ahead of Game Center's. */
+async function settle(store: AccountStore, account: string, identity: Identity | null, alias?: string, picture?: string): Promise<void> {
   const statements = [store.seen(account)];
   if (alias && identity && platformKinds.includes(identity.kind)) statements.push(store.rename(account, alias));
+  if (picture && identity?.kind === "google") statements.push(store.picture(account, picture));
   await store.run(statements);
 }

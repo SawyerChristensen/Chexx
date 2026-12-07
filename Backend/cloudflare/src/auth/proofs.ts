@@ -24,8 +24,15 @@ export interface Proved {
   identity: Identity | null;
   /** The name a platform player goes by. */
   alias?: string;
+  /** The picture of the Google account proved, when its token says. */
+  picture?: string;
   /** A Play Games player's Google account, learned on the way. */
   google?: Identity;
+}
+
+/** An https link of a sensible length, as the 1.x import takes one (legacy/players.ts). */
+function pictureLink(value: string | null | undefined): string | undefined {
+  return value && /^https:\/\/\S+$/.test(value) && value.length <= 2048 ? value : undefined;
 }
 
 export async function checkProof(value: unknown, config: ProofConfig, now = Date.now()): Promise<Proved> {
@@ -45,7 +52,7 @@ export async function checkProof(value: unknown, config: ProofConfig, now = Date
     }
     case "google": {
       const person = await verifyGoogle(proof.idToken, config, now);
-      return { identity: { kind: "google", subject: person.sub } };
+      return { identity: { kind: "google", subject: person.sub }, picture: pictureLink(person.picture) };
     }
     case "playgames": {
       const player = await verifyPlayGames(proof.serverAuthCode, config, now);
