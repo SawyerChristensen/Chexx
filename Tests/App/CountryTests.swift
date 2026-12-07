@@ -22,6 +22,15 @@ final class CountryTests: XCTestCase {
         XCTAssertEqual(Country.withCode("US")?.emoji, "🇺🇸")
     }
 
+    func testTheDevicesRegionNamesItsCountry() {
+        XCTAssertEqual(Country.ofDevice(Locale(identifier: "en_NZ"))?.code, "NZ")
+        // The language says nothing of the country: only the region does.
+        XCTAssertEqual(Country.ofDevice(Locale(identifier: "en_PL"))?.code, "PL")
+        // A region that is no one country, and none at all.
+        XCTAssertNil(Country.ofDevice(Locale(identifier: "es_419")))
+        XCTAssertNil(Country.ofDevice(Locale(identifier: "eo")))
+    }
+
     func testThePickerListsThemByName() {
         let names = Country.sortedByName.map(\.localizedName)
         XCTAssertEqual(names, names.sorted())

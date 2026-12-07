@@ -155,6 +155,51 @@ final class AccountTests: XCTestCase {
         XCTAssertEqual(defaults.string(for: .country), "PL")
     }
 
+    func testAPlayerWithNoFlagStartsWithTheDevices() async throws {
+        let backend = FakeAccountBackend(player: .signedIn("ana", name: "Ana", [.gameCenter]))
+        let account = Account(backend: backend, defaults: defaults, deviceCountry: "NZ")
+        _ = await account.signedIn()
+
+        XCTAssertEqual(account.country, "NZ")
+        try await waitFor("the flag") { backend.player?.country == "NZ" }
+        XCTAssertEqual(defaults.string(for: .country), "NZ")
+    }
+
+    func testAChosenFlagIsKeptWhereverTheDeviceIs() async throws {
+        let backend = FakeAccountBackend(player: .signedIn("ana", name: "Ana", country: "PL", [.gameCenter]))
+        let account = Account(backend: backend, defaults: defaults, deviceCountry: "NZ")
+        _ = await account.signedIn()
+
+        XCTAssertEqual(account.country, "PL")
+        XCTAssertTrue(backend.updates.isEmpty)
+    }
+
+    /// "None" is a choice like any other: the device's country does not come back over it.
+    func testChoosingNoFlagStays() async throws {
+        let backend = FakeAccountBackend(player: .signedIn("ana", name: "Ana", [.gameCenter]))
+        let account = Account(backend: backend, defaults: defaults, deviceCountry: "NZ")
+        _ = await account.signedIn()
+        try await waitFor("the device's") { backend.updates.count == 1 }
+
+        account.setCountry(Country.noFlag.code)
+        try await waitFor("none") { backend.player?.country == Country.noFlag.code }
+        await account.loadFromServer()
+
+        XCTAssertEqual(account.country, Country.noFlag.code)
+        XCTAssertEqual(backend.updates.count, 2)
+        XCTAssertNil(Country.flagEmoji(forCode: account.country))
+    }
+
+    /// A guest's profile has nowhere to change a flag, so a guest is given none.
+    func testAGuestIsGivenNoFlag() async throws {
+        let backend = FakeAccountBackend()
+        let account = Account(backend: backend, defaults: defaults, deviceCountry: "NZ")
+        _ = await account.signedIn()
+
+        XCTAssertEqual(account.country, "")
+        XCTAssertTrue(backend.updates.isEmpty)
+    }
+
     // MARK: - Turn notifications
 
     /// Each device has its own row on the server (`PUT /v1/me/devices/<token>`), so the switch in

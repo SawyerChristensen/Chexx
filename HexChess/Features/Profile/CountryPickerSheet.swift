@@ -7,9 +7,10 @@ struct CountryPickerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var searchText = ""
 
+    /// "None" above the list, until the player searches it.
     private var filteredCountries: [Country] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return countries }
+        guard !query.isEmpty else { return [.noFlag] + countries }
         return countries.filter { $0.localizedName.localizedCaseInsensitiveContains(query) }
     }
 
@@ -21,7 +22,7 @@ struct CountryPickerSheet: View {
                     dismiss()
                 } label: {
                     HStack {
-                        Text("\(country.emoji) \(country.localizedName)")
+                        name(of: country)
                             .foregroundStyle(.primary)
                         Spacer()
                         if country == selection {
@@ -42,5 +43,9 @@ struct CountryPickerSheet: View {
                 }
             }
         }
+    }
+
+    private func name(of country: Country) -> Text {
+        country == .noFlag ? Text("None") : Text("\(country.emoji) \(country.localizedName)")
     }
 }

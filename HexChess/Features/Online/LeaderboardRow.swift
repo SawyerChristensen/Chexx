@@ -60,8 +60,8 @@ struct LeaderboardRow: View {
                 Text(entry.name)
                     .font(.system(.body, design: .serif).weight(isYou ? .semibold : .regular))
                     .lineLimit(1)
-                if !entry.country.isEmpty {
-                    Text(Country.flagEmoji(forCode: entry.country))
+                if let flag = Country.flagEmoji(forCode: entry.country) {
+                    Text(verbatim: flag)
                         .font(.body)
                 }
                 if isYou {

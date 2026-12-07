@@ -93,7 +93,8 @@ export function cleanName(value: unknown): string {
   return value.replace(/[\p{C}]/gu, "").trim().slice(0, 24);
 }
 
-/** A flag: two capital letters (an ISO country code, as `Account.country` keeps it), or empty. */
+/** A flag: two capital letters (an ISO country code, as `Account.country` keeps it; "ZZ" from a
+ *  player who chose none), or empty. */
 export function isCountry(value: unknown): value is string {
   return typeof value === "string" && /^([A-Z]{2})?$/.test(value);
 }

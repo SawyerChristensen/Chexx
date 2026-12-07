@@ -7,7 +7,6 @@ import SwiftUI
 struct ProfileStats: View {
     @EnvironmentObject private var account: Account
 
-    @State private var selectedCountry: Country?
     @State private var showsCountryPicker = false
 
     var body: some View {
@@ -46,19 +45,24 @@ struct ProfileStats: View {
         .fixedSize(horizontal: false, vertical: true)
         .profileCard()
         .sheet(isPresented: $showsCountryPicker) {
-            CountryPickerSheet(countries: Country.sortedByName, selection: $selectedCountry)
+            CountryPickerSheet(countries: Country.sortedByName, selection: selection)
         }
-        .onAppear(perform: loadSelectedCountry)
-        .onChange(of: selectedCountry) {
-            guard let code = selectedCountry?.code else { return }
-            account.setCountry(code)
-            UserDefaults.standard.set(code, for: .country)
-        }
+    }
+
+    /// The account's flag, which may arrive while the page is up: the server's, or the device's
+    /// for a player who has chosen none.
+    private var selection: Binding<Country?> {
+        Binding(
+            get: { account.country == Country.noFlag.code ? .noFlag : Country.withCode(account.country) },
+            set: { if let code = $0?.code { account.setCountry(code) } })
     }
 
     @ViewBuilder
     private var country: some View {
-        if let selectedCountry {
+        if selection.wrappedValue == .noFlag {
+            Text("None")
+                .font(.system(.headline, design: .serif))
+        } else if let selectedCountry = selection.wrappedValue {
             HStack(spacing: 6) {
                 Text(verbatim: selectedCountry.emoji)
                     .font(.title3)
@@ -71,14 +75,6 @@ struct ProfileStats: View {
             Text("Country")
                 .font(.system(.headline, design: .serif))
                 .foregroundStyle(.secondary)
-        }
-    }
-
-    private func loadSelectedCountry() {
-        // Account syncs the country from the server into UserDefaults once per launch, so local
-        // storage is up to date without asking the server each time the profile shows.
-        if let code = UserDefaults.standard.string(for: .country), let country = Country.withCode(code) {
-            selectedCountry = country
         }
     }
 }

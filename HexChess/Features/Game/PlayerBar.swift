@@ -76,8 +76,8 @@ struct PlayerBar: View {
                 .minimumScaleFactor(0.7)
                 // What UI tests know a joined opponent by; an empty seat is nobody's.
                 .accessibilityIdentifier(seat.isOpponentElsewhere ? A11y.Online.opponent : "")
-            if !seat.country.isEmpty {
-                Text(verbatim: Country.flagEmoji(forCode: seat.country))
+            if let flag = Country.flagEmoji(forCode: seat.country) {
+                Text(verbatim: flag)
                     .font(.subheadline)
                     .fixedSize()
                     .accessibilityHidden(true)

@@ -52,8 +52,8 @@ private struct PodiumPlace: View {
                     .font(.system(.subheadline, design: .serif).weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
-                if !entry.country.isEmpty {
-                    Text(Country.flagEmoji(forCode: entry.country))
+                if let flag = Country.flagEmoji(forCode: entry.country) {
+                    Text(verbatim: flag)
                         .font(.subheadline)
                 }
             }

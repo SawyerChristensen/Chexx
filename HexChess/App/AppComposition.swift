@@ -53,6 +53,7 @@ final class AppComposition {
 
         account = Account(
             backend: accountBackend,
+            deviceCountry: Country.ofDevice()?.code,
             googleIDToken: api == nil || AppEnvironment.isOffline
                 ? { throw AccountError.other(String(localized: "Signing in needs the internet.")) }
                 : GoogleSignInSheet.idToken)

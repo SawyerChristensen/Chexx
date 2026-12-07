@@ -4,7 +4,12 @@ import Foundation
 struct Country: Hashable {
     let code: String     // "US", "DE", "FR"
 
-    var emoji: String { Self.flagEmoji(forCode: code) }
+    /// What a player who chose to show no flag has: "ZZ", which ISO gives no country, and which the
+    /// server keeps like any other code. An empty code is a player who has not chosen, and who is
+    /// given the device's.
+    static let noFlag = Country(code: "ZZ")
+
+    var emoji: String { Self.flagEmoji(forCode: code) ?? "" }
 
     var localizedName: String {
         Locale.current.localizedString(forRegionCode: code) ?? code
@@ -27,8 +32,17 @@ struct Country: Hashable {
 
     static func withCode(_ code: String) -> Country? { all.first { $0.code == code } }
 
-    // Converts an ISO region code (e.g. "US") into its flag emoji without needing the full `countries` list.
-    static func flagEmoji(forCode code: String) -> String {
+    /// The country in the device's Region setting, if the picker lists it: what a player represents
+    /// until they choose. A setting anyone may read, with no permission, and nothing to do with
+    /// where the device is.
+    static func ofDevice(_ locale: Locale = .current) -> Country? {
+        locale.region.flatMap { withCode($0.identifier) }
+    }
+
+    /// An ISO region code's flag (e.g. "US"), without needing the whole list. Nil where there is none
+    /// to draw: no code, or `noFlag`'s.
+    static func flagEmoji(forCode code: String) -> String? {
+        guard !code.isEmpty, code != noFlag.code else { return nil }
         let base: UInt32 = 127397
         var emoji = ""
         for scalar in code.uppercased().unicodeScalars {

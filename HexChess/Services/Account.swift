@@ -37,6 +37,8 @@ final class Account: ObservableObject {
     let defaults: UserDefaults
     /// Google's sign-in sheet, handing back the ID token the server checks. Offline, it says so.
     private let googleIDToken: () async throws -> String
+    /// The flag a signed-in player starts with (`Country.ofDevice`).
+    private let deviceCountry: String?
     /// The launch's sign-in with the device's secret, which every later sign-in waits for.
     private(set) var launchSignIn: Task<Void, Never>?
     /// Set while `adoptGameCenter` runs, so that GameKit saying so twice does not run it twice.
@@ -45,10 +47,11 @@ final class Account: ObservableObject {
     var gameCenterPlayer: GameCenterPlayer?
     private var appleNonce: String?
 
-    init(backend: any AccountBackend, defaults: UserDefaults = .standard,
+    init(backend: any AccountBackend, defaults: UserDefaults = .standard, deviceCountry: String? = nil,
          googleIDToken: @escaping () async throws -> String = { throw AccountError.other("Signing in needs the internet.") }) {
         self.backend = backend
         self.defaults = defaults
+        self.deviceCountry = deviceCountry
         self.googleIDToken = googleIDToken
         isLoggedIn = defaults.bool(for: .isLoggedIn)
         if isLoggedIn { loadFromDevice() }
@@ -244,6 +247,9 @@ final class Account: ObservableObject {
         profileImageURL = player.photoURL
         elo = player.elo ?? Elo.start
         saveToDevice()
+        // A player who has chosen no flag starts with the device's. Not a guest, whose profile has
+        // nowhere to change it.
+        if isLoggedIn, country.isEmpty, let deviceCountry { setCountry(deviceCountry) }
     }
 
     /// Forgets the player on this device, and with `onSignOut`, what they earned here.
