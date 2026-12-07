@@ -35,6 +35,13 @@ extension Outcome {
     }
 }
 
+extension Outcome {
+    /// How the game ended, in the player's language, as it stands alone beside "You won" or "You
+    /// lost": "Checkmate", "Resignation". The app's and the iMessage app's own catalogues word
+    /// `methodName` to fit inside "White wins by …!", which in many languages is another form.
+    public var localizedEnding: String { packageString(methodName) }
+}
+
 /// From this package's own strings. `Bundle.main` would be the extension's under iMessage.
 func packageString(_ key: String) -> String {
     Bundle.module.localizedString(forKey: key, value: nil, table: nil)

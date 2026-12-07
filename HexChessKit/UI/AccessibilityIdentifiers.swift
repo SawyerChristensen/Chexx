@@ -112,6 +112,18 @@ public enum A11y {
         public static let remindMe = "puzzle.remindMe"
     }
 
+    /// The iMessage app's window.
+    public enum Messages {
+        /// Start Game, and with a game on the table New Game.
+        public static let start = "messages.start"
+        /// With a game on the table: the way to its board, at the window's full height.
+        public static let openBoard = "messages.openBoard"
+        public static let wins = "messages.wins"
+        /// After Start Game: that the invitation is the person's to send.
+        public static let hint = "messages.hint"
+        public static let settings = "messages.settings"
+    }
+
     public enum GameOver {
         public static let viewBoard = "gameOver.viewBoard"
         public static let rematch = "gameOver.rematch"

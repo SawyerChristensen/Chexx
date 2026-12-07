@@ -15,24 +15,17 @@
 
 import Foundation
 
-/// Every `UserDefaults` key the app owns.
+/// Every `UserDefaults` key the app keeps in its own defaults. The five settings it shares with
+/// its iMessage app (the theme, legal moves, coordinates, low motion and sound effects) are
+/// `SharedSetting`s, in `HexChessUI`, kept in the App Group's defaults (`UserDefaults.appGroup`).
 enum SettingsKey: String, CaseIterable, Sendable {
 
     // MARK: - Player preferences, surfaced in Settings
 
-    case soundEffectsEnabled
     case backgroundMusicEnabled
-    case highlightEnabled
-    case lowMotionEnabled
-    /// 2.0's: the files' letters and the ranks' numbers on the board's edge tiles. On until
-    /// turned off.
-    case coordinatesEnabled
     case playerTurnNotifEnabled
     /// 2.0's: a notification each morning that the day's puzzle is ready (`PuzzleReminders`).
     case dailyPuzzleReminderEnabled
-    /// 2.0's: what the board and what goes with it are drawn in, an `AppTheme` id. Beige until
-    /// another is chosen (`ChosenTheme`).
-    case theme
 
     // MARK: - Remembered game choices
 

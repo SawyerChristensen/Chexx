@@ -1,16 +1,18 @@
-import HexChessUI
 import SwiftUI
 
 /// Settings ▸ Theme: a swatch for each `AppTheme`, a tile split three ways in its board's three
-/// shades, its name under it, the chosen one framed in its accent. Choosing one redraws the app at
-/// once (`ChosenTheme`).
+/// shades, its name under it, the chosen one framed in its accent. Choosing one redraws the app
+/// and its iMessage app at once (`themed()`), which both show this row.
 ///
-/// One accessibility element holding a button per theme, the chosen one marked selected, as
-/// `MenuPicker` is.
-struct ThemePicker: View {
-    @Binding var selection: AppTheme
+/// One accessibility element holding a button per theme, the chosen one marked selected.
+public struct ThemePicker: View {
+    @Binding private var selection: AppTheme
 
-    var body: some View {
+    public init(selection: Binding<AppTheme>) {
+        _selection = selection
+    }
+
+    public var body: some View {
         HStack(spacing: 12) {
             ForEach(AppTheme.allCases, id: \.self) { theme in
                 swatch(theme)
@@ -31,7 +33,7 @@ struct ThemePicker: View {
                     .padding(5)
                     .overlay {
                         if isChosen {
-                            FlatHexagon()
+                            Hexagon()
                                 .stroke(theme.accent, lineWidth: 2)
                                 .transition(.opacity)
                         }
@@ -45,10 +47,31 @@ struct ThemePicker: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .crossPlatformHoverEffect()
+        .modifier(SwatchHover())
         .accessibilityLabel(Text(theme.name))
         .accessibilityAddTraits(isChosen ? .isSelected : [])
         .accessibilityIdentifier(A11y.Settings.theme(theme.rawValue))
+    }
+}
+
+/// A swatch under the pointer: the system's own effect on an iPad, and on a Mac, which has none
+/// for a button drawn by hand, a little darker and larger, as the app's other such buttons go.
+private struct SwatchHover: ViewModifier {
+    #if os(macOS)
+    @State private var isHovering = false
+    #endif
+
+    func body(content: Content) -> some View {
+        #if os(macOS)
+        content
+            .animation(.easeOut(duration: 0.12)) {
+                $0.brightness(isHovering ? -0.06 : 0)
+                    .scaleEffect(isHovering ? 1.03 : 1.0)
+            }
+            .onHover { isHovering = $0 }
+        #else
+        content.hoverEffect()
+        #endif
     }
 }
 
@@ -82,7 +105,7 @@ private struct ThemeSwatch: View {
 /// A third of a flat-topped hexagon, from its middle to three of its corners: 0 the lower left,
 /// 1 the right, 2 the top left. (The corners are counted from the left, counter-clockwise: the
 /// hexagon mirrored along its vertical axis.)
-private nonisolated struct HexagonThird: Shape {
+private struct HexagonThird: Shape {
     let third: Int
 
     func path(in rect: CGRect) -> Path {
@@ -101,12 +124,13 @@ private nonisolated struct HexagonThird: Shape {
 
 private extension AppTheme {
     /// Each language names them in its own short words, not these translated (Spanish Miel, Musgo,
-    /// Mar; Japanese 琥珀, 抹茶, 藍), so that a name fits under its 42-point swatch.
-    var name: LocalizedStringKey {
+    /// Mar; Japanese 琥珀, 抹茶, 藍), so that a name fits under its 42-point swatch. From this
+    /// package's own strings, which the app and the iMessage app both carry.
+    var name: String {
         switch self {
-        case .beige: "Honey"
-        case .green: "Fern"
-        case .blue: "Navy"
+        case .beige: packageString("Honey")
+        case .green: packageString("Fern")
+        case .blue: packageString("Navy")
         }
     }
 }

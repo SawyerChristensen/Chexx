@@ -140,6 +140,10 @@ import Testing
             #expect(game.isMyTurn)
             #expect(game.play(move) != nil)
             url = try #require(try game.link.url())
+            // A bubble's picture is drawn from the side of whoever looks, which the bubble alone
+            // must say as the game does: its sender's own side, and for the other the other's.
+            #expect(MessageBubble.viewer(of: game.link, isFromMe: true) == game.side)
+            #expect(try MessageBubble.viewer(of: game.link, isFromMe: false) == received(url, by: waiter).side)
             let won = ply == v1.moves.count - 1 && v1.winner != nil
             #expect(url == urlFrom1x(Array(v1.hexPgn.prefix(3 + ply * 2)), over: won))
             #expect(game.isWon == won)
@@ -199,6 +203,71 @@ import Testing
         #expect(MessageBubble(black.link, isFromMe: false) == .drawn(.repetition))
     }
 
+    // MARK: - Resigning
+
+    /// Either person may give the game up once a move has been made. The bubble has the moves of
+    /// the one before it and names who resigned, and both devices read it as the other's win.
+    @Test func aResignationEndsTheGameOnBothDevices() throws {
+        var white = try received(urlFrom1x([]), by: "white")
+        #expect(!white.canResign, "a bubble with no moves is an invitation")
+        #expect(white.resign() == nil)
+        _ = white.play(glinski.move("f5 f6"))
+
+        var black = try received(try #require(try white.link.url()), by: "black")
+        #expect(black.resign() != nil)
+        #expect(black.game.outcome == .resignation(winner: .white))
+        #expect(!black.isWon && !black.isMyTurn && !black.canResign)
+        #expect(black.game.moves == [glinski.move("f5 f6")], "resigning is no move")
+        #expect(black.beforeLastMove.outcome == nil)
+        #expect(black.beforeLastMove.moves == black.game.moves)
+
+        let url = try #require(try black.link.url())
+        let link = try #require(MessageLink(url: url))
+        #expect(link.resigned == .black)
+        #expect(!link.isOver, "1.x reads `over` as the sender's win")
+
+        let theirs = try received(url, by: "white")
+        #expect(theirs.side == .white)
+        #expect(theirs.isWon)
+        #expect(theirs.game.outcome == .resignation(winner: .white))
+        #expect(MessageBubble(link, isFromMe: true) == .won(by: .white, isMine: false))
+        #expect(MessageBubble(link, isFromMe: false) == .won(by: .white, isMine: true))
+    }
+
+    /// Whoever is waiting for the other's move may resign too. Then the bubble's sender did not
+    /// make its last move, and the bubble alone must still say which side each person is on.
+    @Test func aResignationWhileWaitingIsStillItsSendersBubble() throws {
+        var white = try received(urlFrom1x([]), by: "white")
+        _ = white.play(glinski.move("f5 f6"))
+        #expect(white.resign() != nil)
+
+        var link = white.link
+        #expect(link.resigned == .white)
+        #expect(MessageBubble.viewer(of: link, isFromMe: true) == .white)
+        #expect(MessageBubble.viewer(of: link, isFromMe: false) == .black)
+        #expect(MessageBubble(link, isFromMe: false) == .won(by: .black, isMine: true))
+
+        // A game the app invited to names no ids: there the side comes from the sender alone.
+        link.blackPlayerID = MessageGame.inviter
+        let url = try #require(try link.url())
+        #expect(try bubble(url, sentByViewer: true).side == .white)
+        #expect(try bubble(url, sentByViewer: false).side == .black)
+        #expect(try bubble(url, sentByViewer: false).isWon)
+    }
+
+    /// To a friend on 1.x a resignation is the bubble before it over again: the same items, byte
+    /// for byte, and after them one that 1.x passes over.
+    @Test func aResignationReadsOn1xAsTheGameAsItStood() throws {
+        var white = try received(urlFrom1x([]), by: "white")
+        _ = white.play(glinski.move("f5 f6"))
+        let before = try #require(try white.link.url())
+        #expect(MessageLink(url: before)?.resigned == nil)
+
+        _ = white.resign()
+        let url = try #require(try white.link.url())
+        #expect(url.absoluteString == before.absoluteString + "&resigned=white")
+    }
+
     // MARK: - Bubbles
 
     @Test func anInvitationSaysWhoSentIt() {
@@ -206,6 +275,9 @@ import Testing
         #expect(MessageBubble(link, isFromMe: true) == .invitation(isFromMe: true))
         #expect(MessageBubble(link, isFromMe: false) == .invitation(isFromMe: false))
         #expect(!MessageBubble(link, isFromMe: true).isGameOver)
+        // Whoever invites plays Black, and sees the invitation's picture from Black's side.
+        #expect(MessageBubble.viewer(of: link, isFromMe: true) == .black)
+        #expect(MessageBubble.viewer(of: link, isFromMe: false) == .white)
     }
 
     @Test func aMoveIsTheOtherPersonsTurn() throws {

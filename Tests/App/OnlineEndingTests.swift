@@ -6,7 +6,8 @@ import XCTest
 
 /// Giving an online game up, and agreeing a draw, between two devices on the in-memory server,
 /// which settles both as the Hex Chess server does (`Backend/cloudflare/src/games/match.ts`): the
-/// game ends for both players when the server says so, and not before.
+/// game ends for both players when the server says so, and not before. And looking back through
+/// one, which changes nothing in it.
 @MainActor
 final class OnlineEndingTests: XCTestCase {
     /// Two devices at one game: Ana made it and plays Black, Sam joined it and plays White.
@@ -50,6 +51,36 @@ final class OnlineEndingTests: XCTestCase {
     }
 
     private var opening: [Move] { Array(TestGames.whiteMatesInNine.prefix(3)) }
+
+    // MARK: - Looking back
+
+    /// Stepping back through an online game only looks, as on chess.com: the board takes no move
+    /// until it is back at the newest, nothing reaches the server, and the opponent's next move
+    /// brings the board back to the game as it stands.
+    func testLookingBackOnlineTakesNoMoveAndTheNextMoveBringsTheBoardBack() async throws {
+        let table = try await table()
+        try await play(opening, at: table)
+        let reply = TestGames.whiteMatesInNine[3]
+        XCTAssertEqual(table.black.movableSides, [.black])
+
+        table.black.step(by: -1)
+        XCTAssertEqual(table.black.shownPly, 2)
+        XCTAssertEqual(table.black.movableSides, [], "an earlier move is only looked at")
+        table.black.play(reply)
+        XCTAssertEqual(table.black.game.moves, opening, "a move that is legal as the game stands is still refused")
+        XCTAssertEqual(table.black.shownPly, 2)
+        XCTAssertEqual(table.game?.moves, opening, "and the server never hears of it")
+
+        // White looks back too, while waiting. Black's move, made at the newest, arrives.
+        table.white.show(ply: 0)
+        XCTAssertEqual(table.white.movableSides, [])
+        table.black.show(ply: 99)
+        XCTAssertEqual(table.black.movableSides, [.black])
+        table.black.play(reply)
+        try await waitFor("Black's move to reach White") { table.white.game.moves.count == 4 }
+        XCTAssertEqual(table.white.shownPly, 4, "the board shows the game as it stands")
+        XCTAssertEqual(table.white.movableSides, [.white])
+    }
 
     // MARK: - Resigning
 

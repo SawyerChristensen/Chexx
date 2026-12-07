@@ -15,8 +15,8 @@ struct PuzzlesTab: View {
     /// Kept by the home screen, so that leaving the tab and coming back keeps the player's place.
     @Binding var session: PuzzleSession?
 
-    @AppStorage(SettingsKey.highlightEnabled.name) private var highlightEnabled = true
-    @AppStorage(SettingsKey.lowMotionEnabled.name) private var lowMotionEnabled = false
+    @AppStorage(.highlightEnabled) private var highlightEnabled: Bool
+    @AppStorage(.lowMotionEnabled) private var lowMotionEnabled: Bool
     /// The system's bars run down the side of the screen (`readsVerticalBar(_:)`).
     @State private var hasVerticalBar = false
     @Environment(\.topCorner) private var topCorner

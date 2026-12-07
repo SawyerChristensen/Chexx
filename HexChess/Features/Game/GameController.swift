@@ -48,9 +48,10 @@ final class GameController {
         continuePlay()
     }
 
-    /// A move made on the board. Ignored unless someone here is to move.
+    /// A move made on the board. Ignored unless someone here is to move, and while the board
+    /// shows an earlier move: what has been played is only looked at.
     func play(_ move: Move) {
-        guard !isWaitingForOpponent, mode.players[game.sideToMove] == .person else { return }
+        guard reviewed == nil, !isWaitingForOpponent, mode.players[game.sideToMove] == .person else { return }
         apply(move)
     }
 

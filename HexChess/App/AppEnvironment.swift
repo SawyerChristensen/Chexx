@@ -2,6 +2,7 @@ import Foundation
 import HexChessCore
 import HexChessEngine
 import HexChessFormats
+import HexChessUI
 import SwiftUI
 
 /// How this process was launched, and what that changes.
@@ -122,6 +123,11 @@ enum AppEnvironment {
         // Every key the app owns, and only those, so nothing else on the simulator is touched.
         for key in SettingsKey.allCases {
             UserDefaults.standard.removeObject(for: key)
+        }
+        // The settings shared with the iMessage app, and where 1.x kept them.
+        for setting in SharedSetting.allCases {
+            UserDefaults.appGroup.removeObject(forKey: setting.name)
+            UserDefaults.standard.removeObject(forKey: setting.name)
         }
         for achievement in AchievementID.allCases {
             UserDefaults.standard.removeObject(forKey: achievement.rawValue)

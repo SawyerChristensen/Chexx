@@ -1,5 +1,6 @@
 import FirebaseCore
 import Foundation
+import HexChessUI
 import SwiftUI
 
 /// The long-lived objects the app runs on, built once at launch and handed to the views. Nothing
@@ -25,6 +26,10 @@ final class AppComposition {
     let menuPress = MenuPressFeedback()
 
     init() {
+        // What 1.x, and 2.0 before it shared them with the iMessage app, kept in the app's own
+        // defaults: the theme, and what the board shows and plays. Before anything reads them.
+        SharedSetting.bringOver(from: .standard, to: .appGroup)
+
         let accountBackend: any AccountBackend
         let api: HexChessAPI?
         let liveActivity: any LiveActivityReporting

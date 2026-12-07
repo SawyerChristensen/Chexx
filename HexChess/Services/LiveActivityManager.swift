@@ -126,17 +126,18 @@ private actor LiveActivityStore {
 /// The real thing, on an iPhone.
 final class LiveActivityManager: LiveActivityReporting {
     private let store = LiveActivityStore()
-    private let defaults: UserDefaults
+    /// Where Settings ▸ Theme is kept.
+    private let settings: UserDefaults
 
     /// Made at launch, when no game is open: whatever is still on the Lock Screen is left over.
-    init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
+    init(settings: UserDefaults = .appGroup) {
+        self.settings = settings
         Task { [store] in await store.endLeftovers() }
     }
 
     func start(gameID: String, showing game: LiveGame, photo: PlayerPhoto?) {
         // The theme chosen now, for the whole game: the widget cannot read the app's settings.
-        let theme = AppTheme.chosen(in: defaults)
+        let theme = AppTheme.chosen(in: settings)
         Task { [store] in
             await store.start(gameId: gameID, showing: game, theme: theme) {
                 guard let photo else { return nil }

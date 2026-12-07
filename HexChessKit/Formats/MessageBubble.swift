@@ -18,9 +18,9 @@ public enum MessageBubble: Hashable, Sendable {
             self = .invitation(isFromMe: isFromMe)
             return
         }
-        // The sender made the last move, so a bubble from me is my side's.
-        let mover: Side = link.moves.count.isMultiple(of: 2) ? .black : .white
-        let outcome = (try? Game(MessageGame.variant, trusting: link.moves))?.outcome
+        // The sender made the last move, or resigned, so a bubble from me is my side's.
+        let mover = link.sender
+        let outcome = MessageGame.game(in: link)?.outcome
 
         switch outcome {
         case let outcome? where outcome.winner == nil:
@@ -35,6 +35,12 @@ public enum MessageBubble: Hashable, Sendable {
         case nil:
             self = .turn(next: mover.opponent, isMine: !isFromMe)
         }
+    }
+
+    /// The side of the person looking at a bubble, as far as the bubble alone says: its sender
+    /// made its last move. What the bubble's picture is drawn from.
+    public static func viewer(of link: MessageLink, isFromMe: Bool) -> Side {
+        isFromMe ? link.sender : link.sender.opponent
     }
 
     public var isGameOver: Bool {

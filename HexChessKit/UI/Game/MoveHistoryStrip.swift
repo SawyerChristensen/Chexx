@@ -1,28 +1,49 @@
 import SwiftUI
-import HexChessUI
 
-/// The moves so far, in a bar across a game under its top bar, one "1. f5 f6" entry per full
-/// move, as chess.com has it: from the left, the move on the board marked. Once they fill the bar,
-/// the newest stays at the right and the oldest are pushed off the left, fading out at that edge.
-/// Swiping right brings them back, and a tap on a move shows the board as it stood after it
-/// (`GameController.show(ply:)`). Until the first move the bar has the game's name in it, which
-/// fades out as that move arrives.
-struct MoveHistoryStrip: View {
-    /// What the empty bar says: the game's name.
-    let title: Text
-    let moves: [String]
-    /// How many of the moves the board shows played: all of them, unless the player has stepped
-    /// back.
-    let shownPly: Int
-    /// Shows the board after that many moves.
-    let show: (Int) -> Void
+/// The moves so far, in a bar across the top of a game, one "1. f5 f6" entry per full move, as
+/// chess.com has it: from the left, the move on the board marked. Once they fill the bar, the
+/// newest stays at the right and the oldest are pushed off the left, fading out at that edge.
+/// Swiping right brings them back, and a tap on a move shows the board as it stood after it.
+/// Until the first move the bar has the game's name in it, which fades out as that move arrives.
+///
+/// The app's games and the iMessage app's have the same bar, each in its own page's colours.
+public struct MoveHistoryStrip: View {
+    private let title: Text
+    private let moves: [String]
+    private let shownPly: Int
+    private let track: Color
+    private let wordsOnAccent: Color
+    private let isPanel: Bool
+    private let show: (Int) -> Void
 
     /// The bar's width, and that of the moves in it.
     @State private var width: CGFloat = 0
     @State private var movesWidth: CGFloat = 0
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.appTheme) private var theme
-    @Environment(\.boardPageArrangement) private var arrangement
+
+    public static let height: CGFloat = 36
+
+    /// - Parameters:
+    ///   - title: What the empty bar says: the game's name.
+    ///   - shownPly: How many of the moves the board shows played: all of them, unless the
+    ///     player has stepped back.
+    ///   - track: The pale accent the bar is filled with.
+    ///   - wordsOnAccent: The words on the move the board shows, which is filled with the accent.
+    ///   - isPanel: A panel with round corners, beside or over something; else it runs from
+    ///     edge to edge.
+    ///   - show: Shows the board after that many moves.
+    public init(
+        title: Text, moves: [String], shownPly: Int, track: Color, wordsOnAccent: Color,
+        isPanel: Bool = false, show: @escaping (Int) -> Void
+    ) {
+        self.title = title
+        self.moves = moves
+        self.shownPly = shownPly
+        self.track = track
+        self.wordsOnAccent = wordsOnAccent
+        self.isPanel = isPanel
+        self.show = show
+    }
 
     /// The moves no longer fit, and the oldest are off the left edge.
     private var overflows: Bool { movesWidth > width + 0.5 }
@@ -39,7 +60,7 @@ struct MoveHistoryStrip: View {
         }
     }
 
-    var body: some View {
+    public var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Self.spacing) {
@@ -49,10 +70,10 @@ struct MoveHistoryStrip: View {
                     // The right margin, which the bar scrolls to: scrolled to the newest move
                     // instead, that would sit against the edge.
                     Color.clear
-                        .frame(width: Self.margin - Self.spacing, height: 1)
+                        .frame(width: margin - Self.spacing, height: 1)
                         .id(Self.end)
                 }
-                .padding(.leading, Self.margin)
+                .padding(.leading, margin)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { movesWidth = $0 }
                 .frame(minWidth: width, alignment: .leading)
             }
@@ -82,13 +103,15 @@ struct MoveHistoryStrip: View {
                     .font(.system(.subheadline, design: .serif).smallCaps())
                     .tracking(1)
                     .foregroundStyle(Color.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.horizontal, margin)
                     .transition(.opacity)
             }
         }
         .animation(.easeInOut(duration: 0.35), value: moves.isEmpty)
-        .background(MenuBackground.track(colorScheme, theme))
-        // Across the screen it runs edge to edge; in the column beside a board it is a panel.
-        .clipShape(.rect(cornerRadius: arrangement == .column ? 10 : 0, style: .continuous))
+        .background(track)
+        .clipShape(.rect(cornerRadius: isPanel ? 10 : 0, style: .continuous))
         // One element whose value is every move, so VoiceOver reads the game in one go and a UI
         // test can wait for a move without scrolling to it.
         .accessibilityElement(children: .ignore)
@@ -96,15 +119,18 @@ struct MoveHistoryStrip: View {
         .accessibilityIdentifier(A11y.Game.moveHistory)
     }
 
-    static let height: CGFloat = 36
     private static let spacing: CGFloat = 8
-    /// As far in from the edges as the top bar's buttons over it.
-    #if os(macOS)
-    private static let margin: CGFloat = 20
-    #else
-    private static let margin: CGFloat = 16
-    #endif
     private static let end = "end"
+
+    /// Edge to edge, as far in from the edges as the top bar's buttons over it.
+    private var margin: CGFloat {
+        if isPanel { return 12 }
+        #if os(macOS)
+        return 20
+        #else
+        return 16
+        #endif
+    }
 
     /// Once the moves no longer fit: clear at the left edge, the moves there fading in over the
     /// first quarter.
@@ -136,7 +162,7 @@ struct MoveHistoryStrip: View {
         let isShown = ply == shownPly
         return Text(verbatim: notation)
             .fontWeight(isShown ? .semibold : .regular)
-            .foregroundStyle(isShown ? onAccent : Color.primary)
+            .foregroundStyle(isShown ? wordsOnAccent : Color.primary)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
             .background {
@@ -147,10 +173,5 @@ struct MoveHistoryStrip: View {
             .contentShape(.rect)
             .onTapGesture { show(ply) }
             .id(ply)
-    }
-
-    /// The words on a filled menu button: white, or in dark mode the background's own dark.
-    private var onAccent: Color {
-        colorScheme == .dark ? MenuBackground.color(colorScheme) : .white
     }
 }

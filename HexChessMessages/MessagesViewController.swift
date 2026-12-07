@@ -5,24 +5,23 @@ import Messages
 import SwiftUI
 import UIKit
 
-/// What Messages talks to. Turns its events into games and bubbles; the game itself is
-/// `MessagesGameModel`'s, and what each bubble means is `MessageGame`'s and `MessageBubble`'s.
+/// What Messages talks to. Turns its events into games and bubbles; the window is
+/// `MessagesSceneModel`'s to keep and `MessagesScene`'s to draw, the game `MessagesGameModel`'s,
+/// and what each bubble means `MessageGame`'s and `MessageBubble`'s.
 ///
 /// Messages makes one of these for the window the person plays in, and one for every bubble in the
 /// conversation (`.transcript`). A bubble's only shows that bubble, and touches nothing else.
 class MessagesViewController: MSMessagesAppViewController {
-    private var menuViewModel: MenuViewModel?
-    /// The game in the bubble last opened, received or sent. Nil when the app was opened from the
-    /// app drawer, which shows the menu.
-    private var current: MessageGame?
-    /// The game on screen, if one is.
-    private var table: MessagesGameModel?
+    /// The window, once it has been shown. A bubble's controller has none.
+    private var scene: MessagesSceneModel?
+    /// The session of the game on the table, which every bubble of that game is sent in.
+    private var session: MSSession?
     private let settling = PresentationSettling()
     private let wins = WinCount(defaults: .standard)
-    private var transcriptHeight: CGFloat = 200 //fallback until the transcript bubble measures itself
 
-    override func contentSizeThatFits(_ size: CGSize) -> CGSize { //only asked within a transcript instance
-        return CGSize(width: size.width, height: transcriptHeight)
+    /// Only asked of a bubble's controller.
+    override func contentSizeThatFits(_ size: CGSize) -> CGSize {
+        CGSize(width: size.width, height: MessagesBubbleView.height)
     }
 
     // MARK: - Conversation Handling
@@ -30,17 +29,26 @@ class MessagesViewController: MSMessagesAppViewController {
     override func willBecomeActive(with conversation: MSConversation) {
         guard presentationStyle != .transcript else {
             super.willBecomeActive(with: conversation)
-            if let message = conversation.selectedMessage, let bubble = bubble(message, in: conversation) {
-                presentTranscriptView(bubble)
-            }
+            showBubble(of: conversation)
             return
         }
         settling.begin()
         super.willBecomeActive(with: conversation)
 
+        let scene = scene ?? makeScene()
+        scene.windowChanged(isExpanded: presentationStyle == .expanded)
         // A bubble was tapped, or the app was opened from the app drawer.
-        current = conversation.selectedMessage.flatMap { game(in: $0, of: conversation) }
-        if let current { table?.show(current) }
+        let selected = conversation.selectedMessage
+        let opened = selected.flatMap { game(in: $0, of: conversation) }
+        if let selected, let opened, isBehindTheTable(selected, opened) {
+            // Coming back to a game this device has moved in since its bubble was opened.
+        } else {
+            session = selected?.session
+            scene.show(opened)
+        }
+        #if DEBUG
+        if selected == nil, let trial = MessagesTrial.game { scene.show(trial) }
+        #endif
     }
 
     override func didBecomeActive(with conversation: MSConversation) {
@@ -52,37 +60,52 @@ class MessagesViewController: MSMessagesAppViewController {
     /// A bubble was tapped while the app was open.
     override func didSelect(_ message: MSMessage, conversation: MSConversation) {
         guard presentationStyle != .transcript else { return }
-        show(game(in: message, of: conversation))
+        show(message, of: conversation)
     }
 
     override func didReceive(_ message: MSMessage, conversation: MSConversation) {
         guard presentationStyle != .transcript else { return }
-        show(game(in: message, of: conversation))
+        show(message, of: conversation)
+    }
+
+    /// The person sent what was in the message field: the invitation made here, if one waited.
+    override func didStartSending(_ message: MSMessage, conversation: MSConversation) {
+        guard presentationStyle != .transcript, let scene, scene.invitationWaits,
+              let url = message.url, let link = MessageLink(url: url), link.isInvitation,
+              let game = MessageGame(
+                link, viewerID: conversation.localParticipantIdentifier.uuidString, viewerSentIt: true)
+        else { return }
+        session = message.session
+        scene.invitationSent(game)
+    }
+
+    /// The person deleted what was in the message field: the invitation made here, or a move
+    /// that Messages would not send by itself.
+    override func didCancelSending(_ message: MSMessage, conversation: MSConversation) {
+        guard presentationStyle != .transcript, let scene else { return }
+        if scene.invitationWaits {
+            scene.invitationCancelled()
+        } else if let table = scene.table, let cancelled = game(in: message, of: conversation),
+                  cancelled.game.moves == table.thread.game.moves {
+            // The conversation never had that move, so the table would be a move ahead of every
+            // bubble and `isBehindTheTable` would refuse them all. The table is cleared, and the
+            // bubble opens the game again as it was.
+            scene.show(nil)
+        }
     }
 
     override func willTransition(to presentationStyle: MSMessagesAppPresentationStyle) {
         guard presentationStyle != .transcript else { return super.willTransition(to: presentationStyle) }
         settling.begin()
         super.willTransition(to: presentationStyle)
-        guard let conversation = activeConversation else { return } //the paired didTransition still fires and settles this
-
-        // The menu is compact (iPhone), we do not have a game loaded, so the user is expanding the menu
-        if current == nil && children.first is UIHostingController<MessagesMainMenuView> {
-            withAnimation(.easeInOut(duration: 0.3)) {
-                menuViewModel?.presentationStyle = presentationStyle }
-            return //exit early to skip presenting the menu view again later. we want a transition! didTransition still fires to mark settled.
-        }
-
-        if presentationStyle == .expanded, let current {
-            presentGame(current) //there is a game loaded, and we're switching to game view
-        } else { //there is either no game loaded, or we are switching to the compact view
-            presentMenuController(for: presentationStyle, with: conversation)
-        }
+        // The board sets off with the window: `MessagesScene` glides it from one place to the other.
+        scene?.windowChanged(isExpanded: presentationStyle == .expanded)
     }
 
     override func didTransition(to presentationStyle: MSMessagesAppPresentationStyle) {
         super.didTransition(to: presentationStyle)
         guard self.presentationStyle != .transcript else { return }
+        scene?.windowChanged(isExpanded: presentationStyle == .expanded)
         settling.end()
     }
 
@@ -90,19 +113,10 @@ class MessagesViewController: MSMessagesAppViewController {
 
     /// The game in a bubble, for the person on this device. Nil if the bubble is not a game.
     private func game(in message: MSMessage, of conversation: MSConversation) -> MessageGame? {
-        guard let url = message.url, let link = MessageLink(url: url) else {
-            print("⚠️ Failed to decode HexPgn from message.")
-            return nil
-        }
+        guard let url = message.url, let link = MessageLink(url: url) else { return nil }
         return MessageGame(
             link, viewerID: conversation.localParticipantIdentifier.uuidString,
             viewerSentIt: isFromMe(message, in: conversation))
-    }
-
-    /// What a bubble in the transcript shows. Worked out from that bubble alone.
-    private func bubble(_ message: MSMessage, in conversation: MSConversation) -> MessageBubble? {
-        guard let url = message.url, let link = MessageLink(url: url) else { return nil }
-        return MessageBubble(link, isFromMe: isFromMe(message, in: conversation))
     }
 
     /// Sent from this device, or another of the same person's.
@@ -110,146 +124,120 @@ class MessagesViewController: MSMessagesAppViewController {
         !conversation.remoteParticipantIdentifiers.contains(message.senderParticipantIdentifier)
     }
 
-    private func show(_ game: MessageGame?) {
-        guard let game else { return }
-        current = game
-        table?.show(game)
+    /// Messages goes on naming the bubble that was opened after a move made here has replaced it.
+    /// Shown again, it would put the board back to before that move, to be made twice.
+    private func isBehindTheTable(_ message: MSMessage, _ game: MessageGame) -> Bool {
+        guard let session, message.session == session, let table = scene?.table else { return false }
+        let played = table.thread.game.moves, opened = game.game.moves
+        return played.count > opened.count && Array(played.prefix(opened.count)) == opened
+    }
+
+    private func show(_ message: MSMessage, of conversation: MSConversation) {
+        guard let game = game(in: message, of: conversation) else { return }
+        session = message.session
+        scene?.show(game)
     }
 
     // MARK: - Presenting
 
-    private func presentMenuController(for presentationStyle: MSMessagesAppPresentationStyle, with conversation: MSConversation) {
-        table = nil
-        let viewModel = MenuViewModel(presentationStyle: presentationStyle)
-        self.menuViewModel = viewModel
-
-        let menuView = MessagesMainMenuView(viewModel: viewModel, wins: wins) { [weak self] in
-            self?.createGame(conversation: conversation)
-        }
-        presentView(UIHostingController(rootView: menuView))
-    }
-
-    private func presentGame(_ game: MessageGame) {
-        let model = MessagesGameModel(
-            game,
-            wins: wins,
-            send: { [weak self] in self?.send($0) },
-            rematch: { [weak self] in self?.requestRematch() })
-        table = model
+    /// The window: made once, and kept for as long as Messages keeps this controller.
+    private func makeScene() -> MessagesSceneModel {
         let settling = settling
-        presentView(UIHostingController(rootView: MessagesGameView(model: model, settled: settling.wait)))
-    }
-
-    private func presentTranscriptView(_ bubble: MessageBubble) {
-        let transcriptView = MessagesTranscriptView(
-            state: bubble,
-            onHeightChange: { [weak self] height in self?.transcriptHeight = height },
-            onTap: { [weak self] in self?.requestPresentationStyle(.expanded) }
-        )
-        presentView(UIHostingController(rootView: transcriptView))
-    }
-
-    private func presentView(_ viewController: UIViewController) {
-        //dismiss any pop-up that might be open
-        dismiss(animated: false) { [weak self] in
-            guard let self = self else { return }
-            self.removeAllChildViewControllers()
-
-            //add the new view controller
-            self.addChild(viewController)
-            viewController.view.frame = self.view.bounds
-            viewController.view.translatesAutoresizingMaskIntoConstraints = false
-            self.view.addSubview(viewController.view)
-
-            NSLayoutConstraint.activate([
-                viewController.view.topAnchor.constraint(equalTo: self.view.topAnchor),
-                viewController.view.bottomAnchor.constraint(equalTo: self.view.bottomAnchor),
-                viewController.view.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
-                viewController.view.trailingAnchor.constraint(equalTo: self.view.trailingAnchor)
-            ])
-
-            viewController.didMove(toParent: self)
+        let scene = MessagesSceneModel(
+            isExpanded: presentationStyle == .expanded,
+            wins: wins,
+            actions: .init(
+                invite: { [weak self] in self?.stageInvitation() },
+                send: { [weak self] in self?.send($0) },
+                expand: { [weak self] in self?.requestPresentationStyle(.expanded) },
+                collapse: { [weak self] in self?.requestPresentationStyle(.compact) },
+                settled: settling.wait))
+        self.scene = scene
+        #if DEBUG
+        if MessagesTrial.showsBubbles {
+            host(MessagesTrial.Bubbles().themed())
+            return scene
         }
+        #endif
+        host(MessagesScene(scene: scene).themed())
+        return scene
     }
 
-    private func removeAllChildViewControllers() {
+    /// What a bubble in the transcript shows. Worked out from that bubble alone.
+    private func showBubble(of conversation: MSConversation) {
+        guard let message = conversation.selectedMessage, let url = message.url,
+              let link = MessageLink(url: url),
+              let bubble = MessagesBubble(link, isFromMe: isFromMe(message, in: conversation)) else { return }
+        let view = MessagesBubbleView(bubble: bubble) { [weak self] in
+            self?.requestPresentationStyle(.expanded)
+        }
+        host(view.themed())
+    }
+
+    /// Fills this controller's view with `content`, in place of whatever it showed.
+    private func host(_ content: some View) {
         for child in children {
             child.willMove(toParent: nil)
             child.view.removeFromSuperview()
             child.removeFromParent()
         }
+        let hosting = UIHostingController(rootView: content)
+        hosting.view.backgroundColor = .clear
+        addChild(hosting)
+        hosting.view.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(hosting.view)
+        NSLayoutConstraint.activate([
+            hosting.view.topAnchor.constraint(equalTo: view.topAnchor),
+            hosting.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            hosting.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            hosting.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+        ])
+        hosting.didMove(toParent: self)
     }
 
     // MARK: - Sending bubbles
 
-    /// The invitation, put in the message field for the person to send. They will play Black.
-    private func createGame(conversation: MSConversation) {
-        let message = MSMessage(session: MSSession())
-        let layout = MSMessageTemplateLayout()
-        layout.image = UIImage(named: "iMessageGameInvite")
-        layout.caption = NSLocalizedString("Let's Play Hex Chess!", comment: "iMessage layout text")
-        message.layout = MSMessageLiveLayout(alternateLayout: layout)
-        message.summaryText = NSLocalizedString("Let's Play Hex Chess!", comment: "1st iMessage summary text")
-        message.url = try? MessageGame.invitation(from: conversation.localParticipantIdentifier.uuidString).url()
+    private var composer: MessageComposer {
+        MessageComposer(theme: .chosen(in: .appGroup))
+    }
 
-        // Messages may answer off the main thread; `@Sendable` keeps Swift 6 from assuming otherwise.
-        conversation.insert(message) { @Sendable error in
-            if let error = error {
-                print("Error inserting message: \(error.localizedDescription)")
-            }
+    /// The invitation, put in the message field for the person to send, which they can only do
+    /// with the window in the keyboard's place. They will play Black.
+    private func stageInvitation() {
+        guard let conversation = activeConversation else {
+            scene?.invitationCancelled()
+            return
         }
+        session = nil
+        let message = composer.invitation(from: conversation.localParticipantIdentifier.uuidString)
+        // Messages may answer off the main thread; `@Sendable` keeps Swift 6 from assuming otherwise.
+        conversation.insert(message) { @Sendable [weak self] error in
+            guard error != nil else { return }
+            Task { @MainActor in self?.scene?.invitationCancelled() }
+        }
+        if presentationStyle == .expanded { requestPresentationStyle(.compact) }
     }
 
     /// Sends the game, just after a move made here.
     private func send(_ game: MessageGame) {
-        current = game
-        guard let conversation = activeConversation, let url = try? game.link.url() else { return }
-        // The same session, so Messages shows only the newest bubble of a game.
-        let message = MSMessage(session: conversation.selectedMessage?.session ?? MSSession())
-        message.layout = MSMessageLiveLayout(alternateLayout: templateLayout(for: MessageBubble(game.link, isFromMe: true)))
-        message.summaryText = summary(of: game.game)
-        message.url = url
-
-        // Messages may answer off the main thread; `@Sendable` keeps Swift 6 from assuming otherwise.
-        conversation.send(message) { @Sendable error in
-            if let error = error {
-                print("Failed to send move: \(error)")
-            }
-        }
-    }
-
-    /// What the bubble shows where the extension cannot draw it: in a notification, or for someone
-    /// without the app. Worded by the sender, for both people.
-    private func templateLayout(for bubble: MessageBubble) -> MSMessageTemplateLayout {
-        let layout = MSMessageTemplateLayout()
-        layout.image = UIImage(named: bubble.imageName)
-        switch bubble {
-        case .turn(.white, _):
-            layout.caption = NSLocalizedString("Hex Chess – white's turn!", comment: "iMessage caption")
-        case .turn(.black, _):
-            layout.caption = NSLocalizedString("Hex Chess – black's turn!", comment: "iMessage caption")
-        case .won:
-            layout.caption = NSLocalizedString("I won in Hex Chess!", comment: "iMessage caption")
-        case .invitation, .drawn:
-            layout.caption = bubble.caption
-        }
-        return layout
-    }
-
-    /// For example "Knight to f5": the piece a pawn became, if it promoted.
-    private func summary(of game: Game) -> String? {
-        guard let record = game.lastMove,
-              let kind = game.variant.kind(withID: record.move.promotion ?? record.piece.kind) else { return nil }
-        return String(
-            format: NSLocalizedString("%@ to %@", comment: "Move summary: {Piece name} to {board position}"),
-            kind.localizedName, game.board.name(of: record.move.to))
-    }
-
-    private func requestRematch() {
         guard let conversation = activeConversation else { return }
-        createGame(conversation: conversation)
-        self.dismiss()
-        removeAllChildViewControllers()
-        self.requestPresentationStyle(.compact)
+        // The game's own session, so Messages shows only the newest bubble of a game.
+        let session = session ?? conversation.selectedMessage?.session ?? MSSession()
+        self.session = session
+        guard let message = composer.move(game, in: session) else { return }
+        // Messages may answer off the main thread; `@Sendable` keeps Swift 6 from assuming otherwise.
+        conversation.send(message) { @Sendable [weak self] error in
+            guard error != nil else { return }
+            Task { @MainActor in self?.stage(game) }
+        }
+    }
+
+    /// Messages would not send the move by itself: it goes in the message field, for the person
+    /// to send, so that the move is not lost.
+    private func stage(_ game: MessageGame) {
+        guard let conversation = activeConversation, let session,
+              let message = composer.move(game, in: session) else { return }
+        conversation.insert(message) { @Sendable _ in }
+        if presentationStyle == .expanded { requestPresentationStyle(.compact) }
     }
 }

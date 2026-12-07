@@ -27,11 +27,15 @@ Decided 2026-12-05: this ships in 2.0. The screenshots, the upload and TestFligh
   - [ ] Share (the moves as text) and New Game
 - [x] Add an option for app themes somewhere. default to beige, but allow a green color scheme thats like chess.com's. maybe a third color scheme as well. possibly but this in settings?
   - [x] Settings ▸ Theme: Beige (as before, the default), Green and Blue, as a row of swatches. The board, the menu's buttons and pickers, the top bar's icons, a game's bars and game-over card, the Puzzles tab and the Live Activity follow it
-  - [ ] The iMessage app stays beige: it cannot read the app's settings without an App Group — 👤 human decides
+  - [x] The iMessage app follows it: the app and the iMessage app share the theme and four switches through an App Group (`group.SawyerChristensen.Chexx`), and a change in one is the other's
   - [ ] The Learn tab's diagrams stay beige: they are pictures; drawn with the board, they would follow — 🤖 agent
 - [x] Puzzles tab: a year of checkmates in two and three moves, in place of "win material" — 🤖 agent
   - [x] every puzzle has one answer (proved by trying every move), the defender holds out as long as it can, and the side to move is never ahead in material; the heading says "Mate in 2"
   - [x] Show next move, in place of Show solution: each press makes one move of the solution, so a mate in three becomes a mate in two to find
+- [ ] The iMessage app, rebuilt for 2.0 — 🤖 agent · 👤 human
+  - [x] built: one live board that glides from the menu to the game, a gear with the theme and the shared switches, bubbles drawn by the app close up on the move just made, and captions that say the move ("Bishop to a4 · Your turn" to whoever receives it, "Waiting for opponent…" to whoever sent it)
+  - [x] in a game: the moves in a bar at the top, step buttons that only look back, and a flag that resigns (asks first; 1.x reads past it)
+  - [ ] the checks on two phones (`TO DO_human.md`) — 👤 human
 
 ## 🚀 Ship 2.0
 In the order of *Before 2.0 ships*. Claude never uploads, deploys, merges into `main`, tags or pushes.

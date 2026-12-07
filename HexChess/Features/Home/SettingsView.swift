@@ -9,14 +9,14 @@ import SwiftUI
 /// they are the app's Settings window (the `Settings` scene in `HexChessApp`), which the gear and
 /// ⌘, both open.
 struct SettingsView: View {
-    @AppStorage(SettingsKey.highlightEnabled.name) private var highlightEnabled = true
-    @AppStorage(SettingsKey.lowMotionEnabled.name) private var lowMotionEnabled = false
-    @AppStorage(SettingsKey.coordinatesEnabled.name) private var coordinatesEnabled = true
+    @AppStorage(.highlightEnabled) private var highlightEnabled: Bool
+    @AppStorage(.lowMotionEnabled) private var lowMotionEnabled: Bool
+    @AppStorage(.coordinatesEnabled) private var coordinatesEnabled: Bool
     @AppStorage(SettingsKey.backgroundMusicEnabled.name) private var backgroundMusicEnabled = true
-    @AppStorage(SettingsKey.soundEffectsEnabled.name) private var soundEffectsEnabled = true
+    @AppStorage(.soundEffectsEnabled) private var soundEffectsEnabled: Bool
     @AppStorage(SettingsKey.playerTurnNotifEnabled.name) private var playerTurnNotifEnabled = false
     @AppStorage(SettingsKey.dailyPuzzleReminderEnabled.name) private var puzzleReminderEnabled = false
-    @AppStorage(SettingsKey.theme.name) private var theme = AppTheme.beige
+    @AppStorage(.theme) private var theme: AppTheme
 
     @EnvironmentObject private var account: Account
 

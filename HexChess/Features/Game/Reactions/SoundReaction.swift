@@ -6,19 +6,19 @@ import HexChessUI
 @MainActor
 final class SoundReaction: GameReaction {
     private let players: Players
-    private let defaults: UserDefaults
+    private let settings: UserDefaults
     private let sounds = SoundEffects()
 
-    init(players: Players, defaults: UserDefaults = .standard) {
+    /// - Parameter settings: where Settings ▸ Sound Effects is kept: the defaults the app shares
+    ///   with its iMessage app.
+    init(players: Players, settings: UserDefaults = .appGroup) {
         self.players = players
-        self.defaults = defaults
+        self.settings = settings
     }
 
     /// Read each time, so turning sounds off in the middle of a game takes effect at once.
     /// On by default, as the settings switch shows it.
-    private var isOn: Bool {
-        defaults.object(forKey: SettingsKey.soundEffectsEnabled.name) as? Bool ?? true
-    }
+    private var isOn: Bool { settings.isOn(.soundEffectsEnabled) }
 
     /// A piece put back clicks as a piece put down does.
     func tookBack(to game: Game) {

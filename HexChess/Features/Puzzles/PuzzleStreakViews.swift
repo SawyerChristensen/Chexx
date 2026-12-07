@@ -14,7 +14,7 @@ struct StreakBadge: View {
     /// VoiceOver and to say where it is.
     var isClear = false
 
-    @AppStorage(SettingsKey.lowMotionEnabled.name) private var lowMotionEnabled = false
+    @AppStorage(.lowMotionEnabled) private var lowMotionEnabled: Bool
 
     static let symbol = "flame.fill"
     static let flameColor = Color.orange

@@ -57,13 +57,14 @@ private struct PressedIn: ButtonStyle {
 /// One for the app, from `AppComposition`, so its sounds are loaded once.
 final class MenuPressFeedback {
     private let sounds = SoundEffects()
-    private let defaults: UserDefaults
+    /// Where Settings ▸ Sound Effects is kept.
+    private let settings: UserDefaults
     #if os(iOS)
     private let tap = UIImpactFeedbackGenerator(style: .medium)
     #endif
 
-    init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
+    init(settings: UserDefaults = .appGroup) {
+        self.settings = settings
     }
 
     /// A finger went down on a button.
@@ -80,7 +81,7 @@ final class MenuPressFeedback {
         #endif
         // Read each time, so turning sounds off takes effect at once. On by default, as the
         // settings switch shows it.
-        guard defaults.object(forKey: SettingsKey.soundEffectsEnabled.name) as? Bool ?? true else { return }
+        guard settings.isOn(.soundEffectsEnabled) else { return }
         sounds.play(.move)
     }
 }

@@ -19,9 +19,9 @@ struct GameTable: View {
     /// The game with someone nearby, who may leave it.
     var nearby: NearbyMatch?
 
-    @AppStorage(SettingsKey.highlightEnabled.name) private var highlightEnabled = true
-    @AppStorage(SettingsKey.coordinatesEnabled.name) private var coordinatesEnabled = true
-    @AppStorage(SettingsKey.lowMotionEnabled.name) private var lowMotionEnabled = false
+    @AppStorage(.highlightEnabled) private var highlightEnabled: Bool
+    @AppStorage(.coordinatesEnabled) private var coordinatesEnabled: Bool
+    @AppStorage(.lowMotionEnabled) private var lowMotionEnabled: Bool
 
     /// The game as it stands, which the bars speak of.
     private var game: Game { controller.game }
@@ -32,11 +32,7 @@ struct GameTable: View {
         BoardPage(shape: game.board, aboveHeight: MoveHistoryStrip.height, hugsBoard: true) {
             board
         } above: {
-            // Every game is Gliński's while switching variants is off (`VariantPicker`). The key
-            // misspells Gliński; its English translation does not.
-            MoveHistoryStrip(
-                title: Text("Glińkski's Variant"), moves: game.records.map(\.notation),
-                shownPly: controller.shownPly, show: controller.show)
+            Moves(moves: game.records.map(\.notation), shownPly: controller.shownPly, show: controller.show)
         } heading: {
             bar(for: controller.orientation.opponent, material)
         } footer: { _ in
@@ -92,5 +88,28 @@ struct GameTable: View {
         }
         guard isToMove else { return .none }
         return controller.mode.players[side] == .person ? .yourTurn : .thinking
+    }
+}
+
+/// The game's moves (`MoveHistoryStrip`, which the iMessage app's games have too), in the menu's
+/// colours: across the screen from edge to edge, and a panel in the column beside a board.
+private struct Moves: View {
+    let moves: [String]
+    let shownPly: Int
+    let show: (Int) -> Void
+
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.appTheme) private var theme
+    @Environment(\.boardPageArrangement) private var arrangement
+
+    var body: some View {
+        MoveHistoryStrip(
+            // Every game is Gliński's while switching variants is off (`VariantPicker`). The key
+            // misspells Gliński; its English translation does not.
+            title: Text("Glińkski's Variant"), moves: moves, shownPly: shownPly,
+            track: MenuBackground.track(colorScheme, theme),
+            // The words on a filled menu button: white, or in dark mode the background's own dark.
+            wordsOnAccent: colorScheme == .dark ? MenuBackground.color(colorScheme) : .white,
+            isPanel: arrangement == .column, show: show)
     }
 }

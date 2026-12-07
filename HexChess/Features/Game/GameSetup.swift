@@ -27,7 +27,7 @@ enum GameSetup: Hashable {
         case .passAndPlay(let resume):
             let saved = resume ? saves.load(.passAndPlay, legacyOpponent: .passAndPlay) : nil
             let opening = Opening(saved, defaults)
-            return start(PassAndPlayMode(), opening, saved, services, saves, defaults)
+            return start(PassAndPlayMode(), opening, saved, services, saves)
 
         case .cpu(let resume):
             var person: Side = defaults.string(forKey: SettingsKey.singlePlayerHumanColor.name) == "black"
@@ -41,14 +41,13 @@ enum GameSetup: Hashable {
             }
             let opening = Opening(saved, defaults)
             let mode = CPUMode(person: person, level: level, variant: opening.game.variant)
-            return start(mode, opening, saved, services, saves, defaults)
+            return start(mode, opening, saved, services, saves)
 
         case .online(let match):
             let mode = OnlineMode(match: match)
             let game = match.startingGame
             let reactions = GameReactions.all(
-                for: mode, rulesRevision: OnlineMatch.variant.rulesRevision, services: services, saves: saves,
-                defaults: defaults)
+                for: mode, rulesRevision: OnlineMatch.variant.rulesRevision, services: services, saves: saves)
                 + [OnlineReaction(match: match, players: mode.players),
                    LiveActivityReaction(match: match, activity: match.liveActivity)]
             match.begin()
@@ -58,8 +57,7 @@ enum GameSetup: Hashable {
             let mode = NearbyMode(match: match)
             let game = (try? Game(match.variant, trusting: match.moves)) ?? Game(match.variant)
             let reactions = GameReactions.all(
-                for: mode, rulesRevision: match.variant.rulesRevision, services: services, saves: saves,
-                defaults: defaults)
+                for: mode, rulesRevision: match.variant.rulesRevision, services: services, saves: saves)
                 + [NearbyReaction(match: match, players: mode.players)]
             return GameController(game: game, mode: mode, reactions: reactions)
         }
@@ -85,7 +83,7 @@ enum GameSetup: Hashable {
     @MainActor
     private func start(
         _ mode: any GameMode, _ opening: Opening, _ saved: SavedGame?, _ services: GameServices,
-        _ saves: SavedGames, _ defaults: UserDefaults
+        _ saves: SavedGames
     ) -> GameController {
         // A new game replaces the old. A finished one, which a 1.x save may turn out to be under
         // 2.0's draw rules, is shown but not offered again.
@@ -93,8 +91,7 @@ enum GameSetup: Hashable {
             saves.delete(slot)
         }
         let reactions = GameReactions.all(
-            for: mode, rulesRevision: opening.rulesRevision, services: services, saves: saves,
-            defaults: defaults)
+            for: mode, rulesRevision: opening.rulesRevision, services: services, saves: saves)
         return GameController(game: opening.game, mode: mode, reactions: reactions)
     }
 }

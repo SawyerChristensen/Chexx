@@ -72,6 +72,15 @@ struct LiveGameTests {
         #expect(LiveGame(game, playedAs: .white, against: "Ana").captured == "p")
     }
 
+    /// An iMessage bubble says the move from the game itself, in the same words.
+    @Test func aGameSaysItsLastMoveAsTheLiveActivityDoes() throws {
+        #expect(Game(variant).lastMoveLine == nil)
+        for plies in 1...mate.count {
+            let game = try game(mate.prefix(plies))
+            #expect(game.lastMoveLine == LiveGame(game, playedAs: .white, against: "Sam").moveLine)
+        }
+    }
+
     @Test func checkLightsTheKingInCheck() throws {
         // Bxh8+.
         let game = try game(mate.prefix(13))

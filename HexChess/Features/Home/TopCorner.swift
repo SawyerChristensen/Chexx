@@ -238,7 +238,7 @@ struct TopCornerOverlay: View {
 private struct TopCornerSymbol: View {
     let icon: TopCorner.Icon
 
-    @AppStorage(SettingsKey.lowMotionEnabled.name) private var lowMotionEnabled = false
+    @AppStorage(.lowMotionEnabled) private var lowMotionEnabled: Bool
     @Environment(\.appTheme) private var theme
     /// Counts the days the streak has grown while it was shown, for its flame to bounce.
     @State private var bounces = 0

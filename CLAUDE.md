@@ -79,7 +79,8 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   identity on the App Store, in Game Center, Firebase (the 1.x claim) and Messages.
 - **1.x players and data must keep working.** Saved games keep 1.x's file names (`SaveSlot`), and
   `SavedGame` reads every format 1.x wrote. User-defaults keys are `SettingsKey` cases with 1.x's
-  names (`@AppStorage(SettingsKey.foo.name)`). iMessage links (`MessageGame`) are written byte
+  names (`@AppStorage(SettingsKey.foo.name)`); the five the iMessage app shares are
+  `SharedSetting`s (below), which keep 1.x's names too. iMessage links (`MessageGame`) are written byte
   for byte as 1.x writes them, and the opponent's moves are played on trust
   (`Game.playing(trusting:)`), since 1.x allows a few moves 2.0 does not. 1.x never plays on the
   new server: a 1.x player's account comes over when 2.0 first signs in with their old Firebase
@@ -113,14 +114,24 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
 - **Colours come from the theme, never `Color.accentColor`.** `AppTheme`
   (`HexChessKit/UI/Board/AppTheme.swift`: beige, green, blue) holds the board's three shades, the
   last move's tint, the legal-move dots, the coordinates, the accent and the accent's words
-  (`words(in:)`). Settings ▸ Theme (`ThemePicker`) stores its id under `SettingsKey.theme`, and
-  `themed()` (`ChosenTheme`), on the window and the Mac's Settings, puts it in the environment and
-  in `.tint`. A view reads `@Environment(\.appTheme)`. `Color.accentColor` is the asset
+  (`words(in:)`). Settings ▸ Theme (`ThemePicker`) stores its id under `SharedSetting.theme`, and
+  `themed()` (`ChosenTheme`), on the window, the Mac's Settings and the iMessage app's window and
+  bubbles, puts it in the environment and in `.tint`. A view reads `@Environment(\.appTheme)`. `Color.accentColor` is the asset
   catalogue's beige whatever the theme or the tint: a view that uses it stays beige in every theme
   and every test passes. The Live Activity is drawn in the theme chosen when its game started
-  (`GameLiveActivityAttributes.theme`). The iMessage app reads no app setting (there is no App
-  Group) and stays beige, as the Learn tab's diagrams do, which are pictures. `AppThemeTests`
-  checks each theme's contrast, in light and dark mode: a new theme must pass it.
+  (`GameLiveActivityAttributes.theme`). The Learn tab's diagrams stay beige: they are pictures.
+  `AppThemeTests` checks each theme's contrast, in light and dark mode: a new theme must pass it.
+- **The app and its iMessage app share five settings, through an App Group.** The theme, Show
+  Legal Moves, Show Coordinates, Low Motion and Sound Effects are `SharedSetting`s
+  (`HexChessKit/UI/Settings`), kept in `UserDefaults.appGroup`: the defaults of
+  `group.SawyerChristensen.Chexx`, which `HexChess.entitlements` and
+  `HexChessMessages.entitlements` both name. Each shows them in its own settings, and a change in
+  one is the other's. Read one with `@AppStorage(.theme)` or `UserDefaults.appGroup.isOn(.x)`. Read
+  from `.standard`, or with `@AppStorage("…")` and no store, it compiles, works in the app, every
+  test passes, and the iMessage app never hears of it. 1.x kept them in the app's own defaults,
+  so the app copies them over once (`SharedSetting.bringOver`, first thing in `AppComposition`).
+  The Mac is in no App Group (it has no iMessage app): there `appGroup` is `.standard`. Every
+  other key is the app's alone, a `SettingsKey`.
 - **The CPU thinks off the main thread.** `HexChessEngine`'s `CPUPlayer` is an actor;
   `CPUMode` awaits it. Don't call the engine synchronously or wrap it in anything that searches on
   the caller's thread: every test still passes, and the board freezes for up to two seconds.
@@ -213,7 +224,15 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   likeliest to hit it), move a chunk of `body` into a `private func … -> some View`; don't simplify
   what you just added.
 - **The simulator cannot test iMessage bubbles.** On iOS 27, Messages never activates a bubble's
-  view there, so bubbles stay blank and do nothing when tapped. Only two real phones can test them.
+  view there, so bubbles stay blank and do nothing when tapped, and it will not send a move by
+  itself: the move goes in the message field instead, which is the app's fallback. Only two real
+  phones can test them. To see the iMessage app's screens there anyway, a Debug build reads a file
+  in the App Group's folder when it is opened in Messages (`MessagesTrial`):
+  `echo game > "$(xcrun simctl get_app_container <udid> SawyerChristensen.Chexx groups | cut -f2)/MessagesTrial.txt"`
+  puts a game on the table (`check`, `waiting`, `over` and `resigned` are others), and `bubbles` shows every
+  kind of bubble in the window. An environment variable does not reach the extension. After
+  installing a build, quit Messages and open it again, or the app's window stays blank; delete
+  the file when done.
 
 ## How the app is built
 
@@ -308,7 +327,8 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   prompt through `GameServices` in the environment; tests pass spies (`GameReactionTests`).
   A game is a `BoardPage` (`HexChess/Design/`, laid out by `BoardPageLayout`) on `MenuBackground`,
   as the Puzzles tab is, but one that hugs its board (`hugsBoard`), laid out as chess.com lays out
-  a game (`GameTable`): the moves in a bar across the top (`MoveHistoryStrip`: from the left, the
+  a game (`GameTable`): the moves in a bar across the top (`MoveHistoryStrip`, in
+  `HexChessKit/UI/Game` with `MoveSteps`, since the iMessage app's games have both: from the left, the
   oldest pushed off the left edge, fading, once the newest reaches the right; "Gliński's Variant"
   until the first move), the opponent's `PlayerBar` against the top of the board and the player's
   against its foot, and under that the buttons that step back and forward (`GameControls`).
@@ -392,8 +412,52 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   new one (`Account.keepGooglePicture`), else the Game Center photo, kept at each Game Center
   sign-in (`Account.nearbyPhoto`), since a game nearby may have no internet to load either.
   `NearbyTests` pairs and plays devices in memory; only two real phones test Bluetooth itself.
-- **iMessage.** `MessagesViewController` turns what Messages hands it into a `MessageGame`;
-  `MessagesGameView` shows it on `BoardView` and `MessagesGameModel` plays the moves.
+- **iMessage.** `HexChessMessages/`. Messages makes one `MessagesViewController` for the window
+  and one for every bubble. The window is one scene (`MessagesScene`, kept by
+  `MessagesSceneModel`): one live `BoardView`, placed by `MessagesLayout` in three arrangements.
+  In the keyboard's place it is large and tilted, running off the bottom left corner, with the
+  menu beside it (`MessagesMenuPanel`: one large button, the thing to do next, and a line or two
+  with it); at full height with no game it runs off the bottom, under the name and the menu; with
+  a game it glides to the middle and turns upright while a `MessagesSeatBar` fades in over and
+  under it, so opening a game is the board coming forward, not another screen (Sawyer, December
+  2026). Round a game it is laid out as the app's games are, with the same views
+  (`HexChessKit/UI/Game`): the moves in a `MoveHistoryStrip` under the name and the gear, half
+  way between their row and the opponent's bar, and under the player's bar a flag and the four
+  `MoveSteps` (`MessagesControls`). Looking back is
+  `MessagesGameModel`'s (`show(ply:)`, `onBoard`), as it is `GameController`'s in the app: the
+  board shows the game as it was and takes no move until it is back at the newest, and a move
+  that arrives brings it back. In the menu only what can be pressed is drawn as a button: whose
+  move it is is words beside a dot, with the move just made under them; "Waiting for opponent"
+  alone is in the middle of the window in the keyboard's place, over the board and the menu
+  both (`MessagesLayout.waitingLine`). Until there is a game the board is seen from Black's side: whoever invites plays Black,
+  and `BoardView` turns half a circle when its side changes. Start Game puts an invitation in the
+  message field for the person to send, which they can only do in the keyboard's place; once it
+  is sent (`didStartSending`) its game is on the table, waiting. A move made here is sent at once
+  (`conversation.send`), or put in the message field if Messages refuses. The gear, at the top
+  right as in the app but the symbol alone, in no glass (Sawyer, December 2026), opens
+  `MessagesSettingsCard`: the theme and the shared switches (above). The king and "Hex Chess",
+  small at the top left, are level with it (`MessagesLayout.rowMiddle`) in the keyboard's place
+  and stay there over a game; only the menu at full height has them large, over its button.
+  `MessagesGameModel` plays the moves and shows the last move of an opened bubble being played;
+  whose turn it is and what a bubble says are `MessageGame`'s and `MessageBubble`'s
+  (`HexChessFormats`), where they are tested. A bubble is a live layout (`MSMessageLiveLayout`,
+  drawn by `MessagesBubbleView`): the board close up on the move just made (`BoardCloseUp`,
+  framed by `BoardFraming`), which is played again as the bubble appears, over a bar with one
+  line in its middle, as Decked Out's and Pocket Poker's bubbles have (`CaptionTextView` there),
+  all on white, or black in dark mode, as the conversation behind it is (Sawyer, December 2026).
+  To whoever receives a move it says the move and then what it leaves them with, "Bishop to a4 ·
+  Your turn" (`Game.lastMoveLine`), or "· Check!" or "· Checkmate!"; to whoever sent it,
+  "Waiting for opponent" and its dots, typed one after another (`WaitingWords`, which the menu
+  shows too once a move is sent); at the end how it ended and who won, "Resignation · You won!"
+  (`MessagesBubble.caption`; Sawyer, December 2026). A Mac, a watch, a notification and 1.x see
+  the other layout (`MessageComposer`): the same close-up as a picture, with the move as its
+  caption. The bubble's URL is 1.x's, byte for byte. The flag asks first, Cancel beside Resign,
+  as in the app; a resignation is then a bubble with the moves of the one before and one more
+  item, `resigned=white` or `black`, which only 2.0 reads (`MessageLink.resigned`,
+  `MessageGame.resign`). Its sender is whoever resigned, not whoever moved last, at either
+  side's turn once a move has been made. It never carries `over`, which 1.x reads as its
+  sender's win: to a friend on 1.x a resignation is the game as it stood, and goes on, as a draw
+  does. A win that arrives so is counted once for its game (`WinCount.addWin(forGame:)`).
 - **Puzzles.** The Puzzles tab (`Features/Puzzles`) sets one puzzle a day, the same for everyone,
   from `DailyPuzzles.json`: a year of forced mates in two moves and three (Sawyer, December 2026:
   "win a piece" every day was dull). `PuzzleSession` plays it: the player makes the solver's

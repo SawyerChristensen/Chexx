@@ -23,10 +23,10 @@ enum GameReactions {
     /// - Parameter rulesRevision: the rules the game began under, kept in its saves.
     static func all(
         for mode: any GameMode, rulesRevision: Int, services: GameServices,
-        saves: SavedGames = .live, defaults: UserDefaults = .standard
+        saves: SavedGames = .live
     ) -> [any GameReaction] {
         var reactions: [any GameReaction] = [
-            SoundReaction(players: mode.players, defaults: defaults),
+            SoundReaction(players: mode.players),
             HapticReaction(players: mode.players),
             AchievementReaction(players: mode.players, achievements: services.achievements),
             ReviewReaction(players: mode.players, reviews: services.reviews),

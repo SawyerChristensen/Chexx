@@ -42,7 +42,22 @@ The buttons are under the board, left of ‹ and ›, where a thumb reaches them
 Built December 2026: Settings ▸ Theme, with Beige (the default), Green and Blue. Nothing is committed until you say so.
 - [ ] Quit Xcode with ⌘Q and open it again first: two files were added to the package (`AppTheme.swift`, `AppThemeTests.swift`), and an open Xcode says *"Cannot find 'AppTheme' in scope"* until it is reopened.
 - [ ] On a phone, open Settings (the gear), tap Green, then Blue: the board, the menu's buttons, the top bar's icons and a game's bars change at once. Play a few moves in each, in light and dark mode, and say what to change: the names, or a colour.
-- [ ] Decide: should the iMessage app follow the theme too? It cannot read the app's settings today. It would need an App Group, a capability you turn on for both the app and the iMessage extension (Xcode ▸ the target ▸ Signing & Capabilities ▸ + Capability ▸ App Groups) and that Apple registers for the app's identifier. Until then it stays beige.
+- [x] The iMessage app follows the theme too (December 2026, at your word): it has a gear of its own, and a theme chosen in either is the other's. See the next section for what to check.
+
+## The iMessage app, rebuilt for 2.0
+Built December 2026. The simulator shows the menus and the board but never a bubble, so these need phones.
+- [ ] Quit Xcode with ⌘Q and open it again first: files were added to the package (`BoardCloseUp.swift`, `MoveLine.swift`, `MoveHistoryStrip.swift`, `GameRowButtons.swift`, and the folders `HexChessKit/UI/Settings` and `HexChessKit/UI/Game`), and an open Xcode says *"Cannot find … in scope"* until it is reopened. Then Product ▸ Clean Build Folder (⇧⌘K) once.
+- [ ] App Group, once: in Xcode click the blue HexChess project at the top of the left column, pick the **HexChess** target, then **Signing & Capabilities**. There should be an **App Groups** box with `group.SawyerChristensen.Chexx` ticked. If it is listed in red or unticked, tick it (Xcode registers it with Apple). Do the same for the **HexChessMessages** target. Without it the app runs, and the two just don't share their settings.
+- [ ] On your phone, in Messages: + ▸ Hex Chess. The board is the real board, tilted in the corner; Start Game! and Total Wins are beside it, not far apart in size; the king beside "Hex Chess" is large and level with the gear, which is the symbol alone, in no glass circle. Say what looks wrong.
+- [ ] Tap the gear (top right): Theme, Show Legal Moves, Show Coordinates, Sound Effects. Pick Fern, close it, then open Hex Chess itself: it is green too. Change it back in the app's settings, and look in Messages again.
+- [ ] Start Game!: the invitation appears in the message field and the menu says "Send the invitation". Send it. **Tell Claude: would you rather Start Game! sent it by itself?** (It can; staging it lets you add a comment or change your mind.)
+- [ ] With a second phone: the bubble in the conversation is the board close up, not a picture, and when a move arrives the piece slides from where it was to where it went. Under it, in the middle of a bar that is white (black in dark mode), as the conversation is: "Pawn to e5 · Your turn" on your side ("· Check!" or "· Checkmate!" when it is), and on theirs "Waiting for opponent" with its dots typed one after another, as in Decked Out and Pocket Poker. Say if the bubble should be shorter or taller still (it is 190 points now, from 216).
+- [ ] Tap a bubble: the window opens at full height, the board glides to the middle, and the last move is played. Make a move: it is sent by itself and the opponent's bar, over the board, shows the waiting dots; back in the keyboard's place "Waiting for opponent" is in the middle of the window, over View Board, with the same typed dots as the bubble. If the move lands in the message field instead, tell Claude: that is the fallback, and it should not happen on a phone.
+- [ ] In a game: the king and "Hex Chess" stay at the top left, level with the gear, and the moves are in a bar under them, half way down to the opponent's name. Tap one, or use ‹ and › under your bar: the board shows that move and no piece can be picked up until you are back at the newest (›| or a tap on the last move). While you look back, have the other phone move: the board comes back to the game as it stands.
+- [ ] The flag under your king: it asks first, Cancel beside a red Resign. Resign: the other phone's bubble says "Resignation · You won!", yours "Resignation · You lost", your bar says Resigned, and the other phone's Total Wins goes up by one, once, however often the bubble is opened.
+- [ ] With a game waiting on you, open Hex Chess in the keyboard's place: "Your turn" is words beside a dot now, with the move they made under it, and View Board is the only filled button. Say if it still reads as a button.
+- [ ] Finish a game: the card with both kings, the score and Rematch; View Board puts it away and Rematch stays under the board, beside the step buttons.
+- [ ] A 1.x phone still plays: it sees a picture and a caption in place of the live bubble, and its moves arrive as before (this is Part 2 of the device pass, below). 1.x has no resigning: if you resign against it, its bubble says who won but its game goes on, and a move it then makes carries the game on for you too.
 
 ## The 2.0 device pass: the Mac, iMessage, and what only a phone shows
 These parts work on today's build, from Xcode; the rest of the pass waits for TestFlight.
@@ -52,8 +67,8 @@ These parts work on today's build, from Xcode; the rest of the pass waits for Te
 - [ ] Tell Claude the results, step by step. Anything that fails is fixed before going on.
 - If there is time, three small looks while you're there:
   - [ ] Moves played quickly, and a check right after a move: the sounds don't cut each other off.
-  - [ ] The iMessage app's Start Game! button, small and full height, with the phone in Spanish (the longest translation), and at a large text size: the words fit.
-  - [ ] "Waiting for opponent" in the iMessage game, in French, Polish or Bengali: it stays inside its panel, and the text doesn't jump as the dots come and go.
+  - [ ] The iMessage app's Start Game! button, in the keyboard's place and at full height, with the phone in Spanish (the longest translation), and at a large text size: the words fit, and the board does not run under them.
+  - [ ] "Waiting for opponent" in the iMessage app's menu (after you send an invitation), in French, Polish or Bengali: it fits beside the board, and the text doesn't jump as the dots come and go.
 
 ## Words: What's New for 2.0, and the drafted translations
 - [ ] Read the draft What's New (`scripts/metadata.json`, `whats_new`, English first) and say yes or what to change. Best read once Claude has added the game screen's line, after that work is in.

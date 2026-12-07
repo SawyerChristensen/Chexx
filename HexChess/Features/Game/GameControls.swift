@@ -2,8 +2,9 @@ import HexChessUI
 import SwiftUI
 
 /// Under the player's bar. Back to the start of the game, a move back, a move on, and on to the
-/// newest move, as chess.com's ‹ and › step through a game: the board shows that move and takes
-/// none while it does (`GameController.show(ply:)`). On a keyboard, the left and right arrows.
+/// newest move, as chess.com's ‹ and › step through a game (`MoveSteps`): the board shows that
+/// move and takes none while it does (`GameController.show(ply:)`). On a keyboard, the left and
+/// right arrows.
 ///
 /// Before them, what the game's mode lets its players do to it besides move (`GameAction`).
 /// Against the CPU and in pass and play, an arrow that takes the last move back, at one press:
@@ -28,7 +29,7 @@ struct GameControls: View {
     @Environment(\.appTheme) private var theme
     @Environment(\.boardPageArrangement) private var arrangement
 
-    static let height: CGFloat = 44
+    static let height = MoveSteps.height
     private static let spacing: CGFloat = 8
 
     var body: some View {
@@ -59,47 +60,12 @@ struct GameControls: View {
 
     // MARK: - Stepping through the game
 
+    /// The four steps, on one track (`MoveSteps`, which the iMessage app's games have too).
     private var steps: some View {
-        let shown = controller.shownPly, count = controller.game.records.count
-        return HStack(spacing: 0) {
-            step("backward.end.fill", "First move", A11y.Game.firstMove, isOn: shown > 0) {
-                controller.show(ply: 0)
-            }
-            step("chevron.left", "Previous move", A11y.Game.previousMove, isOn: shown > 0) {
-                controller.step(by: -1)
-            }
-            .keyboardShortcut(.leftArrow, modifiers: [])
-            step("chevron.right", "Next move", A11y.Game.nextMove, isOn: shown < count) {
-                controller.step(by: 1)
-            }
-            .keyboardShortcut(.rightArrow, modifiers: [])
-            step("forward.end.fill", "Latest move", A11y.Game.newestMove, isOn: shown < count) {
-                controller.show(ply: count)
-            }
-        }
-        .background(track, in: HexagonEdgeRectangleShape())
-        .transition(.opacity)
-    }
-
-    private func step(
-        _ symbol: String, _ label: LocalizedStringKey, _ identifier: String, isOn: Bool,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                // Right to left, back is to the right and points there, as on chess.com and
-                // Lichess in Arabic; these symbols do not turn by themselves.
-                .flipsForRightToLeftLayoutDirection(true)
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(theme.words(in: colorScheme))
-                .opacity(isOn ? 1 : 0.3)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .disabled(!isOn)
-        .accessibilityLabel(Text(label))
-        .accessibilityIdentifier(identifier)
+        MoveSteps(
+            shownPly: controller.shownPly, count: controller.game.records.count, track: track,
+            show: controller.show)
+            .transition(.opacity)
     }
 
     // MARK: - Taking a move back, giving the game up, and offering a draw
@@ -110,14 +76,14 @@ struct GameControls: View {
     private func actionButton(_ action: GameAction) -> some View {
         switch action {
         case .undo:
-            hexagon("Undo", A11y.Game.undo, isOn: controller.canUndo) {
+            hexagon(Text("Undo"), A11y.Game.undo, isOn: controller.canUndo) {
                 Image(systemName: "arrow.uturn.backward").font(.system(size: 16, weight: .bold))
             } action: {
                 controller.undo()
                 undos += 1
             }
         case .resign:
-            hexagon("Resign", A11y.Game.resign, isOn: controller.canResign) {
+            hexagon(Text("Resign"), A11y.Game.resign, isOn: controller.canResign) {
                 Image(systemName: "flag.fill").font(.system(size: 16, weight: .semibold))
             } action: {
                 question = .resign
@@ -126,7 +92,7 @@ struct GameControls: View {
             // Lit while the opponent's offer waits for an answer.
             let isOffered = controller.drawOffer == .theirs
             hexagon(
-                isOffered ? "Draw offered" : "Offer Draw", A11y.Game.draw,
+                isOffered ? Text("Draw offered") : Text("Offer Draw"), A11y.Game.draw,
                 isOn: isOffered || controller.canOfferDraw, isLit: isOffered
             ) {
                 Text(verbatim: "½").font(.system(size: 21, weight: .semibold, design: .serif))
@@ -137,23 +103,12 @@ struct GameControls: View {
     }
 
     private func hexagon(
-        _ label: LocalizedStringKey, _ identifier: String, isOn: Bool, isLit: Bool = false,
+        _ label: Text, _ identifier: String, isOn: Bool, isLit: Bool = false,
         @ViewBuilder symbol: () -> some View, action: @escaping () -> Void
     ) -> some View {
-        Button(action: action) {
-            symbol()
-                .foregroundStyle(isLit ? onAccent : theme.words(in: colorScheme))
-                .opacity(isOn ? 1 : 0.3)
-                .frame(width: PlayerBar.portraitWidth(in: arrangement), height: Self.height)
-                .background(isLit ? theme.accent : track, in: HexagonEdgeRectangleShape())
-                .contentShape(HexagonEdgeRectangleShape())
-        }
-        .buttonStyle(.plain)
-        .disabled(!isOn)
-        .transition(.opacity)
-        .animation(.easeInOut(duration: 0.2), value: isLit)
-        .accessibilityLabel(Text(label))
-        .accessibilityIdentifier(identifier)
+        GameRowHexagon(
+            label, identifier: identifier, width: PlayerBar.portraitWidth(in: arrangement), isOn: isOn,
+            isLit: isLit, track: track, wordsOnAccent: onAccent, action: action, symbol: symbol)
     }
 
     /// The two answers to `question`, in the row's place: the way out of it first, then, filled,
@@ -162,20 +117,20 @@ struct GameControls: View {
     private func answers(to question: Question) -> some View {
         switch question {
         case .resign:
-            answer("Cancel", A11y.Game.cancel) {}
-            answer("Resign", A11y.Game.confirmResign, fill: .red, words: .white) {
+            answer(Text("Cancel"), A11y.Game.cancel) {}
+            answer(Text("Resign"), A11y.Game.confirmResign, fill: .red, words: .white) {
                 controller.resign()
             }
         case .offerDraw:
-            answer("Cancel", A11y.Game.cancel) {}
-            answer("Offer Draw", A11y.Game.confirmDraw, fill: theme.accent, words: onAccent) {
+            answer(Text("Cancel"), A11y.Game.cancel) {}
+            answer(Text("Offer Draw"), A11y.Game.confirmDraw, fill: theme.accent, words: onAccent) {
                 controller.offerDraw()
             }
         case .answerDraw:
-            answer("Decline", A11y.Game.declineDraw) {
+            answer(Text("Decline"), A11y.Game.declineDraw) {
                 controller.answerDraw(accepting: false)
             }
-            answer("Accept Draw", A11y.Game.acceptDraw, fill: theme.accent, words: onAccent) {
+            answer(Text("Accept Draw"), A11y.Game.acceptDraw, fill: theme.accent, words: onAccent) {
                 controller.answerDraw(accepting: true)
             }
         }
@@ -183,26 +138,15 @@ struct GameControls: View {
 
     /// One answer, which also puts the question away.
     private func answer(
-        _ title: LocalizedStringKey, _ identifier: String, fill: Color? = nil, words: Color? = nil,
+        _ title: Text, _ identifier: String, fill: Color? = nil, words: Color? = nil,
         action: @escaping () -> Void
     ) -> some View {
-        Button {
+        GameRowAnswer(
+            title, identifier: identifier, fill: fill ?? track, words: words ?? theme.words(in: colorScheme)
+        ) {
             action()
             question = nil
-        } label: {
-            Text(title)
-                .font(.system(.headline, design: .serif))
-                .foregroundStyle(words ?? theme.words(in: colorScheme))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .padding(.horizontal, Self.height / 2)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(fill ?? track, in: HexagonEdgeRectangleShape())
-                .contentShape(HexagonEdgeRectangleShape())
         }
-        .buttonStyle(.plain)
-        .transition(.opacity)
-        .accessibilityIdentifier(identifier)
     }
 
     private var track: Color { MenuBackground.track(colorScheme, theme) }

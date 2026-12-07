@@ -29,15 +29,24 @@ public struct MessageGame: Sendable {
     /// rules differ a little (bugs 2 and 6 in the 2.0 plan). Nil if a move starts from an empty tile
     /// or from the wrong side's piece: nobody played that game.
     public init?(_ link: MessageLink, viewerID: String, viewerSentIt: Bool) {
-        guard let game = try? Game(Self.variant, trusting: link.moves) else { return nil }
+        guard let game = Self.game(in: link) else { return nil }
         self.game = game
         blackPlayerID = link.blackPlayerID
         if link.blackPlayerID == Self.inviter {
-            let mover: Side = link.moves.count.isMultiple(of: 2) ? .black : .white
-            side = viewerSentIt ? mover : mover.opponent
+            side = MessageBubble.viewer(of: link, isFromMe: viewerSentIt)
         } else {
             side = viewerID == link.blackPlayerID ? .black : .white
         }
+    }
+
+    /// The game a bubble carries: its moves, trusted as above, and given up if its sender resigned
+    /// in it. Nil if nobody played those moves.
+    public static func game(in link: MessageLink) -> Game? {
+        guard let game = try? Game(variant, trusting: link.moves) else { return nil }
+        // A bubble with no moves is an invitation, whatever else it says.
+        guard let resigned = link.resigned, !link.isInvitation else { return game }
+        // Already over on the board: nobody resigns a finished game.
+        return game.ended(.resignation(winner: resigned.opponent))?.game ?? game
     }
 
     /// The bubble that starts a game. Its sender plays Black.
@@ -59,11 +68,13 @@ public struct MessageGame: Sendable {
     /// The game ended in a win for this device's side.
     public var isWon: Bool { game.outcome?.winner == side }
 
-    /// The game one move back, so that the last move can be shown being played.
+    /// The game one move back, so that the last move can be shown being played; or, where the
+    /// last bubble was a resignation, which is no move, the game still going on.
     public var beforeLastMove: Game {
-        let moves = game.moves.dropLast()
+        let resigned = game.outcome?.isOnTheBoard == false
+        let moves = resigned ? game.moves : Array(game.moves.dropLast())
         // Every move in it was already played once to make `game`.
-        return (try? Game(Self.variant, trusting: Array(moves))) ?? game
+        return (try? Game(Self.variant, trusting: moves)) ?? game
     }
 
     /// Plays a move made on this device. Nil, and nothing changes, unless it is this device's turn
@@ -74,12 +85,30 @@ public struct MessageGame: Sendable {
         return events
     }
 
+    /// The person on this device may give the game up: while it goes on, at either side's turn,
+    /// once a move has been made. A bubble with no moves is an invitation, so there is no
+    /// resigning before the first.
+    public var canResign: Bool { game.outcome == nil && !game.moves.isEmpty }
+
+    /// The person on this device gives the game up. Nil, and nothing changes, unless they may.
+    public mutating func resign() -> [GameEvent]? {
+        guard canResign, let (ended, events) = game.ended(.resignation(winner: side.opponent)) else {
+            return nil
+        }
+        game = ended
+        return events
+    }
+
     /// The bubble that carries the game as it stands.
     ///
     /// `over` tells a friend on 1.x that the sender won, which is how 1.x words that bubble. So a
     /// draw leaves it off: 1.x has no way to show one, and never draws an iMessage game (bug 7), so
-    /// for that friend the game simply goes on.
+    /// for that friend the game simply goes on. A resignation leaves it off too, since its sender
+    /// lost, and says who resigned in an item only 2.0 reads.
     public var link: MessageLink {
-        MessageLink(moves: game.moves, blackPlayerID: blackPlayerID, isOver: game.outcome?.winner != nil)
+        if case .resignation(let winner) = game.outcome {
+            return MessageLink(moves: game.moves, blackPlayerID: blackPlayerID, resigned: winner.opponent)
+        }
+        return MessageLink(moves: game.moves, blackPlayerID: blackPlayerID, isOver: game.outcome?.winner != nil)
     }
 }

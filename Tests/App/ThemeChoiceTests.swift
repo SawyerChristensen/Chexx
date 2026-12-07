@@ -3,8 +3,8 @@ import XCTest
 import HexChessUI
 @testable import HexChess
 
-/// Settings ▸ Theme as it is stored: under `SettingsKey.theme`, by the theme's id, beige until one
-/// is chosen, and read the same way by Settings, the views (`ChosenTheme`) and the Live Activity.
+/// Settings ▸ Theme as it is stored: under `SharedSetting.theme`, by the theme's id, beige until one
+/// is chosen, and read the same way by Settings, the views (`themed()`) and the Live Activity.
 @MainActor
 final class ThemeChoiceTests: XCTestCase {
     private var defaults: UserDefaults!
@@ -21,9 +21,10 @@ final class ThemeChoiceTests: XCTestCase {
         super.tearDown()
     }
 
-    /// As `SettingsView` and `ChosenTheme` declare it.
+    /// As `SettingsView` and `themed()` declare it, in the defaults the app shares with its
+    /// iMessage app.
     private func storage() -> AppStorage<AppTheme> {
-        AppStorage(wrappedValue: .beige, SettingsKey.theme.name, store: defaults)
+        AppStorage(.theme, store: defaults)
     }
 
     /// A player who never opens Settings sees the board as it always was.
@@ -42,14 +43,34 @@ final class ThemeChoiceTests: XCTestCase {
 
     /// A theme a later version added, or a mistyped value, is not a crash or a blank board.
     func testAnIdThisVersionDoesNotKnowIsBeige() {
-        defaults.set("walnut", forKey: SettingsKey.theme.name)
+        defaults.set("walnut", forKey: SharedSetting.theme.name)
 
         XCTAssertEqual(storage().wrappedValue, .beige)
         XCTAssertEqual(AppTheme.chosen(in: defaults), .beige)
     }
 
-    /// UI tests start from a clean slate by removing every `SettingsKey`, the theme included.
+    /// UI tests start from a clean slate by removing every `SharedSetting`, the theme included.
     func testTheUITestsResetForgetsIt() {
-        XCTAssertTrue(SettingsKey.allCases.contains(.theme))
+        XCTAssertTrue(SharedSetting.allCases.contains(.theme))
+    }
+
+    /// A 1.x player's settings, and a theme chosen in 2.0 before the iMessage app shared it, were
+    /// in the app's own defaults: the first launch brings them over.
+    func testWhatTheAppKeptIsBroughtOverOnce() {
+        let old = UserDefaults(suiteName: suite + ".old")!
+        defer { UserDefaults().removePersistentDomain(forName: suite + ".old") }
+        old.set("blue", forKey: "theme")
+        old.set(false, forKey: "highlightEnabled")
+
+        SharedSetting.bringOver(from: old, to: defaults)
+
+        XCTAssertEqual(AppTheme.chosen(in: defaults), .blue)
+        XCTAssertFalse(defaults.isOn(.highlightEnabled))
+        XCTAssertTrue(defaults.isOn(.soundEffectsEnabled), "never set: as the switch shows it")
+
+        // Chosen since in the iMessage app: the next launch leaves it alone.
+        defaults.set("green", forKey: "theme")
+        SharedSetting.bringOver(from: old, to: defaults)
+        XCTAssertEqual(AppTheme.chosen(in: defaults), .green)
     }
 }

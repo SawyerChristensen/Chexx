@@ -31,21 +31,22 @@ final class PuzzleSession {
     /// How long a reply or a wrong move stays before the board changes again.
     @ObservationIgnored private let pause: Duration
     @ObservationIgnored private let sounds: SoundEffects?
-    @ObservationIgnored private let defaults: UserDefaults
+    /// Where Settings ▸ Sound Effects is kept.
+    @ObservationIgnored private let settings: UserDefaults
     /// Where the streak is kept, or nil to keep it only while the session lasts.
     @ObservationIgnored private let streakStore: UserDefaults?
 
     /// A puzzle already solved or shown today opens finished, as it was left.
     init(
         _ puzzle: DailyPuzzle, day: Int = 0, pause: Duration = .milliseconds(600),
-        sounds: SoundEffects? = SoundEffects(), defaults: UserDefaults = .standard,
+        sounds: SoundEffects? = SoundEffects(), settings: UserDefaults = .appGroup,
         streakStore: UserDefaults? = nil
     ) {
         self.puzzle = puzzle
         self.day = day
         self.pause = pause
         self.sounds = sounds
-        self.defaults = defaults
+        self.settings = settings
         self.streakStore = streakStore
         streak = streakStore?.puzzleStreak ?? PuzzleStreak()
         game = puzzle.start
@@ -158,7 +159,7 @@ final class PuzzleSession {
 
     /// Unless the player turned sounds off. Read each time, as the game's sounds are.
     private func playSound(_ sound: SoundEffects.Sound) {
-        guard defaults.object(forKey: SettingsKey.soundEffectsEnabled.name) as? Bool ?? true else { return }
+        guard settings.isOn(.soundEffectsEnabled) else { return }
         sounds?.play(sound)
     }
 }

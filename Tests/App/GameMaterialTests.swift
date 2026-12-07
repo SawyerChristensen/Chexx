@@ -1,4 +1,5 @@
 import HexChessCore
+import HexChessUI
 import XCTest
 @testable import HexChess
 

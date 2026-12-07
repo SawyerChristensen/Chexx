@@ -87,6 +87,9 @@ public struct BoardView: View {
         }
         .aspectRatio(BoardLayout.aspectRatio(of: game.board), contentMode: .fit)
         .onChange(of: game.position) { putDown() }
+        // Nothing stays picked up on a board that takes no moves: one that has just been stepped
+        // back to an earlier move may show the very position it showed before.
+        .onChange(of: movable) { if movable.isEmpty { putDown() } }
         .onChange(of: interaction.selected) { onPickUp(interaction.selected) }
         .onChange(of: isTouching) {
             frameRate.set(active: isTouching)

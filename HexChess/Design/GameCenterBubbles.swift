@@ -1,3 +1,4 @@
+import HexChessUI
 import SwiftUI
 
 /// Game Center's four bubbles: the shapes of Apple's Game Center glyph (Apple Design Resources,
@@ -16,7 +17,7 @@ struct GameCenterBubbles: View {
     let pointSize: CGFloat
     var isShown = true
 
-    @AppStorage(SettingsKey.lowMotionEnabled.name) private var lowMotionEnabled = false
+    @AppStorage(.lowMotionEnabled) private var lowMotionEnabled: Bool
     @State private var hasAppeared = false
 
     /// The glyph's height for SF Symbols of `pointSize` at the large scale, as tall as they are:
