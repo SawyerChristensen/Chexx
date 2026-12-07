@@ -29,6 +29,9 @@ Decided 2026-12-05: this ships in 2.0. The screenshots, the upload and TestFligh
   - [x] Settings ▸ Theme: Beige (as before, the default), Green and Blue, as a row of swatches. The board, the menu's buttons and pickers, the top bar's icons, a game's bars and game-over card, the Puzzles tab and the Live Activity follow it
   - [ ] The iMessage app stays beige: it cannot read the app's settings without an App Group — 👤 human decides
   - [ ] The Learn tab's diagrams stay beige: they are pictures; drawn with the board, they would follow — 🤖 agent
+- [x] Puzzles tab: a year of checkmates in two and three moves, in place of "win material" — 🤖 agent
+  - [x] every puzzle has one answer (proved by trying every move), the defender holds out as long as it can, and the side to move is never ahead in material; the heading says "Mate in 2"
+  - [x] Show next move, in place of Show solution: each press makes one move of the solution, so a mate in three becomes a mate in two to find
 
 ## 🚀 Ship 2.0
 In the order of *Before 2.0 ships*. Claude never uploads, deploys, merges into `main`, tags or pushes.

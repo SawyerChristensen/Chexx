@@ -1,12 +1,12 @@
 import Foundation
 import HexChessCore
 
-/// A position from a CPU game and the one line that wins from it, as `hexchess puzzles` finds
-/// them. The app ships a year of them and sets one a day.
+/// A position and the line that wins from it, as `hexchess puzzles` finds them. The app ships a
+/// year of them, each a forced mate in two moves or three, and sets one a day.
 public struct DailyPuzzle: Sendable {
     public enum Goal: String, Hashable, Sendable {
         case mate
-        /// Win a piece or more.
+        /// Win a piece or more. 2.0's first puzzles; none is shipped now.
         case material
     }
 
@@ -34,6 +34,8 @@ public struct DailyPuzzle: Sendable {
     public var variant: Variant { start.variant }
     /// The side the player takes.
     public var solver: Side { start.sideToMove }
+    /// How many moves the player makes: two for a mate in two.
+    public var solverMoves: Int { (solution.count + 1) / 2 }
 }
 
 /// The file the miner writes: a list of puzzles, each a variant, its pieces as a `Setup` writes

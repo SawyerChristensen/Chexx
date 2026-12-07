@@ -65,7 +65,7 @@ let package = Package(
         ),
         .testTarget(
             name: "HexChessEngineTests",
-            dependencies: ["HexChessCore", "HexChessEngine", "HexChessTestSupport"],
+            dependencies: ["HexChessCore", "HexChessEngine", "HexChessFormats", "HexChessTestSupport"],
             path: "Tests/Engine"
         ),
         .testTarget(

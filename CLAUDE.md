@@ -394,6 +394,26 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   `NearbyTests` pairs and plays devices in memory; only two real phones test Bluetooth itself.
 - **iMessage.** `MessagesViewController` turns what Messages hands it into a `MessageGame`;
   `MessagesGameView` shows it on `BoardView` and `MessagesGameModel` plays the moves.
+- **Puzzles.** The Puzzles tab (`Features/Puzzles`) sets one puzzle a day, the same for everyone,
+  from `DailyPuzzles.json`: a year of forced mates in two moves and three (Sawyer, December 2026:
+  "win a piece" every day was dull). `PuzzleSession` plays it: the player makes the solver's
+  moves, the defender's reply follows each, and a wrong move is shown and taken back. The heading
+  says "Mate in 2", as a chess problem does, so a slower mate is rightly wrong; three moves is
+  the limit, and the heading counts the moves still to make. Show next move makes one of the
+  solver's moves for the player, with its reply, so a mate in three becomes a mate in two to
+  find, and three presses play it all (Sawyer, December 2026, in place of a Show Solution that
+  played the whole line at once). The day counts for the streak when the player makes the last
+  move themselves, whatever they were shown before it; shown the last move, the streak ends.
+  `hexchess puzzles` writes the file (`swift run -c release hexchess puzzles --games 4000 --out
+  HexChess/Features/Puzzles/DailyPuzzles.json`, over an hour on eight cores; one game in six
+  holds a puzzle worth setting, so fewer games fall short of a year). It plays the two strongest
+  CPU levels against each other and, after every move that could be played, looks for a mate made
+  as Lichess makes its puzzles (`PuzzleFinder`): every move of the solver's but the last is the
+  only one that mates in time, the last may be any mate (the app takes any), the defender holds
+  out as long as it can, and the solver is not ahead in material. `MateSolver` proves each by
+  trying every move; the CPU's search prunes, and its score is no proof. `PuzzlePicker` keeps one
+  a game, the most interesting. `ShippedPuzzlesTests` proves every shipped puzzle again: a puzzle
+  that marks a right answer wrong is the worst a puzzle can do, and nothing else would notice.
 - `Account` is the player on this device (profile, rating, sign-in) behind an `AccountBackend`.
   Everyone has an account on the server, a guest too: at launch the device signs in with its own
   secret. Whoever is signed in to Game Center is the player: `Account.adoptGameCenter`

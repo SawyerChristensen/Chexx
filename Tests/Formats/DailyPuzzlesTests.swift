@@ -12,10 +12,21 @@ import Testing
     ) -> String {
         """
         {"variant": "\(variant)", "position": {"white": "\(white)", "black": "\(black)"},
-         "sideToMove": "\(side)", "goal": "\(goal)", "gain": 900, "solution": ["Rxf9"],
+         "sideToMove": "\(side)", "goal": "\(goal)", "mateIn": 2, "solution": ["Rxf9"],
          "solutionMoves": [\(moves.map { "\"\($0)\"" }.joined(separator: ", "))],
-         "difficulty": {"depth": 1, "decoys": 0}}
+         "difficulty": {"choices": 60, "tries": 4, "defences": 2, "keyChecks": true,
+                        "keyTakes": 0, "keyPiece": "Q", "keyIsOffered": false, "quietMoves": 0,
+                        "sacrifices": 0, "lead": -2, "defenderMaterial": 30},
+         "source": {"seed": 1, "game": 0, "ply": 47, "slip": "g10-f11", "white": "extraHard",
+                    "black": "extraHard"}}
         """
+    }
+
+    /// A mate in two from a CPU game: the queen checks, the bishop steps between, the rook mates.
+    func mateInTwo(moves: [String] = ["d5-f9", "c4-f10", "e1-e10"]) -> String {
+        record(
+            white: "Kg2 Qd5 Re1 Ri1 Bh3 Pc2 Pd3 Pf6 Pg5 Pi2 Pk1",
+            black: "Kf11 Ql5 Rc6 Ri8 Bc4 Bd7 Pb5 Pd4 Pf7 Pg6 Ph7", goal: "mate", moves: moves)
     }
 
     func puzzles(_ records: String...) throws -> [DailyPuzzle] {
@@ -32,11 +43,21 @@ import Testing
     }
 
     @Test func readsAMate() throws {
-        let mate = record(
+        let puzzle = try #require(try puzzles(mateInTwo()).first)
+        #expect(puzzle.goal == .mate)
+        #expect(puzzle.solverMoves == 2)
+        #expect(puzzle.solution.count == 3, "the defender's reply between the solver's two moves")
+
+        let inOne = record(
             white: "Ka1 Rb1 Pc1", black: "Kf11 Pe10 Pg10 Pe9 Pg9", goal: "mate", moves: ["b1-f5"])
-        #expect(try puzzles(mate).first?.goal == .mate)
-        // A "mate" that does not end in checkmate is not one.
+        #expect(try puzzles(inOne).first?.solverMoves == 1)
+    }
+
+    /// A "mate" that does not end in checkmate is not one.
+    @Test func leavesOutAMateThatDoesNotMate() throws {
         #expect(try puzzles(record(goal: "mate")).isEmpty)
+        #expect(try puzzles(mateInTwo(moves: ["d5-f9"])).isEmpty, "a check, and the line stops")
+        #expect(try puzzles(mateInTwo(moves: ["d5-f9", "c4-f10", "e1-e9"])).isEmpty, "the rook stops short")
     }
 
     /// Any of these would stop the app if it were set up.

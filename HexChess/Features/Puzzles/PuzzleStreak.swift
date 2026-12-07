@@ -2,8 +2,9 @@ import Foundation
 
 /// How many days in a row the player has solved the day's puzzle, and how today's went.
 ///
-/// A day counts when the puzzle is solved without showing the solution; wrong moves on the way
-/// don't matter. Showing the solution ends the streak, and so does a day with no puzzle solved.
+/// A day counts when the player makes the puzzle's last move themselves; wrong moves on the way
+/// don't matter, nor do moves they were shown. Being shown the last move ends the streak, and so
+/// does a day with no puzzle solved.
 /// Days are `DailyPuzzles.day(for:)`'s: a new one each midnight on the player's clock.
 struct PuzzleStreak: Codable, Equatable {
     enum Result: Equatable { case solved, revealed }
@@ -28,7 +29,7 @@ struct PuzzleStreak: Codable, Equatable {
     }
 
     /// A day's puzzle counts once, however it went: solving it again after a relaunch, or after
-    /// showing the solution, changes nothing.
+    /// being shown the solution, changes nothing.
     mutating func solve(on day: Int) {
         guard result(on: day) == nil else { return }
         length = count(on: day) + 1

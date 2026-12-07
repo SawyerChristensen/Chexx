@@ -3,23 +3,43 @@ import HexChessEngine
 import HexChessFormats
 
 /// A puzzle as JSON, and as a picture in the terminal.
-struct PuzzleRecord: Encodable {
-    struct Pieces: Encodable {
+struct PuzzleRecord: Codable {
+    struct Pieces: Codable {
         let white: String
         let black: String
     }
 
-    struct Difficulty: Encodable {
-        /// Moves ahead, counting each side's, before the CPU plays the solution and sees it wins.
-        let depth: Int
-        /// Other moves that look like wins two moves deep, but are not.
-        let decoys: Int
+    /// What `PuzzleFinder` noted about it (`Puzzle.Traits`), which `PuzzlePicker` chooses by.
+    struct Difficulty: Codable {
+        /// Legal first moves.
+        let choices: Int
+        /// Other first moves that give check but do not mate in time.
+        let tries: Int
+        /// The defender's legal replies to the first move.
+        let defences: Int
+        let keyChecks: Bool
+        /// The worth of what the first move takes, in pawns.
+        let keyTakes: Int
+        /// The letter of the piece that makes the first move.
+        let keyPiece: String
+        /// The piece that makes the first move can be taken where it lands.
+        let keyIsOffered: Bool
+        /// The solver's moves before the last that neither check nor take.
+        let quietMoves: Int
+        /// The solver's pieces that the defender takes the move after they moved.
+        let sacrifices: Int
+        /// The worth of the solver's pieces over the defender's, in pawns.
+        let lead: Int
+        let defenderMaterial: Int
     }
 
-    struct Source: Encodable {
+    struct Source: Codable {
         let seed: Int
         let game: Int
+        /// Moves played in the game before the puzzle's position, but for one more: `slip`.
         let ply: Int
+        /// The move, as `MoveText`, that led to the position. Often not the one the game went on with.
+        let slip: String
         let white: String
         let black: String
     }
@@ -28,11 +48,10 @@ struct PuzzleRecord: Encodable {
     /// As a `Setup` writes them: `Position(variant, white:black:sideToMove:)` reads them back.
     let position: Pieces
     let sideToMove: String
-    /// "mate" or "material".
+    /// Always "mate": the app also reads "material", which 2.0's first puzzles were.
     let goal: String
-    let mateIn: Int?
-    /// In hundredths of a pawn.
-    let gain: Int?
+    /// How many moves the solver makes.
+    let mateIn: Int
     /// As the move list shows them, solver first, the defender's replies between.
     let solution: [String]
     /// The same moves as `MoveText`, which names every move exactly.
@@ -55,30 +74,26 @@ enum PuzzleText {
         .joined(separator: " ")
     }
 
-    static func record(_ mined: MinedPuzzle, seed: Int) -> PuzzleRecord {
-        let puzzle = mined.puzzle
+    static func record(_ puzzle: Puzzle, from source: PuzzleRecord.Source) -> PuzzleRecord {
         let game = puzzle.game
         let variant = game.variant
-        var mateIn: Int?
-        var gain: Int?
-        switch puzzle.goal {
-        case .mate(let moves): mateIn = moves
-        case .material(let won): gain = won
-        }
+        let traits = puzzle.traits
         return PuzzleRecord(
             variant: variant.id.rawValue,
             position: .init(
                 white: setup(game.position, .white, variant), black: setup(game.position, .black, variant)),
             sideToMove: game.sideToMove == .white ? "white" : "black",
-            goal: mateIn == nil ? "material" : "mate",
-            mateIn: mateIn,
-            gain: gain,
+            goal: "mate",
+            mateIn: puzzle.mateIn,
             solution: notation(puzzle),
             solutionMoves: puzzle.line.map { MoveText.text(for: $0, in: variant) },
-            difficulty: .init(depth: puzzle.depthNeeded, decoys: puzzle.decoys),
-            source: .init(
-                seed: seed, game: mined.game, ply: mined.ply, white: mined.levels.white,
-                black: mined.levels.black))
+            difficulty: .init(
+                choices: traits.choices, tries: traits.tries, defences: traits.defences,
+                keyChecks: traits.keyChecks, keyTakes: traits.keyTakes, keyPiece: String(traits.keyPiece),
+                keyIsOffered: traits.keyIsOffered, quietMoves: traits.quietMoves,
+                sacrifices: traits.sacrifices, lead: traits.lead,
+                defenderMaterial: traits.defenderMaterial),
+            source: source)
     }
 
     static func notation(_ puzzle: Puzzle) -> [String] {
@@ -93,15 +108,15 @@ enum PuzzleText {
     /// The board with White at the bottom: upper case for White, lower case for Black, a dot for
     /// an empty tile. A file's tiles are a line apart and neighbouring files half a line, as on
     /// the board.
-    static func drawing(of mined: MinedPuzzle, number: Int) -> String {
-        let puzzle = mined.puzzle
-        let game = puzzle.game
-        let board = game.board
+    static func drawing(of record: PuzzleRecord, number: Int) -> String {
+        guard let variant = Variant.withID(Variant.ID(rawValue: record.variant)) else { return "" }
+        let board = variant.board
+        let position = Position(variant, white: record.position.white, black: record.position.black)
         var tokens: [Int: [Int: String]] = [:]
         for cell in board.allCells {
             let tile = board.coordinate(of: cell)
-            let token = game.position[cell].map { piece -> String in
-                let letter = String(game.variant.kind(withID: piece.kind)?.letter ?? "?")
+            let token = position[cell].map { piece -> String in
+                let letter = String(variant.kind(withID: piece.kind)?.letter ?? "?")
                 return piece.side == .white ? letter : letter.lowercased()
             } ?? "·"
             tokens[2 * tile.r + tile.q, default: [:]][board.file(of: cell)] = token
@@ -111,19 +126,23 @@ enum PuzzleText {
         }
         let files = board.files.map(String.init).joined(separator: "  ")
 
-        let side = game.sideToMove == .white ? "White" : "Black"
-        let goal = switch puzzle.goal {
-        case .mate(let moves): "mate in \(moves)"
-        case .material(let gain): "win material (+\(Double(gain) / 100))"
-        }
+        let source = record.source
+        let traits = record.difficulty
+        let key = [
+            traits.keyChecks ? "a check" : "no check", traits.keyTakes > 0 ? "takes \(traits.keyTakes)" : nil,
+            traits.keyIsOffered ? "can be taken" : nil,
+            traits.sacrifices > 0 ? "\(traits.sacrifices) given up" : nil,
+            traits.quietMoves > 0 ? "\(traits.quietMoves) quiet" : nil,
+        ].compactMap { $0 }.joined(separator: ", ")
         return """
-            #\(number) \(game.variant.id.rawValue): \(side) to move, \(goal). \
-            Depth \(puzzle.depthNeeded), \(puzzle.decoys) decoys. \
-            Game \(mined.game) (\(mined.levels.white) v \(mined.levels.black)), move \(mined.ply / 2 + 1).
+            #\(number) \(record.variant): \(record.sideToMove.capitalized) to mate in \(record.mateIn). \
+            First move: \(key). \(traits.choices) moves, \(traits.tries) other checks, \
+            material \(traits.lead >= 0 ? "+" : "")\(traits.lead). \
+            Game \(source.game) (\(source.white) v \(source.black)), move \(source.ply / 2 + 1).
             \((lines + ["", files]).map { "    " + $0 }.joined(separator: "\n"))
-            White: \(setup(game.position, .white, game.variant))
-            Black: \(setup(game.position, .black, game.variant))
-            Solution: \(notation(puzzle).joined(separator: " "))
+            White: \(record.position.white)
+            Black: \(record.position.black)
+            Solution: \(record.solution.joined(separator: " "))
             """
     }
 }

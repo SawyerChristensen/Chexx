@@ -20686,7 +20686,7 @@
       }
     },
     "Here's the winning line" : {
-      "comment" : "Under the daily puzzle's board while and after the solution the player asked for is played.",
+      "comment" : "Under the daily puzzle's board once the player has been shown the last move of the solution.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -23367,6 +23367,179 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "主選單"
+          }
+        }
+      }
+    },
+    "Mate in %lld" : {
+      "comment" : "Over the daily puzzle's board, under whose move it is: the player is to force checkmate in this many of their own moves. Always 2 or 3, so a word for moves may be in the form those numbers take.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "كش مات في %lld"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld চালে কিস্তিমাত"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mat %lld. tahem"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mat i %lld træk"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Matt in %lld Zügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mate en %lld"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Matti %lld siirrolla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mat en %lld coups"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "מט ב־%lld מסעים"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld चालों में मात"
+          }
+        },
+        "hy" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Մատ %lld քայլից"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Skakmat dalam %lld langkah"
+          }
+        },
+        "is" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mát í %lld leikjum"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Matto in %lld mosse"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld手詰め"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld수 체크메이트"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Matt i %lld trekk"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mat in %lld zetten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mat w %lld ruchach"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mate em %lld lances"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Мат в %lld хода"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Matt i %lld drag"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "รุกจนใน %lld ตา"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld hamlede mat"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Мат за %lld ходи"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chiếu hết trong %lld nước"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld步杀"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld步殺"
           }
         }
       }
@@ -32166,174 +32339,175 @@
         }
       }
     },
-    "Show solution" : {
+    "Show next move" : {
+      "comment" : "The button under the daily puzzle's board: makes the next move of the solution for the player, one move a press, so a mate in three becomes a mate in two to find. A button's label: keep it short.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "أظهر الحل"
+            "value" : "أظهر النقلة التالية"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "সমাধান দেখুন"
+            "value" : "পরের চাল দেখুন"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Zobrazit řešení"
+            "value" : "Ukázat další tah"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vis løsning"
+            "value" : "Vis næste træk"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lösung zeigen"
+            "value" : "Nächsten Zug zeigen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ver solución"
+            "value" : "Ver siguiente jugada"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Näytä ratkaisu"
+            "value" : "Näytä siirto"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Voir la solution"
+            "value" : "Voir le coup suivant"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "הצג פתרון"
+            "value" : "הצג את המסע הבא"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "हल दिखाएँ"
+            "value" : "अगली चाल दिखाएँ"
           }
         },
         "hy" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ցույց տալ լուծումը"
+            "value" : "Ցույց տալ քայլը"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tampilkan solusi"
+            "value" : "Langkah berikutnya"
           }
         },
         "is" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sýna lausn"
+            "value" : "Sýna næsta leik"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mostra soluzione"
+            "value" : "Prossima mossa"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "答えを見る"
+            "value" : "次の一手を見る"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "정답 보기"
+            "value" : "다음 수 보기"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vis løsning"
+            "value" : "Vis neste trekk"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Toon oplossing"
+            "value" : "Toon volgende zet"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pokaż rozwiązanie"
+            "value" : "Pokaż następny ruch"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mostrar solução"
+            "value" : "Ver próximo lance"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Показать решение"
+            "value" : "Показать ход"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Visa lösning"
+            "value" : "Visa nästa drag"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ดูเฉลย"
+            "value" : "ดูตาถัดไป"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Çözümü göster"
+            "value" : "Hamleyi göster"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Показати розв’язок"
+            "value" : "Показати хід"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Xem lời giải"
+            "value" : "Xem nước tiếp theo"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "显示答案"
+            "value" : "显示下一步"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "顯示答案"
+            "value" : "顯示下一步"
           }
         }
       }

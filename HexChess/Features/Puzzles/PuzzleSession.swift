@@ -7,7 +7,8 @@ import Observation
 /// One puzzle being solved: the board as it stands, and how far into the solution the player is.
 ///
 /// The player makes the solver's moves. A right one stays and the defender's reply follows a
-/// moment later; a wrong one is shown, then taken back.
+/// moment later; a wrong one is shown, then taken back. A move they cannot find they may be
+/// shown (`showNextMove()`), one at a time, and find the rest themselves.
 @Observable
 final class PuzzleSession {
     enum Feedback { case right, wrong }
@@ -20,9 +21,9 @@ final class PuzzleSession {
     private(set) var played = 0
     /// What the player's last move was.
     private(set) var feedback: Feedback?
-    /// A reply, a wrong move being taken back, or the solution being shown is on its way.
+    /// A reply, or a wrong move being taken back, is on its way.
     private(set) var isBusy = false
-    /// The player asked to see the solution.
+    /// The player was shown the solution's last move: seen, not solved.
     private(set) var isRevealed = false
     /// Days in a row solved, today's included once it is.
     private(set) var streak: PuzzleStreak
@@ -85,8 +86,12 @@ final class PuzzleSession {
 
     /// The whole solution has been played, by the player or by asking to see it.
     var isOver: Bool { played == puzzle.solution.count }
+    /// The player made the last move themselves, whatever they were shown before it.
     var isSolved: Bool { isOver && !isRevealed }
     var canMove: Bool { !isOver && !isBusy }
+    /// The solver's moves still to make: a mate in three is a mate in two once its first move is
+    /// made, by the player or for them.
+    var movesLeft: Int { (puzzle.solution.count - played + 1) / 2 }
 
     func play(_ move: Move) async {
         guard canMove, let next = try? game.playing(move).game else { return }
@@ -112,13 +117,20 @@ final class PuzzleSession {
         }
     }
 
-    /// Plays the rest of the solution, a move at a time.
-    func reveal() async {
+    /// Makes the solver's next move for the player, and the defender's reply follows as it does
+    /// a move of their own: a mate in three becomes a mate in two, still theirs to find. Asked
+    /// again and again it plays the whole solution; shown its last move, the puzzle is seen and
+    /// not solved, and only then is the day lost.
+    func showNextMove() async {
         guard canMove else { return }
-        isRevealed = true
         feedback = nil
-        record { $0.reveal(on: day) }
-        while !isOver { await playReply() }
+        playNext()
+        if isOver {
+            isRevealed = true
+            record { $0.reveal(on: day) }
+        } else {
+            await playReply()
+        }
     }
 
     private func record(_ change: (inout PuzzleStreak) -> Void) {
@@ -129,9 +141,14 @@ final class PuzzleSession {
     private func playReply() async {
         isBusy = true
         try? await Task.sleep(for: pause)
+        playNext()
+        isBusy = false
+    }
+
+    /// The solution's next move, on the board.
+    private func playNext() {
         if let next = try? game.playing(puzzle.solution[played]).game { show(next) }
         played += 1
-        isBusy = false
     }
 
     private func show(_ next: Game) {

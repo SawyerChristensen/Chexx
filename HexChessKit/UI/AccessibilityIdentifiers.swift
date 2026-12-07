@@ -102,7 +102,10 @@ public enum A11y {
         public static let board = "puzzle.board"
         /// Under the board: right, wrong or solved.
         public static let status = "puzzle.status"
-        public static let showSolution = "puzzle.showSolution"
+        /// Over the board: what to find, "Mate in 3", counted down as the moves are made.
+        public static let goal = "puzzle.goal"
+        /// Makes the solver's next move for the player.
+        public static let showNextMove = "puzzle.showNextMove"
         /// The flame at the top of the tab, with the days in a row solved.
         public static let streak = "puzzle.streak"
         /// Once the puzzle is done: turns on a reminder each morning.

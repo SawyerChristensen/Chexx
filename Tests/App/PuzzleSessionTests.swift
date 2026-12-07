@@ -62,7 +62,8 @@ final class PuzzleSessionTests: XCTestCase {
         XCTAssertEqual(session.game.moves.count, 3, "nothing moves once it is solved")
     }
 
-    /// The miner only keeps mates with one mating move, but a second one is just as right.
+    /// The miner asks for one answer of every move but the last, which may be any mate: a second
+    /// one is just as right.
     func testAnyMateSolvesAMatePuzzle() async throws {
         let start = Game(glinski, from: Position(glinski, white: "Ka1 Rb1", black: "Kf11 Pe10 Pg10 Pe9 Pg9"))
         let puzzle = try XCTUnwrap(DailyPuzzle(start: start, solution: [move("b1 f5")], goal: .mate))
@@ -71,12 +72,105 @@ final class PuzzleSessionTests: XCTestCase {
         XCTAssertTrue(session.isSolved)
     }
 
-    func testShowingTheSolutionPlaysItOut() async throws {
-        let session = try rookTakesQueen()
-        await session.reveal()
+    /// A mate in two from a CPU game, as the app ships them: the queen checks, the bishop steps
+    /// between, the rook mates.
+    private func mateInTwo(day: Int = 0, streakStore: UserDefaults? = nil) throws -> PuzzleSession {
+        let start = Game(glinski, from: Position(
+            glinski, white: "Kg2 Qd5 Re1 Ri1 Bh3 Pc2 Pd3 Pf6 Pg5 Pi2 Pk1",
+            black: "Kf11 Ql5 Rc6 Ri8 Bc4 Bd7 Pb5 Pd4 Pf7 Pg6 Ph7"))
+        let puzzle = try XCTUnwrap(DailyPuzzle(
+            start: start, solution: [move("d5 f9"), move("c4 f10"), move("e1 e10")], goal: .mate))
+        XCTAssertEqual(puzzle.solverMoves, 2)
+        return PuzzleSession(puzzle, day: day, pause: .zero, sounds: nil, streakStore: streakStore)
+    }
+
+    /// A mate in three from a CPU game: the rook is given up to bring the queen in, the king
+    /// steps out of its check, and the queen mates.
+    private func mateInThree(day: Int = 0, streakStore: UserDefaults? = nil) throws -> PuzzleSession {
+        let start = Game(glinski, from: Position(
+            glinski, white: "Kg1 Qg3 Rg5 Bd1 Bh3 Nh6 Pb2 Pc2 Pd4 Pe4",
+            black: "Kh8 Qf9 Ri8 Be6 Nf8 Pb3 Pc7 Pd6 Ph5 Pi4 Pk4"))
+        let solution = ["g5 g9", "f9 g9", "g3 g9", "h8 i6", "g9 h7"].map(move)
+        let puzzle = try XCTUnwrap(DailyPuzzle(start: start, solution: solution, goal: .mate))
+        XCTAssertEqual(puzzle.solverMoves, 3)
+        return PuzzleSession(puzzle, day: day, pause: .zero, sounds: nil, streakStore: streakStore)
+    }
+
+    func testAMateInTwoTakesBothMoves() async throws {
+        let session = try mateInTwo()
+        XCTAssertEqual(session.movesLeft, 2)
+        await session.play(move("d5 f9"))
+        XCTAssertEqual(session.game.moves, [move("d5 f9"), move("c4 f10")], "the defender blocks the check")
+        XCTAssertEqual(session.feedback, .right)
+        XCTAssertFalse(session.isOver)
+        XCTAssertEqual(session.movesLeft, 1, "a mate in one is left to find")
+
+        await session.play(move("e1 e10"))
+        XCTAssertTrue(session.isSolved)
+        XCTAssertEqual(session.game.outcome, .checkmate(winner: .white))
+        XCTAssertEqual(session.movesLeft, 0)
+    }
+
+    /// Another check is not the answer, however good it looks: it is taken back.
+    func testACheckThatDoesNotMateInTimeIsWrong() async throws {
+        let session = try mateInTwo()
+        let other = try XCTUnwrap(session.game.position.legalMoves().first { candidate in
+            candidate != self.move("d5 f9") && (try? session.game.playing(candidate).game.lastMove?.isCheck) == true
+        })
+        await session.play(other)
+        XCTAssertEqual(session.feedback, .wrong)
+        XCTAssertEqual(session.game.position, session.puzzle.start.position)
+    }
+
+    // MARK: - Showing a move
+
+    /// One press makes the solver's move and the reply follows: a mate in three is a mate in two,
+    /// still the player's to find.
+    func testShowingAMoveLeavesAShorterMateToFind() async throws {
+        let session = try mateInThree()
+        XCTAssertEqual(session.movesLeft, 3)
+
+        await session.showNextMove()
+        XCTAssertEqual(session.game.moves, [move("g5 g9"), move("f9 g9")])
+        XCTAssertEqual(session.movesLeft, 2)
+        XCTAssertNil(session.feedback, "the move was not the player's to praise")
+        XCTAssertTrue(session.canMove, "the rest is the player's to find")
+        XCTAssertFalse(session.isRevealed)
+
+        await session.play(move("g3 g2"))
+        XCTAssertEqual(session.feedback, .wrong, "a wrong move is still wrong")
+        XCTAssertEqual(session.movesLeft, 2)
+    }
+
+    /// Asked for every move, the session plays the whole solution, a move and its reply a press.
+    func testShowingEveryMovePlaysTheSolutionOut() async throws {
+        let session = try mateInThree()
+        await session.showNextMove()
+        await session.showNextMove()
+        XCTAssertEqual(session.game.moves.count, 4)
+        XCTAssertEqual(session.movesLeft, 1)
+        XCTAssertFalse(session.isOver)
+
+        await session.showNextMove()
         XCTAssertEqual(session.game.moves, session.puzzle.solution)
+        XCTAssertEqual(session.game.outcome, .checkmate(winner: .white))
         XCTAssertTrue(session.isOver)
         XCTAssertFalse(session.isSolved, "seen, not solved")
+
+        await session.showNextMove()
+        XCTAssertEqual(session.game.moves.count, 5, "nothing is left to show")
+    }
+
+    /// A move may be shown after one the player found, as well as before.
+    func testAMoveCanBeShownAfterThePlayersOwn() async throws {
+        let session = try mateInThree()
+        await session.play(move("g5 g9"))
+        await session.showNextMove()
+        XCTAssertEqual(session.game.moves.count, 4)
+        XCTAssertEqual(session.movesLeft, 1)
+
+        await session.play(move("g9 h7"))
+        XCTAssertTrue(session.isSolved)
     }
 
     /// Every puzzle in the file can be set: a bad one would be left out and move every later day.
@@ -89,6 +183,9 @@ final class PuzzleSessionTests: XCTestCase {
         let puzzles = try DailyPuzzles.puzzles(from: data)
         XCTAssertEqual(puzzles.count, records.count)
         XCTAssertEqual(Set(puzzles.map(\.variant.id)), [Variant.glinski.id])
+        // Each a mate in two moves or three: nothing that is over in one, and no "win a piece".
+        XCTAssertEqual(Set(puzzles.map(\.goal)), [.mate])
+        XCTAssertEqual(Set(puzzles.map(\.solverMoves)), [2, 3])
         XCTAssertNotNil(PuzzleSession.today(streakStore: nil))
     }
 
@@ -109,12 +206,34 @@ final class PuzzleSessionTests: XCTestCase {
         XCTAssertEqual(store.puzzleStreak.count(on: 10), 2)
     }
 
-    func testShowingTheSolutionEndsTheStreak() async throws {
+    /// Shown a move on the way, the player who makes the last one has solved it: the day counts.
+    func testAPuzzleFinishedAfterAShownMoveKeepsTheStreak() async throws {
         var yesterday = PuzzleStreak()
         yesterday.solve(on: 9)
         store.puzzleStreak = yesterday
-        let session = try rookTakesQueen(day: 10, streakStore: store)
-        await session.reveal()
+        let session = try mateInThree(day: 10, streakStore: store)
+
+        await session.showNextMove()
+        XCTAssertNil(store.puzzleStreak.result(on: 10), "nothing is settled until the last move")
+        XCTAssertEqual(session.streak.count(on: 10), 1, "yesterday's, still going")
+
+        await session.play(move("g3 g9"))
+        await session.play(move("g9 h7"))
+        XCTAssertTrue(session.isSolved)
+        XCTAssertEqual(store.puzzleStreak.result(on: 10), .solved)
+        XCTAssertEqual(store.puzzleStreak.count(on: 10), 2)
+    }
+
+    /// Shown the last move, the puzzle was seen and not solved, whoever made the moves before it.
+    func testBeingShownTheLastMoveEndsTheStreak() async throws {
+        var yesterday = PuzzleStreak()
+        yesterday.solve(on: 9)
+        store.puzzleStreak = yesterday
+        let session = try mateInTwo(day: 10, streakStore: store)
+        await session.play(move("d5 f9"))
+        await session.showNextMove()
+        XCTAssertTrue(session.isOver)
+        XCTAssertFalse(session.isSolved)
         XCTAssertEqual(session.streak.count(on: 10), 0)
         XCTAssertEqual(store.puzzleStreak.result(on: 10), .revealed)
     }
@@ -139,7 +258,8 @@ final class PuzzleSessionTests: XCTestCase {
 
     func testAPuzzleShownTodayOpensShown() async throws {
         let first = try rookTakesQueen(day: 10, streakStore: store)
-        await first.reveal()
+        await first.showNextMove()
+        await first.showNextMove()
 
         let again = try rookTakesQueen(day: 10, streakStore: store)
         XCTAssertTrue(again.isOver)

@@ -1,4 +1,5 @@
 import HexChessCore
+import HexChessFormats
 import HexChessUI
 import SwiftUI
 
@@ -109,8 +110,11 @@ struct PuzzlesTab: View {
                 Text(session.puzzle.solver == .white ? sideToMove.white : sideToMove.black)
                     .font(.system(.title2, design: .serif).weight(.semibold))
                     .foregroundStyle(Color.primary)
-                Text(session.puzzle.goal == .mate ? goal.mate : goal.material)
+                goal(of: session)
                     .font(.system(.body, design: .serif))
+                    .contentTransition(.numericText(countsDown: true))
+                    .animation(lowMotionEnabled ? nil : .default, value: session.movesLeft)
+                    .accessibilityIdentifier(A11y.Puzzle.goal)
             }
         }
         .foregroundStyle(Color.secondary)
@@ -120,9 +124,19 @@ struct PuzzlesTab: View {
     private let sideToMove: (white: LocalizedStringKey, black: LocalizedStringKey) = (
         "White to move", "Black to move"
     )
-    private let goal: (mate: LocalizedStringKey, material: LocalizedStringKey) = (
-        "Find the checkmate", "Win material"
-    )
+
+    /// What to find. A mate says in how many moves, as a chess problem does: a slower mate is not
+    /// the answer, and the player should know it. The moves are those still to make, so a mate in
+    /// three reads "Mate in 2" once its first move is made, by the player or for them; a puzzle
+    /// that is over is named by its whole length again.
+    private func goal(of session: PuzzleSession) -> Text {
+        let moves = session.isOver ? session.puzzle.solverMoves : session.movesLeft
+        return switch session.puzzle.goal {
+        case .mate where moves > 1: Text("Mate in \(moves)")
+        case .mate: Text("Find the checkmate")
+        case .material: Text("Win material")
+        }
+    }
 
     private static let statusHeight: CGFloat = 32
     private static let statusGap: CGFloat = 8
@@ -175,24 +189,31 @@ struct PuzzlesTab: View {
         "Checkmate!", "Brilliant!"
     )
 
-    /// Show the solution while there is one to find; once it is out, when the next puzzle comes.
+    /// Show the next move while there is one to find; once the last is out, when the next puzzle
+    /// comes.
     ///
-    /// The menu's outlined button: giving up is not the thing to do here, so it is not filled.
+    /// Each press makes one of the solver's moves, and the reply follows: a mate in three becomes
+    /// a mate in two to find, and three presses play it all (Sawyer, December 2026, in place of a
+    /// Show Solution that played the whole line at once). The menu's outlined button: asking is
+    /// not the thing to do here, so it is not filled, and it is four fifths of the menu's size, as
+    /// the game-over card's buttons are. It keeps a full button's room, so nothing else moves.
     @ViewBuilder
     private func actions(_ session: PuzzleSession) -> some View {
         if session.isOver {
             PuzzleFinishedNote(isSolved: session.isSolved, streak: session.streak.count(on: session.day))
         } else {
             Button {
-                Task { await session.reveal() }
+                Task { await session.showNextMove() }
             } label: {
-                MenuButtonLabel("Show solution", size: .regular, style: .outlined)
-                    .frame(maxWidth: 240)
+                MenuButtonLabel("Show next move", size: .regular, style: .outlined)
+                    .frame(maxWidth: 200)
+                    .environment(\.menuScale, 0.8)
             }
             .buttonStyle(.plain)
             .disabled(!session.canMove)
             .crossPlatformHoverEffect()
-            .accessibilityIdentifier(A11y.Puzzle.showSolution)
+            .accessibilityIdentifier(A11y.Puzzle.showNextMove)
+            .frame(height: MenuButtonLabel.height)
         }
     }
 }

@@ -18,11 +18,15 @@ struct Main {
         hexchess legal [--games 200] [--seed 1] [--plies 1000] [--full no]
             Random games with every position's legal moves, as JSON lines, for the online server's
             port of the rules to match (Backend/cloudflare).
-        hexchess puzzles [--count 20] [--out puzzles.json] [--variant glinski] [--depth 5] [--seed 1]
-                         [--threads 8] [--games 1000] [--show 3]
-            Plays the CPU against itself at mixed levels, in every variant or the one named, keeps
-            positions where one move wins and every other is clearly worse, and writes them as
-            JSON. --show draws the first few.
+        hexchess puzzles [--games 1000] [--count 365] [--out puzzles.json] [--threes 33] [--lead 0]
+                         [--seed 1] [--threads 8] [--longest 3] [--variant glinski] [--show 3]
+                         [--pool all.json] [--from all.json,more.json] [--first 0]
+            Plays the CPU against itself, looks after every move that could be played for a forced
+            mate in two or three with one answer, and writes the --count best as JSON: no more
+            than --threes in a hundred mates in three, the solver no more than --lead pawns ahead,
+            one from a game. --show draws the first few. --pool also writes every mate found, and
+            --from picks from such files without playing a game. A game is the same game whenever
+            it is played, so games 0 to 999 and then --first 1000 make the pool that 2,000 do.
 
         Run from the top of the repository with: swift run -c release hexchess ...
         """

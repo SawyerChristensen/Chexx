@@ -31,7 +31,8 @@ final class MenuNavigationUITests: HexChessUITestCase {
         XCTAssertTrue(app.buttons[A11y.Tab.profile].exists, "expected a Profile tab")
     }
 
-    /// The day's puzzle is on the board, and asking for the solution plays it out.
+    /// The day's puzzle is on the board, and Show Next Move plays it out a move at a time: each
+    /// press leaves a shorter mate to find, and the heading says how short.
     @MainActor
     func testThePuzzlesTabSetsTheDaysPuzzle() {
         let app = launchApp()
@@ -39,13 +40,32 @@ final class MenuNavigationUITests: HexChessUITestCase {
         require(app.buttons[A11y.Tab.puzzles], "the Puzzles tab")
         app.buttons[A11y.Tab.puzzles].tap()
         require(element(A11y.Puzzle.board, in: app), "the puzzle's board")
-        require(app.buttons[A11y.Puzzle.showSolution], "the Show Solution button")
+        let next = app.buttons[A11y.Puzzle.showNextMove]
+        require(next, "the Show Next Move button")
         XCTAssertTrue(app.buttons[A11y.Menu.settings].exists, "expected the settings icon on every tab")
 
-        app.buttons[A11y.Puzzle.showSolution].tap()
+        let goal = element(A11y.Puzzle.goal, in: app)
+        require(goal, "the puzzle's heading")
+        let whole = goal.label
+        next.tap()
+        let shorter = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@", whole), object: goal)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [shorter], timeout: HexChessUITestCase.timeout), .completed,
+            "the heading should count the moves left once one has been shown")
+
+        // The year's puzzles are mates in two and three, so two more presses at most play the
+        // rest. The button is off while a reply is on its way, and goes with the last move.
+        for _ in 0..<2 {
+            let ready = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "exists == false OR isEnabled == true"), object: next)
+            _ = XCTWaiter.wait(for: [ready], timeout: HexChessUITestCase.timeout)
+            guard next.exists else { break }
+            next.tap()
+        }
         XCTAssertTrue(
-            app.buttons[A11y.Puzzle.showSolution].waitForNonExistence(timeout: HexChessUITestCase.timeout),
-            "the button should go once the solution has been played")
+            next.waitForNonExistence(timeout: HexChessUITestCase.timeout),
+            "the button should go once the last move has been shown")
+        XCTAssertEqual(goal.label, whole, "a finished puzzle is named by its whole length again")
     }
 
     /// The trophy at the top left of the main menu opens the leaderboard, and Close goes back.
