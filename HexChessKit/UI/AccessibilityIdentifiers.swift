@@ -135,6 +135,8 @@ public enum A11y {
     }
 
     public enum Profile {
+        /// A Game Center player's picture, which opens their profile in Game Center.
+        public static let picture = "profile.picture"
         public static let name = "profile.name"
         /// The pencil beside the name, which only a player without Game Center has.
         public static let editName = "profile.editName"

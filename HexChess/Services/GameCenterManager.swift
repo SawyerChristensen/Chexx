@@ -202,6 +202,14 @@ final class GameCenterManager: NSObject, ObservableObject {
         GKAccessPoint.shared.trigger(handler: { @Sendable in })
     }
 
+    /// Opens the player's own profile in Game Center, over the app, as tapping a player's picture
+    /// does in Pocket Poker: the profile's hexagon (`ProfileHeader`).
+    func showProfile() {
+        guard localPlayer.isAuthenticated else { return }
+        // GameKit does not say which thread the handler runs on, and there is nothing to do there.
+        GKAccessPoint.shared.trigger(state: .localPlayerProfile) { @Sendable in }
+    }
+
     /// Opens the player's achievements in Game Center, over the app.
     func showAchievements() {
         guard localPlayer.isAuthenticated else { return }

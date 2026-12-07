@@ -6,19 +6,20 @@ import SwiftUI
 ///
 /// A Game Center player's name is their Game Center name (the server names them at sign-in), with
 /// nothing to edit; that they signed in with Game Center is said under the achievements
-/// (`ProfileAccountButtons`). A 1.x player without Game Center names themself, with the pencil
-/// beside it.
+/// (`ProfileAccountButtons`). Their picture opens their profile in Game Center, as a tap on a
+/// player's picture does in Pocket Poker. A 1.x player without Game Center names themself, with
+/// the pencil beside it.
 struct ProfileHeader: View {
     /// Shown when the account has no picture of its own.
     let gameCenterImage: PlatformImage?
 
     @EnvironmentObject private var account: Account
+    @EnvironmentObject private var gameCenter: GameCenterManager
     @ScaledMetric(relativeTo: .title) private var avatarWidth: CGFloat = 116
 
     var body: some View {
         VStack(spacing: 12) {
-            ProfileAvatar(image: gameCenterImage, url: account.profileImageURL, name: account.displayName,
-                          width: avatarWidth)
+            avatar
             if account.isGameCenterAccount {
                 name
             } else {
@@ -26,6 +27,29 @@ struct ProfileHeader: View {
             }
         }
         .frame(maxWidth: .infinity)
+    }
+
+    /// The picture; for a Game Center player, the way to their own profile in Game Center. Only
+    /// the hexagon takes the tap, not the corners of its frame.
+    @ViewBuilder
+    private var avatar: some View {
+        let picture = ProfileAvatar(image: gameCenterImage, url: account.profileImageURL,
+                                    name: account.displayName, width: avatarWidth)
+        if account.isGameCenterAccount {
+            Button(action: gameCenter.showProfile) {
+                picture
+                    .contentShape(FlatHexagon())
+                    #if canImport(UIKit)
+                    .contentShape(.hoverEffect, FlatHexagon())
+                    #endif
+            }
+            .buttonStyle(.plain)
+            .crossPlatformHoverEffect()
+            .accessibilityLabel(Text("Game Center Profile"))
+            .accessibilityIdentifier(A11y.Profile.picture)
+        } else {
+            picture
+        }
     }
 
     private var name: some View {
