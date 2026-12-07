@@ -348,7 +348,9 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   (`GameLink`), as Pocket Poker's invites go out on pocketpoker.app. Where the app is installed
   the link opens it (`applinks:owlorchard.com` in both entitlements files, and the association
   file the studio site serves, which is the OwlOrchardWebsite repository's `tools/build.py`), and
-  Join takes the code and joins; anywhere else it is that site's invite page. `-invite <link>` at
+  Join takes the code and joins; anywhere else it is that site's invite page. The link's preview
+  in Messages is one picture for every code, that site's `public/assets/hexchess-invite-card.jpg`,
+  drawn here by `swift scripts/invite-card.swift <that file>`. `-invite <link>` at
   launch stands in for the tap. Or Host sends the game into Messages from the app (`MessagesInvite`, iPhone and iPad only), as an
   invitation the iMessage app plays (`MessageGame.inviter`). Join (`JoinMenu`) takes a code, or
   looks for someone nearby over Bluetooth. `OnlineLobby` makes, joins, resumes and matchmakes; an
