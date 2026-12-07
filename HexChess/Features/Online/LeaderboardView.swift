@@ -117,49 +117,44 @@ struct LeaderboardView: View {
     @ToolbarContentBuilder
     private var toolbarItems: some ToolbarContent {
         if !hasVerticalBar {
-            // At its own width: the bar would squeeze it to its first letters.
-            TopBarItem(placement: .topBarLeading) { title.fixedSize().topBarEdge(.leading) }
+            // At its own width: the bar would squeeze it to its first letters. Beside the glass,
+            // level with the close button and as far in from its side as that is from the other.
+            TopBarItem(placement: .topBarLeading, isLowered: !barHasGlass) {
+                title.fixedSize().topBarEdge(.leading, if: !barHasGlass)
+            }
         }
-        if hasVerticalBar {
+        if barHasGlass {
             TopBarItem(placement: .topBarTrailing, isInGlass: true) { closeButton }
         } else {
             TopBarItem(placement: .topBarTrailing) { closeButton.topBarEdge(.trailing) }
         }
     }
+
+    /// iOS 26 and later draw the bar's buttons in Liquid Glass.
+    private var barHasGlass: Bool {
+        if #available(iOS 26, *) { return true }
+        return false
+    }
     #endif
 
-    /// Where the settings button is, which it stands in for: a grey circle round a cross where the
-    /// top bar's buttons are bare, in the Mac's row and along the top on iPhone and iPad; down the
-    /// side of an iPhone Duo, where they are each in Liquid Glass, a cross in its glass.
+    /// Where the settings button is, which it stands in for: on iOS 26 and later the system's own
+    /// close button, which the bar draws round in its glass; otherwise a `CircleCloseButton`.
     private var closeButton: some View {
-        Button { dismiss() } label: {
+        Group {
             #if os(macOS)
-            closeCircle
+            CircleCloseButton { dismiss() }
             #else
-            if hasVerticalBar {
-                TopBarIcon(systemName: "xmark")
+            if #available(iOS 26, *) {
+                Button(role: .close) { dismiss() }
             } else {
-                closeCircle
+                CircleCloseButton { dismiss() }
             }
             #endif
         }
-        #if os(macOS)
-        .buttonStyle(.plain)
-        #endif
         .keyboardShortcut(.cancelAction)
         .crossPlatformHoverEffect()
         .accessibilityLabel("Close")
         .accessibilityIdentifier(A11y.Leaderboard.close)
-    }
-
-    private var closeCircle: some View {
-        Image(systemName: "xmark")
-            .font(.system(size: 16, weight: .bold))
-            .foregroundStyle(.secondary)
-            .frame(width: 36, height: 36)
-            .background(.fill.tertiary, in: Circle())
-            .frame(width: 44, height: 44)
-            .contentShape(Rectangle())
     }
 
     // MARK: - Content
@@ -212,13 +207,17 @@ struct LeaderboardView: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollBounceBehavior(.basedOnSize)
-            // What scrolls up under the title fades out rather than stopping at a line.
+            // What scrolls up under the title fades out rather than stopping at a line: into the
+            // bar's glass by the system's soft edge, otherwise under a fade of the page's own.
+            .softTopEdge()
             .overlay(alignment: .top) {
-                LinearGradient(
-                    colors: [MenuBackground.color(colorScheme), MenuBackground.color(colorScheme).opacity(0)],
-                    startPoint: .top, endPoint: .bottom)
-                .frame(height: 16)
-                .allowsHitTesting(false)
+                if drawsOwnFade {
+                    LinearGradient(
+                        colors: [MenuBackground.color(colorScheme), MenuBackground.color(colorScheme).opacity(0)],
+                        startPoint: .top, endPoint: .bottom)
+                    .frame(height: 16)
+                    .allowsHitTesting(false)
+                }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if let ownRank, !ownPlaceIsVisible {
@@ -227,6 +226,15 @@ struct LeaderboardView: View {
             }
             .animation(.snappy(duration: 0.25), value: ownPlaceIsVisible)
         }
+    }
+
+    /// Not where the list scrolls under a bar of glass, where the strip would cut across it.
+    private var drawsOwnFade: Bool {
+        #if os(macOS)
+        true
+        #else
+        hasVerticalBar || !barHasGlass
+        #endif
     }
 
     /// The player's own row, in the menu's outlined button shape, over the bottom of the list.

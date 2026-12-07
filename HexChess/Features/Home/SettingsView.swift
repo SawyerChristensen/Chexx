@@ -320,17 +320,9 @@ struct SettingsPopup: View {
     }
 
     private var closeButton: some View {
-        Button(action: close) {
-            Image(systemName: "xmark")
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(.secondary)
-                .frame(width: 30, height: 30)
-                .background(Color(.tertiarySystemFill), in: Circle())
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Close")
-        .accessibilityIdentifier(A11y.Settings.close)
+        CircleCloseButton(action: close)
+            .accessibilityLabel("Close")
+            .accessibilityIdentifier(A11y.Settings.close)
     }
 
     private func close() {

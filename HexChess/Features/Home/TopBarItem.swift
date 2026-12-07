@@ -9,6 +9,8 @@ import SwiftUI
 struct TopBarItem<Content: View>: ToolbarContent {
     let placement: ToolbarItemPlacement
     var isInGlass = false
+    /// False for a bare item that stays level with the system's own buttons in glass.
+    var isLowered = true
     @ViewBuilder let content: Content
 
     var body: some ToolbarContent {
@@ -28,7 +30,7 @@ struct TopBarItem<Content: View>: ToolbarContent {
                 content
                     .font(.system(size: 32))
                     .modifier(InTheAccent())
-                    .modifier(LowerUnderStatusBar())
+                    .modifier(LowerUnderStatusBar(isOn: isLowered))
                     .modifier(IPadTopBarIcon())
             }
         }
@@ -62,10 +64,11 @@ private struct InTheAccent: ViewModifier {
 /// top bar is all there is across the top: an iPhone, or an iPad's narrow window. Where the tabs
 /// are along the top, between the items, the items stay level with them.
 private struct LowerUnderStatusBar: ViewModifier {
+    let isOn: Bool
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     func body(content: Content) -> some View {
-        content.offset(y: horizontalSizeClass == .compact ? TopBarInset.drop : 0)
+        content.offset(y: isOn && horizontalSizeClass == .compact ? TopBarInset.drop : 0)
     }
 }
 
