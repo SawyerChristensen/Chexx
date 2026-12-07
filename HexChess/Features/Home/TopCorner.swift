@@ -200,6 +200,7 @@ struct TopCornerOverlay: View {
 
     /// Where the last icon stood, for one fading out into a tab without one.
     @State private var lastCenter: CGPoint?
+    @Environment(\.layoutDirection) private var layoutDirection
 
     var body: some View {
         GeometryReader { space in
@@ -211,9 +212,14 @@ struct TopCornerOverlay: View {
                             .transition(.opacity)
                     }
                 }
+                // The icon itself goes the language's way: the way back points right in Arabic.
+                .environment(\.layoutDirection, layoutDirection)
                 .position(x: center.x - origin.x, y: center.y - origin.y)
             }
         }
+        // `center` is on the screen, measured from its left in every language. Placed right to
+        // left, it was mirrored: the way back stood on the settings' gear.
+        .environment(\.layoutDirection, .leftToRight)
         .ignoresSafeArea()
         .animation(.smooth(duration: 0.35), value: corner.icon)
         .onChange(of: corner.icon?.center) { _, center in

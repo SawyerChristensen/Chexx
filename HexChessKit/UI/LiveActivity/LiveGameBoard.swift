@@ -20,6 +20,7 @@ public struct LiveGameBoard: View {
                     .frame(width: layout.size.width, height: layout.size.height)
                     .frame(width: geometry.size.width, height: geometry.size.height)
             }
+            .neverMirrored()
             .accessibilityHidden(true)
         }
     }

@@ -87,6 +87,9 @@ struct GameControls: View {
     ) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
+                // Right to left, back is to the right and points there, as on chess.com and
+                // Lichess in Arabic; these symbols do not turn by themselves.
+                .flipsForRightToLeftLayoutDirection(true)
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(theme.words(in: colorScheme))
                 .opacity(isOn ? 1 : 0.3)

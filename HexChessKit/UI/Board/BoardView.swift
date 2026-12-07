@@ -72,10 +72,14 @@ public struct BoardView: View {
         GeometryReader { space in
             let layout = BoardLayout(game.board, fitting: space.size)
             ZStack {
-                turnedBoard(layout)
-                BoardAccessibility(
-                    game: game, layout: layout, orientation: orientation, selected: interaction.selected,
-                    touch: touch)
+                Group {
+                    turnedBoard(layout)
+                    BoardAccessibility(
+                        game: game, layout: layout, orientation: orientation, selected: interaction.selected,
+                        touch: touch)
+                }
+                .neverMirrored()
+                // Its words go the language's way, as the rest of the app's do.
                 if !promotion.isEmpty { promotionPicker }
             }
             .frame(width: layout.size.width, height: layout.size.height)
@@ -204,5 +208,15 @@ public struct BoardView: View {
         interaction.putDown()
         promotion = []
         drag.location = nil
+    }
+}
+
+extension View {
+    /// Left to right in every language, for what a chess player reads one way only: the board
+    /// and a game's score. A right-to-left language, Arabic or Hebrew, would otherwise mirror
+    /// them: king and queen change sides, and each side's score lands beside the other. The
+    /// rest of a game, its move list and buttons included, mirrors.
+    public func neverMirrored() -> some View {
+        environment(\.layoutDirection, .leftToRight)
     }
 }

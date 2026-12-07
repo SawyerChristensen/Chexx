@@ -82,6 +82,8 @@ struct GameOverCard: View {
                 .accessibilityLabel(Text(verbatim: scoreText))
             player(seats.black)
         }
+        // "1 – 0" is White's then Black's in every language, so the players keep their sides.
+        .neverMirrored()
         // Room for the winner's crown, which stands over the row, clear of the headline.
         .padding(.top, 14)
     }

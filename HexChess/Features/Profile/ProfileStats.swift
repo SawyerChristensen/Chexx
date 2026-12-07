@@ -31,7 +31,7 @@ struct ProfileStats: View {
                     HStack(spacing: 6) {
                         country
                         // Inside the value, so that the pair stays in the middle of the cell.
-                        Image(systemName: "chevron.right")
+                        Image(systemName: "chevron.forward")
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(.tertiary)
                             .accessibilityHidden(true)
