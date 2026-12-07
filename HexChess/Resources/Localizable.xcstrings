@@ -18905,6 +18905,179 @@
         }
       }
     },
+    "Fern" : {
+      "comment" : "A theme, under its swatch in Settings ▸ Theme: a fern-green and cream board. (Its id is green.) Need not be the English word: any short, everyday name for something of this colour (a food, a plant, the sea) that fits under the 42-point swatch, the three a set.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "زيتون"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "পাতা"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mech"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Løv"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Farn"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Musgo"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Niitty"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sauge"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "זית"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "पत्ता"
+          }
+        },
+        "hy" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Տերև"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daun"
+          }
+        },
+        "is" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mosi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Felce"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "抹茶"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "말차"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Løv"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mos"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paproć"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Musgo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Мох"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Löv"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "เฟิร์น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zeytin"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Мох"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lá"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "抹茶"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "抹茶"
+          }
+        }
+      }
+    },
     "Fifty-Move Rule" : {
       "comment" : "How a game was drawn. Shown only inside \"Draw by %@!\", so translate it to fit that sentence.",
       "extractionState" : "manual",
@@ -20834,7 +21007,7 @@
       }
     },
     "Honey" : {
-      "comment" : "A theme, under its swatch in Settings ▸ Theme: a warm honey and brown board, as it has always been. (Its id is beige.)",
+      "comment" : "A theme, under its swatch in Settings ▸ Theme: a warm honey and brown board, as it has always been. (Its id is beige.) Need not be the English word: any short, everyday name for something of this colour (a food, a plant, the sea) that fits under the 42-point swatch, the three a set.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20857,7 +21030,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Honning"
+            "value" : "Rav"
           }
         },
         "de" : {
@@ -20923,19 +21096,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ハニー"
+            "value" : "琥珀"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "허니"
+            "value" : "꿀"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Honning"
+            "value" : "Rav"
           }
         },
         "nl" : {
@@ -23347,151 +23520,175 @@
         }
       }
     },
-    "Moss" : {
-      "comment" : "A theme, under its swatch in Settings ▸ Theme: a moss-green and cream board. (Its id is green.)",
+    "Navy" : {
+      "comment" : "A theme, under its swatch in Settings ▸ Theme: a navy blue-grey board. (Its id is blue.) Need not be the English word: any short, everyday name for something of this colour (a food, a plant, the sea) that fits under the 42-point swatch, the three a set.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "طحلب"
+            "value" : "بحر"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "শ্যাওলা"
+            "value" : "সাগর"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Moře"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mos"
+            "value" : "Hav"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Moos"
+            "value" : "Marine"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Musgo"
+            "value" : "Mar"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sammal"
+            "value" : "Järvi"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mousse"
+            "value" : "Marine"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "אזוב"
+            "value" : "ים"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "काई"
+            "value" : "सागर"
           }
         },
         "hy" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Մամուռ"
+            "value" : "Ծով"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lumut"
+            "value" : "Laut"
           }
         },
         "is" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mosi"
+            "value" : "Haf"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Muschio"
+            "value" : "Mare"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "モス"
+            "value" : "藍"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "모스"
+            "value" : "바다"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mose"
+            "value" : "Hav"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mos"
+            "value" : "Zee"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mech"
+            "value" : "Granat"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Musgo"
+            "value" : "Mar"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Мох"
+            "value" : "Море"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mossa"
+            "value" : "Hav"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "กรมท่า"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Yosun"
+            "value" : "Deniz"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Море"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Biển"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "苔藓"
+            "value" : "雾蓝"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "苔蘚"
+            "value" : "霧藍"
           }
         }
       }
@@ -33494,155 +33691,6 @@
         }
       }
     },
-    "Slate" : {
-      "comment" : "A theme, under its swatch in Settings ▸ Theme: a slate blue-grey board. (Its id is blue.)",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "أردواز"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "স্লেট"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Skifer"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Schiefer"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Pizarra"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Liuske"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ardoise"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "צפחה"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "स्लेट"
-          }
-        },
-        "hy" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Թերթաքար"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Batu Tulis"
-          }
-        },
-        "is" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Flögusteinn"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ardesia"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "スレート"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "슬레이트"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Skifer"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Leisteen"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Łupek"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ardósia"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Сланец"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Skiffer"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Arduvaz"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "石板"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "石板"
-          }
-        }
-      }
-    },
     "Someone has already joined that game." : {
       "comment" : "Error message when a user tries to join a game that is already full.",
       "isCommentAutoGenerated" : true,
@@ -35576,7 +35624,7 @@
       }
     },
     "Theme" : {
-      "comment" : "A setting: the colours of the board and of the menu's buttons (Honey, Moss or Slate).",
+      "comment" : "A setting: the colours of the board and of the menu's buttons (Honey, Fern or Navy).",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

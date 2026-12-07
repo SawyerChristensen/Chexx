@@ -8,7 +8,7 @@ import SwiftUI
 /// a new choice redraws everything at once. What shows no board keeps its own colours: the streak's
 /// flame, the leaderboard's medals, the red of a check.
 public enum AppTheme: String, CaseIterable, Codable, Sendable {
-    /// The id is what is stored: never rename one. Settings calls them Honey, Moss and Slate
+    /// The id is what is stored: never rename one. Settings calls them Honey, Fern and Navy
     /// (`ThemePicker`), in that order.
     case beige, green, blue
 

@@ -100,11 +100,13 @@ private nonisolated struct HexagonThird: Shape {
 }
 
 private extension AppTheme {
+    /// Each language names them in its own short words, not these translated (Spanish Miel, Musgo,
+    /// Mar; Japanese 琥珀, 抹茶, 藍), so that a name fits under its 42-point swatch.
     var name: LocalizedStringKey {
         switch self {
         case .beige: "Honey"
-        case .green: "Moss"
-        case .blue: "Slate"
+        case .green: "Fern"
+        case .blue: "Navy"
         }
     }
 }
