@@ -29,7 +29,7 @@ struct CPULevelPicker: View {
         switch level {
         case .easy: "Easy"
         case .hard: "Hard"
-        case .extraHard: "Extra Hard"
+        case .extraHard: "Brutal"
         default: "Medium"
         }
     }

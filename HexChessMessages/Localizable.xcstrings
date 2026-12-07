@@ -186,7 +186,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "فاز %1$@ بـ %2$@!"
+            "value" : "فوز %1$@! (%2$@)"
           }
         },
         "bn" : {
@@ -222,7 +222,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡%1$@ gana por %2$@!"
+            "value" : "¡%1$@: victoria por %2$@!"
           }
         },
         "fi" : {
@@ -234,13 +234,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ gagne par %2$@ !"
+            "value" : "%1$@ : victoire par %2$@ !"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ מנצח ב-%2$@!"
+            "value" : "%1$@ מנצח! (%2$@)"
           }
         },
         "hi" : {
@@ -252,7 +252,7 @@
         "hy" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@-ը հաղթում է %2$@-ով!"
+            "value" : "%2$@! Հաղթող՝ %1$@"
           }
         },
         "id" : {
@@ -264,7 +264,7 @@
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ vinnur með %2$@!"
+            "value" : "%1$@ vinnur! (%2$@)"
           }
         },
         "it" : {
@@ -300,19 +300,19 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ wygrywa przez %2$@!"
+            "value" : "%2$@! Wygrana: %1$@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ vence por %2$@!"
+            "value" : "%1$@: vitória por %2$@!"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ побеждает из-за %2$@!"
+            "value" : "%2$@! Победитель: %1$@"
           }
         },
         "sv" : {
@@ -348,13 +348,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ 通过 %2$@ 获胜！"
+            "value" : "%1$@获胜！（%2$@）"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ 透過 %2$@ 獲勝！"
+            "value" : "%1$@獲勝！（%2$@）"
           }
         }
       }
@@ -365,7 +365,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أسود"
+            "value" : "الأسود"
           }
         },
         "bn" : {
@@ -401,7 +401,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Negro"
+            "value" : "Negras"
           }
         },
         "fi" : {
@@ -413,7 +413,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Noir"
+            "value" : "Noirs"
           }
         },
         "he" : {
@@ -431,7 +431,7 @@
         "hy" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Սև"
+            "value" : "Սևեր"
           }
         },
         "id" : {
@@ -461,7 +461,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "흑 (Black)"
+            "value" : "흑"
           }
         },
         "nb" : {
@@ -479,7 +479,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Czarny"
+            "value" : "Czarne"
           }
         },
         "pt" : {
@@ -491,7 +491,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Чёрный"
+            "value" : "Чёрные"
           }
         },
         "sv" : {
@@ -527,13 +527,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "黑色"
+            "value" : "黑方"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "黑色"
+            "value" : "黑方"
           }
         }
       }
@@ -717,7 +717,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "كش ملك"
+            "value" : "كش مات"
           }
         },
         "bn" : {
@@ -735,7 +735,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skakmat"
+            "value" : "skakmat"
           }
         },
         "de" : {
@@ -747,7 +747,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jaque mate"
+            "value" : "jaque mate"
           }
         },
         "fi" : {
@@ -759,7 +759,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Échec et mat"
+            "value" : "échec et mat"
           }
         },
         "he" : {
@@ -783,7 +783,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skakmat"
+            "value" : "skakmat"
           }
         },
         "is" : {
@@ -795,7 +795,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scacco Matto"
+            "value" : "scacco matto"
           }
         },
         "ja" : {
@@ -813,13 +813,13 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sjakkmatt"
+            "value" : "sjakkmatt"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mat"
+            "value" : "mat"
           }
         },
         "pl" : {
@@ -831,7 +831,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Xeque-mate"
+            "value" : "xeque-mate"
           }
         },
         "ru" : {
@@ -843,7 +843,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schackmatt"
+            "value" : "schackmatt"
           }
         },
         "th" : {
@@ -2476,7 +2476,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pat"
+            "value" : "pat"
           }
         },
         "de" : {
@@ -2488,7 +2488,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ahogado"
+            "value" : "ahogado"
           }
         },
         "fi" : {
@@ -2500,7 +2500,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pat"
+            "value" : "pat"
           }
         },
         "he" : {
@@ -2524,7 +2524,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skak Buntu"
+            "value" : "skak buntu"
           }
         },
         "is" : {
@@ -2536,7 +2536,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stallo"
+            "value" : "stallo"
           }
         },
         "ja" : {
@@ -2554,13 +2554,13 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patt"
+            "value" : "patt"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pat"
+            "value" : "pat"
           }
         },
         "pl" : {
@@ -2572,7 +2572,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afogamento"
+            "value" : "afogamento"
           }
         },
         "ru" : {
@@ -2584,7 +2584,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patt"
+            "value" : "patt"
           }
         },
         "th" : {
@@ -3503,7 +3503,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أبيض"
+            "value" : "الأبيض"
           }
         },
         "bn" : {
@@ -3539,7 +3539,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Blanco"
+            "value" : "Blancas"
           }
         },
         "fi" : {
@@ -3551,7 +3551,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Blanc"
+            "value" : "Blancs"
           }
         },
         "he" : {
@@ -3569,7 +3569,7 @@
         "hy" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Սպիտակ"
+            "value" : "Սպիտակներ"
           }
         },
         "id" : {
@@ -3599,7 +3599,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "백 (White)"
+            "value" : "백"
           }
         },
         "nb" : {
@@ -3617,7 +3617,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Biały"
+            "value" : "Białe"
           }
         },
         "pt" : {
@@ -3629,7 +3629,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Белый"
+            "value" : "Белые"
           }
         },
         "sv" : {
@@ -3665,13 +3665,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "白色"
+            "value" : "白方"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "白色"
+            "value" : "白方"
           }
         }
       }

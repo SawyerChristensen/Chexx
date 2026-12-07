@@ -545,7 +545,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أسود"
+            "value" : "الأسود"
           }
         },
         "bn" : {
@@ -581,7 +581,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Negro"
+            "value" : "Negras"
           }
         },
         "fi" : {
@@ -593,7 +593,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Noir"
+            "value" : "Noirs"
           }
         },
         "he" : {
@@ -611,7 +611,7 @@
         "hy" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Սև"
+            "value" : "Սևեր"
           }
         },
         "id" : {
@@ -641,7 +641,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "흑 (Black)"
+            "value" : "흑"
           }
         },
         "nb" : {
@@ -659,7 +659,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Czarny"
+            "value" : "Czarne"
           }
         },
         "pt" : {
@@ -671,7 +671,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Чёрный"
+            "value" : "Чёрные"
           }
         },
         "sv" : {
@@ -707,13 +707,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "黑色"
+            "value" : "黑方"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "黑色"
+            "value" : "黑方"
           }
         }
       }
@@ -899,7 +899,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "كش ملك"
+            "value" : "كش مات"
           }
         },
         "bn" : {
@@ -4094,7 +4094,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أبيض"
+            "value" : "الأبيض"
           }
         },
         "bn" : {
@@ -4130,7 +4130,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Blanco"
+            "value" : "Blancas"
           }
         },
         "fi" : {
@@ -4142,7 +4142,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Blanc"
+            "value" : "Blancs"
           }
         },
         "he" : {
@@ -4160,7 +4160,7 @@
         "hy" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Սպիտակ"
+            "value" : "Սպիտակներ"
           }
         },
         "id" : {
@@ -4190,7 +4190,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "백 (White)"
+            "value" : "백"
           }
         },
         "nb" : {
@@ -4208,7 +4208,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Biały"
+            "value" : "Białe"
           }
         },
         "pt" : {
@@ -4220,7 +4220,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Белый"
+            "value" : "Белые"
           }
         },
         "sv" : {
@@ -4256,13 +4256,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "白色"
+            "value" : "白方"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "白色"
+            "value" : "白方"
           }
         }
       }

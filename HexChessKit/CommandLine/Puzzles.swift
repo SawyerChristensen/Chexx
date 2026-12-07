@@ -19,7 +19,7 @@ struct MinedPuzzle: Sendable {
 }
 
 extension Main {
-    /// The app's levels, with Extra Hard held to five moves ahead rather than two seconds, and no
+    /// The app's levels, with Brutal held to five moves ahead rather than two seconds, and no
     /// deadline for any: a game takes seconds, and the same seed plays the same game.
     private static let miningLevels = CPULevel.all.map { level in
         CPULevel(

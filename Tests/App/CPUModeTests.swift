@@ -197,7 +197,7 @@ final class CPUModeTests: XCTestCase {
     /// A search on the main thread plays the very same move, so nothing but the clock can tell:
     /// the board would freeze for as long as the CPU thought.
     func testTheMainThreadKeepsRunningWhileTheCPUThinks() async throws {
-        // Out of the opening book, where Extra Hard thinks for its full two seconds.
+        // Out of the opening book, where Brutal thinks for its full two seconds.
         let game = try Game(.glinski, replaying: Array(TestGames.whiteMatesInNine.prefix(8)))
         let mode = CPUMode(person: .black, level: .extraHard, variant: .glinski, pace: .zero)
         let heartbeat = Heartbeat()
