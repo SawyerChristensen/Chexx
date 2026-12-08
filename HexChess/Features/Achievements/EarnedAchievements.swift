@@ -28,6 +28,18 @@ enum EarnedAchievements {
             if game.tally.visited.count == game.board.cellCount { earned.append(.hexplorer) }
             // Fifty moves each.
             if game.records.count > 100 { earned.append(.hexhausted) }
+            if record.isEnPassant { earned.append(.hexcuseMe) }
+            // The last of the other side's bishops: three in Gliński's game, one on each colour.
+            if record.captured?.kind == .bishop,
+               !game.position.pieces(of: mover.opponent).contains(where: { $0.piece.kind == .bishop }) {
+                earned.append(.hexcommunicated)
+            }
+            if hasMovedEveryPieceFromHome(mover, in: game) { earned.append(.hexodus) }
+        }
+
+        // Down to the two kings, whoever took the last piece: for everyone playing here.
+        if record.captured != nil, game.position.pieces.count == 2, !players.localSides.isEmpty {
+            earned.append(.hexistentialCrisis)
         }
 
         // The king all the way to where the other king started. Anyone's but the CPU's, so either
@@ -101,6 +113,50 @@ enum EarnedAchievements {
             break
         }
         return earned
+    }
+
+    /// Achievements for winning a game against someone nearby, over Bluetooth, beyond those for
+    /// winning at all.
+    static func forWinningNearby(_ outcome: Outcome, in variant: Variant, players: Players) -> [AchievementID] {
+        guard let winner = variant.winner(of: outcome), players[winner] == .person else { return [] }
+        return [.closeHexcounters]
+    }
+
+    /// Days in a row the daily puzzle has been solved, today's included.
+    static let sixthSenseStreak = 6
+
+    /// Achievements for a streak of daily puzzles, as the day's is solved.
+    static func forPuzzleStreak(_ days: Int) -> [AchievementID] {
+        days >= sixthSenseStreak ? [.sixthSense] : []
+    }
+
+    /// Hexodus: every piece `side` began with has stepped off the tile it began on, none of them
+    /// taken there first.
+    static func hasMovedEveryPieceFromHome(_ side: Side, in game: Game) -> Bool {
+        var home = startingTiles(of: side, in: game)
+        for record in game.records {
+            if record.piece.side == side {
+                home.remove(record.move.from)
+            } else if let taken = record.capturedOn, home.contains(taken) {
+                return false
+            }
+        }
+        return home.isEmpty
+    }
+
+    /// Where `side`'s pieces stood as the game began, worked back from where they stand now, so
+    /// that a game begun from any position is read right.
+    private static func startingTiles(of side: Side, in game: Game) -> Set<Cell> {
+        var tiles = Set(game.position.pieces(of: side).map { $0.cell })
+        for record in game.records.reversed() {
+            if record.piece.side == side {
+                tiles.remove(record.move.to)
+                tiles.insert(record.move.from)
+            } else if let taken = record.capturedOn {
+                tiles.insert(taken)
+            }
+        }
+        return tiles
     }
 
     /// Names a side's first move, for Hexperimenter's count of different winning openings. The tile

@@ -72,11 +72,12 @@ These parts work on today's build, from Xcode; the rest of the pass waits for Te
 
 ## Words: What's New for 2.0, and the drafted translations
 - [ ] Read the draft What's New (`scripts/metadata.json`, `whats_new`, English first) and say yes or what to change. Best read once Claude has added the game screen's line, after that work is in.
-- [ ] Not a blocker: read the translations Claude drafted, marked **Needs Review** in Xcode. Open `HexChess/Resources/Localizable.xcstrings`, pick a language on the left, and read the rows marked Needs Review (a few more are in `HexChessMessages/Localizable.xcstrings` and `HexChess/Resources/InfoPlist.xcstrings`). Look hardest at the 11 new achievement names, which are puns. Type over any you want to change; right-click ▸ **Mark as Reviewed** when one is fine.
+- [ ] Not a blocker: read the translations Claude drafted, marked **Needs Review** in Xcode. Open `HexChess/Resources/Localizable.xcstrings`, pick a language on the left, and read the rows marked Needs Review (a few more are in `HexChessMessages/Localizable.xcstrings` and `HexChess/Resources/InfoPlist.xcstrings`). Look hardest at the 18 new achievement names, which are puns. Type over any you want to change; right-click ▸ **Mark as Reviewed** when one is fine.
 
-## App Store Connect: the 11 new achievements, the 2.0 versions, new screenshots
-- [ ] Create the 11 new Game Center achievements: `TacticalHexcellence`, `HexclusionZone`, `UnHexcitingFinish`, `HexceptionalMorale`, `TheGreatHexcape`, `Hexplorer`, `HexpectTheUnexpected`, `Hexhausted`, `Hexathon`, `Hexperimenter`, `SeasonedHexpert`. Mark these **secret**: `UnHexcitingFinish`, `HexpectTheUnexpected`, `Hexhausted`, `SeasonedHexpert`.
-- [ ] Give them their names and descriptions in all 22 languages, in Terminal: `python3 scripts/upload_metadata.py --skip-version --dry-run`. If it lists all 11 and none with a ⚠, run it again without `--dry-run`.
+## App Store Connect: the 18 new achievements, the 2.0 versions, new screenshots
+- [ ] Create the 18 new Game Center achievements: `TacticalHexcellence`, `HexclusionZone`, `UnHexcitingFinish`, `HexceptionalMorale`, `TheGreatHexcape`, `Hexplorer`, `HexpectTheUnexpected`, `Hexhausted`, `Hexathon`, `Hexperimenter`, `SeasonedHexpert`, `HexcuseMe`, `Hexcommunicated`, `Hexodus`, `HexistentialCrisis`, `CloseHexcounters`, `SixthSense`, `Hextraordinary`. Mark these **secret**: `UnHexcitingFinish`, `HexpectTheUnexpected`, `Hexhausted`, `SeasonedHexpert`, `HexistentialCrisis`. Give each the points `TO DO.md` proposes (📎 Reference ▸ Achievements ▸ Implemented).
+- [ ] The last seven are in English only in `scripts/metadata.json`: ask Claude to fill in their other languages, or run `python3 scripts/upload_metadata.py --translate-only`.
+- [ ] Give them their names and descriptions in all 22 languages, in Terminal: `python3 scripts/upload_metadata.py --skip-version --dry-run`. If it lists all 18 and none with a ⚠, run it again without `--dry-run`. The same run renames `Hexecutioner` to Hexterminator in English.
 - [ ] Make a new version, 2.0, for iOS and one for macOS.
 - [ ] Screenshots, once the game screen's work is in (it ships in 2.0). 2.0's home screen and game screen look different, so every screenshot that shows the old menu or the old game screen needs taking again.
   - [ ] Mac screenshots (the Mac version can't be submitted without them)
@@ -121,11 +122,11 @@ After the game screen's work is in: it ships in 2.0.
 - [ ] Once the 2.0 Mac version is live, check the listing no longer says "Designed for iPad. Not verified for macOS".
 
 ## New achievement icons
-- [ ] Icons for the 11 new achievements (the ones without an icon in the table in `TO DO.md`), and new ones for the rest if you want them to match.
+- [ ] Badges for the seven newest achievements (Hexcuse Me to Hextraordinary in `TO DO.md`): the other 20 were drawn in December 2026, in `~/HexChessCollection/Achievement Icons`.
 
-## Achievements: who earns Hexplorer, Hexecutioner and Hextreme Measures
+## Achievements: who earns Hexplorer, Hexterminator and Hextreme Measures
 - [ ] **Hexplorer** counts a tile as visited when *either* player moves onto it; starting tiles don't count until something moves onto them. Say if you want it stricter (only your own pieces): a one-line change.
-- [ ] **Hexecutioner** and **Hextreme Measures** unlock when *either* side wins that way, so the CPU mating you with its king earns you Hextreme Measures. Every newer achievement goes only to the winner. Make these two match?
+- [ ] **Hexterminator** (`Hexecutioner`) and **Hextreme Measures** unlock when *either* side wins that way, so the CPU mating you with its king earns you Hextreme Measures. Every newer achievement goes only to the winner. Make these two match?
 
 ## A sound of its own for a draw
 - [ ] A draw plays the loss sound, as it always has, which may read as "you lost". Want a neutral sound? If so, it needs a sound file.

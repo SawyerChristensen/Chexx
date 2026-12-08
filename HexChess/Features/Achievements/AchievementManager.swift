@@ -127,7 +127,7 @@ final class AchievementManager: ObservableObject {
     
     // MARK: - Cross-game progress
     //
-    // Hexathon and Hexperimenter count across games, so unlike everything else here they need a
+    // Hexathon, Hextraordinary and Hexperimenter count across games, so unlike everything else here they need a
     // running tally rather than a one-shot flag. Stored in UserDefaults for immediacy and reported
     // to the server, which keeps the larger count and every opening, so a reinstall doesn't wipe
     // 25 wins' worth of progress.
@@ -138,6 +138,7 @@ final class AchievementManager: ObservableObject {
     /// Threshold constants, kept next to the logic so the numbers in the achievement descriptions
     /// and the code can't drift apart.
     private static let hexathonWinTarget = 26
+    private static let hextraordinaryWinTarget = 100
     private static let hexperimenterOpeningTarget = 10
 
     var totalWins: Int {
@@ -162,6 +163,10 @@ final class AchievementManager: ObservableObject {
 
         if wins >= AchievementManager.hexathonWinTarget {
             unlock(.hexathon)
+        }
+
+        if wins >= AchievementManager.hextraordinaryWinTarget {
+            unlock(.hextraordinary)
         }
 
         if openings.count >= AchievementManager.hexperimenterOpeningTarget {

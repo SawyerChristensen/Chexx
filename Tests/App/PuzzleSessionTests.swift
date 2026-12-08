@@ -206,6 +206,25 @@ final class PuzzleSessionTests: XCTestCase {
         XCTAssertEqual(store.puzzleStreak.count(on: 10), 2)
     }
 
+    /// The sixth day running earns Sixth Sense, as the puzzle is solved.
+    func testSolvingASixthDayInARowEarnsSixthSense() async throws {
+        var streak = PuzzleStreak()
+        for day in 5...9 { streak.solve(on: day) }
+        store.puzzleStreak = streak
+        let achievements = SpyAchievementService()
+        let start = Game(glinski, from: Position(glinski, white: "Ka1 Rf3", black: "Kl6 Qf9"))
+        let puzzle = try XCTUnwrap(DailyPuzzle(
+            start: start, solution: [move("f3 f9"), move("l6 l5"), move("f9 f8")], goal: .material))
+        let session = PuzzleSession(
+            puzzle, day: 10, pause: .zero, sounds: nil, streakStore: store, achievements: achievements)
+
+        await session.play(move("f3 f9"))
+        XCTAssertEqual(achievements.unlocked, [], "not until it is solved")
+        await session.play(move("f9 f8"))
+        XCTAssertEqual(session.streak.count(on: 10), 6)
+        XCTAssertEqual(achievements.unlocked, [.sixthSense])
+    }
+
     /// Shown a move on the way, the player who makes the last one has solved it: the day counts.
     func testAPuzzleFinishedAfterAShownMoveKeepsTheStreak() async throws {
         var yesterday = PuzzleStreak()

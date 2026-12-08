@@ -48,8 +48,10 @@ final class EarnedAchievementsTests: XCTestCase {
     }
 
     func testEveryMoveOf200GamesEarnsWhat1xAwarded() throws {
-        // Unlocked when the piece is chosen, outside the rules 1.x recorded.
-        let notRecorded: Set<AchievementID> = [.hextraPower, .hexcalibur]
+        // Unlocked when the piece is chosen, outside the rules 1.x recorded, or new in 2.0.
+        let notRecorded: Set<AchievementID> = [
+            .hextraPower, .hexcalibur, .hexcuseMe, .hexcommunicated, .hexodus, .hexistentialCrisis,
+        ]
         var compared = 0
 
         for (number, v1) in try v1Games().enumerated() {
@@ -107,7 +109,8 @@ final class EarnedAchievementsTests: XCTestCase {
     }
 
     func testOpeningWithTheKingEarnsHexpectTheUnexpectedForAPersonOnly() throws {
-        let start = Position(glinski, white: "Kg1 Pf5", black: "Kg10 Pf7")
+        // The pawn on b1 stays home, so that moving the rest is not Hexodus.
+        let start = Position(glinski, white: "Kg1 Pf5 Pb1", black: "Kg10 Pf7")
         XCTAssertEqual(try afterMove("g1 g2", from: start, againstCPU), [.hexpectTheUnexpected])
         XCTAssertEqual(try afterMove("g1 g2, g10 g9", from: start, againstCPU), [], "the CPU's opening")
         XCTAssertEqual(try afterMove("f5 f6, g10 g9, g1 g2", from: start, againstCPU), [], "not the first move")
@@ -121,13 +124,14 @@ final class EarnedAchievementsTests: XCTestCase {
     }
 
     func testAKingReachingTheOtherKingsStartEarnsHexpeditionForAnyoneButTheCPU() throws {
-        // A pawn moves first each time, so the king's step is not also its side's opening.
-        let marching = Position(glinski, white: "Kg9 Pb1", black: "Ka6 Pk7")
+        // A pawn moves first each time, so the king's step is not also its side's opening, and
+        // another stays home, so that it is not Hexodus either.
+        let marching = Position(glinski, white: "Kg9 Pb1 Pc2", black: "Ka6 Pk7")
         XCTAssertEqual(try afterMove("b1 b2, k7 k6, g9 g10", from: marching, passAndPlay), [.hexpedition])
         XCTAssertEqual(
             try afterMove("b1 b2, k7 k6, g9 g10", from: marching, Players(white: .cpu, black: .person)), [])
 
-        let black = Position(glinski, white: "Ka1 Pk1", black: "Kg2 Pb7", sideToMove: .black)
+        let black = Position(glinski, white: "Ka1 Pk1", black: "Kg2 Pb7 Pc7", sideToMove: .black)
         XCTAssertEqual(try afterMove("b7 b6, k1 k2, g2 g1", from: black, passAndPlay), [.hexpedition])
     }
 
@@ -141,6 +145,58 @@ final class EarnedAchievementsTests: XCTestCase {
         XCTAssertFalse(EarnedAchievements.atEnd(
             smothered.outcome!, in: smothered, players: Players(white: .cpu, black: .person)
         ).contains(.hexclusionZone), "the CPU's mate earns the person nothing")
+    }
+
+    func testCapturingEnPassantEarnsHexcuseMe() throws {
+        let start = Position(glinski, white: "Ka1 Pf5", black: "Kl6 Pg6")
+        XCTAssertEqual(try afterMove("f5 f7, g6 f6", from: start, passAndPlay), [.hexcuseMe])
+        XCTAssertEqual(try afterMove("f5 f7, g6 f6", from: start, againstCPU), [], "the CPU's capture")
+        XCTAssertEqual(try afterMove("f5 f7, g6 g5", from: start, passAndPlay), [], "a push")
+    }
+
+    func testTakingTheLastBishopEarnsHexcommunicated() throws {
+        let lastBishop = Position(glinski, white: "Ka1 Rf3", black: "Kl6 Bf8")
+        XCTAssertEqual(try afterMove("f3 f8", from: lastBishop, againstCPU), [.hexcommunicated])
+        XCTAssertEqual(try afterMove("f3 f8", from: lastBishop, Players(white: .cpu, black: .person)), [])
+
+        let oneLeft = Position(glinski, white: "Ka1 Rf3", black: "Kl6 Bf8 Bf9")
+        XCTAssertEqual(try afterMove("f3 f8", from: oneLeft, againstCPU), [], "a bishop still on the board")
+    }
+
+    func testMovingEveryPieceFromHomeEarnsHexodus() throws {
+        let start = Position(glinski, white: "Ka1 Pf5", black: "Kl6 Pk7")
+        XCTAssertEqual(try afterMove("f5 f6, k7 k6, a1 a2", from: start, againstCPU), [.hexodus])
+        XCTAssertEqual(try afterMove("f5 f6, k7 k6", from: start, passAndPlay), [], "Black's king is still home")
+        XCTAssertEqual(try afterMove("f5 f6, k7 k6, a1 a2", from: start, Players(white: .cpu, black: .person)), [])
+
+        // A piece taken before it ever moved never leaves home.
+        var game = Game(glinski, from: Position(glinski, white: "Ka1 Pf5", black: "Kl6 Qf9"))
+        for move in glinski.moves("a1 a2, f9 f5") { game = try game.playing(move).game }
+        XCTAssertFalse(EarnedAchievements.hasMovedEveryPieceFromHome(.white, in: game))
+    }
+
+    func testTakingTheLastPieceButTheKingsEarnsHexistentialCrisisWhoeverTookIt() throws {
+        let start = Position(glinski, white: "Kf3", black: "Kl6 Pf4")
+        XCTAssertEqual(try afterMove("f3 f4", from: start, Players(white: .cpu, black: .person)),
+                       [.hexistentialCrisis], "the CPU took it")
+        XCTAssertTrue(try afterMove("f3 f4", from: start, passAndPlay).contains(.hexistentialCrisis))
+        XCTAssertFalse(try afterMove("f3 f2", from: start, passAndPlay).contains(.hexistentialCrisis))
+    }
+
+    func testWinningOverBluetoothEarnsCloseHexcounters() {
+        let nearby = Players(white: .person, black: .remote)
+        XCTAssertEqual(EarnedAchievements.forWinningNearby(.checkmate(winner: .white), in: .glinski, players: nearby),
+                       [.closeHexcounters])
+        XCTAssertEqual(EarnedAchievements.forWinningNearby(.resignation(winner: .white), in: .glinski, players: nearby),
+                       [.closeHexcounters])
+        XCTAssertEqual(EarnedAchievements.forWinningNearby(.checkmate(winner: .black), in: .glinski, players: nearby), [])
+        XCTAssertEqual(EarnedAchievements.forWinningNearby(.repetition, in: .glinski, players: nearby), [])
+    }
+
+    func testSixDaysOfPuzzlesInARowEarnSixthSense() {
+        XCTAssertEqual(EarnedAchievements.forPuzzleStreak(5), [])
+        XCTAssertEqual(EarnedAchievements.forPuzzleStreak(6), [.sixthSense])
+        XCTAssertEqual(EarnedAchievements.forPuzzleStreak(40), [.sixthSense])
     }
 
     func testWinningEarnsHexceptionalWinAndBeatingTheCPUByCheckmateHexMachina() {

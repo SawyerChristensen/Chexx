@@ -36,12 +36,17 @@ Decided 2026-12-05: this ships in 2.0. The screenshots, the upload and TestFligh
   - [x] built: one live board that glides from the menu to the game, a gear with the theme and the shared switches, bubbles drawn by the app close up on the move just made, and captions that say the move ("Bishop to a4 · Your turn" to whoever receives it, "Waiting for opponent…" to whoever sent it)
   - [x] in a game: the moves in a bar at the top, step buttons that only look back, and a flag that resigns (asks first; 1.x reads past it)
   - [ ] the checks on two phones (`TO DO_human.md`) — 👤 human
+- [ ] New Game Center achievements
+  - [x] built: Hexcuse Me, Hexcommunicated, Hexodus, Hexistential Crisis, Close Hexcounters, Sixth Sense and Hextraordinary, and Hexecutioner renamed Hexterminator in English (📎 Reference) — 🤖 agent
+- [ ] Update the Game Center achievement icons
+- [ ] Graphics for all listings
+- [ ] Updated "Whats New" text
 
 ## 🚀 Ship 2.0
 In the order of *Before 2.0 ships*. Claude never uploads, deploys, merges into `main`, tags or pushes.
 - [ ] The 2.0 device pass: the Mac, iMessage, and what only a phone shows — 👤 human
 - [ ] Words: What's New for 2.0, and the drafted translations — 👤 human
-- [ ] App Store Connect: the 11 new achievements, the 2.0 versions, new screenshots — 👤 human
+- [ ] App Store Connect: the 18 new achievements and Hexterminator's English name, the 2.0 versions, new screenshots — 👤 human
 - [ ] App Privacy answers and the privacy policy — 👤 human
 - [ ] Upload 2.0, and the TestFlight checks on staging — 👤 human
 - [ ] A longer TestFlight with friends — 👤 human
@@ -55,7 +60,7 @@ In the order of *Before 2.0 ships*. Claude never uploads, deploys, merges into `
 - [ ] New achievement icons — 👤 human
 
 ## ❓ Open questions (not blocking)
-- [ ] Achievements: who earns Hexplorer, Hexecutioner and Hextreme Measures — 👤 human
+- [ ] Achievements: who earns Hexplorer, Hexterminator and Hextreme Measures — 👤 human
 - [ ] A sound of its own for a draw — 👤 human
 - [ ] Country list: territories too? — 👤 human
 
@@ -79,34 +84,85 @@ In the order of *Before 2.0 ships*. Claude never uploads, deploys, merges into `
 ## 📎 Reference
 
 ### Achievements
-All 20 are in the app. The 11 marked *new* still need their App Store Connect entries (see 🚀) and an icon.
+27 in the app. Game Center allows 1,000 points in all: these come to 980. *Secret* ones stay hidden
+in Game Center until earned. Hexecutioner is called Hexterminator in English since December 2026;
+its Game Center id is still `Hexecutioner`.
 
-| Achievement | Description | Status | Icon graphic |
-| --- | --- | --- | --- |
-| Hexceptional Win! | Win your first game | In Game Center | 1 - Gold |
-| Hex Machina | Checkmate the CPU | In Game Center | Robot emoji - Blue |
-| Hexceeded Hexpectations | Win a joined game | In Game Center | Hands shaking emoji - Blue |
-| Friendly Hexchange | Have a player join a game you created | In Game Center | Mail emoji - Blue |
-| Hexcalibur | Underpromote a pawn to a knight | In Game Center | Knight icon - Green |
-| Hexecutioner | Checkmate after capturing all enemy pieces | In Game Center | Swords emoji - Red |
-| Hexperimenter | Win with 10 different openings | new | |
-| Hexathon | Win 26 games | new | |
-| Hexpedition | Move your king to the opposing king's starting position | In Game Center | Map emoji - Blue |
-| Hexplorer | Visit every tile in a single game | new | |
-| Hextra Power | Promote a pawn for the first time | In Game Center | Pawn icon - Green |
-| Hexceptional Morale | Promote 3 pawns in a single game | new | |
-| The Great Hexcape | Checkmate after being put in check 3 times | new | |
-| Hexclusion Zone | Deliver a smothered mate | new | |
-| Hextreme Measures | Checkmate using your own king | In Game Center | King icons - Red |
-| Tactical Hexcellence | Checkmate without losing any pieces | new | |
+#### On Game Center (345 points)
+| Achievement | Description | Points |
+| --- | --- | --- |
+| Hexceptional Win! | Win your first game | 10 |
+| Hex Machina | Checkmate the CPU | 40 |
+| Hexceeded Hexpectations | Win a joined game | 40 |
+| Friendly Hexchange | Have a player join a game you created | 30 |
+| Hexcalibur | Underpromote a pawn to a knight | 20 |
+| Hexterminator (`Hexecutioner`) | Checkmate after capturing all enemy pieces | 80 |
+| Hexpedition | Move your king to the opposing king's starting position | 40 |
+| Hextra Power | Promote a pawn for the first time | 15 |
+| Hextreme Measures | Checkmate using your own king | 70 |
 
-#### Secret
-| Achievement | Description | Status | Icon graphic |
-| --- | --- | --- | --- |
-| Hexpect the Unexpected | Open by moving your king | new | |
-| Hexhausted | Have a game last over 100 turns | new | |
-| Seasoned Hexpert | Complete all other achievements | new | |
-| Un-Hexciting Finish | Deliver a stalemate | new | |
+#### Implemented, not yet on Game Center (635 points proposed)
+In the app, waiting for their App Store Connect entries (see 🚀). The points are proposals, the
+same as `PROPOSED` in `~/HexChessCollection/Achievement Icons/source/make_gamekit.py`; Hexclusion
+Zone, Hexplorer and Hexperimenter went from 60 to 50 and Seasoned Hexpert from 100 to 70 to make
+room for the last seven, which have no badge yet.
+
+| Achievement | Description | Proposed points |
+| --- | --- | --- |
+| Hexpect the Unexpected · *secret* | Open by moving your king | 10 |
+| Tactical Hexcellence | Checkmate without losing any pieces | 40 |
+| Un-Hexciting Finish · *secret* | Deliver a stalemate | 30 |
+| Hexceptional Morale | Promote 3 pawns in a single game | 40 |
+| The Great Hexcape | Checkmate after being put in check 3 times | 40 |
+| Hexhausted · *secret* | Have a game last over 100 turns | 30 |
+| Hexclusion Zone | Deliver a smothered mate | 50 |
+| Hexplorer | Visit every tile in a single game | 50 |
+| Hexathon | Win 26 games | 50 |
+| Hexperimenter | Win with 10 different openings | 50 |
+| Seasoned Hexpert · *secret* | Complete all other achievements | 70 |
+| Hexcuse Me | Capture a pawn en passant | 10 |
+| Hexcommunicated | Capture all three of your opponent's bishops | 25 |
+| Hexodus | Move every one of your pieces off its starting tile in a single game | 30 |
+| Hexistential Crisis · *secret* | Play a game down to the two kings alone | 10 |
+| Close Hexcounters | Win a game over Bluetooth | 15 |
+| Sixth Sense | Solve the daily puzzle six days in a row | 25 |
+| Hextraordinary | Win 100 games | 60 |
+
+#### Ideas
+Not built. 20 points are left of Game Center's 1,000, so adding one means lowering others' proposals.
+Seasoned Hexpert asks for every other achievement, so the list should be settled before 2.0 ships.
+
+| Achievement | Earn it by |
+| --- | --- |
+| Double Hex | Giving double check (a hex is a curse) |
+| Déjà Hex | A draw by threefold repetition |
+| Rage Against the Hex Machine | Checkmating the CPU on Extra Hard (Hexterminator, its first name, went to Hexecutioner) |
+| The Hexorcist | Winning after being a queen down in material |
+| Hex Marks the Spot | Solving your first daily puzzle |
+| Hexposed | Giving a discovered check |
+| Hexcentric | Underpromoting to a rook or a bishop (Hexcalibur is the knight) |
+| Hexsurrection | Promoting to a queen after losing yours |
+| Queen of Hexes | Having two queens on the board at once |
+| Hexplosive | Checkmating with a pawn |
+| Hexpress Lane | Checkmating within 15 of your moves |
+| Royal Hexemption | Winning without ever moving your king |
+| Hexcelerate · *secret* | Pushing a pawn two tiles after it captured onto another pawn's starting tile, as only Gliński's rules allow |
+| Six of One | Agreeing a draw ("…half a dozen of the other") |
+| Hexit Stage Left | Your opponent resigning |
+| Six Appeal | Winning six games in a row |
+| Hexcelsior | Reaching a rating of 1800 |
+| Six Degrees | Playing opponents from six countries (the flags in the player bars) |
+| Hexes and Ohs | Playing 10 games with the same friend |
+| Hexcore | Winning a rematch |
+| Hexpress Delivery | Finishing a game in iMessage (the iMessage app would have to tell the app) |
+| Hexactly | Solving a mate in three with no hint and no wrong move |
+| Hive Mind | Solving 91 daily puzzles, one for each tile |
+| Hex Ed | Reading every page of Learn |
+| Hexed · *secret* | Losing three games in a row |
+
+Spare puns: Holy Hex (en passant, after the meme), Hexquisite, Hexemplary, Hexhilarating,
+Hexhibition, Hexalted, Hexponential, Hexile, Mass Hextinction, Hexa-gone, Hex Appeal, The Hex Files,
+Generation Hex, Hexclamation Point, Hexpat.
 
 ### Resources
 - [Ways to update chess AI / increase computational efficiency](https://web.archive.org/web/20071026090003/http://www.brucemo.com/compchess/programming/index.htm)

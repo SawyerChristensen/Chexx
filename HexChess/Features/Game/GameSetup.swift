@@ -58,7 +58,7 @@ enum GameSetup: Hashable {
             let game = (try? Game(match.variant, trusting: match.moves)) ?? Game(match.variant)
             let reactions = GameReactions.all(
                 for: mode, rulesRevision: match.variant.rulesRevision, services: services, saves: saves)
-                + [NearbyReaction(match: match, players: mode.players)]
+                + [NearbyReaction(match: match, players: mode.players, achievements: services.achievements)]
             return GameController(game: game, mode: mode, reactions: reactions)
         }
     }

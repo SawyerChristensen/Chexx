@@ -20,6 +20,7 @@ struct PuzzlesTab: View {
     /// The system's bars run down the side of the screen (`readsVerticalBar(_:)`).
     @State private var hasVerticalBar = false
     @Environment(\.topCorner) private var topCorner
+    @Environment(\.gameServices) private var services
 
     var body: some View {
         VStack(spacing: 0) {
@@ -66,7 +67,8 @@ struct PuzzlesTab: View {
 
     /// A new day brings a new puzzle, even with the app left open.
     private func loadToday() {
-        guard let today = PuzzleSession.today(), today.day != session?.day else { return }
+        guard let today = PuzzleSession.today(achievements: services.achievements), today.day != session?.day
+        else { return }
         session = today
     }
 

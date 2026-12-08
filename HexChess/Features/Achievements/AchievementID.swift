@@ -29,6 +29,8 @@ enum AchievementID: String, CaseIterable, Sendable {
     case hexceededHexpectations = "hexceeded_hexpectations"
     case friendlyHexchange      = "friendly_hexchange"
     case hexcalibur             = "hexcalibur"
+    /// Named Hexterminator in English since December 2026. Its ids are kept: Game Center and the
+    /// server know it by them.
     case hexecutioner           = "hexecutioner"
     case hexpedition            = "hexpedition"
     case hextremeMeasures       = "hextreme_measures"
@@ -42,6 +44,13 @@ enum AchievementID: String, CaseIterable, Sendable {
     case hexhausted             = "hexhausted"
     case hexathon               = "hexathon"
     case hexperimenter          = "hexperimenter"
+    case hexcuseMe              = "hexcuse_me"
+    case hexcommunicated        = "hexcommunicated"
+    case hexodus                = "hexodus"
+    case hexistentialCrisis     = "hexistential_crisis"
+    case closeHexcounters       = "close_hexcounters"
+    case sixthSense             = "sixth_sense"
+    case hextraordinary         = "hextraordinary"
     case seasonedHexpert        = "seasoned_hexpert"
 
     /// Game Center's identifier for the same achievement, as configured in App Store Connect.
@@ -66,6 +75,13 @@ enum AchievementID: String, CaseIterable, Sendable {
         case .hexhausted:             return "Hexhausted"
         case .hexathon:               return "Hexathon"
         case .hexperimenter:          return "Hexperimenter"
+        case .hexcuseMe:              return "HexcuseMe"
+        case .hexcommunicated:        return "Hexcommunicated"
+        case .hexodus:                return "Hexodus"
+        case .hexistentialCrisis:     return "HexistentialCrisis"
+        case .closeHexcounters:       return "CloseHexcounters"
+        case .sixthSense:             return "SixthSense"
+        case .hextraordinary:         return "Hextraordinary"
         case .seasonedHexpert:        return "SeasonedHexpert"
         }
     }

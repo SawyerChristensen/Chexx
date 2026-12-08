@@ -301,7 +301,7 @@ final class NearbyTests: XCTestCase {
     private func board(for match: NearbyMatch) -> GameController {
         let mode = NearbyMode(match: match)
         let controller = GameController(
-            game: Game(match.variant), mode: mode, reactions: [NearbyReaction(match: match, players: mode.players)])
+            game: Game(match.variant), mode: mode, reactions: [NearbyReaction(match: match, players: mode.players, achievements: SpyAchievementService())])
         controller.start()
         return controller
     }
