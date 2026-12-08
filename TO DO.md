@@ -47,10 +47,11 @@ Decided 2026-12-05: this ships in 2.0. The screenshots, the upload and TestFligh
   - [x] built: one live board that glides from the menu to the game, a gear with the theme and the shared switches, bubbles drawn by the app close up on the move just made, and captions that say the move ("Bishop to a4 · Your turn" to whoever receives it, "Waiting for opponent…" to whoever sent it)
   - [x] in a game: the moves in a bar at the top, step buttons that only look back, and a flag that resigns (asks first; 1.x reads past it)
   - [x] the checks on two phones (`TO DO_human.md`) — 👤 human
-- [ ] New Game Center achievements
+- [x] New Game Center achievements
   - [x] built: Hexcuse Me, Hexcommunicated, Hexodus, Hexistential Crisis, Close Hexcounters, Sixth Sense and Hextraordinary, and Hexecutioner renamed Hexterminator in English (📎 Reference) — 🤖 agent
+  - [x] in App Store Connect: the 18 that 2.0 adds, created 8 December 2026 by `scripts/create_achievements.py`, to go to review with 2.0; the seven newest at first in English only and with no badge — 🤖 agent
   - [x] Hexclusion Zone (a smothered mate) taken out of the app, 8 December 2026: far too hard to earn on Gliński's board. App Store Connect keeps it until Sawyer deletes it there (`TO DO_human.md`) — 🤖 agent
-- [ ] Update the Game Center achievement icons
+- [x] Update the Game Center achievement icons: the nine live achievements have the new badges, all 29 languages and Hexterminator's English name in a version 3 of each, made 8 December 2026 by `scripts/create_achievements.py --new-versions`, which goes to review with 2.0. The seven newest were drawn the same day (*New achievement icons*, below) — 🤖 agent
 - [x] Ask for ratings when a user gets a puzzle streak of two, a first win online or against the cpu
 - [x] SharePlay: play a friend over FaceTime — 👤 human
   - [x] built: on a FaceTime call the main menu has SharePlay; one press, the other takes FaceTime's Join, and both are at the board. Rematch swaps sides. Unrated, as over Bluetooth
@@ -62,7 +63,7 @@ Decided 2026-12-05: this ships in 2.0. The screenshots, the upload and TestFligh
 In the order of *Before 2.0 ships*. Claude never uploads, deploys, merges into `main`, tags or pushes.
 - [ ] The 2.0 device pass: the Mac, iMessage, and what only a phone shows — 👤 human
 - [ ] Words: What's New for 2.0, and the drafted translations — 👤 human
-- [ ] App Store Connect: the 17 new achievements and Hexterminator's English name, Hexclusion Zone deleted, the 2.0 versions, new screenshots — 👤 human
+- [ ] App Store Connect: Hexclusion Zone deleted, the 2.0 versions with the 17 new achievements and the nine updated ones, new screenshots — 👤 human
 - [ ] App Privacy answers and the privacy policy — 👤 human
 - [ ] Upload 2.0, and the TestFlight checks on staging — 👤 human
 - [ ] A longer TestFlight with friends — 👤 human
@@ -105,6 +106,9 @@ in Game Center until earned. Hexecutioner is called Hexterminator in English sin
 its Game Center id is still `Hexecutioner`.
 
 #### On Game Center (345 points)
+Live in 13 languages with their first badges. Version 3 of each, made on 8 December 2026, has the
+new badges, all 29 languages and Hexterminator's English name, and goes to review with 2.0.
+
 | Achievement | Description | Points |
 | --- | --- | --- |
 | Hexceptional Win! | Win your first game | 10 |
@@ -117,14 +121,14 @@ its Game Center id is still `Hexecutioner`.
 | Hextra Power | Promote a pawn for the first time | 15 |
 | Hextreme Measures | Checkmate using your own king | 70 |
 
-#### Implemented, not yet on Game Center (585 points proposed)
-In the app, waiting for their App Store Connect entries (see 🚀). The points are proposals, the
-same as `PROPOSED` in `~/HexChessCollection/Achievement Icons/source/make_gamekit.py`; Hexplorer
-and Hexperimenter went from 60 to 50 and Seasoned Hexpert from 100 to 70 to make room for the last
-seven, whose badges were drawn on 8 December 2026. Hexclusion Zone (a smothered mate, 50) went on 8 December 2026,
-far too hard to earn on Gliński's board: it is under Ideas now.
+#### In App Store Connect, going to review with 2.0 (585 points)
+Created on 8 December 2026 by `scripts/create_achievements.py`, with these points; App Store
+Connect holds them now. Hexplorer and Hexperimenter went from 60 to 50 and Seasoned Hexpert from
+100 to 70 to make room for the last seven, created in English only and with no badge: running the
+script again adds their languages and badges once `metadata.json` and the badge folder have them. Hexclusion Zone (a smothered mate, 50) went
+on 8 December 2026, far too hard to earn on Gliński's board: it is under Ideas now.
 
-| Achievement | Description | Proposed points |
+| Achievement | Description | Points |
 | --- | --- | --- |
 | Hexpect the Unexpected · *secret* | Open by moving your king | 10 |
 | Tactical Hexcellence | Checkmate without losing any pieces | 40 |

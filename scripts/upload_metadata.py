@@ -374,27 +374,31 @@ class ASCClient:
         # unreachable
         sys.exit(f"{method} {label} failed after {max_attempts} attempts")
 
+    @staticmethod
+    def _url(path: str) -> str:
+        """A path is under /v1; a full URL (a /v2 endpoint, say) is taken as it is."""
+        return path if path.startswith("http") else f"{ASC_BASE}/{path.lstrip('/')}"
+
     def get(self, url: str, params: dict | None = None) -> dict:
-        if not url.startswith("http"):
-            url = f"{ASC_BASE}/{url.lstrip('/')}"
+        url = self._url(url)
         return self._send("GET", url, url, params=params).json()
 
     def patch(self, path: str, body: dict) -> dict:
-        url = f"{ASC_BASE}/{path.lstrip('/')}"
+        url = self._url(path)
         if self.dry_run:
             print(f"    [dry-run] PATCH {path}")
             return {}
         return self._send("PATCH", url, path, body=body).json()
 
     def post(self, path: str, body: dict) -> dict:
-        url = f"{ASC_BASE}/{path.lstrip('/')}"
+        url = self._url(path)
         if self.dry_run:
             print(f"    [dry-run] POST {path}")
             return {"data": {"id": "dry-run-id"}}
         return self._send("POST", url, path, body=body).json()
 
     def delete(self, path: str) -> None:
-        url = f"{ASC_BASE}/{path.lstrip('/')}"
+        url = self._url(path)
         if self.dry_run:
             print(f"    [dry-run] DELETE {path}")
             return

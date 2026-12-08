@@ -215,8 +215,13 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   document under `explicitFolders`, which makes it one item; without that its 755 files, 80 MB,
   land loose in the app and the exclusions find nothing. Xcode drops that line when it saves the
   project (seen December 2026), so after Xcode saves it, look that it is still there;
-  `AppBundleTests.testTheAppCarriesNoGameCenterDocument` fails if it is gone. Until App Store Connect
-  has the 18 achievements 2.0 adds, their points there are proposals (`TO DO.md` lists them). The badges' PSDs and the
+  `AppBundleTests.testTheAppCarriesNoGameCenterDocument` fails if it is gone. App Store Connect has
+  all 27 since 8 December 2026 (Hexclusion Zone until Sawyer deletes it) and holds their points
+  (`TO DO.md` lists them), which the document repeats. `scripts/create_achievements.py` (v2 API) makes an achievement App Store Connect
+  lacks, with its languages and badge, and brings one not yet in review in line with
+  `scripts/metadata.json` and the drawn badges; with `--new-versions` it makes a live one's next
+  version to do so (the nine live ones have a version 3 since 8 December 2026, for review with
+  2.0). `upload_metadata.py` reaches achievements through v1, deprecated, which cannot make a version. The badges' PSDs and the
   script that writes the document are in `~/HexChessCollection/Achievement Icons`.
 - **The Mac app is sandboxed, with entitlements of its own.** The Mac App Store refuses a Mac app
   without the App Sandbox. `CODE_SIGN_ENTITLEMENTS[sdk=macosx*]` points the Mac build at
