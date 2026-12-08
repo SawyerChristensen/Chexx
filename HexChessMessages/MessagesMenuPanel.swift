@@ -22,7 +22,8 @@ struct MessagesWaitingLine: View {
 /// Start Game and the wins when no game is on the table; with one, whose move it is over the way
 /// to its board. Beside the board in the keyboard's place, under the name at full height.
 ///
-/// Only what can be pressed is drawn as a button. Whose move it is is said in words beside a dot,
+/// Only what can be pressed is drawn as a button: the one thing to do filled, a second one under
+/// it outlined. Whose move it is is said in words beside a dot,
 /// with the move just made under them: on a filled shape over View Board it was taken for a
 /// second button (Sawyer, December 2026). In the keyboard's place those words stand in the middle
 /// of the window, as the waiting line does, not over the button (Sawyer, December 2026).
@@ -58,70 +59,105 @@ struct MessagesMenuPanel: View {
 
     var body: some View {
         VStack(spacing: isLarge ? 14 : 9) {
-            switch menu {
-            case .start:
-                button("Start Game!", A11y.Messages.start, action: start)
-                winsLine
-                    .padding(.top, isLarge ? Self.largeSecondGap : Self.compactSecondGap)
-            case .invitationWaits:
-                button("Start Game!", A11y.Messages.start, action: start)
-                hint
-            case .yourTurn:
-                status(Text("Your turn"), dot: theme.accent, words: .primary)
-                board
-            case .check:
-                status(Text("Check!"), dot: .red, words: .red)
-                board
-            case .waiting:
-                // In the keyboard's place the line is the window's, not this column's.
-                if isLarge {
-                    MessagesWaitingLine(lineLimit: 2)
-                        .padding(.bottom, 3)
-                }
-                board
-            case .over(let result):
-                line(Text(verbatim: result), color: .primary)
-                button("Rematch", A11y.GameOver.rematch, action: start)
-                small("View Board", A11y.GameOver.viewBoard, action: open)
-            }
+            over
+            button
+            under
         }
         .animation(.easeInOut(duration: 0.2), value: menu)
         // The room is the keyboard's: the largest text sizes are held to what fits it.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
-    /// A game going on: the way to its board, and under it the way to another game.
+    /// Over the button: whose move it is, or how the game ended. In the keyboard's place the
+    /// waiting line is the window's, not this column's (`MessagesScene`).
     @ViewBuilder
-    private var board: some View {
-        button("View Board", A11y.Messages.openBoard, action: open)
-        small("New Game", A11y.Messages.start, action: start)
+    private var over: some View {
+        switch menu {
+        case .yourTurn:
+            status(Text("Your turn"), dot: theme.accent, words: .primary)
+        case .check:
+            status(Text("Check!"), dot: .red, words: .red)
+        case .waiting where isLarge:
+            MessagesWaitingLine(lineLimit: 2)
+                .padding(.bottom, 3)
+        case .over(let result):
+            line(Text(verbatim: result), color: .primary)
+        default:
+            EmptyView()
+        }
     }
 
-    private func button(_ title: LocalizedStringKey, _ identifier: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            MessagesButtonLabel(title, size: isLarge ? .large : .regular)
+    /// The menu's one button: Start Game, View Board while a game goes on, Rematch once it is
+    /// over. One button whatever the menu says, so that it turns into the next where it stands,
+    /// its words blurring from one to the other: New Game drew a second button just beside the
+    /// first, fading in as it faded out (Sawyer, December 2026).
+    private var button: some View {
+        let (opensBoard, title, identifier): (Bool, LocalizedStringKey, String) =
+            switch menu {
+            case .start, .invitationWaits: (false, "Start Game!", A11y.Messages.start)
+            case .yourTurn, .check, .waiting: (true, "View Board", A11y.Messages.openBoard)
+            case .over: (false, "Rematch", A11y.GameOver.rematch)
+            }
+        return Button(action: opensBoard ? open : start) {
+            MessagesButtonLabel(title, size: isLarge ? .large : .regular, wordsID: identifier)
         }
         .buttonStyle(MessagesButtonPress())
-        // Stands off the page on a soft shadow, as the app's menu buttons do.
-        .shadow(color: .black.opacity(colorScheme == .dark ? 0.3 : 0.14), radius: 8, y: 3)
+        .modifier(ButtonShadow(isLarge: isLarge))
         .accessibilityIdentifier(identifier)
     }
 
-    /// A second thing to do, in words alone: there is one button to a menu. Not much smaller than
-    /// the button's own words, as the wins are not (Sawyer, December 2026).
-    private func small(_ title: LocalizedStringKey, _ identifier: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(.title3, design: .serif).weight(.semibold))
-                .foregroundStyle(theme.words(in: colorScheme))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .padding(.horizontal, 12)
-                .frame(minHeight: 30)
-                .contentShape(.rect)
+    /// Under the button: the wins, the invitation to send, or a second button, the way to another
+    /// game or to the board. Whatever is there turns into the next where it stands, as the
+    /// button's words do. In the keyboard's place it is as tall whatever it says, so that the
+    /// button does not move up or down as it turns into another.
+    private var under: some View {
+        ZStack(alignment: isLarge ? .top : .center) {
+            switch menu {
+            case .start:
+                winsLine
+                    .padding(.top, isLarge ? Self.largeSecondGap : 0)
+                    .transition(.messagesWordsReplace)
+            case .invitationWaits:
+                hint
+                    .transition(.messagesWordsReplace)
+            case .yourTurn, .check, .waiting, .over:
+                secondButton
+                    .frame(maxWidth: Self.compactSecondWidest)
+                    .transition(.messagesWordsReplace)
+            }
+        }
+        .frame(minHeight: isLarge ? nil : Self.compactLineHeight)
+        .padding(.top, isLarge ? 0 : Self.compactSecondGap)
+    }
+
+    /// In the keyboard's place, how tall the line under the button is: as tall as the second
+    /// button. `MessagesLayout.smallMenuPair` counts it.
+    static let compactLineHeight = MessagesButtonLabel.Size.small.height
+    /// The widest the second button gets, a little wider than New Game. The board's edge runs down
+    /// past the column's leading corner, and `MessagesLayout` keeps the button at its widest clear
+    /// of it. Where a language's words are long, they are made smaller instead.
+    static let compactSecondWidest: CGFloat = 112
+    /// In the keyboard's place, how far under the column's middle the second button's foot comes
+    /// at the lowest, at the text sizes most people use: with whose move it is and the move just
+    /// made over the menu's button, which take room in the column. `MessagesLayout` keeps it clear
+    /// of the board.
+    static let compactSecondFoot: CGFloat = 84
+
+    /// With a game on the table, a second thing to do: New Game, or View Board once the game is
+    /// over. Outlined, as the app's menu has its other buttons, and smaller than the menu's button
+    /// (Sawyer, December 2026); words alone, it was not seen as a button. One button whatever it
+    /// says, as the menu's is.
+    private var secondButton: some View {
+        let (opensBoard, title, identifier): (Bool, LocalizedStringKey, String) =
+            switch menu {
+            case .over: (true, "View Board", A11y.GameOver.viewBoard)
+            default: (false, "New Game", A11y.Messages.start)
+            }
+        return Button(action: opensBoard ? open : start) {
+            MessagesButtonLabel(title, style: .outlined, size: .small, wordsID: identifier)
         }
         .buttonStyle(MessagesButtonPress())
-        .padding(.top, isLarge ? 0 : Self.compactSecondGap)
+        .modifier(ButtonShadow(isLarge: isLarge))
         .accessibilityIdentifier(identifier)
     }
 
@@ -185,7 +221,6 @@ struct MessagesMenuPanel: View {
         .lineLimit(2)
         .multilineTextAlignment(.center)
         .minimumScaleFactor(0.7)
-        .transition(.opacity)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(A11y.Messages.hint)
     }
@@ -197,6 +232,24 @@ struct MessagesMenuPanel: View {
             .lineLimit(2)
             .multilineTextAlignment(.center)
             .minimumScaleFactor(0.7)
+    }
+}
+
+/// Under a menu's button, which stands off the page on a soft shadow, as the app's menu buttons
+/// do. In the keyboard's place, where the buttons are smaller and close together, a lighter and
+/// shorter one: the full one was heavy there (Sawyer, December 2026).
+private struct ButtonShadow: ViewModifier {
+    let isLarge: Bool
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        let dark = colorScheme == .dark
+        if isLarge {
+            content.shadow(color: .black.opacity(dark ? 0.3 : 0.14), radius: 8, y: 3)
+        } else {
+            content.shadow(color: .black.opacity(dark ? 0.18 : 0.07), radius: 5, y: 2)
+        }
     }
 }
 

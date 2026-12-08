@@ -168,10 +168,7 @@ struct MessagesScene: View {
         )
         // At full height Start Game stands at the menu's top, whatever the line under it says.
         .frame(width: layout.menu.width, height: layout.menu.height, alignment: isLarge ? .top : .center)
-        // `position` mirrors in a right-to-left language, so this is toward the window's middle
-        // there too.
-        .position(x: layout.menu.midX - startShift(isLarge: isLarge), y: layout.menu.midY)
-        .animation(.easeInOut(duration: 0.2), value: startShift(isLarge: isLarge))
+        .position(x: layout.menu.midX, y: layout.menu.midY)
         .transition(Self.menuGoes)
         if !isLarge, scene.menu == .waiting {
             MessagesWaitingLine()
@@ -188,13 +185,6 @@ struct MessagesScene: View {
     /// When the game is put away it comes back with the board.
     private static let menuGoes = AnyTransition.asymmetric(
         insertion: .opacity, removal: .opacity.animation(.easeOut(duration: 0.12)))
-
-    /// How far toward the window's middle the menu stands in the keyboard's place while it says
-    /// Start Game (`MessagesLayout.smallStartShift`).
-    private func startShift(isLarge: Bool) -> CGFloat {
-        guard !isLarge, scene.menu == .start || scene.menu == .invitationWaits else { return 0 }
-        return MessagesLayout.smallStartShift
-    }
 
     /// The title's king where the player here plays White: gone as the name sets off for the top
     /// row, so that it is not left behind there, and back as the name comes to it again.

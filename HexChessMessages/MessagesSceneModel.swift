@@ -30,6 +30,8 @@ final class MessagesSceneModel {
     struct Actions {
         /// Puts an invitation in the message field and shows the keyboard's place, where it is.
         var invite: () -> Void
+        /// Sends the invitation waiting in the message field, as its Send button would.
+        var sendInvitation: () -> Void
         /// Sends the game, just after a move made here.
         var send: (MessageGame) -> Void
         var expand: () -> Void
@@ -120,8 +122,13 @@ final class MessagesSceneModel {
 
     // MARK: - What the person does
 
-    /// Start Game, New Game and Rematch: an invitation, for the person to send.
+    /// Start Game, New Game and Rematch: an invitation, for the person to send. Start Game again,
+    /// with the invitation still in the message field, sends it (Sawyer, December 2026).
     func startGame() {
+        if invitationWaits {
+            actions.sendInvitation()
+            return
+        }
         table = nil
         invitationWaits = true
         actions.invite()

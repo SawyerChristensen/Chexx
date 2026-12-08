@@ -68,13 +68,31 @@ struct MessagesLayout: Equatable {
     /// The board is a hexagon standing on a corner, so that edge runs down to the right at 30°,
     /// and the tilt makes it steeper.
     private static func middle(ofBoard width: CGFloat, down: CGFloat, clearOf point: CGPoint) -> CGFloat {
-        let slope = Angle.degrees(30) + tilt
-        // Straight out of that edge: up and to the right.
-        let out = CGVector(dx: sin(slope.radians), dy: -cos(slope.radians))
+        let out = outOfBoardEdge
         // From the board's middle to that edge, less what the view keeps clear round its tiles,
         // and a gap.
         let reach = width * 0.455 + 10
         return point.x - (reach - (point.y - down) * out.dy) / out.dx
+    }
+
+    /// How far right `point` must go to stand `gap` clear of the tiles along the upper right edge
+    /// of a tilted board, `width` wide with its middle at `center`; nothing if it does already.
+    private static func shift(
+        _ point: CGPoint, clearOf board: BoardShape, width: CGFloat, at center: CGPoint, by gap: CGFloat
+    ) -> CGFloat {
+        let out = outOfBoardEdge
+        let reach = BoardView.reach(of: board, width: width, toward: edgeSlope)
+        let beyond = (point.x - center.x) * out.dx + (point.y - center.y) * out.dy - reach
+        return max(0, gap - beyond) / out.dx
+    }
+
+    /// The way straight out of an upright board's upper right edge, clockwise from straight up.
+    private static let edgeSlope = Angle.degrees(30)
+
+    /// Straight out of a tilted board's upper right edge: up and to the right.
+    private static var outOfBoardEdge: CGVector {
+        let slope = edgeSlope + tilt
+        return CGVector(dx: sin(slope.radians), dy: -cos(slope.radians))
     }
 
     /// The row at the top: the gear, and but for the menu at full height the small name.
@@ -109,15 +127,17 @@ struct MessagesLayout: Equatable {
     /// Start Game came up, so that it stays as far under the menu (Sawyer, December 2026).
     private static let largeBoardRaise: CGFloat = 38
     /// In the keyboard's place, a menu's button with the gap and the line under it.
-    private static let smallMenuPair = MessagesButtonLabel.Size.regular.height + 9 + MessagesMenuPanel.compactSecondGap + 30
+    private static let smallMenuPair = MessagesButtonLabel.Size.regular.height + 9 + MessagesMenuPanel.compactSecondGap
+        + MessagesMenuPanel.compactLineHeight
     /// From the middle of the waiting line down to the menu's button.
     private static let waitingLineGap: CGFloat = 27
-    /// How far right of where the board leaves room for it the menu stands in the keyboard's
-    /// place: a little nearer the window's edge (Sawyer, December 2026).
-    private static let smallMenuShift: CGFloat = 6
-    /// How much further from the window's edge Start Game and what goes with it stand in the
-    /// keyboard's place than View Board does (Sawyer, December 2026).
-    static let smallStartShift: CGFloat = 10
+    /// In the keyboard's place, the least between the board's tiles and the second button under
+    /// the menu's, New Game or View Board, at its widest and lowest. The menu goes nearer the
+    /// window's edge than the gear only where it must to keep it, on a phone narrower than 390
+    /// points: on that one, level with the gear, New Game in English is some 3 points clear of the
+    /// nearest tile. Larger, with more room round its words, it came against the board there
+    /// (Sawyer, December 2026).
+    private static let smallSecondButtonGap: CGFloat = 1
     /// How far over the middle of what is under the gear's row the menu stands in the keyboard's
     /// place. It stood in the middle, with too much room over "Your turn" (Sawyer, December 2026).
     private static let smallMenuRaise: CGFloat = 22
@@ -182,11 +202,6 @@ struct MessagesLayout: Equatable {
             // Over the middle of what is under the gear's row, with the waiting line as far over
             // the button as it is.
             let under = CGRect(x: left, y: Self.topBar + 4, width: width - 16 - left, height: height - Self.topBar - 18)
-            menu = under.offsetBy(dx: Self.smallMenuShift, dy: -Self.smallMenuRaise)
-            let underName = Self.rowMiddle + MessagesTitle.smallHeight / 2
-            let overButton = menu.midY - Self.smallMenuPair / 2
-            // On a short window it stays clear of the name.
-            waitingLine = CGPoint(x: width / 2, y: max(underName + 13, overButton - Self.waitingLineGap))
             // Its corner comes up beside the menu, and its edge runs down clear of the button and
             // of the line under it, where the button stood before it moved over.
             let middle = height + bottomInset + boardSize.height * 0.02 - Self.smallBoardRaise
@@ -195,6 +210,24 @@ struct MessagesLayout: Equatable {
                 clearOf: CGPoint(x: left + 14, y: under.midY + 52 - Self.smallBoardRaise))
             boardCenter = CGPoint(
                 x: min(max(across, width * 0.08), width * 0.3) + Self.smallBoardShift, y: middle)
+            // Its button's point as far in from the window's edge as the gear's symbol: it went
+            // past it, and Start Game, which stood further in, now stands where View Board does,
+            // which it turns into (Sawyer, December 2026). The board stays where it was, and the
+            // menu goes over only as far as the second button, at its widest and lowest, must to
+            // stay clear of it.
+            let level = under.offsetBy(
+                dx: width - MessagesSettingsButton.symbolInset - under.maxX, dy: -Self.smallMenuRaise)
+            let secondCorner = CGPoint(
+                x: level.midX - MessagesMenuPanel.compactSecondWidest / 2 + MessagesButtonLabel.Size.small.height / 4,
+                y: level.midY + MessagesMenuPanel.compactSecondFoot)
+            menu = level.offsetBy(
+                dx: Self.shift(
+                    secondCorner, clearOf: board, width: boardWidth, at: boardCenter, by: Self.smallSecondButtonGap),
+                dy: 0)
+            let underName = Self.rowMiddle + MessagesTitle.smallHeight / 2
+            let overButton = menu.midY - Self.smallMenuPair / 2
+            // On a short window it stays clear of the name.
+            waitingLine = CGPoint(x: width / 2, y: max(underName + 13, overButton - Self.waitingLineGap))
             opponentBarY = 0
             playerBarY = height
             barWidth = width

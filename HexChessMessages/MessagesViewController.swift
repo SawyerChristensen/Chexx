@@ -16,6 +16,8 @@ class MessagesViewController: MSMessagesAppViewController {
     private var scene: MessagesSceneModel?
     /// The session of the game on the table, which every bubble of that game is sent in.
     private var session: MSSession?
+    /// The invitation in the message field, while it waits to be sent.
+    private var stagedInvitation: MSMessage?
     private let settling = PresentationSettling()
     private let wins = WinCount(defaults: .standard)
 
@@ -70,11 +72,19 @@ class MessagesViewController: MSMessagesAppViewController {
 
     /// The person sent what was in the message field: the invitation made here, if one waited.
     override func didStartSending(_ message: MSMessage, conversation: MSConversation) {
-        guard presentationStyle != .transcript, let scene, scene.invitationWaits,
+        guard presentationStyle != .transcript else { return }
+        invitationSent(message, in: conversation)
+    }
+
+    /// The invitation made here went, by the message field's Send or by Start Game pressed again:
+    /// its game is on the table. Once, whichever of the two Messages reports first.
+    private func invitationSent(_ message: MSMessage, in conversation: MSConversation) {
+        guard let scene, scene.invitationWaits,
               let url = message.url, let link = MessageLink(url: url), link.isInvitation,
               let game = MessageGame(
                 link, viewerID: conversation.localParticipantIdentifier.uuidString, viewerSentIt: true)
         else { return }
+        stagedInvitation = nil
         session = message.session
         scene.invitationSent(game)
     }
@@ -84,12 +94,14 @@ class MessagesViewController: MSMessagesAppViewController {
     override func didCancelSending(_ message: MSMessage, conversation: MSConversation) {
         guard presentationStyle != .transcript, let scene else { return }
         if scene.invitationWaits {
+            stagedInvitation = nil
             scene.invitationCancelled()
         } else if let table = scene.table, let cancelled = game(in: message, of: conversation),
-                  cancelled.game.moves == table.thread.game.moves {
+                  !cancelled.game.moves.isEmpty, cancelled.game.moves == table.thread.game.moves {
             // The conversation never had that move, so the table would be a move ahead of every
             // bubble and `isBehindTheTable` would refuse them all. The table is cleared, and the
-            // bubble opens the game again as it was.
+            // bubble opens the game again as it was. Not for an invitation, which has no moves: one
+            // left in the field after Start Game sent it went, and its game stays on the table.
             scene.show(nil)
         }
     }
@@ -148,6 +160,7 @@ class MessagesViewController: MSMessagesAppViewController {
             wins: wins,
             actions: .init(
                 invite: { [weak self] in self?.stageInvitation() },
+                sendInvitation: { [weak self] in self?.sendStagedInvitation() },
                 send: { [weak self] in self?.send($0) },
                 expand: { [weak self] in self?.requestPresentationStyle(.expanded) },
                 settled: settling.wait))
@@ -209,12 +222,34 @@ class MessagesViewController: MSMessagesAppViewController {
         }
         session = nil
         let message = composer.invitation(from: conversation.localParticipantIdentifier.uuidString)
+        stagedInvitation = message
         // Messages may answer off the main thread; `@Sendable` keeps Swift 6 from assuming otherwise.
         conversation.insert(message) { @Sendable [weak self] error in
             guard error != nil else { return }
-            Task { @MainActor in self?.scene?.invitationCancelled() }
+            Task { @MainActor in
+                self?.stagedInvitation = nil
+                self?.scene?.invitationCancelled()
+            }
         }
         if presentationStyle == .expanded { requestPresentationStyle(.compact) }
+    }
+
+    /// Start Game pressed again: the invitation in the message field is sent, the same message,
+    /// so that it leaves the field as the field's own Send would take it. If Messages will not
+    /// send it (the simulator never does), it stays there, for the person to send.
+    private func sendStagedInvitation() {
+        guard let conversation = activeConversation, let message = stagedInvitation else { return }
+        // Messages may answer off the main thread; `@Sendable` keeps Swift 6 from assuming otherwise.
+        conversation.send(message) { @Sendable [weak self] error in
+            guard error == nil else { return }
+            Task { @MainActor in self?.stagedInvitationWent() }
+        }
+    }
+
+    /// Messages sent the invitation that was in the message field.
+    private func stagedInvitationWent() {
+        guard let conversation = activeConversation, let message = stagedInvitation else { return }
+        invitationSent(message, in: conversation)
     }
 
     /// Sends the game, just after a move made here.

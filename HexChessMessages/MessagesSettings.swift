@@ -17,6 +17,9 @@ struct MessagesSettingsButton: View {
     /// The symbol's size. It was 22, and a little small beside the name, then 25 (Sawyer,
     /// December 2026).
     private static let symbol: CGFloat = 28
+    /// From the window's edge to the symbol's own, which the menu's button stands about as far in
+    /// from (`MessagesLayout`; Sawyer, December 2026).
+    static let symbolInset = margin + (side - symbol) / 2
 
     var body: some View {
         Button(action: action) {

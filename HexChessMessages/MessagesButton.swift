@@ -32,11 +32,33 @@ struct MessagesButtonLabel: View {
         case regular
         /// At the window's full height.
         case large
+        /// A second thing to do, under the menu's button in the keyboard's place: smaller than
+        /// that button, and only as wide as its words (Sawyer, December 2026).
+        case small
 
         // A little smaller than they were, and the lines under them larger: the button and
         // what goes with it are nearer one size (Sawyer, December 2026).
-        var height: CGFloat { self == .large ? 62 : 54 }
-        var fontSize: CGFloat { self == .large ? 28 : 24 }
+        var height: CGFloat {
+            switch self {
+            case .large: 62
+            case .regular: 54
+            case .small: 40
+            }
+        }
+
+        var fontSize: CGFloat {
+            switch self {
+            case .large: 28
+            case .regular: 24
+            // The words about as large beside the height as the other two's.
+            case .small: 18
+            }
+        }
+
+        /// A button that fills the width offered. A small one is only as wide as its words, which
+        /// stand as close to its pointed ends as the app's menu buttons' do: more room round them
+        /// brought New Game against the board (Sawyer, December 2026).
+        var fillsWidth: Bool { self != .small }
     }
 
     /// The widest a button gets: the app's menu buttons' width.
@@ -45,28 +67,36 @@ struct MessagesButtonLabel: View {
     let title: LocalizedStringKey
     var style: Style = .filled
     var size: Size = .regular
+    /// Names the words, for a button that turns into another where it stands: when it changes, the
+    /// new words blur in over the old ones blurring out, on the one shape (`messagesWordsReplace`).
+    var wordsID: String?
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.appTheme) private var theme
 
-    init(_ title: LocalizedStringKey, style: Style = .filled, size: Size = .regular) {
+    init(_ title: LocalizedStringKey, style: Style = .filled, size: Size = .regular, wordsID: String? = nil) {
         self.title = title
         self.style = style
         self.size = size
+        self.wordsID = wordsID
     }
 
     var body: some View {
-        Text(title)
-            .font(.system(size: size.fontSize, weight: .semibold, design: .serif))
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            .foregroundStyle(style == .filled ? MessagesPage.wordsOnAccent(colorScheme) : theme.words(in: colorScheme))
-            // Clear of the pointed ends, which take a quarter of the height on each side.
-            .padding(.horizontal, size.height / 4)
-            .frame(maxWidth: .infinity)
-            .frame(height: size.height)
-            .background { face }
-            .contentShape(HexagonEdgeRectangleShape())
+        ZStack {
+            Text(title)
+                .font(.system(size: size.fontSize, weight: .semibold, design: .serif))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .id(wordsID)
+                .transition(.messagesWordsReplace)
+        }
+        .foregroundStyle(style == .filled ? MessagesPage.wordsOnAccent(colorScheme) : theme.words(in: colorScheme))
+        // Clear of the pointed ends, which take a quarter of the height on each side.
+        .padding(.horizontal, size.height / 4)
+        .frame(maxWidth: size.fillsWidth ? .infinity : nil)
+        .frame(height: size.height)
+        .background { face }
+        .contentShape(HexagonEdgeRectangleShape())
     }
 
     @ViewBuilder
@@ -79,6 +109,25 @@ struct MessagesButtonLabel: View {
                 .fill(MessagesPage.color(colorScheme))
                 .overlay(HexagonEdgeRectangleShape().stroke(theme.accent, lineWidth: 2).padding(1))
         }
+    }
+}
+
+extension AnyTransition {
+    /// Words that turn into others where they stand, as the app's menu buttons' do: the old words
+    /// blur out as the new ones blur in, so that the place is never empty and never holds two
+    /// things side by side.
+    static var messagesWordsReplace: AnyTransition {
+        .modifier(active: MessagesWordsBlur(isHidden: true), identity: MessagesWordsBlur(isHidden: false))
+    }
+}
+
+private struct MessagesWordsBlur: ViewModifier {
+    let isHidden: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .blur(radius: isHidden ? 8 : 0)
+            .opacity(isHidden ? 0 : 1)
     }
 }
 
