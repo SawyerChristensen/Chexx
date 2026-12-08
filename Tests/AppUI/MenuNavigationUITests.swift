@@ -227,8 +227,13 @@ final class MenuNavigationUITests: HexChessUITestCase {
 
         require(element(A11y.Game.board, in: app), "the game board")
         // The game is in the Play tab, as the puzzle is in its own: the tabs and the settings stay.
+        // Waited for, not looked for once: for a few seconds after launch the tab bar is on screen
+        // with its buttons labelled but not yet identified (iOS 27.2), and this game opens within
+        // them. A bar hidden under the game would never show its button; one covered by it, not
+        // be hittable.
         let puzzlesTab = app.buttons[A11y.Tab.puzzles]
-        XCTAssertTrue(puzzlesTab.exists && puzzlesTab.isHittable, "the tab bar should stay under the game")
+        require(puzzlesTab, "the Puzzles tab under the game")
+        XCTAssertTrue(puzzlesTab.isHittable, "the tab bar should stay under the game")
         XCTAssertTrue(app.buttons[A11y.Menu.settings].exists, "expected the settings icon in a game")
         require(app.buttons[A11y.Game.back], "the in-game back button")
         app.buttons[A11y.Game.back].tap()
