@@ -98,6 +98,13 @@ if [ -z "$UDID" ]; then
 fi
 echo "Simulator: $DEVICE ($UDID)"
 
+# Silent before anything plays: a simulator sounds through the Mac's speakers, and the game's sounds
+# (`.ambient`) follow the ring switch. The switch is forgotten at shutdown, so set it every run.
+xcrun simctl boot "$UDID" 2>/dev/null || true
+xcrun simctl bootstatus "$UDID" -b > /dev/null 2>&1 || true
+xcrun simctl spawn "$UDID" notifyutil -s com.apple.springboard.ringerstate 0 || true
+xcrun simctl spawn "$UDID" notifyutil -p com.apple.springboard.ringerstate || true
+
 RESULTS="${TMPDIR:-/tmp}/hexchess-tests-$$"
 mkdir -p "$RESULTS"
 trap 'rm -rf "$RESULTS"' EXIT

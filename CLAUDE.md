@@ -57,7 +57,12 @@ After a UI run, shut down the simulator or simulators you used, and only those: 
 shutdown <udid>` for each (`test.sh` prints it, `Simulator: …`). Booted simulators pin several
 cores, but several sessions share this folder and its simulators, and `shutdown all` cuts their
 runs off mid-test. Leave alone any simulator or `xcodebuild` you did not start; if the script's
-iPhone 17 is already booted by another session, pick another model with `--device`. Killing your
+iPhone 17 is already booted by another session, pick another model with `--device`. Every
+simulator is muted, whoever booted it (Sawyer, December 2026): it plays through the Mac's
+speakers. `test.sh` boots its own and sets its ring switch to silent, which the game's sounds
+(`.ambient`) follow; a device booted any other way gets
+`xcrun simctl spawn <udid> notifyutil -s com.apple.springboard.ringerstate 0`, again after each
+boot, since a device forgets it when it shuts down. Killing your
 own UI run mid-flight orphans `/usr/libexec/testmanagerd`; kill that only when no other
 `xcodebuild test` is running (`pgrep -fl "xcodebuild test"`).
 
