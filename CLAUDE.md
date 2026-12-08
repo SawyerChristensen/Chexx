@@ -205,12 +205,12 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   `EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*] = *.storyboard`; without it the Mac build fails while
   every iOS build and test passes.
 - **`GameCenterResources.gamekit` never ships.** `HexChess/Resources/GameCenterResources.gamekit`
-  is Xcode's Game Center document: 19 of the 26 achievements in the 29 store languages, with their
-  badges (the seven newest have none yet), to see them in Xcode and test Game Center locally. Debug builds carry it; Release leaves
+  is Xcode's Game Center document: all 26 achievements in the 29 store languages, with their
+  badges, to see them in Xcode and test Game Center locally. Debug builds carry it; Release leaves
   it out with `EXCLUDED_SOURCE_FILE_NAMES = GameCenterResources.gamekit` on the HexChess target.
   On the Mac the `[sdk=macosx*]` setting replaces the plain one, so Release's names it beside
   `*.storyboard`: a pattern added to one must go in the other. The `HexChess` synchronized folder
-  lists the document under `explicitFolders`, so it is copied whole; without that its 552 files
+  lists the document under `explicitFolders`, so it is copied whole; without that its 755 files
   land loose in the app, in Release too, and the exclusion finds nothing. Until App Store Connect
   has the 18 achievements 2.0 adds, their points there are proposals (`TO DO.md` lists them). The badges' PSDs and the
   script that writes the document are in `~/HexChessCollection/Achievement Icons`.

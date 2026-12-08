@@ -4,6 +4,180 @@
   },
   "resources" : {
     "achievementImages" : {
+      "CloseHexcounters-ar-SA" : [
+        {
+          "localID" : "CloseHexcounters-ar-SA",
+          "url" : "ar-SA\/AchievementImage-CloseHexcounters-ar-SA.png"
+        }
+      ],
+      "CloseHexcounters-cs" : [
+        {
+          "localID" : "CloseHexcounters-cs",
+          "url" : "cs\/AchievementImage-CloseHexcounters-cs.png"
+        }
+      ],
+      "CloseHexcounters-da" : [
+        {
+          "localID" : "CloseHexcounters-da",
+          "url" : "da\/AchievementImage-CloseHexcounters-da.png"
+        }
+      ],
+      "CloseHexcounters-de-DE" : [
+        {
+          "localID" : "CloseHexcounters-de-DE",
+          "url" : "de-DE\/AchievementImage-CloseHexcounters-de-DE.png"
+        }
+      ],
+      "CloseHexcounters-en-US" : [
+        {
+          "localID" : "CloseHexcounters-en-US",
+          "url" : "en-US\/AchievementImage-CloseHexcounters-en-US.png"
+        }
+      ],
+      "CloseHexcounters-es-ES" : [
+        {
+          "localID" : "CloseHexcounters-es-ES",
+          "url" : "es-ES\/AchievementImage-CloseHexcounters-es-ES.png"
+        }
+      ],
+      "CloseHexcounters-es-MX" : [
+        {
+          "localID" : "CloseHexcounters-es-MX",
+          "url" : "es-MX\/AchievementImage-CloseHexcounters-es-MX.png"
+        }
+      ],
+      "CloseHexcounters-fi" : [
+        {
+          "localID" : "CloseHexcounters-fi",
+          "url" : "fi\/AchievementImage-CloseHexcounters-fi.png"
+        }
+      ],
+      "CloseHexcounters-fr-CA" : [
+        {
+          "localID" : "CloseHexcounters-fr-CA",
+          "url" : "fr-CA\/AchievementImage-CloseHexcounters-fr-CA.png"
+        }
+      ],
+      "CloseHexcounters-fr-FR" : [
+        {
+          "localID" : "CloseHexcounters-fr-FR",
+          "url" : "fr-FR\/AchievementImage-CloseHexcounters-fr-FR.png"
+        }
+      ],
+      "CloseHexcounters-he" : [
+        {
+          "localID" : "CloseHexcounters-he",
+          "url" : "he\/AchievementImage-CloseHexcounters-he.png"
+        }
+      ],
+      "CloseHexcounters-hi" : [
+        {
+          "localID" : "CloseHexcounters-hi",
+          "url" : "hi\/AchievementImage-CloseHexcounters-hi.png"
+        }
+      ],
+      "CloseHexcounters-id" : [
+        {
+          "localID" : "CloseHexcounters-id",
+          "url" : "id\/AchievementImage-CloseHexcounters-id.png"
+        }
+      ],
+      "CloseHexcounters-it" : [
+        {
+          "localID" : "CloseHexcounters-it",
+          "url" : "it\/AchievementImage-CloseHexcounters-it.png"
+        }
+      ],
+      "CloseHexcounters-ja" : [
+        {
+          "localID" : "CloseHexcounters-ja",
+          "url" : "ja\/AchievementImage-CloseHexcounters-ja.png"
+        }
+      ],
+      "CloseHexcounters-ko" : [
+        {
+          "localID" : "CloseHexcounters-ko",
+          "url" : "ko\/AchievementImage-CloseHexcounters-ko.png"
+        }
+      ],
+      "CloseHexcounters-nl-NL" : [
+        {
+          "localID" : "CloseHexcounters-nl-NL",
+          "url" : "nl-NL\/AchievementImage-CloseHexcounters-nl-NL.png"
+        }
+      ],
+      "CloseHexcounters-no" : [
+        {
+          "localID" : "CloseHexcounters-no",
+          "url" : "no\/AchievementImage-CloseHexcounters-no.png"
+        }
+      ],
+      "CloseHexcounters-pl" : [
+        {
+          "localID" : "CloseHexcounters-pl",
+          "url" : "pl\/AchievementImage-CloseHexcounters-pl.png"
+        }
+      ],
+      "CloseHexcounters-pt-BR" : [
+        {
+          "localID" : "CloseHexcounters-pt-BR",
+          "url" : "pt-BR\/AchievementImage-CloseHexcounters-pt-BR.png"
+        }
+      ],
+      "CloseHexcounters-pt-PT" : [
+        {
+          "localID" : "CloseHexcounters-pt-PT",
+          "url" : "pt-PT\/AchievementImage-CloseHexcounters-pt-PT.png"
+        }
+      ],
+      "CloseHexcounters-ru" : [
+        {
+          "localID" : "CloseHexcounters-ru",
+          "url" : "ru\/AchievementImage-CloseHexcounters-ru.png"
+        }
+      ],
+      "CloseHexcounters-sv" : [
+        {
+          "localID" : "CloseHexcounters-sv",
+          "url" : "sv\/AchievementImage-CloseHexcounters-sv.png"
+        }
+      ],
+      "CloseHexcounters-th" : [
+        {
+          "localID" : "CloseHexcounters-th",
+          "url" : "th\/AchievementImage-CloseHexcounters-th.png"
+        }
+      ],
+      "CloseHexcounters-tr" : [
+        {
+          "localID" : "CloseHexcounters-tr",
+          "url" : "tr\/AchievementImage-CloseHexcounters-tr.png"
+        }
+      ],
+      "CloseHexcounters-uk" : [
+        {
+          "localID" : "CloseHexcounters-uk",
+          "url" : "uk\/AchievementImage-CloseHexcounters-uk.png"
+        }
+      ],
+      "CloseHexcounters-vi" : [
+        {
+          "localID" : "CloseHexcounters-vi",
+          "url" : "vi\/AchievementImage-CloseHexcounters-vi.png"
+        }
+      ],
+      "CloseHexcounters-zh-Hans" : [
+        {
+          "localID" : "CloseHexcounters-zh-Hans",
+          "url" : "zh-Hans\/AchievementImage-CloseHexcounters-zh-Hans.png"
+        }
+      ],
+      "CloseHexcounters-zh-Hant" : [
+        {
+          "localID" : "CloseHexcounters-zh-Hant",
+          "url" : "zh-Hant\/AchievementImage-CloseHexcounters-zh-Hant.png"
+        }
+      ],
       "FriendlyHexchange-ar-SA" : [
         {
           "localID" : "FriendlyHexchange-ar-SA",
@@ -1222,6 +1396,354 @@
           "url" : "zh-Hant\/AchievementImage-HexceptionalWin-zh-Hant.png"
         }
       ],
+      "Hexcommunicated-ar-SA" : [
+        {
+          "localID" : "Hexcommunicated-ar-SA",
+          "url" : "ar-SA\/AchievementImage-Hexcommunicated-ar-SA.png"
+        }
+      ],
+      "Hexcommunicated-cs" : [
+        {
+          "localID" : "Hexcommunicated-cs",
+          "url" : "cs\/AchievementImage-Hexcommunicated-cs.png"
+        }
+      ],
+      "Hexcommunicated-da" : [
+        {
+          "localID" : "Hexcommunicated-da",
+          "url" : "da\/AchievementImage-Hexcommunicated-da.png"
+        }
+      ],
+      "Hexcommunicated-de-DE" : [
+        {
+          "localID" : "Hexcommunicated-de-DE",
+          "url" : "de-DE\/AchievementImage-Hexcommunicated-de-DE.png"
+        }
+      ],
+      "Hexcommunicated-en-US" : [
+        {
+          "localID" : "Hexcommunicated-en-US",
+          "url" : "en-US\/AchievementImage-Hexcommunicated-en-US.png"
+        }
+      ],
+      "Hexcommunicated-es-ES" : [
+        {
+          "localID" : "Hexcommunicated-es-ES",
+          "url" : "es-ES\/AchievementImage-Hexcommunicated-es-ES.png"
+        }
+      ],
+      "Hexcommunicated-es-MX" : [
+        {
+          "localID" : "Hexcommunicated-es-MX",
+          "url" : "es-MX\/AchievementImage-Hexcommunicated-es-MX.png"
+        }
+      ],
+      "Hexcommunicated-fi" : [
+        {
+          "localID" : "Hexcommunicated-fi",
+          "url" : "fi\/AchievementImage-Hexcommunicated-fi.png"
+        }
+      ],
+      "Hexcommunicated-fr-CA" : [
+        {
+          "localID" : "Hexcommunicated-fr-CA",
+          "url" : "fr-CA\/AchievementImage-Hexcommunicated-fr-CA.png"
+        }
+      ],
+      "Hexcommunicated-fr-FR" : [
+        {
+          "localID" : "Hexcommunicated-fr-FR",
+          "url" : "fr-FR\/AchievementImage-Hexcommunicated-fr-FR.png"
+        }
+      ],
+      "Hexcommunicated-he" : [
+        {
+          "localID" : "Hexcommunicated-he",
+          "url" : "he\/AchievementImage-Hexcommunicated-he.png"
+        }
+      ],
+      "Hexcommunicated-hi" : [
+        {
+          "localID" : "Hexcommunicated-hi",
+          "url" : "hi\/AchievementImage-Hexcommunicated-hi.png"
+        }
+      ],
+      "Hexcommunicated-id" : [
+        {
+          "localID" : "Hexcommunicated-id",
+          "url" : "id\/AchievementImage-Hexcommunicated-id.png"
+        }
+      ],
+      "Hexcommunicated-it" : [
+        {
+          "localID" : "Hexcommunicated-it",
+          "url" : "it\/AchievementImage-Hexcommunicated-it.png"
+        }
+      ],
+      "Hexcommunicated-ja" : [
+        {
+          "localID" : "Hexcommunicated-ja",
+          "url" : "ja\/AchievementImage-Hexcommunicated-ja.png"
+        }
+      ],
+      "Hexcommunicated-ko" : [
+        {
+          "localID" : "Hexcommunicated-ko",
+          "url" : "ko\/AchievementImage-Hexcommunicated-ko.png"
+        }
+      ],
+      "Hexcommunicated-nl-NL" : [
+        {
+          "localID" : "Hexcommunicated-nl-NL",
+          "url" : "nl-NL\/AchievementImage-Hexcommunicated-nl-NL.png"
+        }
+      ],
+      "Hexcommunicated-no" : [
+        {
+          "localID" : "Hexcommunicated-no",
+          "url" : "no\/AchievementImage-Hexcommunicated-no.png"
+        }
+      ],
+      "Hexcommunicated-pl" : [
+        {
+          "localID" : "Hexcommunicated-pl",
+          "url" : "pl\/AchievementImage-Hexcommunicated-pl.png"
+        }
+      ],
+      "Hexcommunicated-pt-BR" : [
+        {
+          "localID" : "Hexcommunicated-pt-BR",
+          "url" : "pt-BR\/AchievementImage-Hexcommunicated-pt-BR.png"
+        }
+      ],
+      "Hexcommunicated-pt-PT" : [
+        {
+          "localID" : "Hexcommunicated-pt-PT",
+          "url" : "pt-PT\/AchievementImage-Hexcommunicated-pt-PT.png"
+        }
+      ],
+      "Hexcommunicated-ru" : [
+        {
+          "localID" : "Hexcommunicated-ru",
+          "url" : "ru\/AchievementImage-Hexcommunicated-ru.png"
+        }
+      ],
+      "Hexcommunicated-sv" : [
+        {
+          "localID" : "Hexcommunicated-sv",
+          "url" : "sv\/AchievementImage-Hexcommunicated-sv.png"
+        }
+      ],
+      "Hexcommunicated-th" : [
+        {
+          "localID" : "Hexcommunicated-th",
+          "url" : "th\/AchievementImage-Hexcommunicated-th.png"
+        }
+      ],
+      "Hexcommunicated-tr" : [
+        {
+          "localID" : "Hexcommunicated-tr",
+          "url" : "tr\/AchievementImage-Hexcommunicated-tr.png"
+        }
+      ],
+      "Hexcommunicated-uk" : [
+        {
+          "localID" : "Hexcommunicated-uk",
+          "url" : "uk\/AchievementImage-Hexcommunicated-uk.png"
+        }
+      ],
+      "Hexcommunicated-vi" : [
+        {
+          "localID" : "Hexcommunicated-vi",
+          "url" : "vi\/AchievementImage-Hexcommunicated-vi.png"
+        }
+      ],
+      "Hexcommunicated-zh-Hans" : [
+        {
+          "localID" : "Hexcommunicated-zh-Hans",
+          "url" : "zh-Hans\/AchievementImage-Hexcommunicated-zh-Hans.png"
+        }
+      ],
+      "Hexcommunicated-zh-Hant" : [
+        {
+          "localID" : "Hexcommunicated-zh-Hant",
+          "url" : "zh-Hant\/AchievementImage-Hexcommunicated-zh-Hant.png"
+        }
+      ],
+      "HexcuseMe-ar-SA" : [
+        {
+          "localID" : "HexcuseMe-ar-SA",
+          "url" : "ar-SA\/AchievementImage-HexcuseMe-ar-SA.png"
+        }
+      ],
+      "HexcuseMe-cs" : [
+        {
+          "localID" : "HexcuseMe-cs",
+          "url" : "cs\/AchievementImage-HexcuseMe-cs.png"
+        }
+      ],
+      "HexcuseMe-da" : [
+        {
+          "localID" : "HexcuseMe-da",
+          "url" : "da\/AchievementImage-HexcuseMe-da.png"
+        }
+      ],
+      "HexcuseMe-de-DE" : [
+        {
+          "localID" : "HexcuseMe-de-DE",
+          "url" : "de-DE\/AchievementImage-HexcuseMe-de-DE.png"
+        }
+      ],
+      "HexcuseMe-en-US" : [
+        {
+          "localID" : "HexcuseMe-en-US",
+          "url" : "en-US\/AchievementImage-HexcuseMe-en-US.png"
+        }
+      ],
+      "HexcuseMe-es-ES" : [
+        {
+          "localID" : "HexcuseMe-es-ES",
+          "url" : "es-ES\/AchievementImage-HexcuseMe-es-ES.png"
+        }
+      ],
+      "HexcuseMe-es-MX" : [
+        {
+          "localID" : "HexcuseMe-es-MX",
+          "url" : "es-MX\/AchievementImage-HexcuseMe-es-MX.png"
+        }
+      ],
+      "HexcuseMe-fi" : [
+        {
+          "localID" : "HexcuseMe-fi",
+          "url" : "fi\/AchievementImage-HexcuseMe-fi.png"
+        }
+      ],
+      "HexcuseMe-fr-CA" : [
+        {
+          "localID" : "HexcuseMe-fr-CA",
+          "url" : "fr-CA\/AchievementImage-HexcuseMe-fr-CA.png"
+        }
+      ],
+      "HexcuseMe-fr-FR" : [
+        {
+          "localID" : "HexcuseMe-fr-FR",
+          "url" : "fr-FR\/AchievementImage-HexcuseMe-fr-FR.png"
+        }
+      ],
+      "HexcuseMe-he" : [
+        {
+          "localID" : "HexcuseMe-he",
+          "url" : "he\/AchievementImage-HexcuseMe-he.png"
+        }
+      ],
+      "HexcuseMe-hi" : [
+        {
+          "localID" : "HexcuseMe-hi",
+          "url" : "hi\/AchievementImage-HexcuseMe-hi.png"
+        }
+      ],
+      "HexcuseMe-id" : [
+        {
+          "localID" : "HexcuseMe-id",
+          "url" : "id\/AchievementImage-HexcuseMe-id.png"
+        }
+      ],
+      "HexcuseMe-it" : [
+        {
+          "localID" : "HexcuseMe-it",
+          "url" : "it\/AchievementImage-HexcuseMe-it.png"
+        }
+      ],
+      "HexcuseMe-ja" : [
+        {
+          "localID" : "HexcuseMe-ja",
+          "url" : "ja\/AchievementImage-HexcuseMe-ja.png"
+        }
+      ],
+      "HexcuseMe-ko" : [
+        {
+          "localID" : "HexcuseMe-ko",
+          "url" : "ko\/AchievementImage-HexcuseMe-ko.png"
+        }
+      ],
+      "HexcuseMe-nl-NL" : [
+        {
+          "localID" : "HexcuseMe-nl-NL",
+          "url" : "nl-NL\/AchievementImage-HexcuseMe-nl-NL.png"
+        }
+      ],
+      "HexcuseMe-no" : [
+        {
+          "localID" : "HexcuseMe-no",
+          "url" : "no\/AchievementImage-HexcuseMe-no.png"
+        }
+      ],
+      "HexcuseMe-pl" : [
+        {
+          "localID" : "HexcuseMe-pl",
+          "url" : "pl\/AchievementImage-HexcuseMe-pl.png"
+        }
+      ],
+      "HexcuseMe-pt-BR" : [
+        {
+          "localID" : "HexcuseMe-pt-BR",
+          "url" : "pt-BR\/AchievementImage-HexcuseMe-pt-BR.png"
+        }
+      ],
+      "HexcuseMe-pt-PT" : [
+        {
+          "localID" : "HexcuseMe-pt-PT",
+          "url" : "pt-PT\/AchievementImage-HexcuseMe-pt-PT.png"
+        }
+      ],
+      "HexcuseMe-ru" : [
+        {
+          "localID" : "HexcuseMe-ru",
+          "url" : "ru\/AchievementImage-HexcuseMe-ru.png"
+        }
+      ],
+      "HexcuseMe-sv" : [
+        {
+          "localID" : "HexcuseMe-sv",
+          "url" : "sv\/AchievementImage-HexcuseMe-sv.png"
+        }
+      ],
+      "HexcuseMe-th" : [
+        {
+          "localID" : "HexcuseMe-th",
+          "url" : "th\/AchievementImage-HexcuseMe-th.png"
+        }
+      ],
+      "HexcuseMe-tr" : [
+        {
+          "localID" : "HexcuseMe-tr",
+          "url" : "tr\/AchievementImage-HexcuseMe-tr.png"
+        }
+      ],
+      "HexcuseMe-uk" : [
+        {
+          "localID" : "HexcuseMe-uk",
+          "url" : "uk\/AchievementImage-HexcuseMe-uk.png"
+        }
+      ],
+      "HexcuseMe-vi" : [
+        {
+          "localID" : "HexcuseMe-vi",
+          "url" : "vi\/AchievementImage-HexcuseMe-vi.png"
+        }
+      ],
+      "HexcuseMe-zh-Hans" : [
+        {
+          "localID" : "HexcuseMe-zh-Hans",
+          "url" : "zh-Hans\/AchievementImage-HexcuseMe-zh-Hans.png"
+        }
+      ],
+      "HexcuseMe-zh-Hant" : [
+        {
+          "localID" : "HexcuseMe-zh-Hant",
+          "url" : "zh-Hant\/AchievementImage-HexcuseMe-zh-Hant.png"
+        }
+      ],
       "Hexecutioner-ar-SA" : [
         {
           "localID" : "Hexecutioner-ar-SA",
@@ -1568,6 +2090,354 @@
         {
           "localID" : "Hexhausted-zh-Hant",
           "url" : "zh-Hant\/AchievementImage-Hexhausted-zh-Hant.png"
+        }
+      ],
+      "HexistentialCrisis-ar-SA" : [
+        {
+          "localID" : "HexistentialCrisis-ar-SA",
+          "url" : "ar-SA\/AchievementImage-HexistentialCrisis-ar-SA.png"
+        }
+      ],
+      "HexistentialCrisis-cs" : [
+        {
+          "localID" : "HexistentialCrisis-cs",
+          "url" : "cs\/AchievementImage-HexistentialCrisis-cs.png"
+        }
+      ],
+      "HexistentialCrisis-da" : [
+        {
+          "localID" : "HexistentialCrisis-da",
+          "url" : "da\/AchievementImage-HexistentialCrisis-da.png"
+        }
+      ],
+      "HexistentialCrisis-de-DE" : [
+        {
+          "localID" : "HexistentialCrisis-de-DE",
+          "url" : "de-DE\/AchievementImage-HexistentialCrisis-de-DE.png"
+        }
+      ],
+      "HexistentialCrisis-en-US" : [
+        {
+          "localID" : "HexistentialCrisis-en-US",
+          "url" : "en-US\/AchievementImage-HexistentialCrisis-en-US.png"
+        }
+      ],
+      "HexistentialCrisis-es-ES" : [
+        {
+          "localID" : "HexistentialCrisis-es-ES",
+          "url" : "es-ES\/AchievementImage-HexistentialCrisis-es-ES.png"
+        }
+      ],
+      "HexistentialCrisis-es-MX" : [
+        {
+          "localID" : "HexistentialCrisis-es-MX",
+          "url" : "es-MX\/AchievementImage-HexistentialCrisis-es-MX.png"
+        }
+      ],
+      "HexistentialCrisis-fi" : [
+        {
+          "localID" : "HexistentialCrisis-fi",
+          "url" : "fi\/AchievementImage-HexistentialCrisis-fi.png"
+        }
+      ],
+      "HexistentialCrisis-fr-CA" : [
+        {
+          "localID" : "HexistentialCrisis-fr-CA",
+          "url" : "fr-CA\/AchievementImage-HexistentialCrisis-fr-CA.png"
+        }
+      ],
+      "HexistentialCrisis-fr-FR" : [
+        {
+          "localID" : "HexistentialCrisis-fr-FR",
+          "url" : "fr-FR\/AchievementImage-HexistentialCrisis-fr-FR.png"
+        }
+      ],
+      "HexistentialCrisis-he" : [
+        {
+          "localID" : "HexistentialCrisis-he",
+          "url" : "he\/AchievementImage-HexistentialCrisis-he.png"
+        }
+      ],
+      "HexistentialCrisis-hi" : [
+        {
+          "localID" : "HexistentialCrisis-hi",
+          "url" : "hi\/AchievementImage-HexistentialCrisis-hi.png"
+        }
+      ],
+      "HexistentialCrisis-id" : [
+        {
+          "localID" : "HexistentialCrisis-id",
+          "url" : "id\/AchievementImage-HexistentialCrisis-id.png"
+        }
+      ],
+      "HexistentialCrisis-it" : [
+        {
+          "localID" : "HexistentialCrisis-it",
+          "url" : "it\/AchievementImage-HexistentialCrisis-it.png"
+        }
+      ],
+      "HexistentialCrisis-ja" : [
+        {
+          "localID" : "HexistentialCrisis-ja",
+          "url" : "ja\/AchievementImage-HexistentialCrisis-ja.png"
+        }
+      ],
+      "HexistentialCrisis-ko" : [
+        {
+          "localID" : "HexistentialCrisis-ko",
+          "url" : "ko\/AchievementImage-HexistentialCrisis-ko.png"
+        }
+      ],
+      "HexistentialCrisis-nl-NL" : [
+        {
+          "localID" : "HexistentialCrisis-nl-NL",
+          "url" : "nl-NL\/AchievementImage-HexistentialCrisis-nl-NL.png"
+        }
+      ],
+      "HexistentialCrisis-no" : [
+        {
+          "localID" : "HexistentialCrisis-no",
+          "url" : "no\/AchievementImage-HexistentialCrisis-no.png"
+        }
+      ],
+      "HexistentialCrisis-pl" : [
+        {
+          "localID" : "HexistentialCrisis-pl",
+          "url" : "pl\/AchievementImage-HexistentialCrisis-pl.png"
+        }
+      ],
+      "HexistentialCrisis-pt-BR" : [
+        {
+          "localID" : "HexistentialCrisis-pt-BR",
+          "url" : "pt-BR\/AchievementImage-HexistentialCrisis-pt-BR.png"
+        }
+      ],
+      "HexistentialCrisis-pt-PT" : [
+        {
+          "localID" : "HexistentialCrisis-pt-PT",
+          "url" : "pt-PT\/AchievementImage-HexistentialCrisis-pt-PT.png"
+        }
+      ],
+      "HexistentialCrisis-ru" : [
+        {
+          "localID" : "HexistentialCrisis-ru",
+          "url" : "ru\/AchievementImage-HexistentialCrisis-ru.png"
+        }
+      ],
+      "HexistentialCrisis-sv" : [
+        {
+          "localID" : "HexistentialCrisis-sv",
+          "url" : "sv\/AchievementImage-HexistentialCrisis-sv.png"
+        }
+      ],
+      "HexistentialCrisis-th" : [
+        {
+          "localID" : "HexistentialCrisis-th",
+          "url" : "th\/AchievementImage-HexistentialCrisis-th.png"
+        }
+      ],
+      "HexistentialCrisis-tr" : [
+        {
+          "localID" : "HexistentialCrisis-tr",
+          "url" : "tr\/AchievementImage-HexistentialCrisis-tr.png"
+        }
+      ],
+      "HexistentialCrisis-uk" : [
+        {
+          "localID" : "HexistentialCrisis-uk",
+          "url" : "uk\/AchievementImage-HexistentialCrisis-uk.png"
+        }
+      ],
+      "HexistentialCrisis-vi" : [
+        {
+          "localID" : "HexistentialCrisis-vi",
+          "url" : "vi\/AchievementImage-HexistentialCrisis-vi.png"
+        }
+      ],
+      "HexistentialCrisis-zh-Hans" : [
+        {
+          "localID" : "HexistentialCrisis-zh-Hans",
+          "url" : "zh-Hans\/AchievementImage-HexistentialCrisis-zh-Hans.png"
+        }
+      ],
+      "HexistentialCrisis-zh-Hant" : [
+        {
+          "localID" : "HexistentialCrisis-zh-Hant",
+          "url" : "zh-Hant\/AchievementImage-HexistentialCrisis-zh-Hant.png"
+        }
+      ],
+      "Hexodus-ar-SA" : [
+        {
+          "localID" : "Hexodus-ar-SA",
+          "url" : "ar-SA\/AchievementImage-Hexodus-ar-SA.png"
+        }
+      ],
+      "Hexodus-cs" : [
+        {
+          "localID" : "Hexodus-cs",
+          "url" : "cs\/AchievementImage-Hexodus-cs.png"
+        }
+      ],
+      "Hexodus-da" : [
+        {
+          "localID" : "Hexodus-da",
+          "url" : "da\/AchievementImage-Hexodus-da.png"
+        }
+      ],
+      "Hexodus-de-DE" : [
+        {
+          "localID" : "Hexodus-de-DE",
+          "url" : "de-DE\/AchievementImage-Hexodus-de-DE.png"
+        }
+      ],
+      "Hexodus-en-US" : [
+        {
+          "localID" : "Hexodus-en-US",
+          "url" : "en-US\/AchievementImage-Hexodus-en-US.png"
+        }
+      ],
+      "Hexodus-es-ES" : [
+        {
+          "localID" : "Hexodus-es-ES",
+          "url" : "es-ES\/AchievementImage-Hexodus-es-ES.png"
+        }
+      ],
+      "Hexodus-es-MX" : [
+        {
+          "localID" : "Hexodus-es-MX",
+          "url" : "es-MX\/AchievementImage-Hexodus-es-MX.png"
+        }
+      ],
+      "Hexodus-fi" : [
+        {
+          "localID" : "Hexodus-fi",
+          "url" : "fi\/AchievementImage-Hexodus-fi.png"
+        }
+      ],
+      "Hexodus-fr-CA" : [
+        {
+          "localID" : "Hexodus-fr-CA",
+          "url" : "fr-CA\/AchievementImage-Hexodus-fr-CA.png"
+        }
+      ],
+      "Hexodus-fr-FR" : [
+        {
+          "localID" : "Hexodus-fr-FR",
+          "url" : "fr-FR\/AchievementImage-Hexodus-fr-FR.png"
+        }
+      ],
+      "Hexodus-he" : [
+        {
+          "localID" : "Hexodus-he",
+          "url" : "he\/AchievementImage-Hexodus-he.png"
+        }
+      ],
+      "Hexodus-hi" : [
+        {
+          "localID" : "Hexodus-hi",
+          "url" : "hi\/AchievementImage-Hexodus-hi.png"
+        }
+      ],
+      "Hexodus-id" : [
+        {
+          "localID" : "Hexodus-id",
+          "url" : "id\/AchievementImage-Hexodus-id.png"
+        }
+      ],
+      "Hexodus-it" : [
+        {
+          "localID" : "Hexodus-it",
+          "url" : "it\/AchievementImage-Hexodus-it.png"
+        }
+      ],
+      "Hexodus-ja" : [
+        {
+          "localID" : "Hexodus-ja",
+          "url" : "ja\/AchievementImage-Hexodus-ja.png"
+        }
+      ],
+      "Hexodus-ko" : [
+        {
+          "localID" : "Hexodus-ko",
+          "url" : "ko\/AchievementImage-Hexodus-ko.png"
+        }
+      ],
+      "Hexodus-nl-NL" : [
+        {
+          "localID" : "Hexodus-nl-NL",
+          "url" : "nl-NL\/AchievementImage-Hexodus-nl-NL.png"
+        }
+      ],
+      "Hexodus-no" : [
+        {
+          "localID" : "Hexodus-no",
+          "url" : "no\/AchievementImage-Hexodus-no.png"
+        }
+      ],
+      "Hexodus-pl" : [
+        {
+          "localID" : "Hexodus-pl",
+          "url" : "pl\/AchievementImage-Hexodus-pl.png"
+        }
+      ],
+      "Hexodus-pt-BR" : [
+        {
+          "localID" : "Hexodus-pt-BR",
+          "url" : "pt-BR\/AchievementImage-Hexodus-pt-BR.png"
+        }
+      ],
+      "Hexodus-pt-PT" : [
+        {
+          "localID" : "Hexodus-pt-PT",
+          "url" : "pt-PT\/AchievementImage-Hexodus-pt-PT.png"
+        }
+      ],
+      "Hexodus-ru" : [
+        {
+          "localID" : "Hexodus-ru",
+          "url" : "ru\/AchievementImage-Hexodus-ru.png"
+        }
+      ],
+      "Hexodus-sv" : [
+        {
+          "localID" : "Hexodus-sv",
+          "url" : "sv\/AchievementImage-Hexodus-sv.png"
+        }
+      ],
+      "Hexodus-th" : [
+        {
+          "localID" : "Hexodus-th",
+          "url" : "th\/AchievementImage-Hexodus-th.png"
+        }
+      ],
+      "Hexodus-tr" : [
+        {
+          "localID" : "Hexodus-tr",
+          "url" : "tr\/AchievementImage-Hexodus-tr.png"
+        }
+      ],
+      "Hexodus-uk" : [
+        {
+          "localID" : "Hexodus-uk",
+          "url" : "uk\/AchievementImage-Hexodus-uk.png"
+        }
+      ],
+      "Hexodus-vi" : [
+        {
+          "localID" : "Hexodus-vi",
+          "url" : "vi\/AchievementImage-Hexodus-vi.png"
+        }
+      ],
+      "Hexodus-zh-Hans" : [
+        {
+          "localID" : "Hexodus-zh-Hans",
+          "url" : "zh-Hans\/AchievementImage-Hexodus-zh-Hans.png"
+        }
+      ],
+      "Hexodus-zh-Hant" : [
+        {
+          "localID" : "Hexodus-zh-Hant",
+          "url" : "zh-Hant\/AchievementImage-Hexodus-zh-Hant.png"
         }
       ],
       "HexpectTheUnexpected-ar-SA" : [
@@ -2440,6 +3310,180 @@
           "url" : "zh-Hant\/AchievementImage-HextraPower-zh-Hant.png"
         }
       ],
+      "Hextraordinary-ar-SA" : [
+        {
+          "localID" : "Hextraordinary-ar-SA",
+          "url" : "ar-SA\/AchievementImage-Hextraordinary-ar-SA.png"
+        }
+      ],
+      "Hextraordinary-cs" : [
+        {
+          "localID" : "Hextraordinary-cs",
+          "url" : "cs\/AchievementImage-Hextraordinary-cs.png"
+        }
+      ],
+      "Hextraordinary-da" : [
+        {
+          "localID" : "Hextraordinary-da",
+          "url" : "da\/AchievementImage-Hextraordinary-da.png"
+        }
+      ],
+      "Hextraordinary-de-DE" : [
+        {
+          "localID" : "Hextraordinary-de-DE",
+          "url" : "de-DE\/AchievementImage-Hextraordinary-de-DE.png"
+        }
+      ],
+      "Hextraordinary-en-US" : [
+        {
+          "localID" : "Hextraordinary-en-US",
+          "url" : "en-US\/AchievementImage-Hextraordinary-en-US.png"
+        }
+      ],
+      "Hextraordinary-es-ES" : [
+        {
+          "localID" : "Hextraordinary-es-ES",
+          "url" : "es-ES\/AchievementImage-Hextraordinary-es-ES.png"
+        }
+      ],
+      "Hextraordinary-es-MX" : [
+        {
+          "localID" : "Hextraordinary-es-MX",
+          "url" : "es-MX\/AchievementImage-Hextraordinary-es-MX.png"
+        }
+      ],
+      "Hextraordinary-fi" : [
+        {
+          "localID" : "Hextraordinary-fi",
+          "url" : "fi\/AchievementImage-Hextraordinary-fi.png"
+        }
+      ],
+      "Hextraordinary-fr-CA" : [
+        {
+          "localID" : "Hextraordinary-fr-CA",
+          "url" : "fr-CA\/AchievementImage-Hextraordinary-fr-CA.png"
+        }
+      ],
+      "Hextraordinary-fr-FR" : [
+        {
+          "localID" : "Hextraordinary-fr-FR",
+          "url" : "fr-FR\/AchievementImage-Hextraordinary-fr-FR.png"
+        }
+      ],
+      "Hextraordinary-he" : [
+        {
+          "localID" : "Hextraordinary-he",
+          "url" : "he\/AchievementImage-Hextraordinary-he.png"
+        }
+      ],
+      "Hextraordinary-hi" : [
+        {
+          "localID" : "Hextraordinary-hi",
+          "url" : "hi\/AchievementImage-Hextraordinary-hi.png"
+        }
+      ],
+      "Hextraordinary-id" : [
+        {
+          "localID" : "Hextraordinary-id",
+          "url" : "id\/AchievementImage-Hextraordinary-id.png"
+        }
+      ],
+      "Hextraordinary-it" : [
+        {
+          "localID" : "Hextraordinary-it",
+          "url" : "it\/AchievementImage-Hextraordinary-it.png"
+        }
+      ],
+      "Hextraordinary-ja" : [
+        {
+          "localID" : "Hextraordinary-ja",
+          "url" : "ja\/AchievementImage-Hextraordinary-ja.png"
+        }
+      ],
+      "Hextraordinary-ko" : [
+        {
+          "localID" : "Hextraordinary-ko",
+          "url" : "ko\/AchievementImage-Hextraordinary-ko.png"
+        }
+      ],
+      "Hextraordinary-nl-NL" : [
+        {
+          "localID" : "Hextraordinary-nl-NL",
+          "url" : "nl-NL\/AchievementImage-Hextraordinary-nl-NL.png"
+        }
+      ],
+      "Hextraordinary-no" : [
+        {
+          "localID" : "Hextraordinary-no",
+          "url" : "no\/AchievementImage-Hextraordinary-no.png"
+        }
+      ],
+      "Hextraordinary-pl" : [
+        {
+          "localID" : "Hextraordinary-pl",
+          "url" : "pl\/AchievementImage-Hextraordinary-pl.png"
+        }
+      ],
+      "Hextraordinary-pt-BR" : [
+        {
+          "localID" : "Hextraordinary-pt-BR",
+          "url" : "pt-BR\/AchievementImage-Hextraordinary-pt-BR.png"
+        }
+      ],
+      "Hextraordinary-pt-PT" : [
+        {
+          "localID" : "Hextraordinary-pt-PT",
+          "url" : "pt-PT\/AchievementImage-Hextraordinary-pt-PT.png"
+        }
+      ],
+      "Hextraordinary-ru" : [
+        {
+          "localID" : "Hextraordinary-ru",
+          "url" : "ru\/AchievementImage-Hextraordinary-ru.png"
+        }
+      ],
+      "Hextraordinary-sv" : [
+        {
+          "localID" : "Hextraordinary-sv",
+          "url" : "sv\/AchievementImage-Hextraordinary-sv.png"
+        }
+      ],
+      "Hextraordinary-th" : [
+        {
+          "localID" : "Hextraordinary-th",
+          "url" : "th\/AchievementImage-Hextraordinary-th.png"
+        }
+      ],
+      "Hextraordinary-tr" : [
+        {
+          "localID" : "Hextraordinary-tr",
+          "url" : "tr\/AchievementImage-Hextraordinary-tr.png"
+        }
+      ],
+      "Hextraordinary-uk" : [
+        {
+          "localID" : "Hextraordinary-uk",
+          "url" : "uk\/AchievementImage-Hextraordinary-uk.png"
+        }
+      ],
+      "Hextraordinary-vi" : [
+        {
+          "localID" : "Hextraordinary-vi",
+          "url" : "vi\/AchievementImage-Hextraordinary-vi.png"
+        }
+      ],
+      "Hextraordinary-zh-Hans" : [
+        {
+          "localID" : "Hextraordinary-zh-Hans",
+          "url" : "zh-Hans\/AchievementImage-Hextraordinary-zh-Hans.png"
+        }
+      ],
+      "Hextraordinary-zh-Hant" : [
+        {
+          "localID" : "Hextraordinary-zh-Hant",
+          "url" : "zh-Hant\/AchievementImage-Hextraordinary-zh-Hant.png"
+        }
+      ],
       "HextremeMeasures-ar-SA" : [
         {
           "localID" : "HextremeMeasures-ar-SA",
@@ -2786,6 +3830,180 @@
         {
           "localID" : "SeasonedHexpert-zh-Hant",
           "url" : "zh-Hant\/AchievementImage-SeasonedHexpert-zh-Hant.png"
+        }
+      ],
+      "SixthSense-ar-SA" : [
+        {
+          "localID" : "SixthSense-ar-SA",
+          "url" : "ar-SA\/AchievementImage-SixthSense-ar-SA.png"
+        }
+      ],
+      "SixthSense-cs" : [
+        {
+          "localID" : "SixthSense-cs",
+          "url" : "cs\/AchievementImage-SixthSense-cs.png"
+        }
+      ],
+      "SixthSense-da" : [
+        {
+          "localID" : "SixthSense-da",
+          "url" : "da\/AchievementImage-SixthSense-da.png"
+        }
+      ],
+      "SixthSense-de-DE" : [
+        {
+          "localID" : "SixthSense-de-DE",
+          "url" : "de-DE\/AchievementImage-SixthSense-de-DE.png"
+        }
+      ],
+      "SixthSense-en-US" : [
+        {
+          "localID" : "SixthSense-en-US",
+          "url" : "en-US\/AchievementImage-SixthSense-en-US.png"
+        }
+      ],
+      "SixthSense-es-ES" : [
+        {
+          "localID" : "SixthSense-es-ES",
+          "url" : "es-ES\/AchievementImage-SixthSense-es-ES.png"
+        }
+      ],
+      "SixthSense-es-MX" : [
+        {
+          "localID" : "SixthSense-es-MX",
+          "url" : "es-MX\/AchievementImage-SixthSense-es-MX.png"
+        }
+      ],
+      "SixthSense-fi" : [
+        {
+          "localID" : "SixthSense-fi",
+          "url" : "fi\/AchievementImage-SixthSense-fi.png"
+        }
+      ],
+      "SixthSense-fr-CA" : [
+        {
+          "localID" : "SixthSense-fr-CA",
+          "url" : "fr-CA\/AchievementImage-SixthSense-fr-CA.png"
+        }
+      ],
+      "SixthSense-fr-FR" : [
+        {
+          "localID" : "SixthSense-fr-FR",
+          "url" : "fr-FR\/AchievementImage-SixthSense-fr-FR.png"
+        }
+      ],
+      "SixthSense-he" : [
+        {
+          "localID" : "SixthSense-he",
+          "url" : "he\/AchievementImage-SixthSense-he.png"
+        }
+      ],
+      "SixthSense-hi" : [
+        {
+          "localID" : "SixthSense-hi",
+          "url" : "hi\/AchievementImage-SixthSense-hi.png"
+        }
+      ],
+      "SixthSense-id" : [
+        {
+          "localID" : "SixthSense-id",
+          "url" : "id\/AchievementImage-SixthSense-id.png"
+        }
+      ],
+      "SixthSense-it" : [
+        {
+          "localID" : "SixthSense-it",
+          "url" : "it\/AchievementImage-SixthSense-it.png"
+        }
+      ],
+      "SixthSense-ja" : [
+        {
+          "localID" : "SixthSense-ja",
+          "url" : "ja\/AchievementImage-SixthSense-ja.png"
+        }
+      ],
+      "SixthSense-ko" : [
+        {
+          "localID" : "SixthSense-ko",
+          "url" : "ko\/AchievementImage-SixthSense-ko.png"
+        }
+      ],
+      "SixthSense-nl-NL" : [
+        {
+          "localID" : "SixthSense-nl-NL",
+          "url" : "nl-NL\/AchievementImage-SixthSense-nl-NL.png"
+        }
+      ],
+      "SixthSense-no" : [
+        {
+          "localID" : "SixthSense-no",
+          "url" : "no\/AchievementImage-SixthSense-no.png"
+        }
+      ],
+      "SixthSense-pl" : [
+        {
+          "localID" : "SixthSense-pl",
+          "url" : "pl\/AchievementImage-SixthSense-pl.png"
+        }
+      ],
+      "SixthSense-pt-BR" : [
+        {
+          "localID" : "SixthSense-pt-BR",
+          "url" : "pt-BR\/AchievementImage-SixthSense-pt-BR.png"
+        }
+      ],
+      "SixthSense-pt-PT" : [
+        {
+          "localID" : "SixthSense-pt-PT",
+          "url" : "pt-PT\/AchievementImage-SixthSense-pt-PT.png"
+        }
+      ],
+      "SixthSense-ru" : [
+        {
+          "localID" : "SixthSense-ru",
+          "url" : "ru\/AchievementImage-SixthSense-ru.png"
+        }
+      ],
+      "SixthSense-sv" : [
+        {
+          "localID" : "SixthSense-sv",
+          "url" : "sv\/AchievementImage-SixthSense-sv.png"
+        }
+      ],
+      "SixthSense-th" : [
+        {
+          "localID" : "SixthSense-th",
+          "url" : "th\/AchievementImage-SixthSense-th.png"
+        }
+      ],
+      "SixthSense-tr" : [
+        {
+          "localID" : "SixthSense-tr",
+          "url" : "tr\/AchievementImage-SixthSense-tr.png"
+        }
+      ],
+      "SixthSense-uk" : [
+        {
+          "localID" : "SixthSense-uk",
+          "url" : "uk\/AchievementImage-SixthSense-uk.png"
+        }
+      ],
+      "SixthSense-vi" : [
+        {
+          "localID" : "SixthSense-vi",
+          "url" : "vi\/AchievementImage-SixthSense-vi.png"
+        }
+      ],
+      "SixthSense-zh-Hans" : [
+        {
+          "localID" : "SixthSense-zh-Hans",
+          "url" : "zh-Hans\/AchievementImage-SixthSense-zh-Hans.png"
+        }
+      ],
+      "SixthSense-zh-Hant" : [
+        {
+          "localID" : "SixthSense-zh-Hant",
+          "url" : "zh-Hant\/AchievementImage-SixthSense-zh-Hant.png"
         }
       ],
       "TacticalHexcellence-ar-SA" : [
@@ -3312,6 +4530,211 @@
       ]
     },
     "achievementLocalizations" : {
+      "CloseHexcounters" : [
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-ar-SA",
+          "locale" : "ar-SA",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-cs",
+          "locale" : "cs",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-da",
+          "locale" : "da",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-de-DE",
+          "locale" : "de-DE",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-en-US",
+          "locale" : "en-US",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-es-ES",
+          "locale" : "es-ES",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-es-MX",
+          "locale" : "es-MX",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-fi",
+          "locale" : "fi",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-fr-CA",
+          "locale" : "fr-CA",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-fr-FR",
+          "locale" : "fr-FR",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-he",
+          "locale" : "he",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-hi",
+          "locale" : "hi",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-id",
+          "locale" : "id",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-it",
+          "locale" : "it",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-ja",
+          "locale" : "ja",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-ko",
+          "locale" : "ko",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-nl-NL",
+          "locale" : "nl-NL",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-no",
+          "locale" : "no",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-pl",
+          "locale" : "pl",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-pt-BR",
+          "locale" : "pt-BR",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-pt-PT",
+          "locale" : "pt-PT",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-ru",
+          "locale" : "ru",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-sv",
+          "locale" : "sv",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-th",
+          "locale" : "th",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-tr",
+          "locale" : "tr",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-uk",
+          "locale" : "uk",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-vi",
+          "locale" : "vi",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-zh-Hans",
+          "locale" : "zh-Hans",
+          "name" : "Close Hexcounters"
+        },
+        {
+          "afterEarnedDescription" : "You won a game over Bluetooth!",
+          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "localID" : "CloseHexcounters-zh-Hant",
+          "locale" : "zh-Hant",
+          "name" : "Close Hexcounters"
+        }
+      ],
       "FriendlyHexchange" : [
         {
           "afterEarnedDescription" : "انضم لاعب آخر إلى مباراة أنشأتها!",
@@ -4747,6 +6170,416 @@
           "name" : "非凡的勝利！"
         }
       ],
+      "Hexcommunicated" : [
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-ar-SA",
+          "locale" : "ar-SA",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-cs",
+          "locale" : "cs",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-da",
+          "locale" : "da",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-de-DE",
+          "locale" : "de-DE",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-en-US",
+          "locale" : "en-US",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-es-ES",
+          "locale" : "es-ES",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-es-MX",
+          "locale" : "es-MX",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-fi",
+          "locale" : "fi",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-fr-CA",
+          "locale" : "fr-CA",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-fr-FR",
+          "locale" : "fr-FR",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-he",
+          "locale" : "he",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-hi",
+          "locale" : "hi",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-id",
+          "locale" : "id",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-it",
+          "locale" : "it",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-ja",
+          "locale" : "ja",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-ko",
+          "locale" : "ko",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-nl-NL",
+          "locale" : "nl-NL",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-no",
+          "locale" : "no",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-pl",
+          "locale" : "pl",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-pt-BR",
+          "locale" : "pt-BR",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-pt-PT",
+          "locale" : "pt-PT",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-ru",
+          "locale" : "ru",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-sv",
+          "locale" : "sv",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-th",
+          "locale" : "th",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-tr",
+          "locale" : "tr",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-uk",
+          "locale" : "uk",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-vi",
+          "locale" : "vi",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-zh-Hans",
+          "locale" : "zh-Hans",
+          "name" : "Hexcommunicated"
+        },
+        {
+          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
+          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "localID" : "Hexcommunicated-zh-Hant",
+          "locale" : "zh-Hant",
+          "name" : "Hexcommunicated"
+        }
+      ],
+      "HexcuseMe" : [
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-ar-SA",
+          "locale" : "ar-SA",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-cs",
+          "locale" : "cs",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-da",
+          "locale" : "da",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-de-DE",
+          "locale" : "de-DE",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-en-US",
+          "locale" : "en-US",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-es-ES",
+          "locale" : "es-ES",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-es-MX",
+          "locale" : "es-MX",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-fi",
+          "locale" : "fi",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-fr-CA",
+          "locale" : "fr-CA",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-fr-FR",
+          "locale" : "fr-FR",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-he",
+          "locale" : "he",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-hi",
+          "locale" : "hi",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-id",
+          "locale" : "id",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-it",
+          "locale" : "it",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-ja",
+          "locale" : "ja",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-ko",
+          "locale" : "ko",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-nl-NL",
+          "locale" : "nl-NL",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-no",
+          "locale" : "no",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-pl",
+          "locale" : "pl",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-pt-BR",
+          "locale" : "pt-BR",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-pt-PT",
+          "locale" : "pt-PT",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-ru",
+          "locale" : "ru",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-sv",
+          "locale" : "sv",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-th",
+          "locale" : "th",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-tr",
+          "locale" : "tr",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-uk",
+          "locale" : "uk",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-vi",
+          "locale" : "vi",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-zh-Hans",
+          "locale" : "zh-Hans",
+          "name" : "Hexcuse Me"
+        },
+        {
+          "afterEarnedDescription" : "You captured a pawn en passant!",
+          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "localID" : "HexcuseMe-zh-Hant",
+          "locale" : "zh-Hant",
+          "name" : "Hexcuse Me"
+        }
+      ],
       "Hexecutioner" : [
         {
           "afterEarnedDescription" : "لقد نفذت كش ملك بعد أسر كل قطع الخصم!",
@@ -5155,6 +6988,416 @@
           "localID" : "Hexhausted-zh-Hant",
           "locale" : "zh-Hant",
           "name" : "精疲力竭"
+        }
+      ],
+      "HexistentialCrisis" : [
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-ar-SA",
+          "locale" : "ar-SA",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-cs",
+          "locale" : "cs",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-da",
+          "locale" : "da",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-de-DE",
+          "locale" : "de-DE",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-en-US",
+          "locale" : "en-US",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-es-ES",
+          "locale" : "es-ES",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-es-MX",
+          "locale" : "es-MX",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-fi",
+          "locale" : "fi",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-fr-CA",
+          "locale" : "fr-CA",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-fr-FR",
+          "locale" : "fr-FR",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-he",
+          "locale" : "he",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-hi",
+          "locale" : "hi",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-id",
+          "locale" : "id",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-it",
+          "locale" : "it",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-ja",
+          "locale" : "ja",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-ko",
+          "locale" : "ko",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-nl-NL",
+          "locale" : "nl-NL",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-no",
+          "locale" : "no",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-pl",
+          "locale" : "pl",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-pt-BR",
+          "locale" : "pt-BR",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-pt-PT",
+          "locale" : "pt-PT",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-ru",
+          "locale" : "ru",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-sv",
+          "locale" : "sv",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-th",
+          "locale" : "th",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-tr",
+          "locale" : "tr",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-uk",
+          "locale" : "uk",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-vi",
+          "locale" : "vi",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-zh-Hans",
+          "locale" : "zh-Hans",
+          "name" : "Hexistential Crisis"
+        },
+        {
+          "afterEarnedDescription" : "Only the two kings were left on the board!",
+          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "localID" : "HexistentialCrisis-zh-Hant",
+          "locale" : "zh-Hant",
+          "name" : "Hexistential Crisis"
+        }
+      ],
+      "Hexodus" : [
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-ar-SA",
+          "locale" : "ar-SA",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-cs",
+          "locale" : "cs",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-da",
+          "locale" : "da",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-de-DE",
+          "locale" : "de-DE",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-en-US",
+          "locale" : "en-US",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-es-ES",
+          "locale" : "es-ES",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-es-MX",
+          "locale" : "es-MX",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-fi",
+          "locale" : "fi",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-fr-CA",
+          "locale" : "fr-CA",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-fr-FR",
+          "locale" : "fr-FR",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-he",
+          "locale" : "he",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-hi",
+          "locale" : "hi",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-id",
+          "locale" : "id",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-it",
+          "locale" : "it",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-ja",
+          "locale" : "ja",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-ko",
+          "locale" : "ko",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-nl-NL",
+          "locale" : "nl-NL",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-no",
+          "locale" : "no",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-pl",
+          "locale" : "pl",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-pt-BR",
+          "locale" : "pt-BR",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-pt-PT",
+          "locale" : "pt-PT",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-ru",
+          "locale" : "ru",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-sv",
+          "locale" : "sv",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-th",
+          "locale" : "th",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-tr",
+          "locale" : "tr",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-uk",
+          "locale" : "uk",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-vi",
+          "locale" : "vi",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-zh-Hans",
+          "locale" : "zh-Hans",
+          "name" : "Hexodus"
+        },
+        {
+          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
+          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "localID" : "Hexodus-zh-Hant",
+          "locale" : "zh-Hant",
+          "name" : "Hexodus"
         }
       ],
       "HexpectTheUnexpected" : [
@@ -6182,6 +8425,211 @@
           "name" : "超能力"
         }
       ],
+      "Hextraordinary" : [
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-ar-SA",
+          "locale" : "ar-SA",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-cs",
+          "locale" : "cs",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-da",
+          "locale" : "da",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-de-DE",
+          "locale" : "de-DE",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-en-US",
+          "locale" : "en-US",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-es-ES",
+          "locale" : "es-ES",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-es-MX",
+          "locale" : "es-MX",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-fi",
+          "locale" : "fi",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-fr-CA",
+          "locale" : "fr-CA",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-fr-FR",
+          "locale" : "fr-FR",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-he",
+          "locale" : "he",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-hi",
+          "locale" : "hi",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-id",
+          "locale" : "id",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-it",
+          "locale" : "it",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-ja",
+          "locale" : "ja",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-ko",
+          "locale" : "ko",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-nl-NL",
+          "locale" : "nl-NL",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-no",
+          "locale" : "no",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-pl",
+          "locale" : "pl",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-pt-BR",
+          "locale" : "pt-BR",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-pt-PT",
+          "locale" : "pt-PT",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-ru",
+          "locale" : "ru",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-sv",
+          "locale" : "sv",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-th",
+          "locale" : "th",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-tr",
+          "locale" : "tr",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-uk",
+          "locale" : "uk",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-vi",
+          "locale" : "vi",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-zh-Hans",
+          "locale" : "zh-Hans",
+          "name" : "Hextraordinary"
+        },
+        {
+          "afterEarnedDescription" : "You won 100 games!",
+          "beforeEarnedDescription" : "Win 100 games.",
+          "localID" : "Hextraordinary-zh-Hant",
+          "locale" : "zh-Hant",
+          "name" : "Hextraordinary"
+        }
+      ],
       "HextremeMeasures" : [
         {
           "afterEarnedDescription" : "لقد نفذت كش ملك باستخدام ملكك الخاص!",
@@ -6590,6 +9038,211 @@
           "localID" : "SeasonedHexpert-zh-Hant",
           "locale" : "zh-Hant",
           "name" : "身經百戰"
+        }
+      ],
+      "SixthSense" : [
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-ar-SA",
+          "locale" : "ar-SA",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-cs",
+          "locale" : "cs",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-da",
+          "locale" : "da",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-de-DE",
+          "locale" : "de-DE",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-en-US",
+          "locale" : "en-US",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-es-ES",
+          "locale" : "es-ES",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-es-MX",
+          "locale" : "es-MX",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-fi",
+          "locale" : "fi",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-fr-CA",
+          "locale" : "fr-CA",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-fr-FR",
+          "locale" : "fr-FR",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-he",
+          "locale" : "he",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-hi",
+          "locale" : "hi",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-id",
+          "locale" : "id",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-it",
+          "locale" : "it",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-ja",
+          "locale" : "ja",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-ko",
+          "locale" : "ko",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-nl-NL",
+          "locale" : "nl-NL",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-no",
+          "locale" : "no",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-pl",
+          "locale" : "pl",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-pt-BR",
+          "locale" : "pt-BR",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-pt-PT",
+          "locale" : "pt-PT",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-ru",
+          "locale" : "ru",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-sv",
+          "locale" : "sv",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-th",
+          "locale" : "th",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-tr",
+          "locale" : "tr",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-uk",
+          "locale" : "uk",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-vi",
+          "locale" : "vi",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-zh-Hans",
+          "locale" : "zh-Hans",
+          "name" : "Sixth Sense"
+        },
+        {
+          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
+          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "localID" : "SixthSense-zh-Hant",
+          "locale" : "zh-Hant",
+          "name" : "Sixth Sense"
         }
       ],
       "TacticalHexcellence" : [
@@ -7357,7 +10010,7 @@
 
         },
         "archived" : false,
-        "points" : 60,
+        "points" : 50,
         "referenceName" : "Hexplorer",
         "repeatable" : false,
         "showBeforeEarned" : true,
@@ -7401,7 +10054,7 @@
 
         },
         "archived" : false,
-        "points" : 60,
+        "points" : 50,
         "referenceName" : "Hexperimenter",
         "repeatable" : false,
         "showBeforeEarned" : true,
@@ -7412,7 +10065,84 @@
 
         },
         "archived" : false,
-        "points" : 100,
+        "points" : 10,
+        "referenceName" : "Hexcuse Me",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "HexcuseMe"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 25,
+        "referenceName" : "Hexcommunicated",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "Hexcommunicated"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 30,
+        "referenceName" : "Hexodus",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "Hexodus"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 10,
+        "referenceName" : "Hexistential Crisis",
+        "repeatable" : false,
+        "showBeforeEarned" : false,
+        "vendorIdentifier" : "HexistentialCrisis"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 15,
+        "referenceName" : "Close Hexcounters",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "CloseHexcounters"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 25,
+        "referenceName" : "Sixth Sense",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "SixthSense"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 60,
+        "referenceName" : "Hextraordinary",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "Hextraordinary"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 70,
         "referenceName" : "Seasoned Hexpert",
         "repeatable" : false,
         "showBeforeEarned" : false,

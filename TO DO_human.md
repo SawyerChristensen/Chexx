@@ -162,7 +162,7 @@ After the game screen's work is in: it ships in 2.0.
 - [ ] Once the 2.0 Mac version is live, check the listing no longer says "Designed for iPad. Not verified for macOS".
 
 ## New achievement icons
-- [ ] Badges for the seven newest achievements (Hexcuse Me to Hextraordinary in `TO DO.md`): the other 20 were drawn in December 2026, in `~/HexChessCollection/Achievement Icons`.
+- [x] Badges for the seven newest achievements (Hexcuse Me to Hextraordinary in `TO DO.md`). Claude drew them on 8 December 2026, beside the other 20 in `~/HexChessCollection/Achievement Icons` (`Overview.png` shows all 26), and the Game Center document has them.
 
 ## Achievements: who earns Hexplorer, Hexterminator and Hextreme Measures
 - [ ] **Hexplorer** counts a tile as visited when *either* player moves onto it; starting tiles don't count until something moves onto them. Say if you want it stricter (only your own pieces): a one-line change.

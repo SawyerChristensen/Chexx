@@ -73,7 +73,7 @@ In the order of *Before 2.0 ships*. Claude never uploads, deploys, merges into `
 - [ ] 2.0 into `main`, tagged `v2.0` — 🤖 agent · 👤 human
 - [ ] 1.x wind-down (C7) — 🤖 agent · 👤 human
 - [ ] Mac App Store listing without the "Designed for iPad" badge — 👤 human
-- [ ] New achievement icons — 👤 human
+- [x] New achievement icons: the seven newest, drawn 8 December 2026 — 🤖 agent
 
 ## ❓ Open questions (not blocking)
 - [ ] Achievements: who earns Hexplorer, Hexterminator and Hextreme Measures — 👤 human
@@ -121,7 +121,7 @@ its Game Center id is still `Hexecutioner`.
 In the app, waiting for their App Store Connect entries (see 🚀). The points are proposals, the
 same as `PROPOSED` in `~/HexChessCollection/Achievement Icons/source/make_gamekit.py`; Hexplorer
 and Hexperimenter went from 60 to 50 and Seasoned Hexpert from 100 to 70 to make room for the last
-seven, which have no badge yet. Hexclusion Zone (a smothered mate, 50) went on 8 December 2026,
+seven, whose badges were drawn on 8 December 2026. Hexclusion Zone (a smothered mate, 50) went on 8 December 2026,
 far too hard to earn on Gliński's board: it is under Ideas now.
 
 | Achievement | Description | Proposed points |
