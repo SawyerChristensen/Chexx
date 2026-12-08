@@ -39,7 +39,7 @@ enum RulesPage: Int, CaseIterable, Identifiable {
 
     /// Whether the page's diagram is drawn the same size as the other pieces' on a page of its own
     /// (`BookGeometry.pictureHeight`): a piece's moves, on the same board, page after page. The
-    /// starting position under part 3's longer text is drawn as large as its page allows.
+    /// game under part 3's longer text is drawn as large as its page allows.
     var sharesPictureSize: Bool {
         Self.pieces.contains(self)
     }
@@ -84,13 +84,13 @@ struct RulesPageContent: View {
         case .differences:
             PartHeading("3. Other Differences")
             Paragraph("      There is no castling in hexagonal chess. There are also nine pawns instead of eight, as well as three bishops (one for each color) instead of the usual two.")
-            RulesPicture(.startingPosition)
+            RulesPicture(.game)
             Paragraph("      All legal moves are highlighted by default when playing in any mode. To disable this, simply toggle the \"Show Legal Moves\" option in settings. When playing in the \"Pass & Play\" mode, the board rotates after each player's turn. To make this rotation instant, enable the \"Low Motion\" option in settings.")
                 .font(.footnote)
         case .acknowledgements:
             PartHeading("4. Acknowledgements")
             Credit("      Original Rules by Władysław Gliński")
-            Credit("      iOS App by Sawyer Christensen")
+            Credit("      App by Sawyer Christensen")
             Credit("      Pieces by Cburnett, CC BY-SA 3.0, via Wikimedia Commons")
             Credit("      Main Menu Theme - Habanera by Georges Bizet, via the YouTube Audio Library")
         }
@@ -204,8 +204,8 @@ private struct RulesPicture: View {
     enum Diagram {
         /// The piece alone, every tile it may go to lit, to be moved about (`LessonBoard`).
         case moves(PieceKind.ID)
-        /// The pieces where a game starts, to look at.
-        case startingPosition
+        /// A game from the start, to play both sides of (`PracticeBoard`).
+        case game
     }
 
     let diagram: Diagram
@@ -271,16 +271,13 @@ private struct RulesPicture: View {
                 // Made again, its pieces back where they started, each time the page comes back.
                 .id(visit)
                 .padding(.vertical, 10)
-        case .startingPosition:
-            BoardView(game: Self.start, movable: [], showsLegalMoves: false, showsLastMove: false, onMove: { _ in })
+        case .game:
+            PracticeBoard()
+                // Made again, back at the start, each time the page comes back.
+                .id(visit)
                 .padding(.vertical, 10)
-                // A picture: a tap on it is a tap on the page, and the paragraph above says what it shows.
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
         }
     }
-
-    private static let start = Game(.glinski)
 }
 
 extension EnvironmentValues {
@@ -293,7 +290,7 @@ extension EnvironmentValues {
     /// The page is being measured without its diagrams, to size them (`RulesPageText`).
     @Entry var omitsPictures = false
     /// How many times the page has left the screen: a reader counts one more each time, once it is
-    /// out of sight, and the page's board starts again (`LessonBoard`), so that a page turned back
-    /// to shows its pieces where they started.
+    /// out of sight, and the page's board starts again (`LessonBoard`, `PracticeBoard`), so that a
+    /// page turned back to shows its pieces where they started.
     @Entry var pageVisit = 0
 }

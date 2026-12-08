@@ -12,6 +12,7 @@ public struct BoardView: View {
     private let showsCoordinates: Bool
     private let lowMotion: Bool
     private let hint: BoardHint?
+    private let passesIdleTouches: Bool
     private let onPickUp: (Cell?) -> Void
     private let onMove: (Move) -> Void
 
@@ -37,12 +38,15 @@ public struct BoardView: View {
     ///   - showsCoordinates: Whether the edge tiles carry their file's letter and rank's number.
     ///   - lowMotion: As well as the system's own setting.
     ///   - hint: A piece to point the player to, which wiggles each time a new one comes.
+    ///   - passesIdleTouches: Whether a touch that would do nothing, while nothing is picked up,
+    ///     goes to what holds the board: on a page that scrolls, a swipe that starts on an empty
+    ///     tile scrolls it (`touchArea`).
     ///   - onPickUp: Called with the piece's tile, or nil when it is put down.
     ///   - onMove: Called with a legal move.
     public init(
         game: Game, orientation: Side = .white, movable: Set<Side> = [.white, .black],
         showsLegalMoves: Bool = true, showsLastMove: Bool = true, showsCoordinates: Bool = false,
-        lowMotion: Bool = false, hint: BoardHint? = nil,
+        lowMotion: Bool = false, hint: BoardHint? = nil, passesIdleTouches: Bool = false,
         onPickUp: @escaping (Cell?) -> Void = { _ in }, onMove: @escaping (Move) -> Void
     ) {
         self.game = game
@@ -53,6 +57,7 @@ public struct BoardView: View {
         self.showsCoordinates = showsCoordinates
         self.lowMotion = lowMotion
         self.hint = hint
+        self.passesIdleTouches = passesIdleTouches
         self.onPickUp = onPickUp
         self.onMove = onMove
     }
@@ -148,13 +153,26 @@ public struct BoardView: View {
                 lifted: interaction.selected, takeable: takeable, lastMovedTo: game.lastMove?.move.to,
                 hint: hint, toppled: matedKing, turn: turn, drag: drag, reducesMotion: reducesMotion)
         }
-        .contentShape(.rect)
+        .contentShape(touchArea(layout))
         .gesture(dragGesture(layout))
         .rotationEffect(turn)
         .animation(reducesMotion ? nil : BoardTheme.turn, value: orientation)
     }
 
     private var reducesMotion: Bool { lowMotion || reduceMotion }
+
+    /// Where the board takes a touch: all of it, or, passing idle touches, only the tiles of the
+    /// pieces that may be picked up until one is. A touch anywhere else then would do nothing here
+    /// (`BoardInteraction.press`). Once a finger is down or a piece is up, all of it again.
+    private func touchArea(_ layout: BoardLayout) -> ScaledToFrame {
+        guard passesIdleTouches, interaction.selected == nil, !isPressed else {
+            return ScaledToFrame(path: Path(CGRect(origin: .zero, size: layout.size)), size: layout.size)
+        }
+        let side = game.sideToMove
+        let pieces = game.outcome == nil && promotion.isEmpty && movable.contains(side)
+            ? game.position.pieces(of: side).map(\.cell) : []
+        return ScaledToFrame(path: Path(tiles: pieces, in: layout), size: layout.size)
+    }
 
     /// The pieces the piece picked up may take, which glow red where an empty tile has a dot.
     private var takeable: Set<Cell> {

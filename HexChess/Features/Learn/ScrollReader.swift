@@ -6,15 +6,15 @@ import SwiftUI
 /// one before under a rule, as the rules always looked.
 ///
 /// The reader keeps its place (`bookmark`, the page at the top) when the space turns on its side
-/// and the pages are turned instead, and comes back to it; the table of contents scrolls straight
-/// to a page. A page scrolled wholly out of sight starts again, as a page turned does
+/// and the pages are turned instead, and comes back to it; the table of contents jumps straight
+/// to a page, at once. A page scrolled wholly out of sight starts again, as a page turned does
 /// (`pageVisit`): scrolled back to, its pieces are where they started.
 struct ScrollReader: View {
     /// The widest the column is drawn, a readable line.
     let readableWidth: CGFloat
     /// The first page on screen: where the reader is.
     @Binding var bookmark: Int
-    /// A page the table of contents asks for; the reader scrolls to it and clears it.
+    /// A page the table of contents asks for; the reader jumps to it and clears it.
     @Binding var request: RulesPage?
 
     /// The page at the top of the column.
@@ -50,7 +50,9 @@ struct ScrollReader: View {
         .onChange(of: request) {
             guard let request else { return }
             self.request = nil
-            withAnimation(.smooth) { top = request.rawValue }
+            // At once, not scrolled to: a column rushing past at speed was too much to watch
+            // (Sawyer, December 2026).
+            top = request.rawValue
         }
     }
 }

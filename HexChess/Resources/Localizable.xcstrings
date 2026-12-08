@@ -176,174 +176,174 @@
         }
       }
     },
-    "      iOS App by Sawyer Christensen" : {
+    "      App by Sawyer Christensen" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تطبيق iOS بواسطة Sawyer Christensen"
+            "value" : "تطبيق بواسطة Sawyer Christensen"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "সয়ার ক্রিস্টেনসেন দ্বারা তৈরি iOS অ্যাপ"
+            "value" : "সয়ার ক্রিস্টেনসেন দ্বারা তৈরি অ্যাপ"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "      Aplikace pro iOS: Sawyer Christensen"
+            "value" : "      Aplikace: Sawyer Christensen"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "      iOS-app af Sawyer Christensen"
+            "value" : "      App af Sawyer Christensen"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "      iOS-App von Sawyer Christensen"
+            "value" : "      App von Sawyer Christensen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "      Aplicación iOS por Sawyer Christensen"
+            "value" : "      Aplicación por Sawyer Christensen"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "      iOS-sovellus: Sawyer Christensen"
+            "value" : "      Sovellus: Sawyer Christensen"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "      Application iOS par Sawyer Christensen"
+            "value" : "      Application par Sawyer Christensen"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "      אפליקציית iOS מאת Sawyer Christensen"
+            "value" : "      אפליקציה מאת Sawyer Christensen"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "सॉयर क्रिस्टेंसन द्वारा आईओएस ऐप"
+            "value" : "सॉयर क्रिस्टेंसन द्वारा ऐप"
           }
         },
         "hy" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "      iOS հավելված՝ Sawyer Christensen-ի կողմից"
+            "value" : "      Հավելված՝ Sawyer Christensen-ի կողմից"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "      Aplikasi iOS oleh Sawyer Christensen"
+            "value" : "      Aplikasi oleh Sawyer Christensen"
           }
         },
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "      iOS forrit eftir Sawyer Christensen"
+            "value" : "      Forrit eftir Sawyer Christensen"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "      App iOS di Sawyer Christensen"
+            "value" : "      App di Sawyer Christensen"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ソーヤー・クリスチャンセンによるiOSアプリ"
+            "value" : "ソーヤー・クリスチャンセンによるアプリ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sawyer Christensen의 iOS 앱"
+            "value" : "Sawyer Christensen의 앱"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "      iOS-app av Sawyer Christensen"
+            "value" : "      App av Sawyer Christensen"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "      iOS-app door Sawyer Christensen"
+            "value" : "      App door Sawyer Christensen"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "      Aplikacja iOS autorstwa Sawyera Christensena"
+            "value" : "      Aplikacja autorstwa Sawyera Christensena"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "      App iOS por Sawyer Christensen"
+            "value" : "      App por Sawyer Christensen"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "      Приложение для iOS от Сойера Кристенсена"
+            "value" : "      Приложение от Сойера Кристенсена"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "      iOS-app av Sawyer Christensen"
+            "value" : "      App av Sawyer Christensen"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "      แอป iOS โดย Sawyer Christensen"
+            "value" : "      แอปโดย Sawyer Christensen"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "      iOS Uygulaması: Sawyer Christensen"
+            "value" : "      Uygulama: Sawyer Christensen"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "      Програма для iOS: Сойєр Крістенсен"
+            "value" : "      Програма: Сойєр Крістенсен"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "      Ứng dụng iOS của Sawyer Christensen"
+            "value" : "      Ứng dụng của Sawyer Christensen"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS 应用由 Sawyer Christensen 开发"
+            "value" : "应用由 Sawyer Christensen 开发"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS 應用由 Sawyer Christensen 開發"
+            "value" : "應用由 Sawyer Christensen 開發"
           }
         }
       }

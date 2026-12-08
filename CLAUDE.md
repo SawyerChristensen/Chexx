@@ -140,7 +140,13 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   is made again; a touch outside the question takes the step back. Every reader makes a page's
   board again once the page is out of sight (`pageVisit`): a leaf curled or slid away, a Mac page
   slid off the window, or, since iOS 18 and macOS 15, a page scrolled wholly off the column. Part
-  3's starting position is a still `BoardView`.
+  3's board is a game from the start that the reader plays both sides of (`PracticeBoard`;
+  Sawyer, December 2026): a `BoardView` that never turns, White at the foot, saving and sounding
+  nothing, made again from the start as the pieces' boards are. Until a piece is picked up only
+  the pieces that may move take a touch (`passesIdleTouches`), so a swipe from anywhere else on it
+  scrolls the column; the game's boards take every touch. A line of the contents goes to its page
+  at once in the column (`ScrollReader`), and on the Mac when the page is more than a turn away,
+  never racing past the pages between (Sawyer, December 2026); a curl turns its one leaf.
   `AppThemeTests` checks each theme's contrast, in light and dark mode: a new theme must pass it.
 - **The app and its iMessage app share five settings, through an App Group.** The theme, Show
   Legal Moves, Show Coordinates, Low Motion and Sound Effects are `SharedSetting`s

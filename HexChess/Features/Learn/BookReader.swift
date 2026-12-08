@@ -72,7 +72,11 @@ struct BookReader: View {
         .onChange(of: request) {
             guard let request else { return }
             self.request = nil
-            show(request.rawValue, animated: true)
+            // A page a turn away slides on, as the arrows turn it; one further off comes up at
+            // once, as the column jumps: pages rushing past unread were too much to watch (Sawyer,
+            // December 2026).
+            let isNear = abs(request.rawValue - bookmark) <= geometry.arrangement.pagesPerScreen
+            show(request.rawValue, animated: isNear)
         }
         .onTapGesture(coordinateSpace: .local) { location in
             turnTowards(location)

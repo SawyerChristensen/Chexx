@@ -7,7 +7,7 @@ import HexChessUI
 final class LearnUITests: HexChessUITestCase {
 
     /// Upright, the rules scroll: there are no turn buttons, a swipe up moves on, and the table of
-    /// contents scrolls straight to a page and back.
+    /// contents jumps straight to a page and back.
     @MainActor
     func testUprightThePagesScroll() {
         let app = openLearn()
@@ -154,6 +154,51 @@ final class LearnUITests: HexChessUITestCase {
         app.buttons[A11y.Learn.nextPage].tap()
         expectOnScreen(7, in: app)
         require(element(A11y.Learn.page(7), in: app).buttons[A11y.Board.tile("d9")], "d9 lit again, over a pawn")
+    }
+
+    /// Part 3's board is a game the reader plays both sides of (`PracticeBoard`): White moves, then
+    /// Black, on a board that never turns, White's side staying at the foot; and a swipe that
+    /// starts on an empty tile still scrolls the page.
+    @MainActor
+    func testPartThreeIsAGameForBothSidesThatNeverTurns() {
+        let app = openLearn()
+        turnWithContents(to: 8, in: app)
+        let page = element(A11y.Learn.page(8), in: app)
+        func tile(_ name: String) -> XCUIElement { page.buttons[A11y.Board.tile(name)] }
+        var swipes = 0
+        while !(tile("e7").exists && tile("e7").isHittable && tile("e4").isHittable) && swipes < 6 {
+            // Over the text, above the board, which takes a touch itself.
+            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+                .press(forDuration: 0.05, thenDragTo: app.windows.firstMatch.coordinate(
+                    withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)))
+            swipes += 1
+        }
+        require(tile("e4"), "White's pawn on e4")
+        let whiteFoot = tile("e4").frame.midY
+        XCTAssertGreaterThan(whiteFoot, tile("e7").frame.midY, "White's side at the foot")
+
+        tile("e4").tap()
+        XCTAssertTrue(tile("e4").isSelected, "White, to move, picks up a pawn")
+        tile("e5").tap()
+        XCTAssertFalse(tile("e4").isSelected, "the pawn has gone to e5")
+
+        tile("e7").tap()
+        XCTAssertTrue(tile("e7").isSelected, "Black, to move next, picks up a pawn on the same board")
+        tile("e6").tap()
+        XCTAssertGreaterThan(tile("e5").frame.midY, tile("e6").frame.midY, "the board has not turned for Black")
+
+        tile("f5").tap()
+        XCTAssertTrue(tile("f5").isSelected, "Black has moved: White is to move again")
+        XCTAssertEqual(tile("e4").frame.midY, whiteFoot, accuracy: 1, "the board never turns")
+
+        // Put down, the board takes a touch only on the pieces that may move: a swipe that starts
+        // on an empty tile scrolls the column, back towards the pages before.
+        tile("f5").tap()
+        XCTAssertFalse(tile("f5").isSelected, "put down by a second tap")
+        // A swipe, as the other tests scroll: a synthesized press and drag never moved the column
+        // here, though a finger's does.
+        tile("f6").swipeDown(velocity: .slow)
+        XCTAssertGreaterThan(tile("e4").frame.midY, whiteFoot + 20, "a swipe from an empty tile scrolls the page")
     }
 
     // MARK: - Helpers
