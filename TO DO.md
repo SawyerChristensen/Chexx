@@ -56,7 +56,7 @@ Decided 2026-12-05: this ships in 2.0. The screenshots, the upload and TestFligh
   - [x] built: on a FaceTime call the main menu has SharePlay; one press, the other takes FaceTime's Join, and both are at the board. Rematch swaps sides. Unrated, as over Bluetooth
   - [ ] the checks on two devices (`TO DO_human.md`) — 👤 human
 - [ ] Graphics for all listings
-- [ ] Updated "Whats New" text
+- [x] Updated "Whats New" text: rewritten for 2.0 as it is (2026-12-08), in English and the 28 other store languages, and uploaded to version 2.0 in App Store Connect — 🤖 agent
 
 ## 🚀 Ship 2.0
 In the order of *Before 2.0 ships*. Claude never uploads, deploys, merges into `main`, tags or pushes.

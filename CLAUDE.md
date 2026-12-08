@@ -206,12 +206,16 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   every iOS build and test passes.
 - **`GameCenterResources.gamekit` never ships.** `HexChess/Resources/GameCenterResources.gamekit`
   is Xcode's Game Center document: all 26 achievements in the 29 store languages, with their
-  badges, to see them in Xcode and test Game Center locally. Debug builds carry it; Release leaves
-  it out with `EXCLUDED_SOURCE_FILE_NAMES = GameCenterResources.gamekit` on the HexChess target.
-  On the Mac the `[sdk=macosx*]` setting replaces the plain one, so Release's names it beside
-  `*.storyboard`: a pattern added to one must go in the other. The `HexChess` synchronized folder
-  lists the document under `explicitFolders`, so it is copied whole; without that its 755 files
-  land loose in the app, in Release too, and the exclusion finds nothing. Until App Store Connect
+  badges, to see them in Xcode. No build carries it, Debug
+  included (Sawyer, December 2026): the HexChess target leaves it out (a membership exception
+  on its synchronized folder), and Release a second time with
+  `EXCLUDED_SOURCE_FILE_NAMES = GameCenterResources.gamekit`. On the Mac the `[sdk=macosx*]`
+  setting replaces the plain one, so Release's names it beside `*.storyboard`: a pattern added to
+  one must go in the other. Both hold only while the `HexChess` synchronized folder lists the
+  document under `explicitFolders`, which makes it one item; without that its 755 files, 80 MB,
+  land loose in the app and the exclusions find nothing. Xcode drops that line when it saves the
+  project (seen December 2026), so after Xcode saves it, look that it is still there;
+  `AppBundleTests.testTheAppCarriesNoGameCenterDocument` fails if it is gone. Until App Store Connect
   has the 18 achievements 2.0 adds, their points there are proposals (`TO DO.md` lists them). The badges' PSDs and the
   script that writes the document are in `~/HexChessCollection/Achievement Icons`.
 - **The Mac app is sandboxed, with entitlements of its own.** The Mac App Store refuses a Mac app
@@ -222,6 +226,14 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   has the App Store's iPad version installed, with the same bundle id, and a signed Mac build may
   share its data: only Sawyer runs one there. To check the sandbox yourself, re-sign a copy with
   another bundle id ad hoc and launch that.
+- **Each binary has a privacy manifest.** `PrivacyInfo.xcprivacy` in `HexChess/Resources`,
+  `HexChessMessages/` and `HexChessWidgets/` declares the "required reason" APIs that binary calls
+  (UserDefaults alone, December 2026: the app's and the iMessage app's own and the App Group's, the
+  widget's own), and the app's lists what it sends the server (name, ids, photo, games), for the
+  app's use, never tracking. App Store Connect
+  checks the first against the binary at upload. A new such API (file dates, `systemUptime`,
+  `mach_absolute_time`, disk space) or a new kind of data sent anywhere goes in it, and in the App
+  Privacy answers. Look with `nm -u` on a built binary; Firebase and Google sign-in bring their own.
 - **Which folder a file goes in.** Every folder of the Xcode project is a synchronized folder, so a
   new source file needs no `project.pbxproj` edit. Membership is per target, one folder per
   membership set, and no exception lists:

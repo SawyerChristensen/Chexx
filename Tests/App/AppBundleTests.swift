@@ -36,6 +36,25 @@ final class AppBundleTests: XCTestCase {
         }
     }
 
+    /// `HexChess/Resources/GameCenterResources.gamekit` is Xcode's Game Center document: a badge
+    /// for every achievement in every language and their list, 82 MB, for Xcode's eyes only. The
+    /// HexChess target leaves it out, and that holds only while the project lists the folder under
+    /// `explicitFolders`, which makes it one item. Xcode dropped that line when it saved the
+    /// project (December 2026): the files then joined the app one by one, loose at its top, the
+    /// exclusion named a folder that was no longer an item, and a Release build for the iPhone grew
+    /// from 38 MB to 121. The App Store thins pictures in an asset catalogue for each device, but
+    /// not loose files. Nothing else noticed.
+    func testTheAppCarriesNoGameCenterDocument() throws {
+        let app = Bundle.main.bundleURL
+        let walker = try XCTUnwrap(FileManager.default.enumerator(atPath: app.path))
+        let strays = walker.compactMap { $0 as? String }.filter { path in
+            let name = (path as NSString).lastPathComponent
+            return name.hasPrefix("AchievementImage-") || name == "gameCenterResources.json"
+                || name.hasSuffix(".gamekit")
+        }
+        XCTAssert(strays.isEmpty, "\(strays.count) Game Center files in the app, such as \(strays.prefix(3))")
+    }
+
     /// The pieces are drawn from HexChessUI's bundle too. Until phase 9 the app and the iMessage
     /// app also carried a copy of the same pictures for the 1.x boards, which nothing read.
     func testTheAppAndTheIMessageAppCarryEveryPiecePicture() throws {

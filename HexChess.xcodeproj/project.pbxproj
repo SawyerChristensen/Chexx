@@ -109,6 +109,7 @@
 		CEDB27AF0000FD1F1129C22F /* Exceptions for "HexChess" folder in "HexChess" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				Resources/GameCenterResources.gamekit,
 				Resources/Info.plist,
 			);
 			target = BE76A9AB2C2A2602009113B4 /* HexChess */;
