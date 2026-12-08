@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "wrangler dev --ip 127.0.0.1 --port 8787",
     "deploy": "wrangler deploy",
+    "dev:share": "wrangler dev -c wrangler.share.toml --ip 127.0.0.1 --port 8788 --local-upstream 127.0.0.1:8788 --upstream-protocol http",
+    "deploy:share": "wrangler deploy -c wrangler.share.toml",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p test/unit && tsc --noEmit -p test/worker && tsc --noEmit -p scripts",
     "fixtures": "scripts/fixtures.sh",

@@ -184,7 +184,7 @@ final class OnlineUITests: HexChessUITestCase {
         XCTAssertFalse(app.buttons[A11y.Game.acceptDraw].exists, "nobody has offered this player one")
         app.buttons[A11y.Game.confirmDraw].tap()
 
-        require(app.buttons[A11y.GameOver.mainMenu], "the game-over card")
+        require(app.buttons[A11y.GameOver.newGame], "the game-over card")
         XCTAssertTrue(element(A11y.GameOver.result, in: app).exists, "expected the card to say it was drawn")
         app.buttons[A11y.GameOver.viewBoard].tap()
         require(app.buttons[A11y.Game.previousMove], "the step buttons")

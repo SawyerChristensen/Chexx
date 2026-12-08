@@ -17,6 +17,9 @@ enum GameSetup: Hashable {
     case online(OnlineMatch)
     /// Against someone on a device nearby, over Bluetooth, in the variant the two agreed.
     case nearby(NearbyMatch)
+    /// A finished game opened from its link, to step through. Nobody plays it, and nothing reacts
+    /// to it: no file, no achievement, no win counted, no sound.
+    case replay(GameReplay)
 
     /// The game to show, with everything that reacts to it.
     @MainActor
@@ -60,6 +63,10 @@ enum GameSetup: Hashable {
                 for: mode, rulesRevision: match.variant.rulesRevision, services: services, saves: saves)
                 + [NearbyReaction(match: match, players: mode.players, achievements: services.achievements)]
             return GameController(game: game, mode: mode, reactions: reactions)
+
+        case .replay(let replay):
+            replay.begin()
+            return GameController(game: replay.game, mode: ReplayMode(), reactions: [])
         }
     }
 

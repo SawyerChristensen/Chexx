@@ -102,6 +102,8 @@ public enum A11y {
         public static let acceptDraw = "game.acceptDraw"
         public static let declineDraw = "game.declineDraw"
         public static let cancel = "game.cancel"
+        /// In their place once the game is over: brings its card back over the board.
+        public static let showResult = "game.showResult"
     }
 
     public enum Puzzle {
@@ -136,8 +138,10 @@ public enum A11y {
     public enum GameOver {
         public static let viewBoard = "gameOver.viewBoard"
         public static let rematch = "gameOver.rematch"
-        /// Online and nearby, where there is no rematch: out of the game.
-        public static let mainMenu = "gameOver.mainMenu"
+        /// Out of the game, back to the menu page it was started from.
+        public static let newGame = "gameOver.newGame"
+        /// At the card's top corner: the game as text, to the share sheet.
+        public static let share = "gameOver.share"
         /// The line that says who won and how.
         public static let result = "gameOver.result"
     }

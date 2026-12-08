@@ -27,9 +27,10 @@ Then:
 
 | | |
 | --- | --- |
-| `npm test` | every test: about 560, in under a minute |
+| `npm test` | every test: about 600, in under a minute |
 | `npm run typecheck` | the Worker, both test projects and the scripts |
 | `npm run dev` | the whole server at `http://127.0.0.1:8787`, with D1, R2 and the objects kept in `.wrangler/` |
+| `npm run dev:share` | the Worker for a finished game's link (below), at `http://127.0.0.1:8788/hexchess/game?g=glinski&e=d` |
 | `npm run fuzz -- 2000 7` | 2,000 fresh random games (seed 7) from Swift's rules, checked against the port |
 | `npm run fixtures` | writes `test/fixtures/` again from the Swift that ships; run after a rules or Elo change |
 | `npm run export -- <key.json>` | reads 1.x's Firebase into `import/`: **Sawyer only**, it reaches the real project |
@@ -70,10 +71,12 @@ src/push/             APNs straight from the Worker: a move, a resignation, a dr
                       in the phone's language (`loc-key`); FCM stubbed until Android
 src/avatar/           photos in R2
 src/google/           a service account's OAuth token; Firestore and Identity Toolkit, read-only
+src/share/            a second Worker, `hexchess-share`: a finished game's link as a page and a picture (below)
 src/legacy/           1.x players: the import's rules (players.ts), their D1 statements (rows.ts), the
                       claim's reads of Firestore (claim.ts), the nightly sync (sync.ts)
 scripts/export.ts     Firebase's sign-ins and `users` documents into one file
 scripts/import.ts     that file into D1 and R2, with the counts to check
+scripts/share-pieces.sh  the pieces, from the app's, at the size a finished game's picture draws them, and its link's icon
 migrations/           the D1 schema
 test/unit/            Node: perft, the 200 1.x games, fuzz, Elo, every proof check, the referee, the
                       export and the import (into a real SQLite)
@@ -108,6 +111,37 @@ test/made-up-firebase.ts  a 1.x Firebase nobody real is in; test/fixtures/legacy
 Nothing leaves the Mac in the tests: Apple's and Google's keys, and Google's token endpoint,
 Firestore and Identity Toolkit, are answered by the test, and any other address fails it. The
 service account's key is made by `vitest.config.ts` for each run.
+
+## A finished game's link (`hexchess-share`)
+
+The game-over card's Share sends a link, `https://owlorchard.com/hexchess/game?g=glinski&m=…`
+(`SharedGame`, in the app): the whole game, kept by no server. So that a message shows that game's
+board under the link, as an invite shows its card, a second, small Worker stands in front of the
+studio's site for those addresses alone: `src/share`, set up by `wrangler.share.toml`. It has no
+database, bucket or object. It plays the link's moves again with `src/rules` and answers:
+
+| | |
+| --- | --- |
+| `GET /hexchess/game?…` | a page. To a message app, its preview: how the game ended for a title ("Sam wins by Checkmate!"), the board for a picture. To a person without the app, the same and the App Store. |
+| `GET /hexchess/game.png?…` | the board as the game ended: 1080 pixels a side, drawn pixel by pixel (`picture.ts`, `png.ts`), since a Worker has no canvas. About 50 ms. |
+| `GET /hexchess/game-icon.png` | the link's icon, in a share sheet and a browser's tab: the app's icon, flat and square, 192 pixels a side (`icon.ts`). The page names it as both its `icon` and its `apple-touch-icon`. |
+
+Anything else under `/hexchess/game*` is handed on to the site, as if the Worker were not there.
+
+- `link.ts` reads a link as `HexChessKit/Formats/SharedGame.swift` does. Change one only with the
+  other: `test/unit/share.test.ts` and `Tests/Formats/SharedGameTests.swift` have the same two
+  links written out.
+- `scripts/share-pieces.sh` writes `src/share/pieces.ts` from the app's pieces, and
+  `src/share/icon.ts` from `~/HexChessCollection/flatIcon512.png` (Sawyer, December 2026: the
+  link's icon is the app's, not the studio's owl). Run it again after the art, the picture's size
+  or the icon changes; it needs a Mac (`sips`).
+- The picture is in the beige theme, from White's side, whoever shares it; the page is in English,
+  as the invite's is.
+- Nothing is kept. Requests are not logged (`invocation_logs = false`), since a link is the game
+  and the names of who played; errors are.
+- **Deploying is Sawyer's:** `npm run deploy:share`. No secret, no migration, and nothing of
+  `hexchess-online` changes, so it can go live before launch day. It adds the route
+  `owlorchard.com/hexchess/game*`; the site's own Worker, `owlorchardwebsite`, is not touched.
 
 ## Bringing 1.x players over (plan §6)
 

@@ -33,6 +33,9 @@ final class GameUITests: HexChessUITestCase {
 
         require(app.buttons[A11y.GameOver.rematch], "the game-over card's Rematch button")
         XCTAssertTrue(element(A11y.GameOver.result, in: app).exists, "expected the card to say who won")
+        XCTAssertTrue(app.buttons[A11y.GameOver.share].exists, "expected Share at the card's corner")
+        XCTAssertTrue(app.buttons[A11y.GameOver.newGame].exists, "expected New Game under Rematch")
+        XCTAssertTrue(app.buttons[A11y.GameOver.viewBoard].exists, "expected View Board beside it")
         app.buttons[A11y.GameOver.rematch].tap()
         waitForTheBoardToTurn()
 
@@ -76,6 +79,9 @@ final class GameUITests: HexChessUITestCase {
         tap("f5", then: "f6", in: app)
         waitForMoves("f6", in: app)
 
+        // Waited for: after a first launch the tab bar's buttons have their labels at once but
+        // their identifiers only some seconds later, and this test reaches the tab bar early.
+        require(app.buttons[A11y.Tab.puzzles], "the Puzzles tab")
         app.buttons[A11y.Tab.puzzles].tap()
         require(element(A11y.Puzzle.board, in: app), "the puzzle's board")
         app.buttons[A11y.Tab.play].tap()
@@ -149,6 +155,8 @@ final class GameUITests: HexChessUITestCase {
     }
 
     /// Against the CPU the flag asks first, ends the game as a loss, and the card offers a rematch.
+    /// View Board puts the card away, the checkered flag under the board brings it back, and New
+    /// Game leaves for the page the game was started from.
     @MainActor
     func testResigningToTheCPUAsksFirstAndEndsTheGame() {
         let app = launchApp()
@@ -175,6 +183,15 @@ final class GameUITests: HexChessUITestCase {
         app.buttons[A11y.GameOver.viewBoard].tap()
         require(app.buttons[A11y.Game.previousMove], "the step buttons")
         XCTAssertFalse(flag.exists, "a game that is over has nothing left to give up")
+
+        let checkeredFlag = app.buttons[A11y.Game.showResult]
+        require(checkeredFlag, "the checkered flag, where the flag was")
+        waitForTheCardToGo(in: app)
+        checkeredFlag.tap()
+        require(app.buttons[A11y.GameOver.newGame], "the card again, with New Game")
+        app.buttons[A11y.GameOver.newGame].tap()
+        require(app.buttons[A11y.Menu.newGame], "the single-player page the game was started from")
+        XCTAssertFalse(app.buttons[A11y.Menu.resumeGame].exists, "a game given up is not resumed")
     }
 
     @MainActor
@@ -192,6 +209,52 @@ final class GameUITests: HexChessUITestCase {
         relaunched.buttons[A11y.Menu.resumeGame].tap()
 
         waitForMoves(matching: #"\S+"#, in: relaunched)
+    }
+
+    /// A finished game's link opened (`-invite` stands in for the tap): the game is on the board to
+    /// step through, with no card over it, and takes no moves. Its players are who the link names,
+    /// or, where it has their id, who the server says they are now. The checkered flag shows the
+    /// card, which has no rematch, and New Game leaves for the menu.
+    @MainActor
+    func testAFinishedGamesLinkOpensItToStepThrough() {
+        // `mateInNine`, as `SharedGameTests` has it written out. White by a name and an id, which
+        // the test server knows as Magda; Black by a name alone.
+        let link = "https://owlorchard.com/hexchess/game?g=glinski&w=Sam&wi=seed0&b=Ada"
+            + "&m=5Wt4ucABaCsn3r83MeBti4hr9319Xx7706GVE2i84q7E7CNk9Pw"
+        let app = launchApp(extraArguments: ["-uiTestingSeedLeaderboard", "-invite", link])
+
+        require(element(A11y.Game.board, in: app), "the board")
+        let moves = mateInNine.map(\.notation).joined(separator: " ")
+        waitForMoves(moves, in: app)
+        waitForLabel("Magda", of: element(A11y.Game.whiteBar, in: app))
+        XCTAssertEqual(element(A11y.Game.blackBar, in: app).label, "Ada")
+        XCTAssertFalse(app.buttons[A11y.GameOver.viewBoard].exists, "a game to look at opens uncovered")
+        XCTAssertFalse(app.buttons[A11y.Game.undo].exists, "nothing to take back")
+        XCTAssertFalse(app.buttons[A11y.Game.resign].exists, "nothing to give up")
+        XCTAssertFalse(app.buttons[A11y.Game.nextMove].isEnabled, "it opens on its last move")
+
+        // Back to the start, where no piece can be picked up, and on through the first move.
+        app.buttons[A11y.Game.firstMove].tap()
+        waitForLabel("e5", of: tile("e5", in: app))
+        XCTAssertFalse(app.buttons[A11y.Game.previousMove].isEnabled, "that is the start")
+        tap("e4", then: "e5", in: app)
+        XCTAssertEqual(tile("e5", in: app).label, "e5", "expected the pawn still on e4")
+        XCTAssertEqual(element(A11y.Game.moveHistory, in: app).value as? String, moves)
+        app.buttons[A11y.Game.nextMove].tap()
+        waitForLabel("e4", of: tile("e4", in: app))
+        XCTAssertNotEqual(tile("e5", in: app).label, "e5", "expected the pawn on e5")
+        // Black's pawn left g7 for g6 on its fifth move, and was taken there.
+        app.buttons[A11y.Game.newestMove].tap()
+        waitForLabel("g7", of: tile("g7", in: app))
+
+        let checkeredFlag = app.buttons[A11y.Game.showResult]
+        require(checkeredFlag, "the checkered flag under the board")
+        checkeredFlag.tap()
+        require(element(A11y.GameOver.result, in: app), "the card, saying who won")
+        XCTAssertTrue(app.buttons[A11y.GameOver.share].exists, "expected Share at the card's corner")
+        XCTAssertFalse(app.buttons[A11y.GameOver.rematch].exists, "nobody here played it")
+        app.buttons[A11y.GameOver.newGame].tap()
+        require(app.buttons[A11y.Menu.singlePlayer], "the main menu")
     }
 
     // Off while variants cannot be switched.
@@ -233,6 +296,14 @@ final class GameUITests: HexChessUITestCase {
     /// XCUITest does not wait for a SwiftUI animation: a tap meanwhile lands on whatever is passing.
     private func waitForTheBoardToTurn() {
         _ = XCTWaiter.wait(for: [XCTestExpectation(description: "the board turns")], timeout: 0.7)
+    }
+
+    /// The card fades out over a quarter of a second, and takes the taps under it until it has.
+    @MainActor
+    private func waitForTheCardToGo(in app: XCUIApplication) {
+        let gone = expectation(
+            for: NSPredicate(format: "exists == false"), evaluatedWith: app.buttons[A11y.GameOver.viewBoard])
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: Self.timeout), .completed, "expected the card to go")
     }
 
     @MainActor

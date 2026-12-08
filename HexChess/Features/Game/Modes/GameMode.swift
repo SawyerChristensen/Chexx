@@ -7,7 +7,8 @@ struct Players: Hashable, Sendable {
         /// Someone holding this device.
         case person
         case cpu
-        /// Someone on another device, online.
+        /// Someone on another device, online or nearby; or, in a game only looked at, whoever
+        /// played it (`ReplayMode`).
         case remote
     }
 

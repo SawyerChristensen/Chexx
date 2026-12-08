@@ -41,6 +41,14 @@ final class OnlineLobby {
         try await server.leaderboard(limit: 100)
     }
 
+    /// A player as the server knows them now, for a game opened from its link (`GameReplay`). Nil
+    /// for nobody of that id, and where the server cannot be asked: no network, or nobody signed
+    /// in here yet, not even as a guest.
+    func profile(of playerID: String) async -> PlayerProfile? {
+        guard await services.player.signedIn() != nil else { return nil }
+        return try? await server.profile(of: playerID)
+    }
+
     // MARK: - Starting a game
 
     /// A new game, waiting for someone to join with its code. Its maker plays Black.

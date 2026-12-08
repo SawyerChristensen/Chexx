@@ -3,8 +3,13 @@ import HexChessUI
 import SwiftUI
 
 /// The card over the board when a game ends, as chess.com has it: who won and how, the two players
-/// (their kings, or their photos) either side of the score, online what the game did to the player's rating, and what to do next
-/// on the menu's own buttons. A tap outside it puts it away, as View Board does.
+/// (their kings, or their photos) either side of the score, online what the game did to the
+/// player's rating, and what to do next on the menu's own buttons: Rematch, where the same players
+/// can start again, New Game, back to the menu page the game came from, and View Board, which
+/// puts the card away to step back through the game. At its top corner, Share: the game's link
+/// (`GameShare`), which a message shows as a picture of the finished board. A tap outside the
+/// card puts it away, as View Board does, and the checkered flag under the board brings it back
+/// (`GameControls`).
 struct GameOverCard: View {
     /// For example "White wins by Checkmate!".
     let result: String
@@ -15,13 +20,16 @@ struct GameOverCard: View {
     /// Online, what the game did to the player's rating; empty until the server has said, and
     /// where no rating is at stake.
     let rating: String
-    /// Starts the game again with the same players. Nil online and nearby, which have no rematch
-    /// and offer the way out of the game instead.
+    /// What Share sends: the game's link. Nil for a game no link carries, which has no Share.
+    let share: GameShare?
+    /// Starts the game again with the same players. Nil online and nearby, which have no rematch.
     let rematch: (() -> Void)?
-    /// Out of the game, back to the menu.
-    let leave: () -> Void
+    /// Out of the game, back to the menu page it was started from, to start another.
+    let newGame: () -> Void
     let close: () -> Void
 
+    /// Where the share sheet opens from: the arrow at the card's corner.
+    @State private var shareAnchor = ShareAnchor()
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.appTheme) private var theme
 
@@ -65,6 +73,9 @@ struct GameOverCard: View {
         .padding(.bottom, 20)
         .frame(maxWidth: 360)
         .background(MenuBackground.color(colorScheme), in: .rect(cornerRadius: 26, style: .continuous))
+        .overlay(alignment: .topTrailing) {
+            if let share { shareButton(share) }
+        }
         // No compositing group, on purpose: the shadow falls from the card and from everything on
         // it, the buttons most of all. Sawyer likes that (December 2026), and the Play pages'
         // buttons have a lighter one of their own (`LogoAndButtons`).
@@ -117,7 +128,29 @@ struct GameOverCard: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// One filled button, the thing to do next, over an outlined one.
+    /// At the card's top corner, level with "Game Over!", as chess.com has it: the game's link, to
+    /// the system's share sheet (`GameShare`). The symbol is the system's own for sharing, which
+    /// VoiceOver names in the player's language.
+    private func shareButton(_ share: GameShare) -> some View {
+        Button {
+            shareAnchor.open(share)
+        } label: {
+            Image(systemName: "square.and.arrow.up")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(theme.accent)
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
+        }
+        .background { ShareAnchor.Marker(anchor: shareAnchor).accessibilityHidden(true) }
+        .buttonStyle(.plain)
+        .crossPlatformHoverEffect()
+        .padding(.top, 12)
+        .padding(.trailing, 8)
+        .accessibilityIdentifier(A11y.GameOver.share)
+    }
+
+    /// One filled button, the thing to do next, over the rest, outlined: a pair, as a Play page
+    /// has under its featured button, or where there is no rematch New Game alone.
     private var buttons: some View {
         VStack(spacing: 10) {
             if let rematch {
@@ -125,10 +158,13 @@ struct GameOverCard: View {
                     rematch()
                     close()
                 }
-                button("View Board", .outlined, A11y.GameOver.viewBoard, action: close)
+                MenuPair {
+                    button("New Game", .outlined, A11y.GameOver.newGame, action: newGame)
+                    button("View Board", .outlined, A11y.GameOver.viewBoard, action: close)
+                }
             } else {
                 button("View Board", .filled, A11y.GameOver.viewBoard, action: close)
-                button("Main Menu", .outlined, A11y.GameOver.mainMenu, action: leave)
+                button("New Game", .outlined, A11y.GameOver.newGame, action: newGame)
             }
         }
         // The menu's buttons, a little smaller than on a page of their own.

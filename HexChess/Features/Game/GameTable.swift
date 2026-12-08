@@ -18,6 +18,8 @@ struct GameTable: View {
     let seats: GameSeats
     /// The game with someone nearby, who may leave it.
     var nearby: NearbyMatch?
+    /// Brings the game-over card back over the board, once the game is over.
+    let showResult: () -> Void
 
     @AppStorage(.highlightEnabled) private var highlightEnabled: Bool
     @AppStorage(.coordinatesEnabled) private var coordinatesEnabled: Bool
@@ -42,7 +44,7 @@ struct GameTable: View {
             VStack(spacing: 0) {
                 bar(for: controller.orientation, material)
                 Spacer(minLength: 10)
-                GameControls(controller: controller)
+                GameControls(controller: controller, showResult: showResult)
                 Spacer(minLength: 0)
             }
         }

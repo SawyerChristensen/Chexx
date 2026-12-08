@@ -1,6 +1,7 @@
 import Foundation
 import HexChessCore
 import HexChessEngine
+import HexChessFormats
 
 /// Who sits at one side of a game, as that side's bar shows them (`PlayerBar`) and the card at
 /// the game's end names them (`GameOverCard`).
@@ -15,10 +16,17 @@ struct GameSeat: Equatable {
     var country = ""
     /// Their rating, shown online, where the game changes it; nil for a guest.
     var rating: Int?
+    /// Their id on the server, which the game's link carries so that whoever opens it sees their
+    /// name and picture (`SharedGame`); nil for the CPU, two people sharing the device, someone
+    /// nearby, and a stranger from Random Match, whose photo is not shown.
+    var playerID: String?
     /// Someone on another device, who has taken the seat.
     var isOpponentElsewhere = false
     /// Nobody has taken the seat yet: an online game still waiting for its second player.
     var isEmpty = false
+    /// Known here only by their colour, or as "You": a name that says nothing to anyone who was
+    /// not at the board, so the game written out leaves it unsaid (`GameTranscript`).
+    var isNameless = false
 }
 
 /// The two seats of a game.
@@ -27,6 +35,11 @@ struct GameSeats: Equatable {
     let black: GameSeat
 
     subscript(side: Side) -> GameSeat { side == .white ? white : black }
+
+    init(white: GameSeat, black: GameSeat) {
+        self.white = white
+        self.black = black
+    }
 
     /// Who plays `controller`'s game: the player on this device from `account`, an online
     /// opponent from `match`, someone nearby from `nearby`.
@@ -46,7 +59,7 @@ struct GameSeats: Equatable {
             case .person:
                 // Two people sharing the device are known by their colours.
                 guard players.localSides.count == 1 else {
-                    return GameSeat(side: side, name: Self.name(of: side))
+                    return GameSeat(side: side, name: Self.name(of: side), isNameless: true)
                 }
                 return Self.player(account, side: side, isRated: match != nil)
             }
@@ -61,7 +74,8 @@ struct GameSeats: Equatable {
         let name = account.displayName.isEmpty ? NSLocalizedString("You", comment: "") : account.displayName
         return GameSeat(
             side: side, name: name, photo: account.picture, country: account.country,
-            rating: isRated && !account.isGuest ? account.elo : nil)
+            rating: isRated && !account.isGuest ? account.elo : nil, playerID: account.playerID,
+            isNameless: account.displayName.isEmpty)
     }
 
     /// The online opponent: until someone joins, an empty seat; a stranger's photo is not shown.
@@ -74,7 +88,25 @@ struct GameSeats: Equatable {
         }
         return GameSeat(
             side: side, name: opponent.displayName, photo: match.isRandomMatch ? nil : opponent.photo,
-            country: opponent.country, rating: match.opponentRating, isOpponentElsewhere: true)
+            country: opponent.country, rating: match.opponentRating,
+            playerID: match.isRandomMatch ? nil : match.opponentID, isOpponentElsewhere: true)
+    }
+
+    /// Who played a game opened from its link (`GameReplay`): as the server knows them now, where
+    /// the link has their id and the server has answered; else by the name in the link; else by
+    /// their colour.
+    @MainActor
+    init(replay: GameReplay) {
+        func seat(_ side: Side) -> GameSeat {
+            let player = replay.shared[side]
+            let profile = replay.profiles[side]
+            let name = profile?.name ?? player.name
+            return GameSeat(
+                side: side, name: name ?? Self.name(of: side), photo: profile?.photo,
+                country: profile?.country ?? "", playerID: player.id, isNameless: name == nil)
+        }
+        white = seat(.white)
+        black = seat(.black)
     }
 
     private static var unknown: String { NSLocalizedString("Unknown Player", comment: "") }
@@ -86,12 +118,12 @@ struct GameSeats: Equatable {
 }
 
 extension CPULevel {
-    /// "Easy", "Medium", "Hard" or "Extra Hard", as the single-player menu's picker names it.
+    /// "Easy", "Medium", "Hard" or "Brutal", as the single-player menu's picker names it.
     var localizedName: String {
         switch self {
         case .easy: NSLocalizedString("Easy", comment: "")
         case .hard: NSLocalizedString("Hard", comment: "")
-        case .extraHard: NSLocalizedString("Extra Hard", comment: "")
+        case .extraHard: NSLocalizedString("Brutal", comment: "")
         default: NSLocalizedString("Medium", comment: "")
         }
     }

@@ -385,8 +385,56 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   ring round a piece it may take, promoting or not (`BoardTargets`), and prints the files'
   letters and the ranks' numbers outside its rim (`BoardCoordinates`; Settings ▸ Show
   Coordinates), which go round with the board when it turns: `BoardPageLayout` keeps room for the
-  letters over and under it. When the game ends `GameOverCard` is over the board: both players,
-  the score, Rematch and View Board, or View Board and Main Menu online and nearby. Over a game
+  letters over and under it. A checkmated king, either side's, hops once the mating piece has
+  arrived, turning half a circle in the air, lands upside down and stays so, and its tile then
+  fades to red (`Topple`, `BoardMateTile`; Sawyer, December 2026): in games, puzzles and the
+  iMessage app's window and bubbles alike, since all are a `BoardView`. A board that opens on a
+  mate shows it so at once. What says a mate is over, the game-over card here and the iMessage
+  app's, waits `BoardView.checkmateTime` so as not to cover it. When the game ends
+  `GameOverCard` is over the board: both players, the score, and Rematch over New Game and View
+  Board; online and nearby, which have no rematch,
+  View Board over New Game. New Game leaves for the menu page the game was started from, as the
+  corner's chevron does. View Board puts the card away, and stepping through the finished game is
+  its review; the checkered flag then in the row under the board, where the flag and the arrow
+  were, brings the card back (`GameControls`). At the card's top corner is Share (Sawyer, December
+  2026): the game's link, alone, to the system's share sheet (`GameShare`, opened by
+  `ShareAnchor`: `UIActivityViewController`, and `NSSharingServicePicker` on the Mac; not SwiftUI's
+  `ShareLink`, which cannot leave Reminders out of the sheet, `GameShare.unwanted`). In a message
+  the link is one bubble: a picture of the finished board, with how the game ended for its
+  title. That is the link's own preview, which the studio's site draws. A picture from the app, a
+  line and the link arrived as three things, and before that the game written out in full was
+  too much to read (`GameTranscript.text` still writes it, and nothing sends it).
+  The link opens the game in Hex Chess to step through,
+  `https://owlorchard.com/hexchess/game?g=glinski&w=Sam&wi=…&b=Ada&m=…` (`SharedGame`, in
+  `HexChessFormats`). The link is the whole game: the variant's id, every move in three
+  characters (from, to and any promotion), a resignation or an agreed draw, and each player's
+  name and id on the server. No server keeps it. It is after the `?`, so the site reads it: a
+  Worker of its own, `hexchess-share` (`Backend/cloudflare/src/share`, `wrangler.share.toml`),
+  stands in front of the site at `owlorchard.com/hexchess/game*`, plays the moves again by the
+  server's rules, and answers a page whose preview is that board (`/hexchess/game.png`: drawn
+  pixel by pixel, a Worker having no canvas, in the beige theme from White's side, with the
+  pieces `scripts/share-pieces.sh` takes from the app's). The link's icon, in a share sheet or a
+  browser's tab, is the app's flat icon, which the Worker answers too (`/hexchess/game-icon.png`,
+  from `~/HexChessCollection/flatIcon512.png` by the same script): the site's pages name the
+  studio's owl as their `apple-touch-icon`, which a message app takes first, so an invite's link
+  has the owl until the site says otherwise. It keeps nothing and logs no address.
+  Its `link.ts` reads a link as `SharedGame` does: change one only with the other (two links are
+  written out in both `SharedGameTests` and `share.test.ts`). A link, not an iMessage bubble, so
+  that it opens on any platform, Android when it comes (Sawyer, December 2026).
+  `HomeView` takes it where it takes an invite (`onOpenURL`, and
+  `-invite <link>` at launch) and shows it in the Play tab as a `GameReplay` (`GameSetup.replay`,
+  `ReplayMode`): a game that is over, which nobody here plays and nothing reacts to, so nothing
+  is saved, earned, counted or played aloud. The board is not covered: the card, which has no
+  rematch, waits at the checkered flag. Its players are who the link names, else their colours;
+  where the link has a player's id and the server answers (`OnlineLobby.profile(of:)`), their
+  name and picture as they are now. A Random Match opponent's id is left out of the link, as
+  their photo is left off the board. Anyone can write a link, so reading one trusts nothing
+  (`SharedGameTests`): one cut short, of a variant unknown or with a move from an empty tile is
+  refused, never trapped on, and a link is no proof of who played. Its moves are tile indexes and
+  a piece's place among the variant's, so a variant's board and the order of its pieces are for
+  good, as its id is. For a tap on a link to open the app, the site's association file must name
+  `/hexchess/game` (the OwlOrchardWebsite repository), which it does not yet; for a link to show
+  its board, Sawyer deploys the Worker (`npm run deploy:share`, the server's README). Over a game
   stays the Play tab's own `HomeTopBar`, its corner button now the way out of the game
   (`MenuCornerButton`'s `leavesGame`, `A11y.Game.back`) and the gear untouched. On the Mac the
   chevron is in the window's toolbar.

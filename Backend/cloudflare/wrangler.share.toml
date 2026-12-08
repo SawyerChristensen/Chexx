@@ -1,0 +1,30 @@
+# A finished game's link, on the studio's site: the Worker `hexchess-share` (src/share). It answers
+# https://owlorchard.com/hexchess/game?… with a page whose preview in a message is that game's
+# board, and draws the board. It keeps nothing: no database, no bucket, no Durable Object.
+#
+#   npm run dev:share      on this Mac, at http://127.0.0.1:8788/hexchess/game?…
+#   npm run deploy:share   Sawyer's to run, as every deploy is (README, "A finished game's link")
+name = "hexchess-share"
+main = "src/share/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+# In front of the site (the Worker `owlorchardwebsite`, on the custom domain), for these addresses
+# alone. The `*` is needed: a route without one matches no address that has a `?`. Whatever else
+# begins so is handed on to the site (src/share/index.ts).
+routes = [{ pattern = "owlorchard.com/hexchess/game*", zone_name = "owlorchard.com" }]
+
+# Errors are kept for the dashboard; requests are not, since a request's address is the game and
+# the names of who played it.
+[observability]
+enabled = true
+
+[observability.logs]
+invocation_logs = false
+
+# By address. Pocket Poker uses 7101–7103 in the same account and hexchess-online 7201–7214.
+[[ratelimits]]
+name = "LIMIT_SHARE"
+namespace_id = "7221"
+simple = { limit = 120, period = 60 }

@@ -20,6 +20,10 @@ public struct PieceOutline: ViewModifier {
     public func body(content: Content) -> some View {
         if colorScheme == .dark {
             content.background { outline(of: content) }
+                // One picture. Where a shadow falls from everything on a card, as on the
+                // game-over card, the piece and the eight silhouettes behind it each cast one,
+                // nine in all, and the king stood in a black blot.
+                .compositingGroup()
         } else {
             content
         }

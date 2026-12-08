@@ -1,3 +1,4 @@
+import HexChessFormats
 import HexChessUI
 import SwiftUI
 #if canImport(UIKit)
@@ -65,10 +66,8 @@ struct HomeView: View {
                 handlePendingQuickAction() // covers a quick action tapped while already running
             }
             .onChange(of: quickActionManager.pendingGame, initial: true, openNotifiedGame)
-            // A game's invite link, tapped in Messages, Mail or a web page (`GameLink`).
-            .onOpenURL { url in
-                if let code = GameLink.code(from: url) { quickActionManager.pendingInvite = code }
-            }
+            // A link to Hex Chess's part of the studio's site, tapped in Messages, Mail or a web page.
+            .onOpenURL(perform: open)
             .onChange(of: quickActionManager.pendingInvite, initial: true, openInvite)
     }
 
@@ -242,10 +241,34 @@ struct HomeView: View {
 
     /// `-invite <link>` at launch, standing in for a tap on the link (`LaunchArgument.invite`).
     private func takeInviteFromLaunch() {
-        guard let link = AppEnvironment.value(of: .invite), let url = URL(string: link),
-              let code = GameLink.code(from: url)
-        else { return }
-        quickActionManager.pendingInvite = code
+        guard let link = AppEnvironment.value(of: .invite), let url = URL(string: link) else { return }
+        open(url)
+    }
+
+    /// A link opened: a game's invite (`GameLink`), which Join takes, or a finished game's
+    /// (`SharedGame`), which is shown. Any other is left alone.
+    private func open(_ url: URL) {
+        if let code = GameLink.code(from: url) {
+            quickActionManager.pendingInvite = code
+        } else if let shared = try? SharedGame(url: url) {
+            show(shared)
+        }
+    }
+
+    /// A finished game's link opened: the game is shown in the Play tab, to step through, in place
+    /// of whatever page was there, which its way back returns to. The link is the game, so nothing
+    /// is asked of the server but who its players are now (`GameReplay`). A game on screen is left
+    /// for it, as for an invite's. A link that is no whole game does nothing.
+    private func show(_ shared: SharedGame) {
+        guard let replay = GameReplay(shared, profile: lobby.profile(of:)) else { return }
+        let setup = GameSetup.replay(replay)
+        // Nothing reacts to a game only looked at, so it reports to nothing.
+        let controller = setup.makeController(services: .disconnected)
+        tab = .play
+        game?.controller.stop()
+        audioManager.stopBackgroundMusic()
+        withAnimation { game = PlayingGame(setup: setup, controller: controller) }
+        controller.start()
     }
 
     // Jumps to the submenu matching a Home Screen quick action tap, or to the Puzzles tab for a

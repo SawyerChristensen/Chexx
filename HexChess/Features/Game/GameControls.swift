@@ -14,8 +14,15 @@ import SwiftUI
 /// draw the opponent offers lights the ½, and pressing that turns the row into Decline beside
 /// Accept Draw. The row never turns into a question by itself, so a button that ends the game
 /// never arrives under a thumb on its way to ‹ or ›.
+///
+/// Once the game is over those are gone, and in their place is a checkered flag, which brings the
+/// game-over card back over the board (`GameOverCard`): stepping through a finished game is its
+/// review, and the card has what to do after it. It only shows the card, so it too may arrive
+/// under a thumb.
 struct GameControls: View {
     let controller: GameController
+    /// Shows the game-over card again.
+    let showResult: () -> Void
 
     /// The question the row has turned into.
     private enum Question: Equatable {
@@ -34,12 +41,14 @@ struct GameControls: View {
 
     var body: some View {
         // A game that is over has nothing left to give up or take back.
-        let actions = controller.game.outcome == nil ? controller.mode.actions : []
+        let isOver = controller.game.outcome != nil
+        let actions = isOver ? [] : controller.mode.actions
         HStack(spacing: Self.spacing) {
             if let question {
                 answers(to: question)
             } else {
                 ForEach(actions, id: \.self, content: actionButton)
+                if isOver { resultButton }
                 steps
             }
         }
@@ -47,6 +56,7 @@ struct GameControls: View {
         .padding(.horizontal, arrangement == .column ? 0 : 16)
         .animation(.easeInOut(duration: 0.2), value: question)
         .animation(.easeInOut(duration: 0.2), value: actions)
+        .animation(.easeInOut(duration: 0.2), value: isOver)
         .sensoryFeedback(.selection, trigger: controller.shownPly)
         .sensoryFeedback(.selection, trigger: question)
         .sensoryFeedback(.impact(weight: .light), trigger: undos)
@@ -99,6 +109,15 @@ struct GameControls: View {
             } action: {
                 question = isOffered ? .answerDraw : .offerDraw
             }
+        }
+    }
+
+    /// The finished game's card, back over the board.
+    private var resultButton: some View {
+        hexagon(Text("Game Over!"), A11y.Game.showResult, isOn: true) {
+            Image(systemName: "flag.checkered").font(.system(size: 16, weight: .semibold))
+        } action: {
+            showResult()
         }
     }
 
