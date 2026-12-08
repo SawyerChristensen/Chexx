@@ -17,6 +17,7 @@ struct PuzzlesTab: View {
 
     @AppStorage(.highlightEnabled) private var highlightEnabled: Bool
     @AppStorage(.lowMotionEnabled) private var lowMotionEnabled: Bool
+    @AppStorage(.coordinatesEnabled) private var coordinatesEnabled: Bool
     /// The system's bars run down the side of the screen (`readsVerticalBar(_:)`).
     @State private var hasVerticalBar = false
     @Environment(\.topCorner) private var topCorner
@@ -77,7 +78,8 @@ struct PuzzlesTab: View {
         BoardView(
             game: session.game, orientation: session.puzzle.solver,
             movable: session.canMove ? [session.puzzle.solver] : [],
-            showsLegalMoves: highlightEnabled, lowMotion: lowMotionEnabled
+            showsLegalMoves: highlightEnabled, showsCoordinates: coordinatesEnabled,
+            lowMotion: lowMotionEnabled, hint: session.hint
         ) { move in
             Task { await session.play(move) }
         }
@@ -157,7 +159,7 @@ struct PuzzlesTab: View {
             status(session)
                 .frame(minHeight: isUnderBoard ? nil : 44)
                 .frame(height: isUnderBoard ? Self.statusHeight : nil)
-            actions(session)
+            actions(session, in: arrangement)
                 .frame(
                     height: isUnderBoard ? MenuButtonLabel.height + Self.statusHeight + Self.statusGap : nil,
                     alignment: .top)
@@ -192,31 +194,50 @@ struct PuzzlesTab: View {
         "Checkmate!", "Brilliant!"
     )
 
-    /// Show the next move while there is one to find; once the last is out, when the next puzzle
-    /// comes.
+    /// Hint and Show next move while there is a move to find; once the last is out, when the next
+    /// puzzle comes.
     ///
-    /// Each press makes one of the solver's moves, and the reply follows: a mate in three becomes
-    /// a mate in two to find, and three presses play it all (Sawyer, December 2026, in place of a
-    /// Show Solution that played the whole line at once). The menu's outlined button: asking is
-    /// not the thing to do here, so it is not filled, and it is four fifths of the menu's size, as
-    /// the game-over card's buttons are. It keeps a full button's room, so nothing else moves.
+    /// Hint points to the piece to move: it wiggles where it stands, and nothing moves (Sawyer,
+    /// December 2026). Show next move makes one of the solver's moves, and the reply follows: a
+    /// mate in three becomes a mate in two to find, and three presses play it all (in place of a
+    /// Show Solution that played the whole line at once). Side by side under the board, Hint first,
+    /// the lesser help, and narrower; one over the other in the column beside it, which is narrow.
+    /// The menu's outlined buttons: asking is not the thing to do here, so neither is filled, and
+    /// they are four fifths of the menu's size, as the game-over card's buttons are. They keep a
+    /// full button's room, so nothing else moves.
     @ViewBuilder
-    private func actions(_ session: PuzzleSession) -> some View {
+    private func actions(_ session: PuzzleSession, in arrangement: BoardPageArrangement) -> some View {
         if session.isOver {
             PuzzleFinishedNote(isSolved: session.isSolved, streak: session.streak.count(on: session.day))
         } else {
-            Button {
-                Task { await session.showNextMove() }
-            } label: {
-                MenuButtonLabel("Show next move", size: .regular, style: .outlined)
-                    .frame(maxWidth: 200)
-                    .environment(\.menuScale, 0.8)
+            let isUnderBoard = arrangement == .stacked
+            let layout = isUnderBoard
+                ? AnyLayout(HStackLayout(spacing: Self.buttonGap)) : AnyLayout(VStackLayout(spacing: Self.buttonGap))
+            layout {
+                helpButton("Hint", width: isUnderBoard ? 120 : 200, id: A11y.Puzzle.hint) {
+                    session.showHint()
+                }
+                helpButton("Show next move", width: 200, id: A11y.Puzzle.showNextMove) {
+                    Task { await session.showNextMove() }
+                }
             }
-            .buttonStyle(.plain)
             .disabled(!session.canMove)
-            .crossPlatformHoverEffect()
-            .accessibilityIdentifier(A11y.Puzzle.showNextMove)
-            .frame(height: MenuButtonLabel.height)
         }
+    }
+
+    private static let buttonGap: CGFloat = 12
+
+    private func helpButton(
+        _ title: LocalizedStringKey, width: CGFloat, id: String, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            MenuButtonLabel(title, size: .regular, style: .outlined)
+                .frame(maxWidth: width)
+                .environment(\.menuScale, 0.8)
+        }
+        .buttonStyle(.plain)
+        .crossPlatformHoverEffect()
+        .accessibilityIdentifier(id)
+        .frame(height: MenuButtonLabel.height)
     }
 }

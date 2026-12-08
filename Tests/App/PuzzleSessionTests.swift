@@ -1,6 +1,7 @@
 import Foundation
 import HexChessCore
 import HexChessFormats
+import HexChessUI
 import XCTest
 @testable import HexChess
 
@@ -120,6 +121,52 @@ final class PuzzleSessionTests: XCTestCase {
         await session.play(other)
         XCTAssertEqual(session.feedback, .wrong)
         XCTAssertEqual(session.game.position, session.puzzle.start.position)
+    }
+
+    // MARK: - A hint
+
+    /// A hint points to the piece the solution moves next and moves nothing; asked again, it
+    /// points again, so the piece wiggles again.
+    func testAHintPointsToThePieceToMoveAndMovesNothing() async throws {
+        let session = try mateInThree()
+        XCTAssertNil(session.hint)
+
+        session.showHint()
+        let hint = try XCTUnwrap(session.hint)
+        XCTAssertEqual(hint.cell, move("g5 g9").from)
+        XCTAssertEqual(session.game.moves, [], "a hint makes no move")
+        XCTAssertEqual(session.movesLeft, 3)
+        XCTAssertTrue(session.canMove)
+
+        session.showHint()
+        XCTAssertEqual(session.hint?.cell, hint.cell)
+        XCTAssertNotEqual(session.hint, hint, "a new hint, for the board to wiggle the piece again")
+    }
+
+    /// Once a move is made the hint is gone, and the next one points to the next move's piece.
+    func testAHintGoesWithTheMoveAndTheNextPointsFurtherOn() async throws {
+        let session = try mateInThree()
+        session.showHint()
+        await session.play(move("g5 g9"))
+        XCTAssertNil(session.hint, "the piece has moved")
+
+        session.showHint()
+        XCTAssertEqual(session.hint?.cell, move("g3 g9").from)
+    }
+
+    /// A hint is not the move: the player who then makes it has solved the puzzle, and the day
+    /// counts. Once the puzzle is over there is nothing to point to.
+    func testAPuzzleSolvedAfterAHintCounts() async throws {
+        let session = try rookTakesQueen(day: 10, streakStore: store)
+        session.showHint()
+        await session.play(move("f3 f9"))
+        session.showHint()
+        await session.play(move("f9 f8"))
+        XCTAssertTrue(session.isSolved)
+        XCTAssertEqual(store.puzzleStreak.result(on: 10), .solved)
+
+        session.showHint()
+        XCTAssertNil(session.hint)
     }
 
     // MARK: - Showing a move

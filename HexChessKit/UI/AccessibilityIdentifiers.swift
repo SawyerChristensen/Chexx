@@ -104,6 +104,8 @@ public enum A11y {
         public static let status = "puzzle.status"
         /// Over the board: what to find, "Mate in 3", counted down as the moves are made.
         public static let goal = "puzzle.goal"
+        /// Left of Show Next Move: the piece to move wiggles, and nothing moves.
+        public static let hint = "puzzle.hint"
         /// Makes the solver's next move for the player.
         public static let showNextMove = "puzzle.showNextMove"
         /// The flame at the top of the tab, with the days in a row solved.

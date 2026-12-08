@@ -207,14 +207,17 @@ nonisolated struct BoardPageLayout: Layout, Equatable {
         let free = ProposedViewSize(width: area.width, height: nil)
         let headingHeight = heading.sizeThatFits(free).height
         let footerHeight = footer.sizeThatFits(free).height
-        let leastGaps = 2 * gapOutside + 2 * Self.gapToBoard
+        // Room for the board's files' letters, as when hugging it: both sides, so the board keeps
+        // its place whichever side is at its foot, and whether or not they are shown.
+        let leastInner = max(Self.gapToBoard, area.width * lettersRoom)
+        let leastGaps = 2 * gapOutside + 2 * leastInner
         let boardSize = board.sizeThatFits(ProposedViewSize(
             width: area.width, height: max(0, area.height - headingHeight - footerHeight - leastGaps)))
-        // Four equal gaps where the outer two can be at least `gapOutside`; otherwise those two are,
-        // and the inner two share what is left.
+        // Four equal gaps where the outer two can be at least `gapOutside` and the inner two room
+        // for the letters; otherwise those are, and the others share what is left.
         let spare = max(0, area.height - headingHeight - boardSize.height - footerHeight)
-        let outer = max(spare / 4, gapOutside)
-        let inner = max((spare - 2 * outer) / 2, Self.gapToBoard)
+        let inner = max((spare - 2 * max(spare / 4, gapOutside)) / 2, leastInner)
+        let outer = max((spare - 2 * inner) / 2, gapOutside)
 
         let aboveHeight = above.sizeThatFits(free).height
         above.place(

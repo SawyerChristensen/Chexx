@@ -31,8 +31,8 @@ final class MenuNavigationUITests: HexChessUITestCase {
         XCTAssertTrue(app.buttons[A11y.Tab.profile].exists, "expected a Profile tab")
     }
 
-    /// The day's puzzle is on the board, and Show Next Move plays it out a move at a time: each
-    /// press leaves a shorter mate to find, and the heading says how short.
+    /// The day's puzzle is on the board, Hint beside Show Next Move, which plays it out a move at a
+    /// time: each press leaves a shorter mate to find, and the heading says how short.
     @MainActor
     func testThePuzzlesTabSetsTheDaysPuzzle() {
         let app = launchApp()
@@ -47,6 +47,14 @@ final class MenuNavigationUITests: HexChessUITestCase {
         let goal = element(A11y.Puzzle.goal, in: app)
         require(goal, "the puzzle's heading")
         let whole = goal.label
+
+        // Hint, left of Show Next Move, wiggles the piece to move and moves nothing.
+        let hint = app.buttons[A11y.Puzzle.hint]
+        require(hint, "the Hint button")
+        XCTAssertLessThan(hint.frame.maxX, next.frame.minX, "Hint should be left of Show Next Move")
+        hint.tap()
+        XCTAssertEqual(goal.label, whole, "a hint moves nothing")
+
         next.tap()
         let shorter = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@", whole), object: goal)
         XCTAssertEqual(

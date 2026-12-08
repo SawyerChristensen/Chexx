@@ -7,8 +7,9 @@ import Observation
 /// One puzzle being solved: the board as it stands, and how far into the solution the player is.
 ///
 /// The player makes the solver's moves. A right one stays and the defender's reply follows a
-/// moment later; a wrong one is shown, then taken back. A move they cannot find they may be
-/// shown (`showNextMove()`), one at a time, and find the rest themselves.
+/// moment later; a wrong one is shown, then taken back. Stuck, they may be pointed to the piece
+/// to move (`showHint()`), or shown the move itself (`showNextMove()`), one at a time, and find
+/// the rest themselves.
 @Observable
 final class PuzzleSession {
     enum Feedback { case right, wrong }
@@ -25,6 +26,8 @@ final class PuzzleSession {
     private(set) var isBusy = false
     /// The player was shown the solution's last move: seen, not solved.
     private(set) var isRevealed = false
+    /// The piece the player was pointed to, which wiggles on the board; gone once a move is made.
+    private(set) var hint: BoardHint?
     /// Days in a row solved, today's included once it is.
     private(set) var streak: PuzzleStreak
 
@@ -132,6 +135,13 @@ final class PuzzleSession {
         }
     }
 
+    /// Points the player to the piece the solution moves next, and moves nothing: it wiggles where
+    /// it stands, again at each press. Not the move, so the day still counts.
+    func showHint() {
+        guard canMove else { return }
+        hint = BoardHint(cell: puzzle.solution[played].from, count: (hint?.count ?? 0) + 1)
+    }
+
     /// Makes the solver's next move for the player, and the defender's reply follows as it does
     /// a move of their own: a mate in three becomes a mate in two, still theirs to find. Asked
     /// again and again it plays the whole solution; shown its last move, the puzzle is seen and
@@ -168,6 +178,7 @@ final class PuzzleSession {
 
     private func show(_ next: Game) {
         game = next
+        hint = nil
         playSound(next.lastMove?.isCheck == true ? .check : .move)
     }
 

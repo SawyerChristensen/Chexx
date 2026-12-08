@@ -501,7 +501,11 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   the limit, and the heading counts the moves still to make. Show next move makes one of the
   solver's moves for the player, with its reply, so a mate in three becomes a mate in two to
   find, and three presses play it all (Sawyer, December 2026, in place of a Show Solution that
-  played the whole line at once). The day counts for the streak when the player makes the last
+  played the whole line at once). Hint, left of it, points to the piece to move and moves
+  nothing: the piece rises a little and rocks on its base twice, and is not tinted (Sawyer,
+  December 2026; `PuzzleSession.hint`, a `BoardHint`, which `BoardView` wiggles again at each
+  press and VoiceOver reads out). Settings ▸ Show Coordinates puts the letters and numbers round
+  the puzzle's board too, with room kept for them as in a game. The day counts for the streak when the player makes the last
   move themselves, whatever they were shown before it; shown the last move, the streak ends.
   `hexchess puzzles` writes the file (`swift run -c release hexchess puzzles --games 4000 --out
   HexChess/Features/Puzzles/DailyPuzzles.json`, over an hour on eight cores; one game in six
