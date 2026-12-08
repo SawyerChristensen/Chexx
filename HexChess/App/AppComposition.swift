@@ -109,7 +109,9 @@ final class AppComposition {
         if let name = AppEnvironment.devPlayer {
             Task { [account] in await account.adoptDevPlayer(named: name) }
         }
-        gameServices = GameServices(achievements: achievements, reviews: ReviewRequestManager())
+        gameServices = GameServices(
+            achievements: achievements,
+            reviews: AppEnvironment.isOffline ? NoReviewPrompts() : ReviewRequestManager())
         lobby = OnlineLobby(services: OnlineMatch.Services(
             server: server,
             player: account,

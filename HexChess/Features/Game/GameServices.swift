@@ -1,4 +1,6 @@
 import Foundation
+import HexChessCore
+import HexChessUI
 import SwiftUI
 
 /// Unlocking achievements and recording cross-game progress.
@@ -9,11 +11,21 @@ protocol AchievementService: AnyObject {
     func recordWin(openingKey: String?)
 }
 
-/// Asking for an App Store review, which has its own rules about when that is appropriate.
+/// Asking for an App Store review, which the system may or may not show.
 @MainActor
 protocol ReviewPrompting: AnyObject {
-    func requestReviewIfAppropriate(in context: ReviewRequestManager.ReviewPresentationContext?)
-    func requestReviewAfterCPUWinIfAppropriate(in context: ReviewRequestManager.ReviewPresentationContext?)
+    func requestReview(after delay: Duration)
+}
+
+extension ReviewPrompting {
+    /// Asks once a mate has been seen: its king topples first, which the pop-up would cover.
+    func requestReview(showing outcome: Outcome?) {
+        if case .checkmate = outcome {
+            requestReview(after: BoardView.checkmateTime)
+        } else {
+            requestReview(after: .zero)
+        }
+    }
 }
 
 /// What a game played here reports to beyond the board. `AppComposition` builds the live ones and
@@ -47,8 +59,8 @@ private final class NoAchievements: AchievementService {
     func recordWin(openingKey: String?) {}
 }
 
-private final class NoReviewPrompts: ReviewPrompting {
+/// Also the app's own offline, so that a UI test which wins finds no pop-up over the board.
+final class NoReviewPrompts: ReviewPrompting {
     nonisolated init() {}
-    func requestReviewIfAppropriate(in context: ReviewRequestManager.ReviewPresentationContext?) {}
-    func requestReviewAfterCPUWinIfAppropriate(in context: ReviewRequestManager.ReviewPresentationContext?) {}
+    func requestReview(after delay: Duration) {}
 }

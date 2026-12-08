@@ -13,16 +13,11 @@ final class SpyAchievementService: AchievementService {
 }
 
 final class SpyReviewPrompting: ReviewPrompting {
-    private(set) var generalRequests = 0
-    private(set) var cpuWinRequests = 0
+    /// How long each ask was told to wait.
+    private(set) var waits: [Duration] = []
+    var requests: Int { waits.count }
 
-    func requestReviewIfAppropriate(in context: ReviewRequestManager.ReviewPresentationContext?) {
-        generalRequests += 1
-    }
-
-    func requestReviewAfterCPUWinIfAppropriate(in context: ReviewRequestManager.ReviewPresentationContext?) {
-        cpuWinRequests += 1
-    }
+    func requestReview(after delay: Duration) { waits.append(delay) }
 }
 
 /// Remembers every event, and the number of moves played when it came.

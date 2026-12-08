@@ -338,7 +338,11 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   one from the menu's choices, only when a button is pressed (`PlayTab.play`), so that drawing a
   page never reads or deletes a saved game. A new mode is a file in `Modes/`, a new reaction a file in
   `Reactions/`, and neither edits the other. The reactions reach achievements and the review
-  prompt through `GameServices` in the environment; tests pass spies (`GameReactionTests`).
+  prompt through `GameServices` in the environment; tests pass spies (`GameReactionTests`). The app
+  asks for a review after every win against the CPU or a person elsewhere (online, nearby), and
+  when the puzzle streak reaches two days, counting nothing itself: the system shows it
+  at most three times a year (Sawyer, December 2026). After a mate it waits for the king to
+  topple (`BoardView.checkmateTime`). Offline it asks nobody.
   A game is a `BoardPage` (`HexChess/Design/`, laid out by `BoardPageLayout`) on `MenuBackground`,
   as the Puzzles tab is, but one that hugs its board (`hugsBoard`), laid out as chess.com lays out
   a game (`GameTable`): the moves in a bar across the top (`MoveHistoryStrip`, in

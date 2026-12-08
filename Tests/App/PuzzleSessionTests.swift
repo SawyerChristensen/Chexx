@@ -225,6 +225,23 @@ final class PuzzleSessionTests: XCTestCase {
         XCTAssertEqual(achievements.unlocked, [.sixthSense])
     }
 
+    func testTheStreakReachingTwoDaysAsksForAReview() async throws {
+        let reviews = SpyReviewPrompting()
+        var asked: [Int] = []
+        for day in 1...3 {
+            let start = Game(glinski, from: Position(glinski, white: "Ka1 Rf3", black: "Kl6 Qf9"))
+            let puzzle = try XCTUnwrap(DailyPuzzle(
+                start: start, solution: [move("f3 f9"), move("l6 l5"), move("f9 f8")], goal: .material))
+            let session = PuzzleSession(
+                puzzle, day: day, pause: .zero, sounds: nil, streakStore: store, reviews: reviews)
+            let before = reviews.requests
+            await session.play(move("f3 f9"))
+            await session.play(move("f9 f8"))
+            if reviews.requests > before { asked.append(day) }
+        }
+        XCTAssertEqual(asked, [2])
+    }
+
     /// Shown a move on the way, the player who makes the last one has solved it: the day counts.
     func testAPuzzleFinishedAfterAShownMoveKeepsTheStreak() async throws {
         var yesterday = PuzzleStreak()

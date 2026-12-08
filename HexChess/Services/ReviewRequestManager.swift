@@ -11,61 +11,26 @@ import UIKit
 import AppKit
 #endif
 
-/// Decides when to ask for an App Store review. `AppComposition` builds the one the app uses.
+/// Asks for an App Store review. The app asks whenever a player has done well: won a game against
+/// the CPU or another person, or solved the daily puzzle two days running. It keeps no count of
+/// its own and no days between asks: whether anything is shown is the system's choice, at most
+/// three times a year.
+/// `AppComposition` builds the one the app uses.
 class ReviewRequestManager {
     init() {}
 
-    // AppStore.requestReview(in:) is presented from a UIWindowScene on iOS/Catalyst
-    // but from an NSViewController on native macOS.
-    #if canImport(UIKit)
-    typealias ReviewPresentationContext = UIWindowScene
-    #elseif os(macOS)
-    typealias ReviewPresentationContext = NSViewController
-    #endif
-
-    private let eligibleWinCountKey = "reviewPromptEligibleWinCount"
-    private let cpuWinCountKey = "reviewPromptCPUWinCount"
-    private let lastRequestDateKey = "reviewPromptLastRequestDate"
-    private let winsBetweenPrompts = 5
-    private let cpuWinsBeforeFirstPrompt = 2
-    private let minDaysBetweenPrompts = 60
-
-    // Call after a multiplayer win, or a CPU win at the CPU's hardest difficulty.
-    func requestReviewIfAppropriate(in context: ReviewPresentationContext?) {
-        let defaults = UserDefaults.standard
-
-        let winCount = defaults.integer(forKey: eligibleWinCountKey) + 1
-        defaults.set(winCount, forKey: eligibleWinCountKey)
-
-        guard winCount % winsBetweenPrompts == 0 else { return }
-
-        requestReview(in: context)
-    }
-
-    // Call after any CPU win, regardless of difficulty. Prompts once, on the player's 2nd CPU win.
-    func requestReviewAfterCPUWinIfAppropriate(in context: ReviewPresentationContext?) {
-        let defaults = UserDefaults.standard
-
-        let winCount = defaults.integer(forKey: cpuWinCountKey) + 1
-        defaults.set(winCount, forKey: cpuWinCountKey)
-
-        guard winCount == cpuWinsBeforeFirstPrompt else { return }
-
-        requestReview(in: context)
-    }
-
-    private func requestReview(in context: ReviewPresentationContext?) {
-        let defaults = UserDefaults.standard
-
-        if let lastRequestDate = defaults.object(forKey: lastRequestDateKey) as? Date {
-            let daysSinceLastRequest = Calendar.current.dateComponents([.day], from: lastRequestDate, to: Date()).day ?? 0
-            guard daysSinceLastRequest >= minDaysBetweenPrompts else { return }
-        }
-
-        guard let context = context else { return }
-
-        defaults.set(Date(), forKey: lastRequestDateKey)
-        Task { @MainActor in
+    /// Shown from a window scene on iOS, and a view controller on the Mac: whichever is in front
+    /// once `delay` is over, so an app put away in the meantime asks nothing.
+    func requestReview(after delay: Duration) {
+        Task {
+            try? await Task.sleep(for: delay)
+            #if canImport(UIKit)
+            let context = UIApplication.shared.connectedScenes
+                .first { $0.activationState == .foregroundActive } as? UIWindowScene
+            #elseif os(macOS)
+            let context = NSApplication.shared.activeWindow?.contentViewController
+            #endif
+            guard let context else { return }
             AppStore.requestReview(in: context)
         }
     }

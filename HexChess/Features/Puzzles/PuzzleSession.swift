@@ -37,12 +37,15 @@ final class PuzzleSession {
     @ObservationIgnored private let streakStore: UserDefaults?
     /// Told of a streak that earns something (Sixth Sense), or nil to tell nobody.
     @ObservationIgnored private let achievements: (any AchievementService)?
+    /// Asked for a review as the streak reaches two days, or nil to ask nobody.
+    @ObservationIgnored private let reviews: (any ReviewPrompting)?
 
     /// A puzzle already solved or shown today opens finished, as it was left.
     init(
         _ puzzle: DailyPuzzle, day: Int = 0, pause: Duration = .milliseconds(600),
         sounds: SoundEffects? = SoundEffects(), settings: UserDefaults = .appGroup,
-        streakStore: UserDefaults? = nil, achievements: (any AchievementService)? = nil
+        streakStore: UserDefaults? = nil, achievements: (any AchievementService)? = nil,
+        reviews: (any ReviewPrompting)? = nil
     ) {
         self.puzzle = puzzle
         self.day = day
@@ -51,6 +54,7 @@ final class PuzzleSession {
         self.settings = settings
         self.streakStore = streakStore
         self.achievements = achievements
+        self.reviews = reviews
         streak = streakStore?.puzzleStreak ?? PuzzleStreak()
         game = puzzle.start
         if let result = streak.result(on: day) {
@@ -68,13 +72,14 @@ final class PuzzleSession {
     /// variant's puzzles wait in `docs/`, outside the app.
     static func today(
         on date: Date = .now, in bundle: Bundle = .main, streakStore: UserDefaults? = .standard,
-        achievements: (any AchievementService)? = nil
+        achievements: (any AchievementService)? = nil, reviews: (any ReviewPrompting)? = nil
     ) -> PuzzleSession? {
         let puzzles = shipped(in: bundle)
         guard !puzzles.isEmpty else { return nil }
         let index = DailyPuzzles.index(for: date, count: puzzles.count)
         return PuzzleSession(
-            puzzles[index], day: DailyPuzzles.day(for: date), streakStore: streakStore, achievements: achievements)
+            puzzles[index], day: DailyPuzzles.day(for: date), streakStore: streakStore, achievements: achievements,
+            reviews: reviews)
     }
 
     /// Midnight on the player's clock, when the next day's puzzle is set.
@@ -120,6 +125,7 @@ final class PuzzleSession {
             for achievement in EarnedAchievements.forPuzzleStreak(streak.count(on: day)) {
                 achievements?.unlock(achievement)
             }
+            if streak.count(on: day) == 2 { reviews?.requestReview(showing: game.outcome) }
             playSound(.win)
         } else {
             await playReply()

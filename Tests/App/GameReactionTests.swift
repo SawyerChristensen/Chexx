@@ -1,4 +1,5 @@
 import HexChessCore
+import HexChessUI
 import XCTest
 @testable import HexChess
 
@@ -38,23 +39,26 @@ final class GameReactionTests: XCTestCase {
         XCTAssertEqual(achievements.recordedWins, [])
     }
 
-    func testOnlyBeatingTheCPUAsksForAReview() throws {
+    func testBeatingTheCPUOrSomeoneElsewhereAsksForAReview() throws {
         func requests(_ players: Players) throws -> Int {
             let reviews = SpyReviewPrompting()
             try play(TestGames.whiteMatesInNine, to: ReviewReaction(players: players, reviews: reviews))
-            XCTAssertEqual(reviews.generalRequests, 0)
-            return reviews.cpuWinRequests
+            return reviews.requests
         }
         XCTAssertEqual(try requests(againstCPU), 1)
+        XCTAssertEqual(try requests(Players(white: .person, black: .remote)), 1)
         XCTAssertEqual(try requests(Players(white: .cpu, black: .person)), 0, "the CPU won")
+        XCTAssertEqual(try requests(Players(white: .remote, black: .person)), 0, "the opponent won")
         XCTAssertEqual(try requests(Players(white: .person, black: .person)), 0, "pass and play")
     }
 
-    func testWinningOnlineAsksForAReviewOnTheUsualTerms() throws {
+    func testAReviewAfterAMateWaitsForTheKingToFall() throws {
         let reviews = SpyReviewPrompting()
-        try play(TestGames.whiteMatesInNine,
-                 to: ReviewReaction(players: Players(white: .person, black: .remote), reviews: reviews))
-        XCTAssertEqual(reviews.generalRequests, 1)
-        XCTAssertEqual(reviews.cpuWinRequests, 0)
+        let reaction = ReviewReaction(players: againstCPU, reviews: reviews)
+
+        try play(TestGames.whiteMatesInNine, to: reaction)
+        reaction.handle(.ended(.resignation(winner: .white)), in: Game(.glinski))
+
+        XCTAssertEqual(reviews.waits, [BoardView.checkmateTime, .zero], "a resignation has nothing to watch")
     }
 }
