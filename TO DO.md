@@ -49,6 +49,7 @@ Decided 2026-12-05: this ships in 2.0. The screenshots, the upload and TestFligh
   - [x] the checks on two phones (`TO DO_human.md`) — 👤 human
 - [ ] New Game Center achievements
   - [x] built: Hexcuse Me, Hexcommunicated, Hexodus, Hexistential Crisis, Close Hexcounters, Sixth Sense and Hextraordinary, and Hexecutioner renamed Hexterminator in English (📎 Reference) — 🤖 agent
+  - [x] Hexclusion Zone (a smothered mate) taken out of the app, 8 December 2026: far too hard to earn on Gliński's board. App Store Connect keeps it until Sawyer deletes it there (`TO DO_human.md`) — 🤖 agent
 - [ ] Update the Game Center achievement icons
 - [x] Ask for ratings when a user gets a puzzle streak of two, a first win online or against the cpu
 - [x] SharePlay: play a friend over FaceTime — 👤 human
@@ -61,7 +62,7 @@ Decided 2026-12-05: this ships in 2.0. The screenshots, the upload and TestFligh
 In the order of *Before 2.0 ships*. Claude never uploads, deploys, merges into `main`, tags or pushes.
 - [ ] The 2.0 device pass: the Mac, iMessage, and what only a phone shows — 👤 human
 - [ ] Words: What's New for 2.0, and the drafted translations — 👤 human
-- [ ] App Store Connect: the 18 new achievements and Hexterminator's English name, the 2.0 versions, new screenshots — 👤 human
+- [ ] App Store Connect: the 17 new achievements and Hexterminator's English name, Hexclusion Zone deleted, the 2.0 versions, new screenshots — 👤 human
 - [ ] App Privacy answers and the privacy policy — 👤 human
 - [ ] Upload 2.0, and the TestFlight checks on staging — 👤 human
 - [ ] A longer TestFlight with friends — 👤 human
@@ -99,7 +100,7 @@ In the order of *Before 2.0 ships*. Claude never uploads, deploys, merges into `
 ## 📎 Reference
 
 ### Achievements
-27 in the app. Game Center allows 1,000 points in all: these come to 980. *Secret* ones stay hidden
+26 in the app. Game Center allows 1,000 points in all: these come to 930. *Secret* ones stay hidden
 in Game Center until earned. Hexecutioner is called Hexterminator in English since December 2026;
 its Game Center id is still `Hexecutioner`.
 
@@ -116,11 +117,12 @@ its Game Center id is still `Hexecutioner`.
 | Hextra Power | Promote a pawn for the first time | 15 |
 | Hextreme Measures | Checkmate using your own king | 70 |
 
-#### Implemented, not yet on Game Center (635 points proposed)
+#### Implemented, not yet on Game Center (585 points proposed)
 In the app, waiting for their App Store Connect entries (see 🚀). The points are proposals, the
-same as `PROPOSED` in `~/HexChessCollection/Achievement Icons/source/make_gamekit.py`; Hexclusion
-Zone, Hexplorer and Hexperimenter went from 60 to 50 and Seasoned Hexpert from 100 to 70 to make
-room for the last seven, which have no badge yet.
+same as `PROPOSED` in `~/HexChessCollection/Achievement Icons/source/make_gamekit.py`; Hexplorer
+and Hexperimenter went from 60 to 50 and Seasoned Hexpert from 100 to 70 to make room for the last
+seven, which have no badge yet. Hexclusion Zone (a smothered mate, 50) went on 8 December 2026,
+far too hard to earn on Gliński's board: it is under Ideas now.
 
 | Achievement | Description | Proposed points |
 | --- | --- | --- |
@@ -130,7 +132,6 @@ room for the last seven, which have no badge yet.
 | Hexceptional Morale | Promote 3 pawns in a single game | 40 |
 | The Great Hexcape | Checkmate after being put in check 3 times | 40 |
 | Hexhausted · *secret* | Have a game last over 100 turns | 30 |
-| Hexclusion Zone | Deliver a smothered mate | 50 |
 | Hexplorer | Visit every tile in a single game | 50 |
 | Hexathon | Win 26 games | 50 |
 | Hexperimenter | Win with 10 different openings | 50 |
@@ -144,7 +145,7 @@ room for the last seven, which have no badge yet.
 | Hextraordinary | Win 100 games | 60 |
 
 #### Ideas
-Not built. 20 points are left of Game Center's 1,000, so adding one means lowering others' proposals.
+Not built. 70 points are left of Game Center's 1,000, so adding one means lowering others' proposals.
 Seasoned Hexpert asks for every other achievement, so the list should be settled before 2.0 ships.
 
 | Achievement | Earn it by |
@@ -157,6 +158,7 @@ Seasoned Hexpert asks for every other achievement, so the list should be settled
 | Hexposed | Giving a discovered check |
 | Hexcentric | Underpromoting to a rook or a bishop (Hexcalibur is the knight) |
 | Hexsurrection | Promoting to a queen after losing yours |
+| Hexclusion Zone | A smothered mate: a knight mates a king boxed in by its own pieces. In the app until 8 December 2026, taken out as far too hard to earn on Gliński's board; its badge is drawn |
 | Queen of Hexes | Having two queens on the board at once |
 | Hexplosive | Checkmating with a pawn |
 | Hexpress Lane | Checkmating within 15 of your moves |

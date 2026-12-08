@@ -135,18 +135,6 @@ final class EarnedAchievementsTests: XCTestCase {
         XCTAssertEqual(try afterMove("b7 b6, k1 k2, g2 g1", from: black, passAndPlay), [.hexpedition])
     }
 
-    func testASmotheredMateByAKnightEarnsHexclusionZone() {
-        let smothered = Game(glinski, from: Position(
-            glinski, white: "Ka1 Ne8", black: "Kf11 Pf10 Pg10 Pe10 Pg9 Pe9", sideToMove: .black))
-        XCTAssertEqual(smothered.outcome, .checkmate(winner: .white))
-
-        let earned = EarnedAchievements.atEnd(smothered.outcome!, in: smothered, players: againstCPU)
-        XCTAssertTrue(earned.contains(.hexclusionZone), "\(earned)")
-        XCTAssertFalse(EarnedAchievements.atEnd(
-            smothered.outcome!, in: smothered, players: Players(white: .cpu, black: .person)
-        ).contains(.hexclusionZone), "the CPU's mate earns the person nothing")
-    }
-
     func testCapturingEnPassantEarnsHexcuseMe() throws {
         let start = Position(glinski, white: "Ka1 Pf5", black: "Kl6 Pg6")
         XCTAssertEqual(try afterMove("f5 f7, g6 f6", from: start, passAndPlay), [.hexcuseMe])

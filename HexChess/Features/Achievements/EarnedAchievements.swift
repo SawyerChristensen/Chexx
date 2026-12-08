@@ -78,11 +78,6 @@ enum EarnedAchievements {
                 if position.pieces(of: winner).count == Position(game.variant).pieces(of: winner).count {
                     earned.append(.tacticalHexcellence)
                 }
-                // Smothered: the king's own pieces fill every tile it could step to, and a knight
-                // gives the mate.
-                if loserReach.isEmpty, position.checkers.contains(where: { position[$0]?.kind == .knight }) {
-                    earned.append(.hexclusionZone)
-                }
             }
 
         case .stalemate:
