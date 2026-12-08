@@ -11,6 +11,8 @@ public enum A11y {
         public static let singlePlayer = "menu.singlePlayer"
         public static let passAndPlay = "menu.passAndPlay"
         public static let online = "menu.online"
+        /// The main menu's SharePlay, there only on a FaceTime call.
+        public static let sharePlay = "menu.sharePlay"
         /// The gear at the right of every tab's top bar.
         public static let settings = "menu.settings"
         /// The trophy and rating at the top left of the main menu, which open the leaderboard.
@@ -63,6 +65,11 @@ public enum A11y {
         public static let nearbyStatus = "online.nearbyStatus"
         /// The opponent's name and photo above the board.
         public static let opponent = "online.opponent"
+    }
+
+    public enum SharePlay {
+        /// The SharePlay page's featured button, saying what it is waiting for.
+        public static let status = "sharePlay.status"
     }
 
     public enum Game {

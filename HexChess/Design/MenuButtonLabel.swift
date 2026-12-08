@@ -77,6 +77,37 @@ struct MenuButtonSpinner: View {
     }
 }
 
+/// A filled button's face while a page waits on someone: what it is doing, with a spinner unless it
+/// has given up, over a line on what to do. Join looking nearby, and SharePlay waiting for the
+/// other player.
+struct MenuStatusFace: View {
+    let title: LocalizedStringKey
+    let caption: LocalizedStringKey
+    var isBusy = true
+
+    @Environment(\.menuScale) private var scale
+
+    var body: some View {
+        VStack(spacing: 2 * scale) {
+            HStack(spacing: 8 * scale) {
+                if isBusy {
+                    MenuButtonSpinner()
+                        .controlSize(.small)
+                }
+                Text(title)
+                    .font(.system(size: 24 * scale, weight: .semibold, design: .serif))
+            }
+            Text(caption)
+                .font(.system(size: 13 * scale, weight: .medium))
+                .opacity(0.85)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .menuButtonFace(.filled)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 extension View {
     /// The shape, height and colours of a menu button, around any label: `MenuButtonLabel`'s words,
     /// or a game's code. On the Play tab the label can go out of sight while the shape stays

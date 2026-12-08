@@ -21,6 +21,8 @@ final class AppComposition {
     let lobby: OnlineLobby
     /// Games with someone nearby, over Bluetooth.
     let nearby: NearbyLobby
+    /// Games with someone on a FaceTime call, over SharePlay.
+    let sharePlay: SharePlayLobby
     let gameServices: GameServices
     /// The knock and tap of the menu's buttons (`MenuButtonPressStyle`).
     let menuPress = MenuPressFeedback()
@@ -120,6 +122,8 @@ final class AppComposition {
             lastGame: LastOnlineGame(defaults: .standard)))
         // A simulator has no Bluetooth: under UI test someone in memory is always looking.
         nearby = AppEnvironment.isOffline ? .pretend() : .bluetooth(account: account)
+        // Nor FaceTime. Listening from now, so that a launch from FaceTime's Join finds it.
+        sharePlay = AppEnvironment.isOffline ? .pretend() : .faceTime(account: account)
     }
 }
 
@@ -132,6 +136,7 @@ extension View {
             .environmentObject(app.quickActions)
             .environment(app.lobby)
             .environment(app.nearby)
+            .environment(app.sharePlay)
             .environment(\.gameServices, app.gameServices)
             .environment(\.imageCache, app.images)
             .environment(\.menuPressFeedback, app.menuPress)

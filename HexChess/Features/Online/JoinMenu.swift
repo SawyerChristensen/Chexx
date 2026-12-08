@@ -225,27 +225,9 @@ struct JoinMenu: View {
 private struct NearbyStatus: View {
     let match: NearbyMatch?
 
-    @Environment(\.menuScale) private var scale
-
     var body: some View {
-        VStack(spacing: 2 * scale) {
-            HStack(spacing: 8 * scale) {
-                if trouble == nil {
-                    MenuButtonSpinner()
-                        .controlSize(.small)
-                }
-                Text(title)
-                    .font(.system(size: 24 * scale, weight: .semibold, design: .serif))
-            }
-            Text(caption)
-                .font(.system(size: 13 * scale, weight: .medium))
-                .opacity(0.85)
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
-        .menuButtonFace(.filled)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier(A11y.Online.nearbyStatus)
+        MenuStatusFace(title: title, caption: caption, isBusy: trouble == nil)
+            .accessibilityIdentifier(A11y.Online.nearbyStatus)
     }
 
     private var trouble: NearbyTrouble? { match?.trouble }
@@ -255,7 +237,8 @@ private struct NearbyStatus: View {
         case nil: "Searching Nearby"
         case .off: "Bluetooth Is Off"
         case .denied: "Bluetooth Not Allowed"
-        case .unsupported: "No Bluetooth"
+        // A FaceTime call's alone (`NearbyTrouble.ended`), which Bluetooth never says.
+        case .unsupported, .ended: "No Bluetooth"
         }
     }
 
@@ -268,7 +251,7 @@ private struct NearbyStatus: View {
         #else
         case .denied: "Allow it for Hex Chess in Settings"
         #endif
-        case .unsupported: "This device can't play nearby"
+        case .unsupported, .ended: "This device can't play nearby"
         }
     }
 }

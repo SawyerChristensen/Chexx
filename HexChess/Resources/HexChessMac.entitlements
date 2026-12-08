@@ -18,6 +18,8 @@
 	</array>
 	<key>com.apple.developer.game-center</key>
 	<true/>
+	<key>com.apple.developer.group-session</key>
+	<true/>
 	<key>keychain-access-groups</key>
 	<array>
 		<string>$(AppIdentifierPrefix)SawyerChristensen.Chexx</string>

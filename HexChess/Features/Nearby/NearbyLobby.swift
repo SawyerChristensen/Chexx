@@ -32,11 +32,14 @@ final class NearbyLobby {
     static func bluetooth(account: Account) -> NearbyLobby {
         NearbyLobby(
             makeLink: { BluetoothLink(token: $0) },
-            name: { [weak account] in
-                guard let account, account.isLoggedIn, !account.displayName.isEmpty else { return nil }
-                return account.displayName
-            },
+            name: { [weak account] in account.flatMap(Self.name(of:)) },
             photo: { [weak account] in account?.nearbyPhoto })
+    }
+
+    /// The name another player is shown for `account`'s player, if they have signed in with one.
+    static func name(of account: Account) -> String? {
+        guard account.isLoggedIn, !account.displayName.isEmpty else { return nil }
+        return account.displayName
     }
 
     /// In memory, with someone else always looking in the same room, who plays Black and never

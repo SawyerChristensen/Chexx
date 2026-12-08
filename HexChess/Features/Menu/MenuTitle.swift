@@ -136,6 +136,7 @@ extension PlayTab.Page {
         case .online: "Online"
         case .host: "Host"
         case .join: "Join"
+        case .sharePlay: "SharePlay"
         }
     }
 
@@ -143,7 +144,7 @@ extension PlayTab.Page {
     var depth: Int {
         switch self {
         case .main: 0
-        case .singlePlayer, .passAndPlay, .online: 1
+        case .singlePlayer, .passAndPlay, .online, .sharePlay: 1
         case .host, .join: 2
         }
     }

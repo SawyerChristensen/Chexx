@@ -4,7 +4,8 @@ import HexChessFormats
 import Observation
 
 /// A game with someone nearby, over Bluetooth, from looking for them to the last move: Join ›
-/// Bluetooth on two devices, with no code, server or internet.
+/// Bluetooth on two devices, with no code, server or internet. Or with someone on a FaceTime call,
+/// over SharePlay (`isSharePlay`, `SharePlayLobby`): the same game, the call in Bluetooth's place.
 ///
 /// Everyone looking says hello to everyone in reach (`NearbyLink`), with a random token and the
 /// device they have chosen. Each puts the tokens of those still looking in order, its own among
@@ -45,6 +46,11 @@ final class NearbyMatch {
     private(set) var opponentLeft = false
     /// The side that has given the game up, if either has.
     private(set) var resigned: Side?
+    /// Everyone else in reach is already playing someone: on a group FaceTime call, whoever
+    /// joins after the first two.
+    private(set) var isFull = false
+    /// Played over a FaceTime call rather than Bluetooth.
+    let isSharePlay: Bool
 
     /// The game's moves, as far as this device knows them.
     @ObservationIgnored private(set) var moves: [Move] = []
@@ -75,25 +81,32 @@ final class NearbyMatch {
     ///   - variant: the one chosen in the menu, played if this device turns out to be White's.
     init(
         token: String = NearbyMatch.newToken(), name: String?, photo: Data? = nil, variant: Variant,
-        link: any NearbyLink
+        link: any NearbyLink, isSharePlay: Bool = false
     ) {
         self.token = token
         self.name = name
         self.photo = photo
         chosenVariant = variant
         self.link = link
+        self.isSharePlay = isSharePlay
     }
 
     /// Sixteen hex digits, so two devices never draw the same.
-    static func newToken() -> String {
-        String(format: "%016llx", UInt64.random(in: 0...UInt64.max))
+    ///
+    /// - Parameter side: the side this device would sooner play, as after a game it played the
+    ///   other. The lower token plays White, so the digits begin low or high to suit.
+    static func newToken(preferring side: Side? = nil) -> String {
+        let token = String(format: "%016llx", UInt64.random(in: 0...UInt64.max))
+        guard let side else { return token }
+        return (side == .white ? "0" : "f") + token.dropFirst()
     }
 
     /// Starts looking. The first time, this is what has the system ask about Bluetooth.
     func start() {
         link.onReceive = { [weak self] in self?.received($0) }
         link.onLink = { [weak self] in self?.linked() }
-        link.onTrouble = { [weak self] in self?.trouble = $0 }
+        link.onGone = { [weak self] in self?.lost($0) }
+        link.onTrouble = { [weak self] in self?.troubled($0) }
         link.start()
         sayHello()
     }
@@ -161,9 +174,28 @@ final class NearbyMatch {
         }
     }
 
+    /// The link has lost a device that said no goodbye. The partner is gone until it is heard from
+    /// again; anyone else is forgotten.
+    private func lost(_ sender: String) {
+        guard !hasLeft else { return }
+        heard[sender] = nil
+        if isPaired {
+            if sender == partner { opponentLeft = true }
+        } else {
+            choose()
+        }
+    }
+
+    private func troubled(_ trouble: NearbyTrouble?) {
+        self.trouble = trouble
+        if trouble == .ended, isPaired { opponentLeft = true }
+    }
+
     private func received(_ data: Data) {
         guard !hasLeft, let message = NearbyMessage(data), message.sender != token,
               !gone.contains(message.sender) else { return }
+        // Back, after the link lost them.
+        if isPaired, message.sender == partner { opponentLeft = false }
         switch message.kind {
         case .hello:
             // One heard twice, or after a newer one, over a second link.
@@ -176,6 +208,7 @@ final class NearbyMatch {
                 if (message.seen ?? 0) < choseAt { sayHello() }
                 sendGame()
             } else {
+                isFull = heard.values.count { $0.paired == true && $0.partner != token } >= 2
                 choose()
             }
         case .moves, .resign:

@@ -42,6 +42,8 @@ struct PlayTab: View {
         case host
         /// Under Online: a friend's game, by its code, or someone's nearby (`JoinMenu`).
         case join
+        /// The FaceTime call's game, until the other player is in it (`SharePlayMenu`).
+        case sharePlay
     }
 
     @Binding var page: Page
@@ -51,6 +53,7 @@ struct PlayTab: View {
     let onPlay: () -> Void
 
     @Environment(OnlineLobby.self) private var lobby
+    @Environment(SharePlayLobby.self) private var sharePlay
     @Environment(\.gameServices) private var services
     @AppStorage(SettingsKey.hasEnteredOnlineGame.name) private var hasEnteredOnlineGame = false
 
@@ -120,6 +123,11 @@ struct PlayTab: View {
             }
         }
         .onAppear(perform: lookForSavedGames)
+        // SharePlay's page left, by Back or for anything else: the call's game is left with it. One
+        // that started has been taken by the board already (`HomeView`).
+        .onChange(of: page) { before, _ in
+            if before == .sharePlay { sharePlay.cancel() }
+        }
         // A game began: Join is put back to Enter Code and Bluetooth for when the menu returns.
         // A game went, here or by the home screen: whether there is one to resume now.
         .onChange(of: game == nil) {
@@ -246,7 +254,7 @@ struct PlayTab: View {
             withAnimation(.snappy) { joinStage = .choosing }
         case .host, .join:
             go(to: .online)
-        case .main, .singlePlayer, .passAndPlay, .online:
+        case .main, .singlePlayer, .passAndPlay, .online, .sharePlay:
             go(to: .main)
         }
     }
@@ -297,6 +305,7 @@ struct PlayTab: View {
         case .singlePlayer: hasSavedSinglePlayerGame
         case .passAndPlay: hasSavedPassAndPlayGame
         case .host: MessagesInvite.isAvailable
+        case .sharePlay: false
         }
         return Set([.featured] + (hasLeading ? [.leading] : []) + (hasTrailing ? [.trailing] : []))
     }
@@ -331,7 +340,7 @@ struct PlayTab: View {
             SinglePlayerOptions()
         case .passAndPlay:
             VariantPicker().fadesAsPageLeaves()
-        case .main, .online, .host, .join:
+        case .main, .online, .host, .join, .sharePlay:
             EmptyView()
         }
     }
@@ -345,6 +354,8 @@ struct PlayTab: View {
             HostMenu(code: $hostCode, back: goBack, play: play)
         case .join:
             JoinMenu(stage: $joinStage, back: goBack, play: play)
+        case .sharePlay:
+            SharePlayMenu(back: goBack)
         case .singlePlayer:
             SinglePlayerMenu(
                 hasSavedGame: hasSavedSinglePlayerGame, back: { go(to: .main) }, play: play)

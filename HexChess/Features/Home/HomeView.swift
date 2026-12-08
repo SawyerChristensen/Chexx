@@ -20,6 +20,8 @@ struct HomeView: View {
     @EnvironmentObject private var gameCenter: GameCenterManager
     @EnvironmentObject private var quickActionManager: QuickActionManager
     @Environment(OnlineLobby.self) private var lobby
+    @Environment(SharePlayLobby.self) private var sharePlay
+    @Environment(\.gameServices) private var services
 
     @State private var tab = HomeTab.play
     /// What stands at the top left of each tab, which turns into the next tab's as the tabs change.
@@ -30,7 +32,7 @@ struct HomeView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        stacked
+        followingSharePlay(stacked)
             .environment(\.topCorner, corner)
             // Over the tabs, the icon at the top left, which turns from one tab's into the next's.
             .overlay { TopCornerOverlay(corner: corner) }
@@ -45,8 +47,12 @@ struct HomeView: View {
                 takeInviteFromLaunch()
             }
             .onChange(of: scenePhase, initial: true) {
-                // Each time the app comes to the front: the week's puzzle reminders, planned again.
-                if scenePhase == .active { Task { await PuzzleReminders.refresh() } }
+                // Each time the app comes to the front: the week's puzzle reminders, planned again,
+                // and a game on a FaceTime call caught up.
+                if scenePhase == .active {
+                    sharePlay.appBecameActive()
+                    Task { await PuzzleReminders.refresh() }
+                }
             }
             .onChange(of: backgroundMusicEnabled) {
                 if backgroundMusicEnabled {
@@ -159,6 +165,44 @@ struct HomeView: View {
         page
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background { MenuBackground().ignoresSafeArea() }
+    }
+
+    // MARK: - SharePlay
+
+    /// The FaceTime call's game (`SharePlayLobby`) takes the Play tab, wherever the player is: its
+    /// waiting page as it comes in, started here or by FaceTime's Join, and its board as soon as the
+    /// other player is in it.
+    private func followingSharePlay(_ content: some View) -> some View {
+        content
+            .onChange(of: sharePlay.match, initial: true, openSharePlayPage)
+            .onChange(of: sharePlay.match?.isPaired, startSharePlayGame)
+    }
+
+    /// Another game on screen is left for it, as its Back would leave it.
+    private func openSharePlayPage() {
+        guard let match = sharePlay.match else { return }
+        guard !match.isPaired else { return startSharePlayGame() }
+        tab = .play
+        game?.controller.stop()
+        withAnimation {
+            game = nil
+            playPage = .sharePlay
+        }
+    }
+
+    /// The board, whose way out is to the main menu, where SharePlay is.
+    private func startSharePlayGame() {
+        guard let match = sharePlay.take() else { return }
+        let setup = GameSetup.nearby(match)
+        let controller = setup.makeController(services: services)
+        tab = .play
+        game?.controller.stop()
+        audioManager.stopBackgroundMusic()
+        withAnimation {
+            game = PlayingGame(setup: setup, controller: controller)
+            playPage = .main
+        }
+        controller.start()
     }
 
     /// A game's notification tapped: the Online page opens the game (`OnlineMenu`), unless it is the

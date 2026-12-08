@@ -15,7 +15,7 @@ struct MenuRating: View {
     static func isShown(on page: PlayTab.Page) -> Bool {
         switch page {
         case .main, .online, .host, .join: true
-        case .singlePlayer, .passAndPlay: false
+        case .singlePlayer, .passAndPlay, .sharePlay: false
         }
     }
 

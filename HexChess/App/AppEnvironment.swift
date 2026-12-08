@@ -29,6 +29,11 @@ enum AppEnvironment {
         /// Someone joins every online game this device makes, a moment later: Ada, who never
         /// moves and accepts any draw offered her (`InMemoryServer.standIn`).
         case onlineOpponent = "-uiTestingOnlineOpponent"
+        /// On a made-up FaceTime call (`PretendCall`): the main menu offers SharePlay, and Ada
+        /// joins any game started.
+        case faceTimeCall = "-uiTestingFaceTimeCall"
+        /// On that call, with a game Ada has started already, as when FaceTime's Join opens the app.
+        case faceTimeJoin = "-uiTestingFaceTimeJoin"
         /// Start signed in as a player who has moved to Game Center, with a few achievements.
         case seedGameCenterProfile = "-uiTestingSeedGameCenterProfile"
         /// Start signed in as a 1.x player who has not: Google, and a name of their own choosing.

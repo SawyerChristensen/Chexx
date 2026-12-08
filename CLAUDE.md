@@ -431,6 +431,23 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   new one (`Account.keepGooglePicture`), else the Game Center photo, kept at each Game Center
   sign-in (`Account.nearbyPhoto`), since a game nearby may have no internet to load either.
   `NearbyTests` pairs and plays devices in memory; only two real phones test Bluetooth itself.
+- **SharePlay.** `Features/SharePlay`: a game over a FaceTime call, which is a game nearby with
+  the call for its radio. Only while the device is on a call (`SharePlayLobby.isOnCall`) the main
+  menu has SharePlay under Pass & Play and Online, with a light crossing it: Sawyer wanted joining
+  over FaceTime as easy as can be (December 2026), so it is one press on the main menu, not under
+  Online. The press starts the call's activity (`HexChessActivity`) and shows a waiting page
+  (`SharePlayMenu`); the other person only takes FaceTime's Join, and the board opens by itself on
+  both (`HomeView.followingSharePlay`). `SharePlayLink` is a `NearbyLink` over the call's
+  messenger, so `NearbyMatch`, `NearbyMode` and `NearbyReaction` play it as any game nearby: the
+  same messages, unrated, no draw offer. Unlike Bluetooth it has a rematch while the call lasts,
+  with the sides swapped, and no Close Hexcounters, which is for Bluetooth. The call is a
+  `FaceTimeCall`: `GroupActivityCall` live, `PretendCall` under UI test
+  (`-uiTestingFaceTimeCall`, `-uiTestingFaceTimeJoin`), since the simulator has no FaceTime. Both
+  entitlements files have `com.apple.developer.group-session`. `SharePlayTests` plays it over a
+  call in memory; only two devices on two Apple Accounts test FaceTime itself. If a command-line
+  Mac build says the provisioning profile lacks Group Activities, Xcode has not added it to the
+  developer account yet: check the code with `CODE_SIGNING_ALLOWED=NO`, tell Sawyer, and keep the
+  entitlement.
 - **iMessage.** `HexChessMessages/`. Messages makes one `MessagesViewController` for the window
   and one for every bubble. The window is one scene (`MessagesScene`, kept by
   `MessagesSceneModel`): one live `BoardView`, placed by `MessagesLayout` in three arrangements.

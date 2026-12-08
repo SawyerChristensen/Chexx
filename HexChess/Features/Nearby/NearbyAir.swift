@@ -53,6 +53,7 @@ final class NearbyAir {
 final class AirLink: NearbyLink {
     var onReceive: ((Data) -> Void)?
     var onLink: (() -> Void)?
+    var onGone: ((String) -> Void)?
     var onTrouble: ((NearbyTrouble?) -> Void)?
     fileprivate(set) var isOn = false
     private weak var air: NearbyAir?

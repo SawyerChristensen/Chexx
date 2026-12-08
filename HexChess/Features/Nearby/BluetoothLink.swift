@@ -31,6 +31,8 @@ final class BluetoothLink: NSObject, NearbyLink {
 
     var onReceive: ((Data) -> Void)?
     var onLink: (() -> Void)?
+    /// Never called: a device that drops out of range is heard from again, or says goodbye.
+    var onGone: ((String) -> Void)?
     var onTrouble: ((NearbyTrouble?) -> Void)?
 
     private let token: String
