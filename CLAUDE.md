@@ -115,11 +115,25 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   (`HexChessKit/UI/Board/AppTheme.swift`: beige, green, blue) holds the board's three shades, the
   last move's tint, the legal-move dots, the coordinates, the accent and the accent's words
   (`words(in:)`). Settings ▸ Theme (`ThemePicker`) stores its id under `SharedSetting.theme`, and
-  `themed()` (`ChosenTheme`), on the window, the Mac's Settings and the iMessage app's window and
-  bubbles, puts it in the environment and in `.tint`. A view reads `@Environment(\.appTheme)`. `Color.accentColor` is the asset
+  `themed()` (`ChosenTheme`), on the window, the Mac's Settings, the iMessage app's window and
+  bubbles and the Learn tab's curling leaves (each hosted on its own, outside the window's
+  environment), puts it in the environment and in `.tint`. A view reads `@Environment(\.appTheme)`. `Color.accentColor` is the asset
   catalogue's beige whatever the theme or the tint: a view that uses it stays beige in every theme
   and every test passes. The Live Activity is drawn in the theme chosen when its game started
-  (`GameLiveActivityAttributes.theme`). The Learn tab's diagrams stay beige: they are pictures.
+  (`GameLiveActivityAttributes.theme`). The Learn tab's diagrams are boards, in the theme too: a
+  piece's page has a `LessonBoard` (Sawyer, December 2026), the piece alone with every tile it may go
+  to lit a flat yellow, the same in every theme. The piece is picked up as a game's is: a touch
+  lifts it, trembling (`Wobble`), and only then are a game's dots over its tiles, with a star where a
+  pawn would be promoted (`BoardTargets`); a second tap puts it down, never a hint's wiggle
+  (Sawyer, December 2026). It moves by a tap on a lit tile, picked up or not, or a drag. The yellow fades as it sets off and its
+  new tiles fade in once it lands, and nothing marks where it came from. Over the rook's board, the
+  first, a line asks the reader to try it (`RulesPicture`'s `caption`). The pawn's page has two pawns: one on f5, which may step two, and one on d8, a step from
+  the end of its file, which may only step one (`Lesson`). A pawn that reaches the end asks what it
+  becomes with the game's `PromotionPicker`, and is that piece, unlit and still, until the board
+  is made again; a touch outside the question takes the step back. Every reader makes a page's
+  board again once the page is out of sight (`pageVisit`): a leaf curled or slid away, a Mac page
+  slid off the window, or, since iOS 18 and macOS 15, a page scrolled wholly off the column. Part
+  3's starting position is a still `BoardView`.
   `AppThemeTests` checks each theme's contrast, in light and dark mode: a new theme must pass it.
 - **The app and its iMessage app share five settings, through an App Group.** The theme, Show
   Legal Moves, Show Coordinates, Low Motion and Sound Effects are `SharedSetting`s

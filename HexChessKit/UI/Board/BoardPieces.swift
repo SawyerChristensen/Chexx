@@ -69,8 +69,8 @@ private struct BoardPiece: View {
     }
 }
 
-/// A picked-up piece trembles.
-private struct Wobble: ViewModifier {
+/// A picked-up piece trembles, in a game and on a Learn board (`LessonBoard`).
+struct Wobble: ViewModifier {
     let isOn: Bool
 
     func body(content: Content) -> some View {

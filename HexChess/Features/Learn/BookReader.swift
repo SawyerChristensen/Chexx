@@ -29,6 +29,8 @@ struct BookReader: View {
     @State private var phase = ScrollPhase.idle
     /// Whether the pages, sliding to a page, move on towards the end of the book or back.
     @State private var slidesOn = true
+    /// How many times each page has left the screen (`pageVisit`).
+    @State private var visits: [Int: Int] = [:]
     @Environment(\.layoutDirection) private var layoutDirection
 
     /// In Arabic and Hebrew the book opens from the right, and its pages turn the other way.
@@ -39,6 +41,7 @@ struct BookReader: View {
             BookLayout(geometry: geometry) {
                 ForEach(RulesPage.allCases) { page in
                     RulesPageView(page: page, isPaged: true)
+                        .environment(\.pageVisit, visits[page.rawValue, default: 0])
                 }
             }
             // From one page to two and back, the pages glide to their new places.
@@ -56,6 +59,12 @@ struct BookReader: View {
         }
         .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.x } action: { old, new in
             follow(from: old, to: new)
+        }
+        .onScrollGeometryChange(for: [Int].self) { geometry.pages(seenAt: $0.contentOffset.x) } action: { old, new in
+            // A page wholly out of sight starts again: slid back to, its pieces are where they started.
+            for page in old where !new.contains(page) {
+                visits[page, default: 0] += 1
+            }
         }
         .onChange(of: geometry) {
             show(bookmark, animated: false)
@@ -163,6 +172,14 @@ extension BookGeometry {
     /// How far the row is slid to show page `index` first, or no further than `lastFirstPage`.
     func offset(ofFirstPage index: Int) -> CGFloat {
         CGFloat(min(max(index, 0), lastFirstPage)) * leafSize.width
+    }
+
+    /// The pages any part of which is on screen with the row slid to `offset`.
+    func pages(seenAt offset: CGFloat) -> [Int] {
+        RulesPage.allCases.indices.filter { index in
+            let page = frame(ofPage: index)
+            return page.maxX > offset + 1 && page.minX < offset + size.width - 1
+        }
     }
 
     /// The first page on screen with the row slid to `offset`.

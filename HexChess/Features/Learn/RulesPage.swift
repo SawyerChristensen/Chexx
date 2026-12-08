@@ -1,3 +1,5 @@
+import HexChessCore
+import HexChessUI
 import SwiftUI
 
 /// The pages of the rules, in order: Gliński's game from the pieces' moves to the credits, a topic
@@ -57,31 +59,32 @@ struct RulesPageContent: View {
             PartHeading("2. Piece Movement")
             PieceHeading("The Rook")
             Paragraph("      The rook moves orthogonally in straight lines. This means the rook moves across the edges of each tile. Because a hexagon has six edges instead of a square's four, there are six possible directions the rook can move in hexagonal chess.")
-            RulesPicture("RookMovement")
+            // The first board that moves: an invitation, which the others need no longer.
+            RulesPicture(.moves(.rook), caption: "Try moving it here:")
         case .bishop:
             PieceHeading("The Bishop")
             Paragraph("      The bishop moves along the diagonals (towards the corners of its tile rather than its edges) and always stays on its color. Since a hexagon has six corners, there are six possible diagonal directions. Note that in hexagonal chess, the corners of hexagons diagonal to each other do not touch.")
-            RulesPicture("BishopMovement")
+            RulesPicture(.moves(.bishop))
         case .queen:
             PieceHeading("The Queen")
             Paragraph("      The queen combines the orthogonal movement of the rook with the diagonal movement of the bishop, granting her a total of 12 possible directions. As in standard chess, the queen remains the most dangerous and valuable piece on the board.")
-            RulesPicture("QueenMovement")
+            RulesPicture(.moves(.queen))
         case .king:
             PieceHeading("The King")
             Paragraph("      The king moves similarly to the queen, but can only move one tile in any direction. A beginner's mistake is forgetting about the one-tile diagonal movement, as those tiles do not share an edge with the king's tile.")
-            RulesPicture("KingMovement")
+            RulesPicture(.moves(.king))
         case .knight:
             PieceHeading("The Knight")
             Paragraph("      The knight moves in a slightly obtuse L-shape. It travels two tiles orthogonally (across edges) and then one tile to the left or right. The knight is the only piece that can jump over other pieces to reach its destination.")
-            RulesPicture("KnightMovement")
+            RulesPicture(.moves(.knight))
         case .pawn:
             PieceHeading("The Pawn")
             Paragraph("      The pawn advances one tile at a time along the columns, with the option to advance two tiles on its first move. It can still be captured en passant. It captures pieces to its immediate left and right (not \"diagonally\" in the hexagonal sense) and can be promoted to any other piece upon reaching the last row.")
-            RulesPicture("PawnMovement")
+            RulesPicture(.moves(.pawn))
         case .differences:
             PartHeading("3. Other Differences")
             Paragraph("      There is no castling in hexagonal chess. There are also nine pawns instead of eight, as well as three bishops (one for each color) instead of the usual two.")
-            RulesPicture("StartingPositions")
+            RulesPicture(.startingPosition)
             Paragraph("      All legal moves are highlighted by default when playing in any mode. To disable this, simply toggle the \"Show Legal Moves\" option in settings. When playing in the \"Pass & Play\" mode, the board rotates after each player's turn. To make this rotation instant, enable the \"Low Motion\" option in settings.")
                 .font(.footnote)
         case .acknowledgements:
@@ -192,47 +195,92 @@ private struct Credit: View {
     }
 }
 
-/// A diagram of the board. In a column it is as wide as the text. On a page of its own
-/// (`isBookPage`) a piece's diagram is drawn at the height the six share (`bookPictureHeight`), at
-/// the foot of the room its text leaves, so that facing diagrams line up; any other takes whatever
-/// height its text leaves. Either is drawn smaller where its text needs the room.
+/// A diagram of the board, drawn in the player's theme as a game's board is. In a column it is as
+/// wide as the text. On a page of its own (`isBookPage`) a piece's diagram is drawn at the height the
+/// six share (`bookPictureHeight`), at the foot of the room its text leaves, so that facing diagrams
+/// line up; any other takes whatever height its text leaves. Either is drawn smaller where its text
+/// needs the room. A caption stands just over the board, wherever the board is.
 private struct RulesPicture: View {
-    let name: String
+    enum Diagram {
+        /// The piece alone, every tile it may go to lit, to be moved about (`LessonBoard`).
+        case moves(PieceKind.ID)
+        /// The pieces where a game starts, to look at.
+        case startingPosition
+    }
+
+    let diagram: Diagram
+    let caption: LocalizedStringKey?
 
     @Environment(\.isBookPage) private var fitsPage
     @Environment(\.bookPictureHeight) private var sharedHeight
     @Environment(\.omitsPictures) private var isOmitted
+    @Environment(\.pageVisit) private var visit
 
-    init(_ name: String) {
-        self.name = name
+    init(_ diagram: Diagram, caption: LocalizedStringKey? = nil) {
+        self.diagram = diagram
+        self.caption = caption
     }
 
     var body: some View {
         if isOmitted {
-            // Nothing, but the space above it is kept: what is measured is the page around it.
-            Color.clear
-                .frame(height: 0)
+            // Nothing but the caption, which is text, and the space above it: what is measured is
+            // the page around the board.
+            VStack(spacing: 0) {
+                captionText
+                Color.clear
+                    .frame(height: 0)
+            }
         } else if fitsPage, let sharedHeight {
-            image
-                .frame(maxHeight: sharedHeight)
-                .frame(maxHeight: .infinity, alignment: .bottom)
-                .layoutPriority(-1)
+            VStack(spacing: 0) {
+                captionText
+                image
+                    .frame(maxHeight: sharedHeight)
+            }
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .layoutPriority(-1)
         } else if fitsPage {
-            image
-                .frame(maxHeight: .infinity)
-                .layoutPriority(-1)
+            VStack(spacing: 0) {
+                captionText
+                image
+                    .frame(maxHeight: .infinity)
+            }
+            .layoutPriority(-1)
         } else {
-            image
+            VStack(spacing: 0) {
+                captionText
+                image
+            }
         }
     }
 
-    private var image: some View {
-        Image(name)
-            .resizable()
-            .scaledToFit()
-            .padding(10)
-            .accessibilityHidden(true) // the paragraph above says what it shows
+    @ViewBuilder private var captionText: some View {
+        if let caption {
+            Text(caption)
+                .italic()
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
+
+    /// The board keeps a tile's width clear at its sides itself.
+    @ViewBuilder private var image: some View {
+        switch diagram {
+        case .moves(let kind):
+            LessonBoard(kind)
+                // Made again, its pieces back where they started, each time the page comes back.
+                .id(visit)
+                .padding(.vertical, 10)
+        case .startingPosition:
+            BoardView(game: Self.start, movable: [], showsLegalMoves: false, showsLastMove: false, onMove: { _ in })
+                .padding(.vertical, 10)
+                // A picture: a tap on it is a tap on the page, and the paragraph above says what it shows.
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private static let start = Game(.glinski)
 }
 
 extension EnvironmentValues {
@@ -244,4 +292,8 @@ extension EnvironmentValues {
     @Entry var bookPictureHeight: CGFloat?
     /// The page is being measured without its diagrams, to size them (`RulesPageText`).
     @Entry var omitsPictures = false
+    /// How many times the page has left the screen: a reader counts one more each time, once it is
+    /// out of sight, and the page's board starts again (`LessonBoard`), so that a page turned back
+    /// to shows its pieces where they started.
+    @Entry var pageVisit = 0
 }

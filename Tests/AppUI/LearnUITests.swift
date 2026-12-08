@@ -75,6 +75,87 @@ final class LearnUITests: HexChessUITestCase {
         XCTAssertFalse(isOffered(app.buttons[A11y.Learn.nextPage]), "upright, the pages scroll again")
     }
 
+    /// A piece's page has a board with the piece alone on it, every tile it may go to lit
+    /// (`LessonBoard`): a tap on one sends it there, and the tiles it may go to from there light up.
+    @MainActor
+    func testAPieceGoesToTheLitTileTapped() {
+        let app = openLearn()
+        // Page 2 is the rook's, standing on f6 with the file lit above and below it.
+        let page = element(A11y.Learn.page(2), in: app)
+        let f9 = page.buttons[A11y.Board.tile("f9")]
+        var swipes = 0
+        while !(f9.exists && f9.isHittable) && swipes < 6 {
+            app.windows.firstMatch.swipeUp(velocity: .slow)
+            swipes += 1
+        }
+        require(f9, "f9, lit above the rook")
+        XCTAssertFalse(page.buttons[A11y.Board.tile("f6")].exists, "the rook's own tile is not lit")
+
+        f9.tap()
+        require(page.buttons[A11y.Board.tile("f6")], "f6, lit below the rook once it is on f9")
+        XCTAssertFalse(page.buttons[A11y.Board.tile("f9")].exists, "the rook's new tile is not lit")
+    }
+
+    /// The piece is picked up as a game's is: a tap lifts it, a second puts it down, and picked up,
+    /// a tap on one of its tiles sends it there.
+    @MainActor
+    func testATapPicksThePieceUpAsInAGame() {
+        let app = openLearn()
+        let page = element(A11y.Learn.page(2), in: app)
+        let rook = page.otherElements[A11y.Board.tile("f6")]
+        let f9 = page.buttons[A11y.Board.tile("f9")]
+        var swipes = 0
+        while !(f9.exists && f9.isHittable) && swipes < 6 {
+            app.windows.firstMatch.swipeUp(velocity: .slow)
+            swipes += 1
+        }
+        require(rook, "the rook, on f6")
+        XCTAssertFalse(rook.isSelected, "not picked up until touched")
+
+        rook.tap()
+        XCTAssertTrue(rook.isSelected, "picked up")
+        rook.tap()
+        XCTAssertFalse(rook.isSelected, "put down by a second tap")
+
+        rook.tap()
+        XCTAssertTrue(rook.isSelected)
+        f9.tap()
+        let moved = page.otherElements[A11y.Board.tile("f9")]
+        require(moved, "the rook, on f9")
+        XCTAssertFalse(moved.isSelected, "put down once it has gone")
+    }
+
+    /// The pawn's page has two pawns, one a step from the end of its file: sent there, it asks what
+    /// it becomes, and is that piece. On an iPad on its side, the leaf turned away and back, it is a
+    /// pawn a step from the end again.
+    @MainActor
+    func testAPromotedPawnStartsAgainOnceItsPageIsTurnedAway() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "only an iPad is held on its side")
+        let app = openLearn()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
+        expectOnScreen(1, in: app)
+
+        // Pages 7 and 8 face each other: the pawn's, and part 3.
+        turnWithContents(to: 8, in: app)
+        expectOnScreen(7, in: app)
+        let end = element(A11y.Learn.page(7), in: app).buttons[A11y.Board.tile("d9")]
+        require(end, "d9, lit over the pawn a step from the end of its file")
+        end.tap()
+        let queen = element(A11y.Board.promotion("queen"), in: app)
+        require(queen, "the question of what the pawn becomes")
+        queen.tap()
+        XCTAssertTrue(queen.waitForNonExistence(timeout: 5), "answered, the question goes")
+        require(element(A11y.Learn.page(7), in: app).buttons[A11y.Board.tile("f6")], "the other pawn's tiles, lit again")
+        XCTAssertFalse(element(A11y.Learn.page(7), in: app).buttons[A11y.Board.tile("d9")].exists, "a queen on d9, which goes nowhere")
+
+        app.buttons[A11y.Learn.previousPage].tap()
+        expectOnScreen(5, in: app)
+        app.buttons[A11y.Learn.nextPage].tap()
+        expectOnScreen(7, in: app)
+        require(element(A11y.Learn.page(7), in: app).buttons[A11y.Board.tile("d9")], "d9 lit again, over a pawn")
+    }
+
     // MARK: - Helpers
 
     @MainActor
@@ -104,11 +185,12 @@ final class LearnUITests: HexChessUITestCase {
         entry.tap()
     }
 
-    /// A tap near the trailing or leading side of the screen, halfway down.
+    /// A tap near the trailing or leading side of the screen, a quarter of the way down: on the
+    /// text, above a piece's board, whose lit tiles take a tap themselves (`LessonBoard`).
     @MainActor
     private func tapSide(trailing: Bool, in app: XCUIApplication) {
         app.windows.firstMatch
-            .coordinate(withNormalizedOffset: CGVector(dx: trailing ? 0.9 : 0.1, dy: 0.5))
+            .coordinate(withNormalizedOffset: CGVector(dx: trailing ? 0.9 : 0.1, dy: 0.25))
             .tap()
     }
 

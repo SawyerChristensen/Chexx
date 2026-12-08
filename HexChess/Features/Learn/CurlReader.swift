@@ -1,4 +1,5 @@
 #if os(iOS)
+import HexChessUI
 import SwiftUI
 import UIKit
 
@@ -144,6 +145,8 @@ private final class Leaves: NSObject, UIPageViewControllerDataSource, UIPageView
     }
 
     private var made: [Int: Leaf] = [:]
+    /// How many times each page has left the screen (`pageVisit`).
+    private var visits: [Int: Int] = [:]
     /// A turn the reader asked for is under way; another waits for it.
     private var isTurning = false
 
@@ -169,6 +172,7 @@ private final class Leaves: NSObject, UIPageViewControllerDataSource, UIPageView
         let first = geometry.firstPage(on: geometry.screen(of: index))
         guard shown != first else { return }
         let leaves = (first..<min(first + perScreen, count)).map(leaf)
+        let before = book.viewControllers ?? []
         let animated = animated && shown != nil
         isTurning = animated
         book.setViewControllers(leaves, direction: first > (shown ?? 0) ? .forward : .reverse, animated: animated) { [weak self] _ in
@@ -176,7 +180,19 @@ private final class Leaves: NSObject, UIPageViewControllerDataSource, UIPageView
             // moved on while it turned.
             guard let self else { return }
             isTurning = false
+            turnedAway(before)
             show(bookmark.wrappedValue, animated: true)
+        }
+        if !animated { turnedAway(before) }
+    }
+
+    /// Of `leaves`, those no longer on screen start again, out of sight: turned back to, their
+    /// pieces are where they started.
+    private func turnedAway(_ leaves: [UIViewController]) {
+        let shown = Set((book?.viewControllers ?? []).compactMap { ($0 as? Leaf)?.index })
+        for case let leaf as Leaf in leaves where !shown.contains(leaf.index) {
+            visits[leaf.index, default: 0] += 1
+            leaf.rootView = page(leaf.index)
         }
     }
 
@@ -208,7 +224,8 @@ private final class Leaves: NSObject, UIPageViewControllerDataSource, UIPageView
             column: geometry.column(onLeaf: index % perScreen).offsetBy(dx: 0, dy: topBleed),
             pictureHeight: geometry.pictureHeight,
             typeSize: typeSize,
-            isMirrored: isMirrored)
+            isMirrored: isMirrored,
+            visit: visits[index, default: 0])
     }
 
     // MARK: - UIPageViewControllerDataSource
@@ -226,7 +243,9 @@ private final class Leaves: NSObject, UIPageViewControllerDataSource, UIPageView
     // MARK: - UIPageViewControllerDelegate
 
     func pageViewController(_ book: UIPageViewController, didFinishAnimating finished: Bool, previousViewControllers: [UIViewController], transitionCompleted completed: Bool) {
-        guard completed, let first = (book.viewControllers?.first as? Leaf)?.index else { return }
+        guard completed else { return }
+        turnedAway(previousViewControllers)
+        guard let first = (book.viewControllers?.first as? Leaf)?.index else { return }
         // A screen that still shows the bookmark keeps it, so that going from two pages to one and
         // back returns to the same page, not the one facing it.
         if geometry.screen(of: bookmark.wrappedValue) != geometry.screen(of: first) {
@@ -260,6 +279,8 @@ private struct LeafPage: View {
     let typeSize: DynamicTypeSize
     /// The book is drawn mirrored, and its print mirrored back.
     let isMirrored: Bool
+    /// How many times the page has left the screen (`pageVisit`).
+    let visit: Int
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -273,9 +294,11 @@ private struct LeafPage: View {
         }
         .scaleEffect(x: isMirrored ? -1 : 1, y: 1)
         // A leaf is hosted on its own, outside the tab's environment: its text is the tab's size,
-        // and its diagram the same size as the other pieces'.
+        // its diagram the same size as the other pieces', and its board in the player's theme.
         .dynamicTypeSize(typeSize)
         .environment(\.bookPictureHeight, pictureHeight)
+        .environment(\.pageVisit, visit)
+        .themed()
     }
 }
 #endif

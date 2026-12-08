@@ -24,6 +24,8 @@ struct SlideReader: View {
     /// Whether the drag under way turns pages, decided as it starts: an upright one scrolls a page
     /// whose text does not fit (`RulesPageView`).
     @State private var dragTurns: Bool?
+    /// How many times each page has left the screen (`pageVisit`).
+    @State private var visits: [Int: Int] = [:]
     @Environment(\.layoutDirection) private var layoutDirection
 
     private var screen: Int { geometry.screen(of: bookmark) }
@@ -74,7 +76,7 @@ struct SlideReader: View {
         case 0: max(pull, 0)
         default: 0
         }
-        return ScreenOfPages(geometry: geometry, screen: index)
+        return ScreenOfPages(geometry: geometry, screen: index, visits: visits)
             .shadow(color: .black.opacity(distance > 0 && distance < 1 ? 0.18 : 0), radius: 12)
             // An offset is measured in the reading direction, from the right in Arabic and Hebrew:
             // a negative one is towards the leading side in every language.
@@ -152,6 +154,12 @@ struct SlideReader: View {
             var still = Transaction()
             still.disablesAnimations = true
             withTransaction(still) {
+                // The pages turned away start again, now out of sight: turned back to, their pieces
+                // are where they started. A screen further away is made again when it next comes.
+                let left = geometry.firstPage(on: screen)
+                for turned in left..<left + geometry.arrangement.pagesPerScreen {
+                    visits[turned, default: 0] += 1
+                }
                 bookmark = page
                 pull = 0
             }
@@ -165,6 +173,8 @@ struct SlideReader: View {
 private struct ScreenOfPages: View {
     let geometry: BookGeometry
     let screen: Int
+    /// How many times each page has left the screen (`pageVisit`).
+    let visits: [Int: Int]
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -172,6 +182,7 @@ private struct ScreenOfPages: View {
             ForEach(Array(geometry.slots.enumerated()), id: \.offset) { position, slot in
                 if let page = RulesPage(rawValue: geometry.firstPage(on: screen) + position) {
                     RulesPageView(page: page, isPaged: true)
+                        .environment(\.pageVisit, visits[page.rawValue, default: 0])
                         .frame(width: slot.width, height: slot.height)
                         .padding(.leading, slot.minX)
                         .padding(.top, slot.minY)

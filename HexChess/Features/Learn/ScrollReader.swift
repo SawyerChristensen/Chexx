@@ -7,7 +7,8 @@ import SwiftUI
 ///
 /// The reader keeps its place (`bookmark`, the page at the top) when the space turns on its side
 /// and the pages are turned instead, and comes back to it; the table of contents scrolls straight
-/// to a page.
+/// to a page. A page scrolled wholly out of sight starts again, as a page turned does
+/// (`pageVisit`): scrolled back to, its pieces are where they started.
 struct ScrollReader: View {
     /// The widest the column is drawn, a readable line.
     let readableWidth: CGFloat
@@ -18,12 +19,16 @@ struct ScrollReader: View {
 
     /// The page at the top of the column.
     @State private var top: Int?
+    /// How many times each page has left the screen (`pageVisit`).
+    @State private var visits: [Int: Int] = [:]
 
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
                 ForEach(RulesPage.allCases) { page in
                     RulesPageView(page: page, isPaged: false)
+                        .environment(\.pageVisit, visits[page.rawValue, default: 0])
+                        .modifier(OutOfSight { visits[page.rawValue, default: 0] += 1 })
                         .id(page.rawValue)
                 }
             }
@@ -46,6 +51,22 @@ struct ScrollReader: View {
             guard let request else { return }
             self.request = nil
             withAnimation(.smooth) { top = request.rawValue }
+        }
+    }
+}
+
+/// Says when the view has scrolled wholly out of sight. Before iOS 18 and macOS 15, never.
+private struct OutOfSight: ViewModifier {
+    let action: () -> Void
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18, macOS 15, *) {
+            // Seen while any of it is: under a hundredth, it has gone.
+            content.onScrollVisibilityChange(threshold: 0.01) { isSeen in
+                if !isSeen { action() }
+            }
+        } else {
+            content
         }
     }
 }
