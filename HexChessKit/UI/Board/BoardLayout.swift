@@ -52,6 +52,15 @@ struct BoardLayout: Equatable {
         hypot(centers[index].x - point.x, centers[index].y - point.y)
     }
 
+    /// How far the board reaches from its middle toward `direction`, a unit vector: to the
+    /// farthest corner of a tile that way.
+    func reach(toward direction: CGVector) -> CGFloat {
+        let middle = CGPoint(x: size.width / 2, y: size.height / 2)
+        return centers.flatMap { Self.corners(center: $0, radius: radius) }
+            .map { ($0.x - middle.x) * direction.dx + ($0.y - middle.y) * direction.dy }
+            .max() ?? 0
+    }
+
     func hexagon(at cell: Cell) -> [CGPoint] {
         Self.corners(center: center(of: cell), radius: radius)
     }

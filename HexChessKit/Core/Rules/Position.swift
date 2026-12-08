@@ -88,6 +88,14 @@ public struct Position: Sendable {
         return (0..<moves.count).map { moves[$0].to }
     }
 
+    /// The moves the piece on a tile could make if checks and turns did not matter: `reach(from:)`
+    /// with what a pawn may become, a move for each piece.
+    public func reachingMoves(from cell: Cell) -> [Move] {
+        let moves = MoveStack()
+        board().addMoves(.all, from: cell.raw, cells[cell.index], to: moves)
+        return (0..<moves.count).map { moves[$0] }
+    }
+
     /// The position after a move the piece can make.
     package func applying(_ move: Move) -> Position {
         let board = board()

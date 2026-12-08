@@ -104,6 +104,18 @@ struct BoardInteractionTests {
         #expect(moves.map(\.promotion) == [.queen, .rook, .bishop, .knight])
     }
 
+    /// The tiles a pawn would be promoted on, which have a star rather than a dot (`BoardTargets`):
+    /// taking on the end of a file promotes too, though a tile whose piece would be taken keeps its
+    /// ring.
+    @Test func aPawnsPromotionTilesAreKnown() {
+        let game = Game(.glinski, from: Position(.glinski, white: "Kg1 Pf10", black: "Kb4 Ng10"))
+        var touch = BoardInteraction()
+        touch.press(cell("f10"), in: game, movable: both)
+        #expect(touch.promotions == [cell("f11"), cell("g10")])
+        touch.press(cell("g1"), in: game, movable: both)
+        #expect(touch.promotions.isEmpty, "a king is never promoted")
+    }
+
     @Test func aTouchTakenAwayPutsThePieceBack() {
         var touch = BoardInteraction()
         touch.press(cell("f5"), in: game, movable: both)

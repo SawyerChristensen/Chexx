@@ -26,6 +26,11 @@ struct BoardInteraction: Equatable {
         return legalMoves.map(\.to).filter { seen.insert($0).inserted }
     }
 
+    /// The targets on which the pawn picked up would be promoted.
+    var promotions: Set<Cell> {
+        Set(legalMoves.filter { $0.promotion != nil }.map(\.to))
+    }
+
     mutating func press(_ cell: Cell?, in game: Game, movable: Set<Side>) {
         guard let cell else { return putDown() }
 

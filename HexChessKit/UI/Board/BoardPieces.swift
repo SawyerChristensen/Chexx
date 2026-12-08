@@ -15,6 +15,9 @@ struct BoardPieces: View {
     let layout: BoardLayout
     let lifted: Cell?
     let lastMovedTo: Cell?
+    let hint: BoardHint?
+    /// The king checkmated, toppled.
+    let toppled: Cell?
     /// How far the board is turned, so the pieces can stay upright.
     let turn: Angle
     let drag: DragTracker
@@ -24,16 +27,21 @@ struct BoardPieces: View {
         ZStack {
             ForEach(pieces) { placed in
                 let isLifted = placed.cell == lifted
+                let isHinted = placed.cell == hint?.cell
+                let isToppled = placed.cell == toppled
                 BoardPiece(
                     image: PieceImage(piece: placed.piece, variant: variant),
                     size: layout.radius * BoardTheme.pieceScale,
                     home: layout.center(of: placed.cell),
                     isLifted: isLifted,
+                    hint: isHinted ? hint?.count : nil,
+                    isToppled: isToppled,
                     turn: turn,
                     drag: drag,
                     reducesMotion: reducesMotion
                 )
-                .zIndex(isLifted ? 2 : placed.cell == lastMovedTo ? 1 : 0)
+                // Over its neighbours, which a hinted or toppling piece overlaps as it rises.
+                .zIndex(isLifted ? 2 : isHinted || isToppled ? 1.5 : placed.cell == lastMovedTo ? 1 : 0)
                 .transition(.opacity)
             }
         }
@@ -50,6 +58,9 @@ private struct BoardPiece: View {
     let size: CGFloat
     let home: CGPoint
     let isLifted: Bool
+    /// The hint's count while one points to this piece.
+    let hint: Int?
+    let isToppled: Bool
     let turn: Angle
     let drag: DragTracker
     let reducesMotion: Bool
@@ -59,6 +70,8 @@ private struct BoardPiece: View {
         image
             .frame(width: size, height: size)
             .modifier(Wobble(isOn: isLifted && !reducesMotion))
+            .modifier(HintWiggle(hint: hint, reducesMotion: reducesMotion))
+            .modifier(Topple(isOn: isToppled, height: size, reducesMotion: reducesMotion))
             .scaleEffect(isLifted ? BoardTheme.liftedScale : 1)
             .animation(drop, value: isLifted)
             .rotationEffect(-turn)
@@ -81,5 +94,110 @@ struct Wobble: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+/// The piece a hint points to rises a little and rocks on its base, twice, as if nudged; with
+/// less motion it fades and comes back twice instead. Again each time the hint's count changes.
+struct HintWiggle: ViewModifier {
+    let hint: Int?
+    let reducesMotion: Bool
+
+    /// How far it leans each way.
+    private static let tilt = 12.0
+
+    struct Pose {
+        var degrees = 0.0
+        var scale = 1.0
+        var opacity = 1.0
+    }
+
+    func body(content: Content) -> some View {
+        content.keyframeAnimator(initialValue: Pose(), trigger: hint) { piece, pose in
+            // A piece the hint has left is still, though its keyframes run on once more.
+            let pose = hint == nil ? Pose() : pose
+            piece
+                .scaleEffect(pose.scale)
+                .rotationEffect(.degrees(pose.degrees), anchor: .bottom)
+                .opacity(pose.opacity)
+        } keyframes: { _ in
+            let tilt = reducesMotion ? 0 : Self.tilt
+            let rise = reducesMotion ? 1 : 1.15
+            let fade = reducesMotion ? 0.3 : 1
+            KeyframeTrack(\.scale) {
+                CubicKeyframe(rise, duration: 0.12)
+                LinearKeyframe(rise, duration: 0.44)
+                SpringKeyframe(1, duration: 0.24)
+            }
+            KeyframeTrack(\.degrees) {
+                LinearKeyframe(0, duration: 0.06)
+                CubicKeyframe(tilt, duration: 0.1)
+                CubicKeyframe(-tilt, duration: 0.13)
+                CubicKeyframe(tilt, duration: 0.13)
+                CubicKeyframe(-tilt, duration: 0.13)
+                SpringKeyframe(0, duration: 0.25)
+            }
+            KeyframeTrack(\.opacity) {
+                CubicKeyframe(fade, duration: 0.2)
+                CubicKeyframe(1, duration: 0.2)
+                CubicKeyframe(fade, duration: 0.2)
+                CubicKeyframe(1, duration: 0.2)
+            }
+        }
+    }
+}
+
+/// A checkmated king hops, turning half a circle in the air, and lands upside down, where it stays
+/// (`BoardTheme.toppleWait`, `toppleFlight`). A board that shows a mate from the start, or with
+/// less motion, has it upside down at once; one stepped back from the mate has it upright at once.
+private struct Topple: ViewModifier {
+    let isOn: Bool
+    /// The piece's size: it rises about its own height.
+    let height: CGFloat
+    let reducesMotion: Bool
+
+    struct Flight {
+        /// Still to turn before it is upside down.
+        var degrees = 0.0
+        /// How high it is, in its own heights.
+        var rise = 0.0
+        var scale = 1.0
+    }
+
+    func body(content: Content) -> some View {
+        content.keyframeAnimator(initialValue: Flight(), trigger: isOn) { piece, flight in
+            let flight = isOn && !reducesMotion ? flight : Flight()
+            piece
+                .scaleEffect(flight.scale)
+                .rotationEffect(.degrees((isOn ? 180 : 0) + flight.degrees))
+                .offset(y: -flight.rise * height)
+        } keyframes: { _ in
+            let wait = BoardTheme.toppleWait
+            let up = BoardTheme.toppleFlight * 0.52
+            let down = BoardTheme.toppleFlight - up
+            KeyframeTrack(\.degrees) {
+                MoveKeyframe(-180)
+                LinearKeyframe(-180, duration: wait)
+                CubicKeyframe(0, duration: up + down)
+            }
+            KeyframeTrack(\.rise) {
+                MoveKeyframe(0)
+                LinearKeyframe(0, duration: wait)
+                CubicKeyframe(0.9, duration: up)
+                CubicKeyframe(0, duration: down)
+                // A little bounce as it lands.
+                CubicKeyframe(0.07, duration: 0.09)
+                CubicKeyframe(0, duration: 0.09)
+            }
+            KeyframeTrack(\.scale) {
+                MoveKeyframe(1)
+                LinearKeyframe(1, duration: wait)
+                CubicKeyframe(1.2, duration: up)
+                CubicKeyframe(1, duration: down)
+            }
+        }
+        // Upside down, or upright again, at once: never turned by an animation the change came
+        // with, such as the mating piece's slide, which would spin it the wrong way first.
+        .animation(nil, value: isOn)
     }
 }

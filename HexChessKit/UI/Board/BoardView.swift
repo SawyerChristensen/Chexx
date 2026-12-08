@@ -11,6 +11,7 @@ public struct BoardView: View {
     private let showsLastMove: Bool
     private let showsCoordinates: Bool
     private let lowMotion: Bool
+    private let hint: BoardHint?
     private let onPickUp: (Cell?) -> Void
     private let onMove: (Move) -> Void
 
@@ -35,12 +36,13 @@ public struct BoardView: View {
     ///   - showsLastMove: Whether the tile the last move left and the one it went to are tinted.
     ///   - showsCoordinates: Whether the edge tiles carry their file's letter and rank's number.
     ///   - lowMotion: As well as the system's own setting.
+    ///   - hint: A piece to point the player to, which wiggles each time a new one comes.
     ///   - onPickUp: Called with the piece's tile, or nil when it is put down.
     ///   - onMove: Called with a legal move.
     public init(
         game: Game, orientation: Side = .white, movable: Set<Side> = [.white, .black],
         showsLegalMoves: Bool = true, showsLastMove: Bool = true, showsCoordinates: Bool = false,
-        lowMotion: Bool = false,
+        lowMotion: Bool = false, hint: BoardHint? = nil,
         onPickUp: @escaping (Cell?) -> Void = { _ in }, onMove: @escaping (Move) -> Void
     ) {
         self.game = game
@@ -50,6 +52,7 @@ public struct BoardView: View {
         self.showsLastMove = showsLastMove
         self.showsCoordinates = showsCoordinates
         self.lowMotion = lowMotion
+        self.hint = hint
         self.onPickUp = onPickUp
         self.onMove = onMove
     }
@@ -66,6 +69,21 @@ public struct BoardView: View {
     public static func roomForCoordinates(beside shape: BoardShape, width: CGFloat) -> CGFloat {
         BoardLayout(shape, fitting: CGSize(width: width, height: .greatestFiniteMagnitude)).radius
             * BoardCoordinates.overflow
+    }
+
+    /// From a checkmating move until its king has landed upside down and its tile is red: what
+    /// says the game is over waits this long, so as not to cover it.
+    public static let checkmateTime = Duration.seconds(
+        BoardTheme.toppleWait + BoardTheme.toppleFlight + BoardTheme.mateTileFade)
+
+    /// How far a board of `shape` drawn `width` wide reaches from its middle, upright, toward
+    /// `angle` clockwise from straight up: to the farthest corner of a tile that way, from
+    /// whichever side it is seen. What stands beside a turned board keeps clear of it so.
+    public static func reach(of shape: BoardShape, width: CGFloat, toward angle: Angle) -> CGFloat {
+        let layout = BoardLayout(shape, fitting: CGSize(width: width, height: .greatestFiniteMagnitude))
+        let way = CGVector(dx: sin(angle.radians), dy: -cos(angle.radians))
+        // Seen from Black's side, the board is turned half a circle.
+        return max(layout.reach(toward: way), layout.reach(toward: CGVector(dx: -way.dx, dy: -way.dy)))
     }
 
     public var body: some View {
@@ -97,6 +115,11 @@ public struct BoardView: View {
         }
         .onDisappear { frameRate.set(active: false) }
         .sensoryFeedback(.error, trigger: refusals)
+        // A wiggle VoiceOver cannot see: it says the piece's tile instead.
+        .onChange(of: hint) {
+            guard let hint else { return }
+            AccessibilityNotification.Announcement(BoardAccessibility.label(for: hint.cell, in: game)).post()
+        }
     }
 
     // MARK: - Drawing
@@ -106,6 +129,7 @@ public struct BoardView: View {
         return ZStack {
             BoardTiles(board: game.board, layout: layout)
             BoardTint(tiles: lastMoveTiles, color: theme.lastMove, layout: layout)
+            BoardMateTile(tile: matedKing, layout: layout, reducesMotion: reducesMotion)
             if showsCoordinates {
                 BoardCoordinates(board: game.board, layout: layout, turn: turn, reducesMotion: reducesMotion)
                     // They go at once: faded out while the board moved, they stood where it had
@@ -117,11 +141,12 @@ public struct BoardView: View {
                 layout: layout, reducesMotion: reducesMotion)
             BoardTargets(
                 tiles: showsLegalMoves ? interaction.targets : [],
-                occupied: Set(game.placedPieces.map(\.cell)), layout: layout)
+                occupied: Set(game.placedPieces.map(\.cell)), promotions: interaction.promotions,
+                turn: turn, layout: layout)
             BoardPieces(
                 pieces: shownPieces, variant: game.variant, layout: layout,
-                lifted: interaction.selected, lastMovedTo: game.lastMove?.move.to,
-                turn: turn, drag: drag, reducesMotion: reducesMotion)
+                lifted: interaction.selected, lastMovedTo: game.lastMove?.move.to, hint: hint,
+                toppled: matedKing, turn: turn, drag: drag, reducesMotion: reducesMotion)
         }
         .contentShape(.rect)
         .gesture(dragGesture(layout))
@@ -135,6 +160,12 @@ public struct BoardView: View {
     private var lastMoveTiles: [Cell] {
         guard showsLastMove, let move = game.lastMove?.move else { return [] }
         return [move.from, move.to]
+    }
+
+    /// The king checkmated, which lies toppled on a red tile, whichever side it is.
+    private var matedKing: Cell? {
+        guard case .checkmate(let winner) = game.outcome else { return nil }
+        return game.position.royalCell(of: winner.opponent)
     }
 
     /// A pawn waiting to be promoted is shown where it is going.
@@ -214,6 +245,19 @@ public struct BoardView: View {
         interaction.putDown()
         promotion = []
         drag.location = nil
+    }
+}
+
+/// A piece the player is pointed to, as a puzzle's hint points to the piece to move. It is not
+/// tinted: it rocks on its base, twice, each time a hint comes, and VoiceOver says its tile.
+public struct BoardHint: Equatable, Sendable {
+    public let cell: Cell
+    /// Goes up with each hint, so that the same piece pointed to again wiggles again.
+    public let count: Int
+
+    public init(cell: Cell, count: Int) {
+        self.cell = cell
+        self.count = count
     }
 }
 

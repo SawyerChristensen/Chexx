@@ -45,13 +45,43 @@ struct BoardTint: View {
     }
 }
 
+/// The checkmated king's tile, red. It fades in once the king has landed on it upside down
+/// (`BoardTheme.mateTile`), and goes at once: stepped back from the mate, the board is as it was.
+struct BoardMateTile: View {
+    let tile: Cell?
+    let layout: BoardLayout
+    let reducesMotion: Bool
+
+    var body: some View {
+        ZStack {
+            if let tile {
+                let path = ScaledToFrame(path: Path(tiles: [tile], in: layout), size: layout.size)
+                ZStack {
+                    path.fill(BoardTheme.check)
+                    // Covers the hairline that smoothing leaves between it and the next tile.
+                    path.stroke(BoardTheme.check, lineWidth: 0.5)
+                }
+                .transition(.opacity)
+            }
+        }
+        .animation(tile == nil ? nil : BoardTheme.mateTile(reducesMotion: reducesMotion), value: tile)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 /// Where the piece picked up may go, as chess.com marks it: a dot in the middle of an empty tile,
-/// and a ring round the edge of a tile whose piece would be taken. Not a tint, which is the last
+/// and a ring round the edge of a tile whose piece would be taken. An empty tile a pawn would be
+/// promoted on has a star instead of a dot (Sawyer, December 2026). Not a tint, which is the last
 /// move's (`BoardTint`), and still.
 struct BoardTargets: View {
     let tiles: [Cell]
     /// The tiles that hold a piece.
     let occupied: Set<Cell>
+    /// The tiles the piece, a pawn, would be promoted on.
+    let promotions: Set<Cell>
+    /// How far the board is turned, which the stars are turned back by, to point up.
+    let turn: Angle
     let layout: BoardLayout
 
     @Environment(\.appTheme) private var theme
@@ -60,6 +90,8 @@ struct BoardTargets: View {
         let ring = layout.radius * 0.13
         ZStack {
             ScaledToFrame(path: dots, size: layout.size)
+                .fill(theme.target)
+            ScaledToFrame(path: stars, size: layout.size)
                 .fill(theme.target)
             // Inside the tile's edge by the line's own width, so two rings side by side stay two.
             ScaledToFrame(
@@ -75,12 +107,35 @@ struct BoardTargets: View {
     private var dots: Path {
         let radius = layout.radius * 0.3
         var path = Path()
-        for tile in tiles where !occupied.contains(tile) {
+        for tile in tiles where !occupied.contains(tile) && !promotions.contains(tile) {
             let center = layout.center(of: tile)
             path.addEllipse(in: CGRect(
                 x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius))
         }
         return path
+    }
+
+    /// A five-pointed star on each empty tile a pawn would be promoted on, about as much colour
+    /// as a dot.
+    private var stars: Path {
+        let outer = layout.radius * 0.45
+        let inner = outer * 0.48
+        // Pointing up on screen: in the board's own frame, up turned back by the board's turn.
+        let up = -Double.pi / 2 - turn.radians
+        var path = Path()
+        for tile in tiles where promotions.contains(tile) && !occupied.contains(tile) {
+            let center = layout.center(of: tile)
+            path.addLines((0..<10).map { point in
+                let radius = point.isMultiple(of: 2) ? outer : inner
+                let angle = up + Double(point) * .pi / 5
+                return CGPoint(x: center.x + radius * cos(angle), y: center.y + radius * sin(angle))
+            })
+            path.closeSubpath()
+        }
+        // Its points softened, as a symbol's are: one shape, since the colour is see-through and
+        // a line drawn over the fill would show.
+        let rim = path.strokedPath(StrokeStyle(lineWidth: layout.radius * 0.06, lineJoin: .round))
+        return path.union(rim)
     }
 }
 
@@ -119,7 +174,7 @@ struct BoardGlow: View {
 /// A path drawn for a board of `size`, scaled to the frame it is drawn in, which is another size
 /// only while the board's frame glides to `size`: so that it grows and shrinks with the tiles
 /// (`BoardTiles`).
-private struct ScaledToFrame: Shape {
+struct ScaledToFrame: Shape {
     let path: Path
     let size: CGSize
 

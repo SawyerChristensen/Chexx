@@ -377,7 +377,8 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   ask: `CPUMode` answers at once, the game is the person's loss, its saved file goes, and the
   card offers a rematch (Sawyer, December 2026).
   `BoardView` tints the last move's two tiles (`BoardTint`), puts a dot on each tile a picked-up
-  piece may go to and a ring round a piece it may take (`BoardTargets`), and prints the files'
+  piece may go to, a star instead where a pawn would be promoted (Sawyer, December 2026), and a
+  ring round a piece it may take, promoting or not (`BoardTargets`), and prints the files'
   letters and the ranks' numbers outside its rim (`BoardCoordinates`; Settings ▸ Show
   Coordinates), which go round with the board when it turns: `BoardPageLayout` keeps room for the
   letters over and under it. When the game ends `GameOverCard` is over the board: both players,
