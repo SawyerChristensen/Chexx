@@ -87,10 +87,14 @@ export function isPlayerID(value: string): boolean {
   return /^[A-Za-z0-9]{1,128}$/.test(value);
 }
 
-/** A display name as it'll be shown to strangers: printable, trimmed, not too long. */
+/** A display name as it'll be shown to strangers: printable, trimmed, not too long. A name that is
+ *  an email address, as 1.x named an email-and-password player, keeps only the part before the @
+ *  (Sawyer, 2026-12-05). */
 export function cleanName(value: unknown): string {
   if (typeof value !== "string") return "";
-  return value.replace(/[\p{C}]/gu, "").trim().slice(0, 24);
+  const name = value.replace(/[\p{C}]/gu, "").trim();
+  const isAddress = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(name);
+  return (isAddress ? name.slice(0, name.indexOf("@")) : name).slice(0, 24);
 }
 
 /** A flag: two capital letters (an ISO country code, as `Account.country` keeps it; "ZZ" from a

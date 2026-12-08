@@ -16,6 +16,8 @@ describe("the player's profile", () => {
     const alice = await devPlayer("alice");
     expect((await callJSON("/v1/me", { method: "PATCH", token: alice.token, body: { name: "  Alice B  ", country: "NL" } })).body).toMatchObject({ name: "Alice B", country: "NL" });
     expect(await callJSON("/v1/me", { method: "PATCH", token: alice.token, body: { name: "   " } })).toEqual({ status: 400, body: { error: "badName" } });
+    // The leaderboard is for strangers: nobody is shown by a whole email address.
+    expect((await callJSON("/v1/me", { method: "PATCH", token: alice.token, body: { name: "alice.b@example.com" } })).body).toMatchObject({ name: "alice.b" });
     expect(await callJSON("/v1/me", { method: "PATCH", token: alice.token, body: { country: "Netherlands" } })).toEqual({ status: 400, body: { error: "badCountry" } });
     expect((await callJSON("/v1/me", { method: "PATCH", token: alice.token, body: { country: "" } })).body).toMatchObject({ country: "" });
   });

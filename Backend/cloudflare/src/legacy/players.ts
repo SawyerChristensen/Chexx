@@ -119,7 +119,7 @@ export async function legacyPlayer(entry: LegacyEntry, now: number): Promise<Jud
 /** The profile a document gives, checked as 2.0 checks what an app sends it. */
 export async function legacyProfile(uid: string, document: LegacyDocument): Promise<LegacyProfile> {
   // 1.x wrote its placeholders into the document now and then ("none found on hard drive").
-  const name = /^none found on /.test(document.name) ? "" : cleanName(withoutAddress(document.name));
+  const name = /^none found on /.test(document.name) ? "" : cleanName(document.name);
   const country = /^[A-Za-z]{2}$/.test(document.country) ? document.country.toUpperCase() : "";
   const rated = document.rating !== null && Number.isFinite(document.rating);
   const achievements: Record<string, boolean> = {};
@@ -146,13 +146,6 @@ export async function legacyProfile(uid: string, document: LegacyDocument): Prom
 }
 
 /** A base64 JPEG of at most 64 KB, as `PUT /v1/me/avatar` takes, with its version; else null. */
-/** 1.x named an email-and-password player after their email address, and 2.0's leaderboard is for
- *  strangers: a name that is an address keeps only the part before the @ (Sawyer, 2026-12-05). */
-function withoutAddress(name: string): string {
-  const trimmed = name.trim();
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed) ? trimmed.slice(0, trimmed.indexOf("@")) : name;
-}
-
 async function checkPhoto(base64: string): Promise<{ base64: string; version: string } | null> {
   let bytes: Uint8Array<ArrayBuffer>;
   try {
