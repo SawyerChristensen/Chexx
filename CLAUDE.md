@@ -216,7 +216,7 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   land loose in the app and the exclusions find nothing. Xcode drops that line when it saves the
   project (seen December 2026), so after Xcode saves it, look that it is still there;
   `AppBundleTests.testTheAppCarriesNoGameCenterDocument` fails if it is gone. App Store Connect has
-  all 27 since 8 December 2026 (Hexclusion Zone until Sawyer deletes it) and holds their points
+  all 26 since 8 December 2026 and holds their points
   (`TO DO.md` lists them), which the document repeats. `scripts/create_achievements.py` (v2 API) makes an achievement App Store Connect
   lacks, with its languages and badge, and brings one not yet in review in line with
   `scripts/metadata.json` and the drawn badges; with `--new-versions` it makes a live one's next

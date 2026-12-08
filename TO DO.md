@@ -50,7 +50,7 @@ Decided 2026-12-05: this ships in 2.0. The screenshots, the upload and TestFligh
 - [x] New Game Center achievements
   - [x] built: Hexcuse Me, Hexcommunicated, Hexodus, Hexistential Crisis, Close Hexcounters, Sixth Sense and Hextraordinary, and Hexecutioner renamed Hexterminator in English (📎 Reference) — 🤖 agent
   - [x] in App Store Connect: the 18 that 2.0 adds, created 8 December 2026 by `scripts/create_achievements.py`, to go to review with 2.0; the seven newest at first in English only and with no badge, in all 29 languages with their badges since 9 December 2026 — 🤖 agent
-  - [x] Hexclusion Zone (a smothered mate) taken out of the app, 8 December 2026: far too hard to earn on Gliński's board. App Store Connect keeps it until Sawyer deletes it there (`TO DO_human.md`) — 🤖 agent
+  - [x] Hexclusion Zone (a smothered mate) taken out of the app, 8 December 2026: far too hard to earn on Gliński's board. Deleted from App Store Connect on 9 December 2026, never having been live: 930 points in all — 🤖 agent
 - [x] Update the Game Center achievement icons: the nine live achievements have the new badges, all 29 languages and Hexterminator's English name in a version 3 of each, made 8 December 2026 by `scripts/create_achievements.py --new-versions`, which goes to review with 2.0. The seven newest were drawn the same day (*New achievement icons*, below) and have been in App Store Connect since 9 December 2026 — 🤖 agent
 - [x] Ask for ratings when a user gets a puzzle streak of two, a first win online or against the cpu
 - [x] SharePlay: play a friend over FaceTime — 👤 human
@@ -63,7 +63,7 @@ Decided 2026-12-05: this ships in 2.0. The screenshots, the upload and TestFligh
 In the order of *Before 2.0 ships*. Claude never uploads, deploys, merges into `main`, tags or pushes.
 - [ ] The 2.0 device pass: the Mac, iMessage, and what only a phone shows — 👤 human
 - [ ] Words: What's New for 2.0, and the drafted translations — 👤 human
-- [ ] App Store Connect: Hexclusion Zone deleted, the 2.0 versions with the 17 new achievements and the nine updated ones, new screenshots — 👤 human
+- [ ] App Store Connect: the 2.0 versions with the 17 new achievements and the nine updated ones, new screenshots — 👤 human
 - [ ] App Privacy answers and the privacy policy — 👤 human
 - [ ] Upload 2.0, and the TestFlight checks on staging — 👤 human
 - [ ] A longer TestFlight with friends — 👤 human
@@ -127,7 +127,8 @@ Connect holds them now. Hexplorer and Hexperimenter went from 60 to 50 and Seaso
 100 to 70 to make room for the last seven,
 created in English only and with no badge and given all 29 languages and their badges on
 9 December 2026. Hexclusion Zone (a smothered mate, 50) went
-on 8 December 2026, far too hard to earn on Gliński's board: it is under Ideas now.
+on 8 December 2026, far too hard to earn on Gliński's board, and out of App Store Connect the next
+day: it is under Ideas now.
 
 | Achievement | Description | Points |
 | --- | --- | --- |
@@ -163,7 +164,7 @@ Seasoned Hexpert asks for every other achievement, so the list should be settled
 | Hexposed | Giving a discovered check |
 | Hexcentric | Underpromoting to a rook or a bishop (Hexcalibur is the knight) |
 | Hexsurrection | Promoting to a queen after losing yours |
-| Hexclusion Zone | A smothered mate: a knight mates a king boxed in by its own pieces. In the app until 8 December 2026, taken out as far too hard to earn on Gliński's board; its badge is drawn |
+| Hexclusion Zone | A smothered mate: a knight mates a king boxed in by its own pieces. In the app until 8 December 2026, taken out as far too hard to earn on Gliński's board, and deleted from App Store Connect on 9 December 2026; its badge is drawn |
 | Queen of Hexes | Having two queens on the board at once |
 | Hexplosive | Checkmating with a pawn |
 | Hexpress Lane | Checkmating within 15 of your moves |

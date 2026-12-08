@@ -47,12 +47,12 @@ REPO = um.SCRIPT_DIR.parent
 BADGES = Path("~/HexChessCollection/Achievement Icons/PNG").expanduser()
 GAME_CENTER_LIMIT = 1000
 
-# The 18 achievements 2.0 adds: (points, secret). The points are TO DO.md's proposals of
-# 8 December 2026, 980 of Game Center's 1,000 with the nine already live. Once an achievement is
+# The 17 achievements 2.0 adds: (points, secret). The points are TO DO.md's proposals of
+# 8 December 2026, 930 of Game Center's 1,000 with the nine already live (Hexclusion Zone, 50,
+# was made too, and deleted on 9 December 2026, the app no longer having it). Once an achievement is
 # in App Store Connect, App Store Connect holds its points, and this is not read for it again.
 NEW: dict[str, tuple[int, bool]] = {
     "TacticalHexcellence": (40, False),
-    "HexclusionZone": (50, False),
     "UnHexcitingFinish": (30, True),
     "HexceptionalMorale": (40, False),
     "TheGreatHexcape": (40, False),
