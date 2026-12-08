@@ -49,9 +49,9 @@ Decided 2026-12-05: this ships in 2.0. The screenshots, the upload and TestFligh
   - [x] the checks on two phones (`TO DO_human.md`) — 👤 human
 - [x] New Game Center achievements
   - [x] built: Hexcuse Me, Hexcommunicated, Hexodus, Hexistential Crisis, Close Hexcounters, Sixth Sense and Hextraordinary, and Hexecutioner renamed Hexterminator in English (📎 Reference) — 🤖 agent
-  - [x] in App Store Connect: the 18 that 2.0 adds, created 8 December 2026 by `scripts/create_achievements.py`, to go to review with 2.0; the seven newest at first in English only and with no badge — 🤖 agent
+  - [x] in App Store Connect: the 18 that 2.0 adds, created 8 December 2026 by `scripts/create_achievements.py`, to go to review with 2.0; the seven newest at first in English only and with no badge, in all 29 languages with their badges since 9 December 2026 — 🤖 agent
   - [x] Hexclusion Zone (a smothered mate) taken out of the app, 8 December 2026: far too hard to earn on Gliński's board. App Store Connect keeps it until Sawyer deletes it there (`TO DO_human.md`) — 🤖 agent
-- [x] Update the Game Center achievement icons: the nine live achievements have the new badges, all 29 languages and Hexterminator's English name in a version 3 of each, made 8 December 2026 by `scripts/create_achievements.py --new-versions`, which goes to review with 2.0. The seven newest were drawn the same day (*New achievement icons*, below) — 🤖 agent
+- [x] Update the Game Center achievement icons: the nine live achievements have the new badges, all 29 languages and Hexterminator's English name in a version 3 of each, made 8 December 2026 by `scripts/create_achievements.py --new-versions`, which goes to review with 2.0. The seven newest were drawn the same day (*New achievement icons*, below) and have been in App Store Connect since 9 December 2026 — 🤖 agent
 - [x] Ask for ratings when a user gets a puzzle streak of two, a first win online or against the cpu
 - [x] SharePlay: play a friend over FaceTime — 👤 human
   - [x] built: on a FaceTime call the main menu has SharePlay; one press, the other takes FaceTime's Join, and both are at the board. Rematch swaps sides. Unrated, as over Bluetooth
@@ -124,8 +124,9 @@ new badges, all 29 languages and Hexterminator's English name, and goes to revie
 #### In App Store Connect, going to review with 2.0 (585 points)
 Created on 8 December 2026 by `scripts/create_achievements.py`, with these points; App Store
 Connect holds them now. Hexplorer and Hexperimenter went from 60 to 50 and Seasoned Hexpert from
-100 to 70 to make room for the last seven, created in English only and with no badge: running the
-script again adds their languages and badges once `metadata.json` and the badge folder have them. Hexclusion Zone (a smothered mate, 50) went
+100 to 70 to make room for the last seven,
+created in English only and with no badge and given all 29 languages and their badges on
+9 December 2026. Hexclusion Zone (a smothered mate, 50) went
 on 8 December 2026, far too hard to earn on Gliński's board: it is under Ideas now.
 
 | Achievement | Description | Points |
