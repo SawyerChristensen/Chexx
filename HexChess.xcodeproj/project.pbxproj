@@ -840,6 +840,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Hex Chess";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.board-games";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Bluetooth finds a friend near you who pressed Bluetooth too, so you can play without an internet connection.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				"INFOPLIST_KEY_UILaunchStoryboardName[sdk=macosx*]" = "";
@@ -891,6 +892,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Hex Chess";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.board-games";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Bluetooth finds a friend near you who pressed Bluetooth too, so you can play without an internet connection.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				"INFOPLIST_KEY_UILaunchStoryboardName[sdk=macosx*]" = "";
