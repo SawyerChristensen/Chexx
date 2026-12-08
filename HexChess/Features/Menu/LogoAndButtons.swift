@@ -45,7 +45,7 @@ private extension View {
     /// shadow of the whole, not one per piece.
     func standsOffPage(scale: CGFloat) -> some View {
         compositingGroup()
-            .shadow(color: .black.opacity(0.16), radius: 16 * scale, y: 6 * scale)
+            .shadow(color: .black.opacity(0.12), radius: 14 * scale, y: 5 * scale)
     }
 }
 

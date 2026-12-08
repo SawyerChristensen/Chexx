@@ -62,7 +62,7 @@ struct PuzzlesTab: View {
         }
         .onChange(of: session != nil && !streakIsOverHeading) { _, isInTopBar in
             // Over the heading now (an iPhone Duo folding): nothing drawn at the top left either.
-            if !isInTopBar { topCorner?.record(nil, on: .puzzles) }
+            if !isInTopBar { topCorner?.report(nil, on: .puzzles) }
         }
     }
 

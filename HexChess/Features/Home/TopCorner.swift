@@ -44,23 +44,38 @@ final class TopCorner {
         var isLit: Bool
     }
 
-    private(set) var selected = HomeTab.play
-    private var icons: [HomeTab: Icon] = [:]
+    /// How one symbol at the top left turns into the next: Replace, a little quicker than the
+    /// system's own, as is everything else there (Sawyer, December 2026).
+    static let replace = ContentTransition.symbolEffect(.replace, options: .speed(1.25))
+
+    /// The icon to draw: the shown tab's, nil for none.
+    private(set) var icon: Icon?
+    /// Where the icon stands, or last stood, for one fading out into a tab without one.
+    private(set) var center: CGPoint?
+    /// The last SF Symbol drawn, which goes as Game Center's bubbles come and comes back after them.
+    private(set) var lastSymbol = LeaderboardView.symbol
+
+    @ObservationIgnored private var selected = HomeTab.play
+    @ObservationIgnored private var icons: [HomeTab: Icon] = [:]
     /// The tab left keeps its icon up a moment for a tab shown the first time, whose own may not be
     /// drawn yet (Learn's, or the streak while the day's puzzle loads), to turn into rather than fade.
-    private var held: Icon?
+    @ObservationIgnored private var held: Icon?
     @ObservationIgnored private var visited: Set<HomeTab> = [.play]
     @ObservationIgnored private var holding: Task<Void, Never>?
+    /// What the tabs have told since their icons were last taken (`report`).
+    @ObservationIgnored private var reports: [HomeTab: Icon?] = [:]
+    @ObservationIgnored private var isTakingReports = false
 
-    /// The icon to draw: the tab's shown, nil for none.
-    var icon: Icon? {
-        icons[selected] ?? held
-    }
-
-    func record(_ icon: Icon?, on tab: HomeTab) {
-        guard icons[tab] != icon else { return }
-        icons[tab] = icon
-        if tab == selected, icon != nil { held = nil }
+    /// A tab's icon, or none: told by the bar's item each time the bar lays it out with another
+    /// (`TopCornerItem`), and by a tab whose item has left its bar. Taken once the update it is told
+    /// in is done, since the item is laid out in the middle of one, where what the views are drawn
+    /// from must not change; of all told meanwhile, the last for each tab, however many changes a
+    /// frame brings.
+    func report(_ icon: Icon?, on tab: HomeTab) {
+        reports.updateValue(icon, forKey: tab)
+        guard !isTakingReports else { return }
+        isTakingReports = true
+        Task { takeReports() }
     }
 
     /// The player has gone to `tab`: told as the tab view's selection changes.
@@ -70,17 +85,37 @@ final class TopCorner {
         selected = tab
         holding?.cancel()
         held = nil
-        guard !visited.contains(tab), icons[tab] == nil, let left else {
-            visited.insert(tab)
-            return
+        if !visited.contains(tab), icons[tab] == nil, let left {
+            held = left
+            holding = Task {
+                try? await Task.sleep(for: .milliseconds(400))
+                guard !Task.isCancelled else { return }
+                held = nil
+                update()
+            }
         }
         visited.insert(tab)
-        held = left
-        holding = Task {
-            try? await Task.sleep(for: .milliseconds(400))
-            guard !Task.isCancelled else { return }
-            held = nil
+        update()
+    }
+
+    private func takeReports() {
+        isTakingReports = false
+        for (tab, icon) in reports where icons[tab] != icon {
+            icons[tab] = icon
+            if tab == selected, icon != nil { held = nil }
         }
+        reports = [:]
+        update()
+    }
+
+    /// What the overlay draws, after anything it is drawn from has changed.
+    private func update() {
+        let next = icons[selected] ?? held
+        guard next != icon else { return }
+        icon = next
+        guard let next else { return }
+        center = next.center
+        if next.symbol != GameCenterBubbles.symbol { lastSymbol = next.symbol }
     }
 }
 
@@ -118,7 +153,7 @@ struct TopCornerIcon: View {
         TopCornerItem(tab: tab, symbol: systemName) { isClear in
             TopBarIcon(systemName: systemName, sizedFor: Self.symbols)
                 .foregroundStyle(style(isClear: isClear))
-                .contentTransition(isClear ? .identity : .symbolEffect(.replace))
+                .contentTransition(isClear ? .identity : TopCorner.replace)
         }
     }
 
@@ -138,6 +173,14 @@ struct TopCornerIcon: View {
 /// Whatever a tab has in its bar at the top left (`TopCornerIcon`, the puzzle streak's
 /// `TopCornerStreak`): along the top, `content` is drawn clear and says where it is, and the icon
 /// over the tabs is drawn there in its place (`TopCorner`); in glass, it is drawn as it is.
+///
+/// The item tells the corner its icon each time the bar lays it out with another, from the layout
+/// itself (`TopCornerReport`), and the corner takes the last it was told once the update is done.
+/// Not from `onChange(of: symbol)` or `onGeometryChange`: SwiftUI runs their actions at most once a
+/// frame and drops any later change in that frame. Going back just as a page turn ended, the Play
+/// tab's corner went from the way back to the trophy, back, and to the trophy again within one
+/// frame; the last was dropped, and the main menu kept the chevron (and Single Player the trophy)
+/// while the clear button under it was right (December 2026).
 struct TopCornerItem<Content: View>: View {
     let tab: HomeTab
     let symbol: String
@@ -154,34 +197,36 @@ struct TopCornerItem<Content: View>: View {
     @Environment(\.topBarIconSize) private var iconSize
     @Environment(\.topBarEdgePadding) private var edgePadding
     @Environment(\.layoutDirection) private var layoutDirection
-    @State private var frame: CGRect?
 
     var body: some View {
         content(isDrawnOver)
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { newFrame in
-                // The bar also lays its items out away from the screen, to size them.
-                guard newFrame.minX >= 0, newFrame.minY >= 0 else { return }
-                frame = newFrame
-                record()
+            .background { report }
+    }
+
+    @ViewBuilder
+    private var report: some View {
+        if let corner {
+            if isInGlass {
+                // The system draws the icon: nothing over the tabs.
+                TopCornerReport(corner: corner, tab: tab, icon: nil)
+            } else {
+                GeometryReader { space in
+                    let frame = space.frame(in: .global)
+                    // The bar also lays its items out away from the screen, to size them.
+                    if frame.minX >= 0, frame.minY >= 0 {
+                        TopCornerReport(corner: corner, tab: tab, icon: icon(at: frame))
+                    }
+                }
             }
-            .onChange(of: symbol, initial: true) { record() }
-            .onChange(of: streak) { record() }
-            .onChange(of: isInGlass) { record() }
-            .onChange(of: iconSize) { record() }
+        }
     }
 
     private var isDrawnOver: Bool {
         corner != nil && !isInGlass
     }
 
-    private func record() {
-        guard let corner else { return }
-        guard isDrawnOver, let frame else {
-            corner.record(nil, on: tab)
-            return
-        }
-        corner.record(
-            TopCorner.Icon(symbol: symbol, center: drawnCenter(of: frame), size: iconSize, streak: streak), on: tab)
+    private func icon(at frame: CGRect) -> TopCorner.Icon {
+        TopCorner.Icon(symbol: symbol, center: drawnCenter(of: frame), size: iconSize, streak: streak)
     }
 
     /// Where the bar draws the item: a button's label in the middle of its whole item
@@ -193,22 +238,35 @@ struct TopCornerItem<Content: View>: View {
     }
 }
 
+/// Tells the corner a bar's item's icon (`TopCornerItem`), each time the item is laid out with
+/// another. From its body, which runs for every change, with the item as it is laid out: an
+/// action (`onChange`, `onGeometryChange`) may be dropped. The corner takes it once the update is
+/// done (`TopCorner.report`), so nothing that is drawn changes in the middle of one.
+private struct TopCornerReport: View {
+    let corner: TopCorner
+    let tab: HomeTab
+    let icon: TopCorner.Icon?
+
+    var body: some View {
+        let _ = corner.report(icon, on: tab)
+        Color.clear
+    }
+}
+
 /// The icon at the top left of the tab shown (`TopCorner`), drawn over the tabs, where the tab's
 /// own is. Takes no presses: the button under it does.
 struct TopCornerOverlay: View {
     let corner: TopCorner
 
-    /// Where the last icon stood, for one fading out into a tab without one.
-    @State private var lastCenter: CGPoint?
     @Environment(\.layoutDirection) private var layoutDirection
 
     var body: some View {
         GeometryReader { space in
             let origin = space.frame(in: .global).origin
-            if let center = corner.icon?.center ?? lastCenter {
+            if let center = corner.center {
                 ZStack {
                     if let icon = corner.icon {
-                        TopCornerSymbol(icon: icon)
+                        TopCornerSymbol(icon: icon, lastSymbol: corner.lastSymbol)
                             .transition(.opacity)
                     }
                 }
@@ -221,10 +279,7 @@ struct TopCornerOverlay: View {
         // left, it was mirrored: the way back stood on the settings' gear.
         .environment(\.layoutDirection, .leftToRight)
         .ignoresSafeArea()
-        .animation(.smooth(duration: 0.35), value: corner.icon)
-        .onChange(of: corner.icon?.center) { _, center in
-            if let center { lastCenter = center }
-        }
+        .animation(.smooth(duration: 0.28), value: corner.icon)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -237,13 +292,13 @@ struct TopCornerOverlay: View {
 /// for the bubbles and comes back after them.
 private struct TopCornerSymbol: View {
     let icon: TopCorner.Icon
+    /// The last SF Symbol shown, which goes as Game Center's bubbles come (`TopCorner.lastSymbol`).
+    let lastSymbol: String
 
     @AppStorage(.lowMotionEnabled) private var lowMotionEnabled: Bool
     @Environment(\.appTheme) private var theme
     /// Counts the days the streak has grown while it was shown, for its flame to bounce.
     @State private var bounces = 0
-    /// The last SF Symbol shown, which goes as Game Center's bubbles come.
-    @State private var lastSymbol = LeaderboardView.symbol
 
     var body: some View {
         ZStack {
@@ -253,12 +308,9 @@ private struct TopCornerSymbol: View {
                 .blur(radius: isBubbles && !lowMotionEnabled ? 6 : 0)
                 .opacity(isBubbles ? 0 : 1)
                 .animation(
-                    isBubbles ? .easeIn(duration: 0.15) : .spring(duration: 0.4, bounce: 0.3).delay(0.2),
+                    isBubbles ? .easeIn(duration: 0.12) : .spring(duration: 0.32, bounce: 0.3).delay(0.16),
                     value: isBubbles)
             GameCenterBubbles(pointSize: icon.size ?? TopBarIcon.size, isShown: isBubbles)
-        }
-        .onChange(of: icon.symbol, initial: true) {
-            if !isBubbles { lastSymbol = icon.symbol }
         }
     }
 
@@ -269,7 +321,7 @@ private struct TopCornerSymbol: View {
                 // As a toolbar draws its items' symbols, the streak's flame too.
                 .imageScale(.large)
                 .foregroundStyle(streak == nil ? theme.accent : StreakBadge.flameColor)
-                .contentTransition(.symbolEffect(.replace))
+                .contentTransition(TopCorner.replace)
                 .symbolEffect(.bounce, value: bounces)
             if let streak {
                 StreakBadge.number(streak.count)
@@ -277,7 +329,7 @@ private struct TopCornerSymbol: View {
                     // Out quickly, before the badge has shrunk onto it, as the icon coming in is
                     // wider than the flame.
                     .transition(.asymmetric(
-                        insertion: .opacity, removal: .opacity.animation(.easeOut(duration: 0.1))))
+                        insertion: .opacity, removal: .opacity.animation(.easeOut(duration: 0.08))))
             }
         }
         .padding(.horizontal, streak == nil ? 0 : StreakBadge.sidePadding)

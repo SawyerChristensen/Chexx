@@ -49,12 +49,12 @@ struct GameCenterBubbles: View {
 
     /// In from the back and out from the front, each bubble a beat after the last.
     private func animation(for bubble: Bubble) -> Animation {
-        if lowMotionEnabled { return .easeInOut(duration: 0.2) }
-        let beat = 0.06
+        if lowMotionEnabled { return .easeInOut(duration: 0.16) }
+        let beat = 0.05
         if isVisible {
-            return .spring(duration: 0.4, bounce: 0.35).delay(Double(bubble.rawValue) * beat)
+            return .spring(duration: 0.32, bounce: 0.35).delay(Double(bubble.rawValue) * beat)
         }
-        return .easeIn(duration: 0.16).delay(Double(Bubble.allCases.count - 1 - bubble.rawValue) * beat)
+        return .easeIn(duration: 0.13).delay(Double(Bubble.allCases.count - 1 - bubble.rawValue) * beat)
     }
 }
 

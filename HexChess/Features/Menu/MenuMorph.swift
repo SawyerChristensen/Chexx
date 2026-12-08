@@ -7,7 +7,8 @@ import SwiftUI
 /// Resume; on the Online page they are Random Match, Host and Join, and Host and Join turn them
 /// over again (Game Code and iMessage; Enter Code and Bluetooth). Pass & Play becomes a page's
 /// Back where it has one, on an iPhone Duo (`MenuBackButton`), and elsewhere fades. The logo
-/// shrinks and grows on its own, being the same view on every page.
+/// shrinks and grows on its own, being the same view on every page, and its title turns into the
+/// next page's name on its own too (`MenuTitle`).
 ///
 /// A button marks itself with `morphs(as:)`, naming the place it stands in; anything else on a
 /// page is marked `fadesAsPageLeaves()`. Opening a page (`PlayTab`), the next page is put under

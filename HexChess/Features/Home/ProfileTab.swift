@@ -11,6 +11,7 @@ import SwiftUI
 /// trophy, a Game Center player has Game Center (`ProfileCornerButton`).
 struct ProfileTab: View {
     @EnvironmentObject private var account: Account
+    @Environment(\.topCorner) private var topCorner
 
     /// The whole screen, bars and all, in global coordinates: what a folded half is measured
     /// against, as on the Play tab.
@@ -40,6 +41,10 @@ struct ProfileTab: View {
             }
         }
         .readsScreen($screen)
+        .onChange(of: account.isGameCenterAccount) { _, isGameCenter in
+            // A guest now, or a 1.x player without Game Center: nothing drawn at the top left either.
+            if !isGameCenter { topCorner?.report(nil, on: .profile) }
+        }
     }
 
     /// A distance between two frames: none where either is not yet laid out, and so at infinity.

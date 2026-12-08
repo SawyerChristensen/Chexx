@@ -73,6 +73,8 @@ struct PlayTab: View {
     @State private var isShowingLeaderboard = false
     /// The system has the top bar's chevron somewhere other than the top left (`HomeTopBar`).
     @State private var isCornerMoved = false
+    /// The way back was pressed while a page turned: it goes back once the turn is done.
+    @State private var isBackPending = false
     @State private var joinStage = JoinMenu.Stage.choosing
     /// The code of the game Host's page made, which the title shows in Host's place (`HostMenu`).
     @State private var hostCode: String?
@@ -101,14 +103,20 @@ struct PlayTab: View {
             LeaderboardView()
                 .environment(lobby)
         }
-        // The next page is on screen under this one: now the turn.
+        // The next page is on screen under this one: now the turn. Once, though the task starts
+        // again as the tab comes back on screen: a second turn ended the first at once, and the
+        // first's own end then came in the middle of whatever turn followed.
         .task(id: leavingPage) {
-            guard leavingPage != nil else { return }
+            guard leavingPage != nil, !isTurned else { return }
             withAnimation(Self.turn) {
                 isTurned = true
             } completion: {
                 leavingPage = nil
                 isTurned = false
+                if isBackPending {
+                    isBackPending = false
+                    if page != .main { cornerBack() }
+                }
             }
         }
         .onAppear(perform: lookForSavedGames)
@@ -203,17 +211,31 @@ struct PlayTab: View {
     }
 
     private var cornerButton: some View {
-        MenuCornerButton(isBack: laidOutPage != .main, isOnlyBack: !isCornerMoved, leavesGame: game != nil) {
-            if game != nil {
-                leaveGame()
-            } else if page == .main {
-                isShowingLeaderboard = true
-            } else if isCornerMoved {
-                go(to: .main)
-            } else {
-                goBack()
-            }
+        MenuCornerButton(
+            isBack: laidOutPage != .main, isOnlyBack: !isCornerMoved, leavesGame: game != nil, action: pressCorner)
+    }
+
+    /// The top-left button: out of a game, to the leaderboard from the main menu, back from a
+    /// submenu. While a page turns, the way back is kept for when the turn is done, so that leaving
+    /// a page as it opens is not lost; the trophy, or a second press of the way back as the main
+    /// menu turns in, does nothing rather than open the leaderboard. As the icon does, it goes by
+    /// the page the turn is under way to (`laidOutPage`).
+    private func pressCorner() {
+        if game != nil {
+            leaveGame()
+        } else if leavingPage != nil {
+            if laidOutPage != .main { isBackPending = true }
+        } else if page == .main {
+            isShowingLeaderboard = true
+        } else {
+            cornerBack()
         }
+    }
+
+    /// The way back at the top left: one page back, or where the system has moved it (an iPhone
+    /// Duo), and the page has a Back of its own, to the main menu.
+    private func cornerBack() {
+        if isCornerMoved { go(to: .main) } else { goBack() }
     }
 
     /// One page back: from Host and Join to Online, from the rest to the main menu. Join first puts
