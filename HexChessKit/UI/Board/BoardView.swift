@@ -145,8 +145,8 @@ public struct BoardView: View {
                 turn: turn, layout: layout)
             BoardPieces(
                 pieces: shownPieces, variant: game.variant, layout: layout,
-                lifted: interaction.selected, lastMovedTo: game.lastMove?.move.to, hint: hint,
-                toppled: matedKing, turn: turn, drag: drag, reducesMotion: reducesMotion)
+                lifted: interaction.selected, takeable: takeable, lastMovedTo: game.lastMove?.move.to,
+                hint: hint, toppled: matedKing, turn: turn, drag: drag, reducesMotion: reducesMotion)
         }
         .contentShape(.rect)
         .gesture(dragGesture(layout))
@@ -155,6 +155,12 @@ public struct BoardView: View {
     }
 
     private var reducesMotion: Bool { lowMotion || reduceMotion }
+
+    /// The pieces the piece picked up may take, which glow red where an empty tile has a dot.
+    private var takeable: Set<Cell> {
+        guard showsLegalMoves else { return [] }
+        return Set(interaction.targets.filter { game.position[$0] != nil })
+    }
 
     /// Where the last move left and where it went.
     private var lastMoveTiles: [Cell] {

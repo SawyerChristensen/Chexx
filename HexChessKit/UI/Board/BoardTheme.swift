@@ -1,9 +1,15 @@
 import SwiftUI
 
-/// The board's sizes and motions, and the red of a check. Its colours are the player's
-/// `AppTheme`'s.
+/// The board's sizes and motions, and the reds of a check and a piece that may be taken. Its
+/// other colours are the player's `AppTheme`'s.
 enum BoardTheme {
     static let check = Color.red
+    /// The glow round a piece the one picked up may take (`CaptureGlow`), the same in every theme.
+    static let capture = Color.red
+    /// How far that glow reaches past the piece, in tile radii, and how long it takes to swell or
+    /// fade.
+    static let captureGlowReach: CGFloat = 0.22
+    static let captureGlowBreath = 0.8
 
     /// A piece's width, in tile radii.
     static let pieceScale: CGFloat = 1.7

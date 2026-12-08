@@ -14,6 +14,8 @@ struct BoardPieces: View {
     let variant: Variant
     let layout: BoardLayout
     let lifted: Cell?
+    /// The pieces the one picked up may take, which glow.
+    let takeable: Set<Cell>
     let lastMovedTo: Cell?
     let hint: BoardHint?
     /// The king checkmated, toppled.
@@ -34,6 +36,8 @@ struct BoardPieces: View {
                     size: layout.radius * BoardTheme.pieceScale,
                     home: layout.center(of: placed.cell),
                     isLifted: isLifted,
+                    isTakeable: takeable.contains(placed.cell),
+                    glowReach: layout.radius * BoardTheme.captureGlowReach,
                     hint: isHinted ? hint?.count : nil,
                     isToppled: isToppled,
                     turn: turn,
@@ -58,6 +62,8 @@ private struct BoardPiece: View {
     let size: CGFloat
     let home: CGPoint
     let isLifted: Bool
+    let isTakeable: Bool
+    let glowReach: CGFloat
     /// The hint's count while one points to this piece.
     let hint: Int?
     let isToppled: Bool
@@ -69,6 +75,8 @@ private struct BoardPiece: View {
         let drop = reducesMotion ? nil : BoardTheme.drop
         image
             .frame(width: size, height: size)
+            // Innermost, so that its coming and going remakes the picture alone.
+            .modifier(CaptureGlow(isOn: isTakeable, reach: glowReach, reducesMotion: reducesMotion))
             .modifier(Wobble(isOn: isLifted && !reducesMotion))
             .modifier(HintWiggle(hint: hint, reducesMotion: reducesMotion))
             .modifier(Topple(isOn: isToppled, height: size, reducesMotion: reducesMotion))
@@ -94,6 +102,37 @@ struct Wobble: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+/// A piece the one picked up may take glows red round its own outline, the glow swelling and
+/// fading over and over while it may be taken (Sawyer, December 2026), as the checking piece's
+/// tile breathes (`BoardGlow`); with less motion it glows still.
+struct CaptureGlow: ViewModifier {
+    let isOn: Bool
+    /// How far the glow reaches past the piece's outline.
+    let reach: CGFloat
+    let reducesMotion: Bool
+
+    func body(content: Content) -> some View {
+        if !isOn {
+            content
+        } else if reducesMotion {
+            glowing(content, strength: 0.8)
+        } else {
+            content.phaseAnimator([0.3, 1.0]) { piece, strength in
+                glowing(piece, strength: strength)
+            } animation: { _ in .easeInOut(duration: BoardTheme.captureGlowBreath) }
+        }
+    }
+
+    /// Two shadows of the piece's shape: a tight one that lights its outline and a wide one that
+    /// spreads the light, which one alone, as soft as that, leaves faint.
+    private func glowing(_ piece: some View, strength: Double) -> some View {
+        let color = BoardTheme.capture.opacity(strength)
+        return piece
+            .shadow(color: color, radius: reach * 0.35)
+            .shadow(color: color, radius: reach)
     }
 }
 

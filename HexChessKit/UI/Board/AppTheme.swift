@@ -56,8 +56,8 @@ public enum AppTheme: String, CaseIterable, Codable, Sendable {
         }
     }
 
-    /// The dot on a tile the piece picked up may move to, and the ring round one it may take on:
-    /// the darkest tile's hue, nearly black, that every shade of tile shows through.
+    /// The dot on a tile the piece picked up may move to, and the star on one a pawn would be
+    /// promoted on: the darkest tile's hue, nearly black, that every shade of tile shows through.
     public var target: Color {
         switch self {
         case .beige: Color(red: 0.22, green: 0.11, blue: 0.02).opacity(0.3)

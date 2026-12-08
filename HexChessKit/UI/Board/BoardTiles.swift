@@ -70,10 +70,10 @@ struct BoardMateTile: View {
     }
 }
 
-/// Where the piece picked up may go, as chess.com marks it: a dot in the middle of an empty tile,
-/// and a ring round the edge of a tile whose piece would be taken. An empty tile a pawn would be
-/// promoted on has a star instead of a dot (Sawyer, December 2026). Not a tint, which is the last
-/// move's (`BoardTint`), and still.
+/// Where the piece picked up may go, on the empty tiles: a dot in the middle of each, as chess.com
+/// marks it, or a star on one a pawn would be promoted on (Sawyer, December 2026). A tile whose
+/// piece would be taken has nothing: the piece glows red instead (`CaptureGlow`; Sawyer, December
+/// 2026). Not a tint, which is the last move's (`BoardTint`), and still.
 struct BoardTargets: View {
     let tiles: [Cell]
     /// The tiles that hold a piece.
@@ -87,17 +87,11 @@ struct BoardTargets: View {
     @Environment(\.appTheme) private var theme
 
     var body: some View {
-        let ring = layout.radius * 0.13
         ZStack {
             ScaledToFrame(path: dots, size: layout.size)
                 .fill(theme.target)
             ScaledToFrame(path: stars, size: layout.size)
                 .fill(theme.target)
-            // Inside the tile's edge by the line's own width, so two rings side by side stay two.
-            ScaledToFrame(
-                path: Path(tiles: tiles.filter(occupied.contains), in: layout, inset: ring), size: layout.size
-            )
-            .stroke(theme.target, lineWidth: ring)
         }
         .animation(nil, value: tiles)
         .allowsHitTesting(false)
