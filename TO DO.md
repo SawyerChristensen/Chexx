@@ -63,7 +63,7 @@ Decided 2026-12-05: this ships in 2.0. The screenshots, the upload and TestFligh
 In the order of *Before 2.0 ships*. Claude never uploads, deploys, merges into `main`, tags or pushes.
 - [ ] The 2.0 device pass: the Mac, iMessage, and what only a phone shows — 👤 human
 - [ ] Words: What's New for 2.0, and the drafted translations — 👤 human
-- [ ] App Store Connect: the 2.0 versions with the 17 new achievements and the nine updated ones, new screenshots — 👤 human
+- [ ] App Store Connect: the 2.0 versions (the achievements are in 2.0's draft submission since 9 December 2026), new screenshots — 👤 human
 - [ ] App Privacy answers and the privacy policy — 👤 human
 - [ ] Upload 2.0, and the TestFlight checks on staging — 👤 human
 - [ ] A longer TestFlight with friends — 👤 human
