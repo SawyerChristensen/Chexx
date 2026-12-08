@@ -163,10 +163,12 @@ struct HintWiggle: ViewModifier {
             let tilt = reducesMotion ? 0 : Self.tilt
             let rise = reducesMotion ? 1 : 1.15
             let fade = reducesMotion ? 0.3 : 1
+            // The springs have no duration: one given a shorter one than it takes to settle stops
+            // where it is, and the piece stayed 2.6° to the left and 3% too large.
             KeyframeTrack(\.scale) {
                 CubicKeyframe(rise, duration: 0.12)
                 LinearKeyframe(rise, duration: 0.44)
-                SpringKeyframe(1, duration: 0.24)
+                SpringKeyframe(1)
             }
             KeyframeTrack(\.degrees) {
                 LinearKeyframe(0, duration: 0.06)
@@ -174,7 +176,7 @@ struct HintWiggle: ViewModifier {
                 CubicKeyframe(-tilt, duration: 0.13)
                 CubicKeyframe(tilt, duration: 0.13)
                 CubicKeyframe(-tilt, duration: 0.13)
-                SpringKeyframe(0, duration: 0.25)
+                SpringKeyframe(0)
             }
             KeyframeTrack(\.opacity) {
                 CubicKeyframe(fade, duration: 0.2)
