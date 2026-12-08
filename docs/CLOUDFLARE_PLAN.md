@@ -927,6 +927,15 @@ builds run from Xcode talk to staging (a build setting picks the address). The A
 talks to production. Staging imports nobody: a 1.x player who tries a TestFlight build is brought
 over by the claim alone, which reads their Firestore document (section 6.2). Decision C11.
 
+A claim on staging does not sign the phone out of Firebase (`ServerLegacySession`): the phone
+moves to production later and has to claim its account there too. Staging is sent the sign-in once,
+and only production's `"claimed"` or `"none"` ends it.
+
+To develop against a full leaderboard, the 1.x players can be put on staging by hand, with the
+launch-day commands and `--env staging --remote`. Production is untouched and gets its own export on
+launch day. Staging's sync stays off, so their ratings stay as of the export. Done 2026-12-08, with
+61 players.
+
 ### 9.3 Checks only Sawyer can do (phase C5)
 
 With two phones on the 2.0 TestFlight build, one of them signed in to Game Center. They play on

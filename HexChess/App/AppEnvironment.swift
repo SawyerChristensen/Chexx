@@ -76,12 +76,15 @@ enum AppEnvironment {
         return arguments[index + 1]
     }
 
+    /// The real server, the App Store's.
+    static let productionServerURL = URL(string: "https://hexchess.owlorchard.com/v1")!
+
     /// The Hex Chess server: the build setting `HEXCHESS_SERVER_URL`, through `Info.plist`.
     /// Staging for builds run from Xcode and for TestFlight; on launch day (phase C6) the Release
     /// configuration's turns to production, for the App Store (`docs/CLOUDFLARE_PLAN.md` §9.2).
     static let serverURL: URL = {
         let address = Bundle.main.object(forInfoDictionaryKey: "HexChessServerURL") as? String ?? ""
-        return URL(string: address) ?? URL(string: "https://hexchess.owlorchard.com/v1")!
+        return URL(string: address) ?? productionServerURL
     }()
 
     /// A server on this Mac, for a Debug build launched with `-serverURL`: then the app plays on

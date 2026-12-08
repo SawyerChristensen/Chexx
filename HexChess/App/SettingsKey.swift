@@ -67,6 +67,9 @@ enum SettingsKey: String, CaseIterable, Sendable {
     /// link it was made from (`Account.keepGooglePicture`).
     case nearbyGooglePhoto
     case nearbyGooglePhotoURL
+    /// 2.0's: the server short of production that has had this device's 1.x sign-in, which the
+    /// device keeps for production (`ServerLegacySession`).
+    case legacyClaimedServer
 
     /// Spelled out for `@AppStorage`, which takes a `String`.
     var name: String { rawValue }

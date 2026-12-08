@@ -91,7 +91,9 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   sends every request; `WorkerAccountBackend` and `WorkerServer` are built on it. Firebase is
   FirebaseAuth alone, kept for one thing: a 1.x player's old sign-in, sent once with the first
   sign-in so the server can bring their account over, then signed out of (`"claimed"` or
-  `"none"`; `"later"` keeps it for the next launch). `AppComposition` is the one place that
+  `"none"`; `"later"` keeps it for the next launch). Only production's answer signs out: staging
+  is sent it once and the phone keeps it, so a TestFlight tester can still claim their account on
+  launch day (`ServerLegacySession`). `AppComposition` is the one place that
   chooses: offline (`AppEnvironment.isOffline`: under UI test, and while the app hosts the unit
   tests) Firebase is never configured and nothing reaches a server: it builds
   `OfflineAccountBackend` and `InMemoryServer` instead. A call to `Auth.auth()` anywhere else

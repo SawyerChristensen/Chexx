@@ -5,7 +5,8 @@ import Foundation
 ///
 /// The first sign-in of a launch carries the 1.x Firebase sign-in, while this device still has one
 /// (`LegacySession`, §6.2): the server moves the device onto the player's 1.x account, and the app
-/// signs out of Firebase, unless the server says to try again at the next launch.
+/// is done with that sign-in, unless the server says to try again at the next launch. Done means
+/// signed out of Firebase on production alone (`ServerLegacySession`).
 @MainActor
 final class WorkerAccountBackend: AccountBackend {
     private(set) var player: ServerPlayer?
@@ -34,7 +35,7 @@ final class WorkerAccountBackend: AccountBackend {
         }
         player = answer.player
         // Claimed, or nothing to bring: done with Firebase. Later: the next launch sends it again.
-        if let claim = answer.legacy, claim != .later { legacy.signOut() }
+        if let claim = answer.legacy, claim != .later { legacy.finish() }
         return SignInResult(player: answer.player, happened: answer.happened, legacy: answer.legacy)
     }
 

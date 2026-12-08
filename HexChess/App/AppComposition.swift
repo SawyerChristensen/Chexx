@@ -50,7 +50,9 @@ final class AppComposition {
             // Only for the 1.x sign-in still on the device (`FirebaseLegacySession`).
             FirebaseApp.configure()
             api = HexChessAPI(base: AppEnvironment.serverURL)
-            accountBackend = WorkerAccountBackend(api: api!, legacy: FirebaseLegacySession())
+            let legacy = ServerLegacySession(FirebaseLegacySession(), server: AppEnvironment.serverURL,
+                                             defaults: .standard)
+            accountBackend = WorkerAccountBackend(api: api!, legacy: legacy)
             #if os(iOS)
             liveActivity = LiveActivityManager()
             #else

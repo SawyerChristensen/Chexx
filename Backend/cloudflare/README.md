@@ -177,6 +177,9 @@ The claim's answer, in `legacy`:
 | `none` | 1.x has no `users` document for this player: nothing to bring | signs out of Firebase |
 | `later` | Firestore couldn't be read just now (or, on the Mac, there's no key) | keeps the Firebase sign-in and sends it again at the next launch |
 
+On staging the app never signs out of Firebase: after `claimed` or `none` it stops sending staging
+the sign-in, and keeps it for production (`ServerLegacySession`).
+
 ### The export
 
 Reads every Firebase sign-in (Identity Toolkit's `accounts:batchGet`) and every `users` document,
