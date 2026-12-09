@@ -133,8 +133,9 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   lifts it, trembling (`Wobble`), and only then are a game's dots over its tiles, with a star where a
   pawn would be promoted (`BoardTargets`); a second tap puts it down, never a hint's wiggle
   (Sawyer, December 2026). It moves by a tap on a lit tile, picked up or not, or a drag. The yellow fades as it sets off and its
-  new tiles fade in once it lands, and nothing marks where it came from. Over the rook's board, the
-  first, a line asks the reader to try it (`RulesPicture`'s `caption`). The pawn's page has two pawns: one on f5, which may step two, and one on d8, a step from
+  new tiles fade in once it lands, and nothing marks where it came from. The rook's page, the first,
+  ends its paragraph asking the reader to try it (`Paragraph`'s `then`, a key of its own; Sawyer,
+  December 2026: a caption over the board stood nearer the board than the text). The pawn's page has two pawns: one on f5, which may step two, and one on d8, a step from
   the end of its file, which may only step one (`Lesson`). A pawn that reaches the end asks what it
   becomes with the game's `PromotionPicker`, and is that piece, unlit and still, until the board
   is made again; a touch outside the question takes the step back. Every reader makes a page's

@@ -58,9 +58,10 @@ struct RulesPageContent: View {
         case .rook:
             PartHeading("2. Piece Movement")
             PieceHeading("The Rook")
-            Paragraph("      The rook moves orthogonally in straight lines. This means the rook moves across the edges of each tile. Because a hexagon has six edges instead of a square's four, there are six possible directions the rook can move in hexagonal chess.")
-            // The first board that moves: an invitation, which the others need no longer.
-            RulesPicture(.moves(.rook), caption: "Try moving it here:")
+            Paragraph("      The rook moves orthogonally in straight lines. This means the rook moves across the edges of each tile. Because a hexagon has six edges instead of a square's four, there are six possible directions the rook can move in hexagonal chess.",
+                // The first board that moves: an invitation, which the others need no longer.
+                then: "Try moving it here:")
+            RulesPicture(.moves(.rook))
         case .bishop:
             PieceHeading("The Bishop")
             Paragraph("      The bishop moves along the diagonals (towards the corners of its tile rather than its edges) and always stays on its color. Since a hexagon has six corners, there are six possible diagonal directions. Note that in hexagonal chess, the corners of hexagons diagonal to each other do not touch.")
@@ -166,18 +167,29 @@ private struct PieceHeading: View {
     }
 }
 
-/// Body text, its first line indented by the spaces its key begins with.
+/// Body text, its first line indented by the spaces its key begins with. A sentence of its own key
+/// may end it (`then`), so that each keeps its translations.
 private struct Paragraph: View {
     let text: LocalizedStringKey
+    let ending: LocalizedStringKey?
 
-    init(_ text: LocalizedStringKey) {
+    init(_ text: LocalizedStringKey, then ending: LocalizedStringKey? = nil) {
         self.text = text
+        self.ending = ending
     }
 
     var body: some View {
-        Text(text)
+        paragraph
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var paragraph: Text {
+        if let ending {
+            Text("\(Text(text)) \(Text(ending))")
+        } else {
+            Text(text)
+        }
     }
 }
 
@@ -200,8 +212,7 @@ private struct Credit: View {
 /// its text leaves beyond it is at the foot of the page (Sawyer, December 2026: set at the foot of
 /// that room, so that facing diagrams lined up, a board stood far below a shorter page's text). A
 /// piece's diagram is drawn at the height the six share (`bookPictureHeight`), any other as large as
-/// the room its text leaves allows. Either is drawn smaller where its text needs the room. A caption
-/// stands just over the board, wherever the board is.
+/// the room its text leaves allows. Either is drawn smaller where its text needs the room.
 private struct RulesPicture: View {
     enum Diagram {
         /// The piece alone, every tile it may go to lit, to be moved about (`LessonBoard`).
@@ -211,57 +222,32 @@ private struct RulesPicture: View {
     }
 
     let diagram: Diagram
-    let caption: LocalizedStringKey?
 
     @Environment(\.isBookPage) private var fitsPage
     @Environment(\.bookPictureHeight) private var sharedHeight
     @Environment(\.omitsPictures) private var isOmitted
     @Environment(\.pageVisit) private var visit
 
-    init(_ diagram: Diagram, caption: LocalizedStringKey? = nil) {
+    init(_ diagram: Diagram) {
         self.diagram = diagram
-        self.caption = caption
     }
 
     var body: some View {
         if isOmitted {
-            // Nothing but the caption, which is text, and the space above it: what is measured is
-            // the page around the board.
-            VStack(spacing: 0) {
-                captionText
-                Color.clear
-                    .frame(height: 0)
-            }
+            // Nothing, but the space above it is kept: what is measured is the page around it.
+            Color.clear
+                .frame(height: 0)
         } else if fitsPage, let sharedHeight {
-            VStack(spacing: 0) {
-                captionText
-                image
-                    .frame(maxHeight: sharedHeight)
-            }
-            .layoutPriority(-1)
+            image
+                .frame(maxHeight: sharedHeight)
+                .layoutPriority(-1)
         } else if fitsPage {
             // Only as tall as the board drawn in the room: a board as wide as the text, in a window
             // taller than it needs, would otherwise stand in the middle of the room, apart from both.
-            VStack(spacing: 0) {
-                captionText
-                image
-            }
-            .layoutPriority(-1)
+            image
+                .layoutPriority(-1)
         } else {
-            VStack(spacing: 0) {
-                captionText
-                image
-            }
-        }
-    }
-
-    @ViewBuilder private var captionText: some View {
-        if let caption {
-            Text(caption)
-                .italic()
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+            image
         }
     }
 
