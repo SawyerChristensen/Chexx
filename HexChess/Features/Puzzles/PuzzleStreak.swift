@@ -41,6 +41,17 @@ struct PuzzleStreak: Codable, Equatable {
         length = 0
         lastRevealedDay = day
     }
+
+    /// Takes back how `day`'s puzzle went, so that it is to do again. Solved, the streak is what it
+    /// was before, and solving it again counts as the first time did; a solution that was shown
+    /// ended the streak, and it stays ended. For Debug builds, at launch (`AppComposition`).
+    mutating func forget(_ day: Int) {
+        if lastSolvedDay == day {
+            length -= 1
+            lastSolvedDay = length > 0 ? day - 1 : nil
+        }
+        if lastRevealedDay == day { lastRevealedDay = nil }
+    }
 }
 
 extension UserDefaults {

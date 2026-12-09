@@ -1,5 +1,6 @@
 import FirebaseCore
 import Foundation
+import HexChessFormats
 import HexChessUI
 import SwiftUI
 
@@ -31,6 +32,11 @@ final class AppComposition {
         // What 1.x, and 2.0 before it shared them with the iMessage app, kept in the app's own
         // defaults: the theme, and what the board shows and plays. Before anything reads them.
         SharedSetting.bringOver(from: .standard, to: .appGroup)
+        #if DEBUG
+        // Today's puzzle is to do again at every launch of a Debug build, the streak as it was
+        // before it (Sawyer, December 2026): solved once, it opened solved for the rest of the day.
+        UserDefaults.standard.puzzleStreak.forget(DailyPuzzles.day(for: .now))
+        #endif
 
         let accountBackend: any AccountBackend
         let api: HexChessAPI?

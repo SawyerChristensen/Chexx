@@ -52,6 +52,32 @@ final class PuzzleStreakTests: XCTestCase {
         XCTAssertEqual(streak.count(on: 2), 0)
     }
 
+    /// A Debug build forgets today's puzzle at launch: to do again, and solving it again leaves the
+    /// streak where solving it the first time did.
+    func testForgettingADayPutsItsPuzzleBack() {
+        var streak = solved(1, 2, 3)
+        streak.forget(3)
+        XCTAssertNil(streak.result(on: 3))
+        XCTAssertEqual(streak.count(on: 3), 2, "the streak as it was before day 3")
+        streak.solve(on: 3)
+        XCTAssertEqual(streak, solved(1, 2, 3))
+
+        var first = solved(5)
+        first.forget(5)
+        XCTAssertEqual(first.count(on: 5), 0)
+        XCTAssertNil(first.result(on: 5))
+
+        var shown = solved(1, 2)
+        shown.reveal(on: 3)
+        shown.forget(3)
+        XCTAssertNil(shown.result(on: 3))
+        XCTAssertEqual(shown.count(on: 3), 0, "a solution shown ended the streak for good")
+
+        var untouched = solved(1, 2)
+        untouched.forget(3)
+        XCTAssertEqual(untouched, solved(1, 2), "a day still to do is left alone")
+    }
+
     func testANewPlayerHasNone() {
         XCTAssertEqual(PuzzleStreak().count(on: 100), 0)
         XCTAssertNil(PuzzleStreak().result(on: 100))
