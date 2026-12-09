@@ -22,7 +22,7 @@ Decided 2026-12-05: this ships in 2.0. The screenshots, the upload and TestFligh
 - [x] Game screen: Resign and Offer Draw online, Undo against the CPU and in Pass & Play — 🤖 agent · 👤 human
   - [x] built: beside the step buttons under the board, a flag (Resign, online, nearby and against the CPU) and a ½ (Offer Draw, online), which ask first, and an arrow (Undo) against the CPU and in Pass & Play; the server takes a resignation and a draw offer
   - [x] the server deployed to staging (2026-12-06), with notifications of a resignation, a draw offered or accepted, and the last move
-  - [ ] the checks on two phones (`TO DO_human.md`) — 👤 human
+  - [x] the checks on two phones (`TO DO_human.md`) — 👤 human
 - [x] Game screen: game-over card with player names, Rematch, New Game, Review and Share — 👤 human
   - [x] rebuilt: both players, the score, Rematch and View Board (which is the review: step back through the game)
   - [x] New Game, back to the menu page the game was started from: beside View Board under Rematch, and under View Board online and nearby, where it replaces Main Menu
@@ -31,7 +31,7 @@ Decided 2026-12-05: this ships in 2.0. The screenshots, the upload and TestFligh
   - [x] the link opens the game in Hex Chess to step through: the whole game is in the link (nothing is kept on a server), with who played; opened, the players show by the names in the link, or by their name and picture as the server has them now
   - [ ] put the Worker that draws a shared game's board live (`npm run deploy:share`), and on the studio's site name `/hexchess/game` in the association file, so a tap on a link opens the app (`TO DO_human.md`) — 👤 human
   - [x] the link's preview in a message is that game's board, with how it ended for its title (Sawyer chose 2026-12-08: one link with its board): a small Worker of its own on the studio's site, `hexchess-share`, plays the link's moves again and draws it, and keeps nothing (`Backend/cloudflare/src/share`); the app no longer sends a picture of its own. The picture is beige and from White's side, the title in English. The share sheet leaves out Reminders — 👤 only a phone shows the bubble in Messages, once the Worker is live
-  - [ ] a look on a phone (`TO DO_human.md`) — 👤 human
+  - [x] a look on a phone (`TO DO_human.md`) — 👤 human
 - [x] Add an option for app themes somewhere. default to beige, but allow a green color scheme thats like chess.com's. maybe a third color scheme as well. possibly but this in settings?
   - [x] Settings ▸ Theme: Beige (as before, the default), Green and Blue, as a row of swatches. The board, the menu's buttons and pickers, the top bar's icons, a game's bars and game-over card, the Puzzles tab and the Live Activity follow it
   - [x] The iMessage app follows it: the app and the iMessage app share the theme and four switches through an App Group (`group.SawyerChristensen.Chexx`), and a change in one is the other's
@@ -42,7 +42,7 @@ Decided 2026-12-05: this ships in 2.0. The screenshots, the upload and TestFligh
   - [x] Hint, left of Show next move: the piece to move wiggles twice where it stands, untinted, and nothing moves
   - [x] Settings ▸ Show Coordinates puts the letters and numbers round the puzzle's board too
 - [x] Checkmate: the mated king hops, turning over in the air, lands upside down, and its tile fades to red, in games, puzzles and the iMessage app — 🤖 agent
-  - [ ] a look on a phone, in a game and in an iMessage bubble — 👤 human
+  - [x] a look on a phone, in a game and in an iMessage bubble — 👤 human
 - [x] The iMessage app, rebuilt for 2.0 — 🤖 agent · 👤 human
   - [x] built: one live board that glides from the menu to the game, a gear with the theme and the shared switches, bubbles drawn by the app close up on the move just made, and captions that say the move ("Bishop to a4 · Your turn" to whoever receives it, "Waiting for opponent…" to whoever sent it)
   - [x] in a game: the moves in a bar at the top, step buttons that only look back, and a flag that resigns (asks first; 1.x reads past it)
