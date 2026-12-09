@@ -1,7 +1,8 @@
 // A picture of a finished game's board, which a message app shows under the game's link: the
 // position the game ended in, drawn as the app draws it (`HexChessKit/UI/Board`), in the app's
 // first theme, from White's side, on white. The last move's two tiles are tinted, and a checkmated
-// king is upside down on a red tile, as in the app (`BoardTint`, `BoardMateTile`, `Topple`).
+// king lies on its side, fallen to the right, on a red tile, as in the app (`BoardTint`,
+// `BoardMateTile`, `Topple`).
 //
 // Drawn pixel by pixel: a Worker has no canvas. A tile is the pixels within its three pairs of
 // edges, and a piece is the app's own picture of it, laid over (`pieces.ts`).
@@ -97,14 +98,14 @@ function tile(picture: Pixels, cx: number, cy: number, colour: Colour): void {
   }
 }
 
-/** Lays a piece's picture over the board with its top left corner at (`left`, `top`); turned half
- *  a circle for a checkmated king. */
-function lay(piece: Pixels, picture: Pixels, left: number, top: number, upsideDown: boolean): void {
+/** Lays a piece's picture over the board with its top left corner at (`left`, `top`); turned a
+ *  quarter of a circle clockwise, onto its side, for a checkmated king. A piece's picture is square. */
+function lay(piece: Pixels, picture: Pixels, left: number, top: number, fallen: boolean): void {
   const { width, channels } = piece;
   const coloured = channels >= 3;
   for (let y = 0; y < piece.height; y++) {
     for (let x = 0; x < width; x++) {
-      const from = (upsideDown ? (piece.height - 1 - y) * width + (width - 1 - x) : y * width + x) * channels;
+      const from = (fallen ? (piece.height - 1 - x) * width + y : y * width + x) * channels;
       const alpha = (channels === 2 || channels === 4 ? piece.bytes[from + channels - 1] : 255) / 255;
       const px = left + x;
       const py = top + y;

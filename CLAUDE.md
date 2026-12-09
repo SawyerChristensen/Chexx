@@ -417,9 +417,10 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   (`CaptureGlow`; Sawyer, December 2026), and prints the files'
   letters and the ranks' numbers outside its rim (`BoardCoordinates`; Settings ▸ Show
   Coordinates), which go round with the board when it turns: `BoardPageLayout` keeps room for the
-  letters over and under it. A checkmated king, either side's, hops once the mating piece has
-  arrived, turning half a circle in the air, lands upside down and stays so, and its tile then
-  fades to red (`Topple`, `BoardMateTile`; Sawyer, December 2026): in games, puzzles and the
+  letters over and under it. A checkmated king, either side's, hops a little once the mating piece
+  has arrived, turning a quarter of a circle in the air, lands on its side, fallen to the right,
+  and stays so, and its tile then fades to red (`Topple`, `BoardMateTile`; Sawyer, December 2026,
+  in place of a high hop and a half turn that left it upside down): in games, puzzles and the
   iMessage app's window and bubbles alike, since all are a `BoardView`. A board that opens on a
   mate shows it so at once. What says a mate is over, the game-over card here and the iMessage
   app's, waits `BoardView.checkmateTime` so as not to cover it. When the game ends

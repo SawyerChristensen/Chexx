@@ -19,11 +19,12 @@ enum BoardTheme {
     static let drop = Animation.snappy(duration: 0.2)
     static let turn = Animation.easeInOut(duration: 0.5)
 
-    /// A checkmated king waits for the mating piece to arrive, then hops, turning half a circle in
-    /// the air, and lands upside down; its tile then turns red, over `mateTileFade`. With less
-    /// motion it is simply upside down, and the tile turns red as the piece arrives.
+    /// A checkmated king waits for the mating piece to arrive, then hops a little, turning a
+    /// quarter of a circle in the air, and lands on its side; its tile then turns red, over
+    /// `mateTileFade`. With less motion it is simply on its side, and the tile turns red as the
+    /// piece arrives. The hop is low, so it is quick.
     static let toppleWait = 0.3
-    static let toppleFlight = 0.62
+    static let toppleFlight = 0.5
     static let mateTileFade = 0.35
     static func mateTile(reducesMotion: Bool) -> Animation {
         .easeIn(duration: mateTileFade).delay(reducesMotion ? 0.25 : toppleWait + toppleFlight)

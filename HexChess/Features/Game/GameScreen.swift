@@ -49,7 +49,7 @@ struct GameScreen: View {
         .onChange(of: controller.game.outcome, initial: true) { before, outcome in
             resultWait?.cancel()
             let shows = outcome != nil && setup.replay == nil
-            // A mate made just now is seen first: its king hops, lands upside down and its tile
+            // A mate made just now is seen first: its king hops, lands on its side and its tile
             // turns red, where the card would cover it.
             guard shows, case .checkmate = outcome, before == nil else {
                 showsResult = shows

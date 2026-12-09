@@ -76,7 +76,7 @@ public struct BoardView: View {
             * BoardCoordinates.overflow
     }
 
-    /// From a checkmating move until its king has landed upside down and its tile is red: what
+    /// From a checkmating move until its king has landed on its side and its tile is red: what
     /// says the game is over waits this long, so as not to cover it.
     public static let checkmateTime = Duration.seconds(
         BoardTheme.toppleWait + BoardTheme.toppleFlight + BoardTheme.mateTileFade)

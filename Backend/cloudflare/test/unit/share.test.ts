@@ -241,18 +241,22 @@ describe("the board's picture", () => {
     expect(colourOf(picture, "g1")).not.toEqual(colourOf(await draw(Game.from("Kf1", "Kg10")), "g1"));
   });
 
-  it("turns a checkmated king upside down", async () => {
-    // The same king on the same tile, mated and standing: one's picture is the other's turned
-    // half a circle, so a column of it read downward is the column across from it read upward.
+  it("lays a checkmated king on its side", async () => {
+    // The same king on the same tile, mated and standing: one's picture is the other's turned a
+    // quarter of a circle clockwise, so a row of it read rightward is a column of the other read
+    // upward, its head at the right.
     const mated = await draw(readGame(mate)!.game);
     const standing = await draw(Game.from("Kg1", "Kg10"));
     const left = Math.round(centreOf("g10").x - pieceSize / 2);
     const top = Math.round(centreOf("g10").y - pieceSize / 2);
     // Black's king is drawn in black, which neither the tile nor the red under a mated king is.
-    const ink = (picture: Pixels, column: number) => Array.from({ length: pieceSize }, (_, row) => colourAt(picture, left + column, top + row)[0] < 128);
-    const middle = Math.floor(pieceSize / 2);
-    expect(ink(standing, middle).filter(Boolean).length).toBeGreaterThan(10);
-    expect(ink(mated, pieceSize - 1 - middle)).toEqual(ink(standing, middle).reverse());
+    const isInk = (picture: Pixels, x: number, y: number) => colourAt(picture, left + x, top + y)[0] < 128;
+    const column = (picture: Pixels, x: number) => Array.from({ length: pieceSize }, (_, y) => isInk(picture, x, y));
+    const row = (picture: Pixels, y: number) => Array.from({ length: pieceSize }, (_, x) => isInk(picture, x, y));
+    for (const line of [Math.floor(pieceSize / 2), Math.floor(pieceSize / 3)]) {
+      expect(column(standing, line).filter(Boolean).length).toBeGreaterThan(10);
+      expect(row(mated, line)).toEqual(column(standing, line).reverse());
+    }
   });
 });
 

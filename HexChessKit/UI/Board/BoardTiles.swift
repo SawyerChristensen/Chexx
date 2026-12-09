@@ -45,7 +45,7 @@ struct BoardTint: View {
     }
 }
 
-/// The checkmated king's tile, red. It fades in once the king has landed on it upside down
+/// The checkmated king's tile, red. It fades in once the king has landed on it, on its side
 /// (`BoardTheme.mateTile`), and goes at once: stepped back from the mate, the board is as it was.
 struct BoardMateTile: View {
     let tile: Cell?

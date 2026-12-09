@@ -188,17 +188,21 @@ struct HintWiggle: ViewModifier {
     }
 }
 
-/// A checkmated king hops, turning half a circle in the air, and lands upside down, where it stays
+/// A checkmated king hops a little, turning a quarter of a circle in the air, and lands on its
+/// side, fallen to the right, where it stays (Sawyer, December 2026, in place of upside down)
 /// (`BoardTheme.toppleWait`, `toppleFlight`). A board that shows a mate from the start, or with
-/// less motion, has it upside down at once; one stepped back from the mate has it upright at once.
+/// less motion, has it on its side at once; one stepped back from the mate has it upright at once.
 private struct Topple: ViewModifier {
     let isOn: Bool
-    /// The piece's size: it rises about its own height.
+    /// The piece's size: it rises a fraction of its own height.
     let height: CGFloat
     let reducesMotion: Bool
 
+    /// How far it turns: clockwise, so it falls to the right.
+    private static let fallen = 90.0
+
     struct Flight {
-        /// Still to turn before it is upside down.
+        /// Still to turn before it is on its side.
         var degrees = 0.0
         /// How high it is, in its own heights.
         var rise = 0.0
@@ -206,38 +210,40 @@ private struct Topple: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        content.keyframeAnimator(initialValue: Flight(), trigger: isOn) { piece, flight in
+        // Read here: the closures are `Sendable`, and `fallen` is the main actor's.
+        let fallen = Self.fallen
+        return content.keyframeAnimator(initialValue: Flight(), trigger: isOn) { piece, flight in
             let flight = isOn && !reducesMotion ? flight : Flight()
             piece
                 .scaleEffect(flight.scale)
-                .rotationEffect(.degrees((isOn ? 180 : 0) + flight.degrees))
+                .rotationEffect(.degrees((isOn ? fallen : 0) + flight.degrees))
                 .offset(y: -flight.rise * height)
         } keyframes: { _ in
             let wait = BoardTheme.toppleWait
             let up = BoardTheme.toppleFlight * 0.52
             let down = BoardTheme.toppleFlight - up
             KeyframeTrack(\.degrees) {
-                MoveKeyframe(-180)
-                LinearKeyframe(-180, duration: wait)
+                MoveKeyframe(-fallen)
+                LinearKeyframe(-fallen, duration: wait)
                 CubicKeyframe(0, duration: up + down)
             }
             KeyframeTrack(\.rise) {
                 MoveKeyframe(0)
                 LinearKeyframe(0, duration: wait)
-                CubicKeyframe(0.9, duration: up)
+                CubicKeyframe(0.4, duration: up)
                 CubicKeyframe(0, duration: down)
                 // A little bounce as it lands.
-                CubicKeyframe(0.07, duration: 0.09)
-                CubicKeyframe(0, duration: 0.09)
+                CubicKeyframe(0.05, duration: 0.08)
+                CubicKeyframe(0, duration: 0.08)
             }
             KeyframeTrack(\.scale) {
                 MoveKeyframe(1)
                 LinearKeyframe(1, duration: wait)
-                CubicKeyframe(1.2, duration: up)
+                CubicKeyframe(1.1, duration: up)
                 CubicKeyframe(1, duration: down)
             }
         }
-        // Upside down, or upright again, at once: never turned by an animation the change came
+        // On its side, or upright again, at once: never turned by an animation the change came
         // with, such as the mating piece's slide, which would spin it the wrong way first.
         .animation(nil, value: isOn)
     }

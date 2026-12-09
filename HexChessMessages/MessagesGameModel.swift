@@ -147,7 +147,7 @@ final class MessagesGameModel {
 
     private func afterMove(byThisDevice: Bool) {
         if shown.outcome != nil {
-            // After the piece has landed, and after a mate its king, upside down on a red tile
+            // After the piece has landed, and after a mate its king, on its side on a red tile
             // (`BoardView`), which the result would cover.
             let isMate = if case .checkmate = shown.outcome { true } else { false }
             Task {
