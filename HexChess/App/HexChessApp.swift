@@ -31,8 +31,9 @@ struct HexChessApp: App {
         }
         #if os(macOS)
         // Wider than tall, so the logo stands beside the menu's buttons (`MenuArrangement`), as on
-        // an iPad on its side.
-        .defaultSize(width: 1100, height: 770)
+        // an iPad on its side. The window's whole height, its toolbar included (Sawyer, December
+        // 2026: a little shorter than the 800 it used to open at).
+        .defaultSize(MacWindowMinimum.defaultSize)
         .windowResizability(.contentMinSize)
         #endif
 
@@ -58,8 +59,13 @@ struct HexChessApp: App {
 /// points with the toolbar that holds the tabs. Wide enough for the logo to stand beside the
 /// buttons (`MenuArrangement.sideBySideWidth`), the page is about 450 points tall, and the window
 /// goes down to that and the top bar, with a little room.
+///
+/// Until the window has been measured it is taken to be as wide as it opens: measured as no width
+/// at all, the window opened as tall as a narrow window must be, whatever its default height.
 private struct MacWindowMinimum: ViewModifier {
-    @State private var width: CGFloat = 0
+    static let defaultSize = CGSize(width: 1100, height: 730)
+
+    @State private var width = Self.defaultSize.width
 
     func body(content: Content) -> some View {
         content

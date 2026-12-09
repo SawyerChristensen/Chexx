@@ -92,30 +92,20 @@ final class BookArrangementTests: XCTestCase {
         XCTAssertEqual(page.slots[0].midX, book.width / 2)
     }
 
-    /// On the Mac a swipe slides a page on from the bookmark, which keeps up with the pages as they
-    /// move (`BookReader`): swipe after swipe turns page after page, with no wall a page from where
-    /// the first swipe began.
-    func testASwipeSlidesOnFromWhereThePagesAre() {
-        let spread = BookGeometry(arrangement: .spread, size: book, readableWidth: readable)
-        let leaf = spread.leafSize.width
-        // Caught sliding on from page 2 to page 3, or back to it from page 4: from page 3.
-        XCTAssertEqual(spread.page(slidingTowards: 2.4 * leaf, on: true), 3)
-        XCTAssertEqual(spread.page(slidingTowards: 3.6 * leaf, on: false), 3)
-        // All but there, a little past it or short of it.
-        XCTAssertEqual(spread.page(slidingTowards: 3.01 * leaf, on: true), 3)
-        XCTAssertEqual(spread.page(slidingTowards: 2.99 * leaf, on: false), 3)
-        // Never past either end of the book.
-        XCTAssertEqual(spread.page(slidingTowards: 7.5 * leaf, on: true), 7)
-        XCTAssertEqual(spread.page(slidingTowards: -0.3 * leaf, on: false), 0)
-
-        // Dragged on from page 2: short of page 3's place, still from page 2; past it, from there.
-        XCTAssertEqual(spread.page(from: 2, draggedTo: 2.8 * leaf, on: true), 2)
-        XCTAssertEqual(spread.page(from: 2, draggedTo: 3.3 * leaf, on: true), 3)
-        XCTAssertEqual(spread.page(from: 2, draggedTo: 4.1 * leaf, on: true), 4)
-        XCTAssertEqual(spread.page(from: 3, draggedTo: 1.7 * leaf, on: false), 2)
-        // Caught sliding on to page 3 and dragged on, short of it: still from page 3.
-        XCTAssertEqual(spread.page(from: 3, draggedTo: 2.7 * leaf, on: true), 3)
-        // At the end, where the last page is second on screen, a bookmark on it stays.
-        XCTAssertEqual(spread.page(from: 8, draggedTo: 7 * leaf, on: true), 8)
+    /// On the Mac each page lies on a leaf of its own, a leaf's width from the last, with its text
+    /// where a page at its place on a screen has it (`BookReader`): the row comes to rest with a
+    /// leaf's edge at the window's, and two pages on screen sit as a screen's two would.
+    func testEachPageLiesOnALeafOfItsOwn() {
+        for geometry in [
+            BookGeometry(arrangement: .spread, size: book, readableWidth: readable),
+            BookGeometry(arrangement: .page, size: CGSize(width: 700, height: 600), readableWidth: readable),
+        ] {
+            let leaf = geometry.leafSize.width
+            for page in RulesPage.allCases.indices {
+                let column = geometry.column(onLeaf: page % geometry.arrangement.pagesPerScreen)
+                XCTAssertEqual(geometry.frame(ofPage: page).minX, CGFloat(page) * leaf + column.minX, accuracy: 0.001)
+                XCTAssertEqual(geometry.frame(ofPage: page).width, column.width, accuracy: 0.001)
+            }
+        }
     }
 }

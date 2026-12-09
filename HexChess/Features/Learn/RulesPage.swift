@@ -196,10 +196,12 @@ private struct Credit: View {
 }
 
 /// A diagram of the board, drawn in the player's theme as a game's board is. In a column it is as
-/// wide as the text. On a page of its own (`isBookPage`) a piece's diagram is drawn at the height the
-/// six share (`bookPictureHeight`), at the foot of the room its text leaves, so that facing diagrams
-/// line up; any other takes whatever height its text leaves. Either is drawn smaller where its text
-/// needs the room. A caption stands just over the board, wherever the board is.
+/// wide as the text. On a page of its own (`isBookPage`) it is right under its text, and the room
+/// its text leaves beyond it is at the foot of the page (Sawyer, December 2026: set at the foot of
+/// that room, so that facing diagrams lined up, a board stood far below a shorter page's text). A
+/// piece's diagram is drawn at the height the six share (`bookPictureHeight`), any other as large as
+/// the room its text leaves allows. Either is drawn smaller where its text needs the room. A caption
+/// stands just over the board, wherever the board is.
 private struct RulesPicture: View {
     enum Diagram {
         /// The piece alone, every tile it may go to lit, to be moved about (`LessonBoard`).
@@ -236,13 +238,13 @@ private struct RulesPicture: View {
                 image
                     .frame(maxHeight: sharedHeight)
             }
-            .frame(maxHeight: .infinity, alignment: .bottom)
             .layoutPriority(-1)
         } else if fitsPage {
+            // Only as tall as the board drawn in the room: a board as wide as the text, in a window
+            // taller than it needs, would otherwise stand in the middle of the room, apart from both.
             VStack(spacing: 0) {
                 captionText
                 image
-                    .frame(maxHeight: .infinity)
             }
             .layoutPriority(-1)
         } else {
