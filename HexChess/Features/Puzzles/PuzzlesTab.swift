@@ -7,10 +7,11 @@ import SwiftUI
 ///
 /// No title in the top bar, as on the Play and Learn tabs: the tab bar names it, and the streak
 /// is all the top bar holds, at the left, where the Play tab has its trophy and the Learn tab its
-/// contents, so that changing tabs turns one into the other (`TopCorner`). Where the system's bars
-/// run down the side of the screen (an iPhone Duo) the streak stands over the heading instead,
-/// since the column beside the tab rail has no room for it; and on the Mac, whose top bar is the
-/// way back alone.
+/// contents, so that changing tabs turns one into the other (`TopCorner`). On an iPhone Duo the
+/// streak stands over the heading instead, in the middle, however it is held (Sawyer, December
+/// 2026): where its bars run down the side the column beside the tab rail has no room for it, and
+/// held upright, where its buttons are beside the tab bar, the streak would stand alone at the top
+/// of a tall screen. So too on the Mac, whose top bar is the way back alone.
 struct PuzzlesTab: View {
     /// Kept by the home screen, so that leaving the tab and coming back keeps the player's place.
     @Binding var session: PuzzleSession?
@@ -20,6 +21,9 @@ struct PuzzlesTab: View {
     @AppStorage(.coordinatesEnabled) private var coordinatesEnabled: Bool
     /// The system's bars run down the side of the screen (`readsVerticalBar(_:)`).
     @State private var hasVerticalBar = false
+    /// The tab bar's buttons, where they float along the bottom of an iPhone Duo held upright with
+    /// room beside them (`readsTabBarSides(_:)`).
+    @State private var tabBarPill: CGRect?
     @Environment(\.topCorner) private var topCorner
     @Environment(\.gameServices) private var services
 
@@ -44,6 +48,7 @@ struct PuzzlesTab: View {
         }
         #if canImport(UIKit)
         .readsVerticalBar($hasVerticalBar)
+        .readsTabBarSides($tabBarPill)
         #endif
         .onAppear(perform: loadToday)
         .task(id: session?.day) {
@@ -60,9 +65,10 @@ struct PuzzlesTab: View {
             // Today's done: its reminder goes, and tomorrow's speaks of the streak.
             Task { await PuzzleReminders.refresh() }
         }
-        .onChange(of: session != nil && !streakIsOverHeading) { _, isInTopBar in
-            // Over the heading now (an iPhone Duo folding): nothing drawn at the top left either.
-            if !isInTopBar { topCorner?.report(nil, on: .puzzles) }
+        .onChange(of: streakIsOverHeading, initial: true) {
+            // Over the heading (an iPhone Duo): nothing drawn at the top left, even should the bar
+            // report the streak it held a moment before (`TopCorner.leavesEmpty`).
+            topCorner?.leavesEmpty(.puzzles, streakIsOverHeading)
         }
     }
 
@@ -87,12 +93,13 @@ struct PuzzlesTab: View {
         .accessibilityIdentifier(A11y.Puzzle.board)
     }
 
-    /// The streak stands over the heading, not in the top bar (see `PuzzlesTab`).
+    /// The streak stands over the heading, not in the top bar (see `PuzzlesTab`): on an iPhone
+    /// Duo, whose bars run down the side or whose tab bar has room beside it, and on the Mac.
     private var streakIsOverHeading: Bool {
         #if os(macOS)
         true
         #else
-        hasVerticalBar
+        hasVerticalBar || tabBarPill != nil
         #endif
     }
 

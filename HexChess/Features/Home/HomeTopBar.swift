@@ -28,7 +28,7 @@ import SwiftUI
 /// out of a thumb's reach. There the buttons go down either side of the tab bar, each in its own
 /// glass (`BesideTabBar`): at its left the leading buttons (the Play tab's trophy, Learn's
 /// contents), or on a page without them its trailing buttons, and at its right the settings. A name, and anything shown for
-/// information (the puzzle streak), stays at the top. So in a game too, which the Play tab shows
+/// information, stays at the top (the Puzzles tab puts its streak over its heading there instead). So in a game too, which the Play tab shows
 /// over the tab bar as a puzzle is. A page hears when the leading buttons are anywhere but the top
 /// left, down the side or beside the tab bar (`leadingButtonsMoved`).
 ///

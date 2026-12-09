@@ -294,8 +294,11 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   first (`readsVerticalBar`); on an iPhone Duo held upright, open or partly open like a laptop,
   where the tab bar floats along the bottom with room either side, a page's button (the trophy or
   the way back, or Learn's contents) and the gear are in glass circles left and right of it
-  (`BesideTabBar`, `readsTabBarSides`), and only what is shown for information, such as the
-  streak, stays at the top; elsewhere along the top, the gear at the right. Every button's icon
+  (`BesideTabBar`, `readsTabBarSides`), and only what is shown for information stays at the top;
+  elsewhere along the top, the gear at the right. On an iPhone Duo, however it is held, the
+  Puzzles tab's streak stands over the puzzle's heading, in the middle, as on the Mac, never at
+  the top left: that is a plain iPhone's and an iPad's (Sawyer, December 2026;
+  `PuzzlesTab.streakIsOverHeading`, `TopCorner.leavesEmpty`). Every button's icon
   at the top or in that glass is the theme's accent; the tab bar's own icons are the system's,
   the accent only for the chosen tab (Sawyer, December 2026). The Play tab's
   trophy, the Puzzles tab's streak, Learn's contents and, for a Game Center player, the Profile

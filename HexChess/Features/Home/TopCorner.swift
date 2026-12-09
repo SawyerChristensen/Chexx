@@ -19,7 +19,7 @@ import SwiftUI
 ///
 /// Only along the top (iPhone, iPad). In glass, down the side of an iPhone Duo or beside its tab
 /// bar, and in the Mac window's toolbar, the system draws each button's icon, and they change with
-/// the tabs; there the streak stands over the puzzle's heading, or fades in at the top on its own.
+/// the tabs; there the streak stands over the puzzle's heading (`PuzzlesTab`).
 ///
 /// `HomeView` keeps one, hands it down (`topCorner`), draws the icon and says which tab is shown.
 @Observable
@@ -66,6 +66,9 @@ final class TopCorner {
     @ObservationIgnored private var reports: [HomeTab: Icon?] = [:]
     @ObservationIgnored private var isTakingReports = false
 
+    /// Tabs that have nothing at the top left, whatever their bar reports (`leavesEmpty`).
+    @ObservationIgnored private var empty: Set<HomeTab> = []
+
     /// A tab's icon, or none: told by the bar's item each time the bar lays it out with another
     /// (`TopCornerItem`), and by a tab whose item has left its bar. Taken once the update it is told
     /// in is done, since the item is laid out in the middle of one, where what the views are drawn
@@ -76,6 +79,17 @@ final class TopCorner {
         guard !isTakingReports else { return }
         isTakingReports = true
         Task { takeReports() }
+    }
+
+    /// Says that `tab` has nothing at the top left, or has again what its bar reports. Unlike a
+    /// report of none, it stands until it is taken back: the Puzzles tab, opened before it had heard
+    /// it was on an iPhone Duo, laid its streak out in a top bar, the bar reported it after the
+    /// tab's report of none, and the streak stood at the top left as well as over the heading
+    /// (December 2026).
+    func leavesEmpty(_ tab: HomeTab, _ isEmpty: Bool) {
+        guard isEmpty != empty.contains(tab) else { return }
+        if isEmpty { empty.insert(tab) } else { empty.remove(tab) }
+        update()
     }
 
     /// The player has gone to `tab`: told as the tab view's selection changes.
@@ -110,7 +124,7 @@ final class TopCorner {
 
     /// What the overlay draws, after anything it is drawn from has changed.
     private func update() {
-        let next = icons[selected] ?? held
+        let next = empty.contains(selected) ? nil : icons[selected] ?? held
         guard next != icon else { return }
         icon = next
         guard let next else { return }
