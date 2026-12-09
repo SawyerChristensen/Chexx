@@ -57,13 +57,9 @@ struct LeaderboardRow: View {
             PlayerAvatar(photo: entry.photo, width: avatarWidth)
 
             HStack(spacing: 8) {
-                Text(entry.name)
+                Text(verbatim: Country.name(entry.name, withFlagOf: entry.country))
                     .font(.system(.body, design: .serif).weight(isYou ? .semibold : .regular))
                     .lineLimit(1)
-                if let flag = Country.flagEmoji(forCode: entry.country) {
-                    Text(verbatim: flag)
-                        .font(.body)
-                }
                 if isYou {
                     YouTag()
                 }

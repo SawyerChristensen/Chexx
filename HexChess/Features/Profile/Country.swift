@@ -39,6 +39,17 @@ struct Country: Hashable {
         locale.region.flatMap { withCode($0.identifier) }
     }
 
+    /// A player's name as everyone else sees it: "Sam 🇳🇿", their name, a space and their flag, or
+    /// the name alone where there is no flag. One string, so the flag is the name's size wherever
+    /// it is shown, is cut short with it, and goes wherever the name goes: over Bluetooth and
+    /// FaceTime, where nothing else carries it, and in a game's link. Put together once, where the
+    /// name is read from the account or the server (Sawyer, December 2026: the flag was a view of
+    /// its own beside the name, a size smaller, and a game nearby had none).
+    static func name(_ name: String, withFlagOf code: String) -> String {
+        guard let flag = flagEmoji(forCode: code) else { return name }
+        return name + " " + flag
+    }
+
     /// An ISO region code's flag (e.g. "US"), without needing the whole list. Nil where there is none
     /// to draw: no code, or `noFlag`'s.
     static func flagEmoji(forCode code: String) -> String? {

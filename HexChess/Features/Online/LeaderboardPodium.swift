@@ -47,17 +47,11 @@ private struct PodiumPlace: View {
             medallion
                 // Room for the place, which hangs off the bottom.
                 .padding(.bottom, 14)
-            HStack(spacing: 4) {
-                Text(entry.name)
-                    .font(.system(.subheadline, design: .serif).weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                if let flag = Country.flagEmoji(forCode: entry.country) {
-                    Text(verbatim: flag)
-                        .font(.subheadline)
-                }
-            }
-            .alignmentGuide(.podiumName) { $0[.firstTextBaseline] }
+            Text(verbatim: Country.name(entry.name, withFlagOf: entry.country))
+                .font(.system(.subheadline, design: .serif).weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .alignmentGuide(.podiumName) { $0[.firstTextBaseline] }
             if isYou {
                 YouTag()
             }

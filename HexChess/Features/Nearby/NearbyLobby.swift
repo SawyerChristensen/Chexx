@@ -36,10 +36,11 @@ final class NearbyLobby {
             photo: { [weak account] in account?.nearbyPhoto })
     }
 
-    /// The name another player is shown for `account`'s player, if they have signed in with one.
+    /// The name another player is shown for `account`'s player, if they have signed in with one,
+    /// ending in their flag: the hello carries no country of its own (`Country.name`).
     static func name(of account: Account) -> String? {
         guard account.isLoggedIn, !account.displayName.isEmpty else { return nil }
-        return account.displayName
+        return Country.name(account.displayName, withFlagOf: account.country)
     }
 
     /// In memory, with someone else always looking in the same room, who plays Black and never

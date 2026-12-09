@@ -124,8 +124,7 @@ final class GameReplayTests: XCTestCase {
         try await waitFor("the server's answer") { replay.profiles[.white] != nil }
 
         let seats = GameSeats(replay: replay)
-        XCTAssertEqual(seats.white.name, "Samantha")
-        XCTAssertEqual(seats.white.country, "NZ")
+        XCTAssertEqual(seats.white.name, "Samantha 🇳🇿", "with the flag the server has for them")
         XCTAssertEqual(seats.white.photo, .jpeg(photo))
         XCTAssertEqual(seats.black.name, "Ada", "nobody of that id: the link's name stands")
         XCTAssertNil(seats.black.photo)

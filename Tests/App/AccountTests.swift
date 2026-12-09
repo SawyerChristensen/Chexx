@@ -175,6 +175,16 @@ final class AccountTests: XCTestCase {
         XCTAssertTrue(backend.updates.isEmpty)
     }
 
+    /// Someone nearby, over Bluetooth or FaceTime, is sent the name with the flag at its end: the
+    /// hello has no country of its own.
+    func testSomeoneNearbyIsSentTheNameWithItsFlag() async throws {
+        let backend = FakeAccountBackend(player: .signedIn("ana", name: "Ana", country: "PL", [.gameCenter]))
+        let account = Account(backend: backend, defaults: defaults)
+        _ = await account.signedIn()
+
+        XCTAssertEqual(NearbyLobby.name(of: account), "Ana 🇵🇱")
+    }
+
     /// "None" is a choice like any other: the device's country does not come back over it.
     func testChoosingNoFlagStays() async throws {
         let backend = FakeAccountBackend(player: .signedIn("ana", name: "Ana", [.gameCenter]))

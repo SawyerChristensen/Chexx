@@ -22,6 +22,14 @@ final class CountryTests: XCTestCase {
         XCTAssertEqual(Country.withCode("US")?.emoji, "🇺🇸")
     }
 
+    /// A name ends in its flag, after a space; a player with no flag, or who chose none, is their
+    /// name alone.
+    func testANameEndsInItsFlag() {
+        XCTAssertEqual(Country.name("Sam", withFlagOf: "NZ"), "Sam 🇳🇿")
+        XCTAssertEqual(Country.name("Sam", withFlagOf: ""), "Sam")
+        XCTAssertEqual(Country.name("Sam", withFlagOf: Country.noFlag.code), "Sam")
+    }
+
     func testTheDevicesRegionNamesItsCountry() {
         XCTAssertEqual(Country.ofDevice(Locale(identifier: "en_NZ"))?.code, "NZ")
         // The language says nothing of the country: only the region does.

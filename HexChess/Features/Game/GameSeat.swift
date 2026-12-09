@@ -7,13 +7,12 @@ import HexChessFormats
 /// the game's end names them (`GameOverCard`).
 struct GameSeat: Equatable {
     let side: Side
+    /// Their name, ending in their flag where they have one (`Country.name`).
     var name: String
     /// Their photo. Without one the seat shows its side's king: the CPU, both sides of a game
     /// passed between two people, a stranger from Random Match, and anyone with no photo.
     var photo: PlayerPhoto?
     var isCPU = false
-    /// A region code such as "NZ", or empty.
-    var country = ""
     /// Their rating, shown online, where the game changes it; nil for a guest.
     var rating: Int?
     /// Their id on the server, which the game's link carries so that whoever opens it sees their
@@ -73,7 +72,7 @@ struct GameSeats: Equatable {
     private static func player(_ account: Account, side: Side, isRated: Bool) -> GameSeat {
         let name = account.displayName.isEmpty ? NSLocalizedString("You", comment: "") : account.displayName
         return GameSeat(
-            side: side, name: name, photo: account.picture, country: account.country,
+            side: side, name: Country.name(name, withFlagOf: account.country), photo: account.picture,
             rating: isRated && !account.isGuest ? account.elo : nil, playerID: account.playerID,
             isNameless: account.displayName.isEmpty)
     }
@@ -87,8 +86,8 @@ struct GameSeats: Equatable {
                 isEmpty: true)
         }
         return GameSeat(
-            side: side, name: opponent.displayName, photo: match.isRandomMatch ? nil : opponent.photo,
-            country: opponent.country, rating: match.opponentRating,
+            side: side, name: Country.name(opponent.displayName, withFlagOf: opponent.country),
+            photo: match.isRandomMatch ? nil : opponent.photo, rating: match.opponentRating,
             playerID: match.isRandomMatch ? nil : match.opponentID, isOpponentElsewhere: true)
     }
 
@@ -100,10 +99,11 @@ struct GameSeats: Equatable {
         func seat(_ side: Side) -> GameSeat {
             let player = replay.shared[side]
             let profile = replay.profiles[side]
-            let name = profile?.name ?? player.name
+            // The link's name ends in the flag it had when the game was shared (`transcriptName`).
+            let name = profile?.name.map { Country.name($0, withFlagOf: profile?.country ?? "") } ?? player.name
             return GameSeat(
                 side: side, name: name ?? Self.name(of: side), photo: profile?.photo,
-                country: profile?.country ?? "", playerID: player.id, isNameless: name == nil)
+                playerID: player.id, isNameless: name == nil)
         }
         white = seat(.white)
         black = seat(.black)

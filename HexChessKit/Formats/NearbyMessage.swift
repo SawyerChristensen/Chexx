@@ -32,7 +32,8 @@ public struct NearbyMessage: Codable, Equatable, Sendable {
     public var seen: Int?
     /// In a hello: the sender and its partner are playing, so the others leave them out.
     public var paired: Bool?
-    /// In a hello: the name the sender goes by, if they have one.
+    /// In a hello: the name the sender goes by, if they have one, ending in their flag where they
+    /// have one (`Country.name` in the app).
     public var name: String?
     /// In a hello: the variant the sender would play (`Variant.ID`), and every variant they can.
     public var variant: String?

@@ -66,10 +66,10 @@ struct PlayerBar: View {
         .accessibilityIdentifier(A11y.Game.playerBar(seat.side))
     }
 
-    /// The name, before it the CPU's chip, a little smaller than the name, and after it the flag
-    /// and the rating. The chip is half way between the king and the name as they are seen: the
-    /// king's picture has room of its own at its sides, so the chip stands a little into the gap
-    /// before the words and further from the name.
+    /// The name, which ends in the flag (`Country.name`), before it the CPU's chip, a little
+    /// smaller than the name, and after it the rating. The chip is half way between the king and
+    /// the name as they are seen: the king's picture has room of its own at its sides, so the chip
+    /// stands a little into the gap before the words and further from the name.
     private var name: some View {
         HStack(spacing: isNarrow ? 5 : 6) {
             if seat.isCPU {
@@ -87,12 +87,6 @@ struct PlayerBar: View {
                 .minimumScaleFactor(0.7)
                 // What UI tests know a joined opponent by; an empty seat is nobody's.
                 .accessibilityIdentifier(seat.isOpponentElsewhere ? A11y.Online.opponent : "")
-            if let flag = Country.flagEmoji(forCode: seat.country) {
-                Text(verbatim: flag)
-                    .font(.subheadline)
-                    .fixedSize()
-                    .accessibilityHidden(true)
-            }
             if let rating = seat.rating {
                 Text(verbatim: "(\(rating))")
                     .font(.system(.subheadline, design: .serif).monospacedDigit())

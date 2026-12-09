@@ -226,7 +226,8 @@ final class GameUITests: HexChessUITestCase {
         require(element(A11y.Game.board, in: app), "the board")
         let moves = mateInNine.map(\.notation).joined(separator: " ")
         waitForMoves(moves, in: app)
-        waitForLabel("Magda", of: element(A11y.Game.whiteBar, in: app))
+        // Magda's flag, Poland's, ends her name.
+        waitForLabel("Magda 🇵🇱", of: element(A11y.Game.whiteBar, in: app))
         XCTAssertEqual(element(A11y.Game.blackBar, in: app).label, "Ada")
         XCTAssertFalse(app.buttons[A11y.GameOver.viewBoard].exists, "a game to look at opens uncovered")
         XCTAssertFalse(app.buttons[A11y.Game.undo].exists, "nothing to take back")
