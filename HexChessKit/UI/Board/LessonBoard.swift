@@ -46,6 +46,10 @@ public struct LessonBoard: View {
     /// A finger is on a piece. Cleared after the touch's end has been handled, unless the system
     /// took the touch away (a page scrolling, say), which then puts the piece down.
     @GestureState private var isTouching = false
+    /// Holds the screen at 120 while a finger is on a piece, as a game's board does: a drag is no
+    /// animation, so nothing else asks, and on an iPhone 17 a piece carried across a lesson's
+    /// board was drawn at 60 (Instruments, December 2026).
+    @State private var frameRate = FrameRateRequest()
 
     @AppStorage(.lowMotionEnabled) private var lowMotion: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -110,9 +114,13 @@ public struct LessonBoard: View {
         .aspectRatio(BoardLayout.aspectRatio(of: board), contentMode: .fit)
         .sensoryFeedback(.error, trigger: refusals)
         .onChange(of: isTouching) {
+            frameRate.set(active: isTouching)
             if !isTouching && held != nil { putDown(animated: false) }
         }
-        .onDisappear { putDown(animated: false) }
+        .onDisappear {
+            frameRate.set(active: false)
+            putDown(animated: false)
+        }
     }
 
     private var reducesMotion: Bool { lowMotion || reduceMotion }
@@ -150,8 +158,8 @@ public struct LessonBoard: View {
 
     // MARK: - The pieces
 
-    /// The piece as drawn. It takes no touches: picked up, it trembles, which makes it a view
-    /// anew, and a drag on it would stop the moment it was picked up.
+    /// The piece as drawn. It takes no touches: its `handle` does, which stays where the piece
+    /// stands however far a finger carries it.
     private func piece(_ man: Lesson.Man, _ layout: BoardLayout) -> some View {
         let size = layout.radius * BoardTheme.pieceScale
         let home = layout.center(of: man.cell)

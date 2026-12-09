@@ -91,16 +91,24 @@ private struct BoardPiece: View {
 }
 
 /// A picked-up piece trembles, in a game and on a Learn board (`LessonBoard`).
+///
+/// The animator is there whether the piece trembles or not, so that putting it down does not make
+/// it a view anew: made anew in an `if`, it was cross-faded with the trembling one as it set off,
+/// and on an iPhone 17 a Learn piece's glide froze for 40 to 50 ms as it began (Instruments,
+/// December 2026).
 struct Wobble: ViewModifier {
     let isOn: Bool
 
     func body(content: Content) -> some View {
-        if isOn {
-            content.phaseAnimator([-1.0, 1.0]) { piece, side in
-                piece.rotationEffect(.radians(side * .pi / 64))
-            } animation: { _ in .linear(duration: 0.1) }
-        } else {
-            content
+        let isOn = isOn
+        return content.keyframeAnimator(initialValue: 0.0, repeating: isOn) { piece, angle in
+            piece.rotationEffect(.radians(isOn ? angle : 0))
+        } keyframes: { _ in
+            KeyframeTrack {
+                LinearKeyframe(.pi / 64, duration: 0.05)
+                LinearKeyframe(-.pi / 64, duration: 0.1)
+                LinearKeyframe(0, duration: 0.05)
+            }
         }
     }
 }
