@@ -34,6 +34,12 @@
             "value" : "Hexschach"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Εξαγωνικό σκάκι"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -68,6 +74,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "षट्कोणीय शतरंज"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heksašah"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexasakk"
           }
         },
         "hy" : {
@@ -130,10 +148,22 @@
             "value" : "Hexadrez"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Șah hexagonal"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Гекс-шахматы"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexašach"
           }
         },
         "sv" : {
@@ -213,6 +243,12 @@
             "value" : "Hexschach"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Εξαγωνικό σκάκι"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -247,6 +283,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "षट्कोणीय शतरंज"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heksašah"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexasakk"
           }
         },
         "hy" : {
@@ -309,10 +357,22 @@
             "value" : "Hexadrez"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Șah hexagonal"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Гекс-шахматы"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexašach"
           }
         },
         "sv" : {
@@ -369,10 +429,40 @@
             "value" : "Přes Bluetooth najdete kamaráda poblíž, který také klepl na Bluetooth, takže můžete hrát i bez připojení k internetu."
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Μέσω Bluetooth βρίσκετε έναν φίλο κοντά σας που πάτησε επίσης Bluetooth, για να παίξετε χωρίς σύνδεση στο διαδίκτυο."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Bluetooth finds a friend near you who pressed Bluetooth too, so you can play without an internet connection."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth pronalazi igrača u blizini koji također traži partiju preko Bluetootha pa možete igrati i bez internetske veze."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A Bluetooth megkeresi a közeledben azt a barátodat, aki szintén megnyomta a Bluetooth-gombot, így internetkapcsolat nélkül is játszhattok."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth găsește un prieten din apropiere care a apăsat la rândul său pe Bluetooth, ca să puteți juca fără conexiune la internet."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth nájde niekoho vo vašej blízkosti, kto tiež klepne na Bluetooth, takže môžete hrať aj bez pripojenia na internet."
           }
         },
         "th" : {
@@ -415,6 +505,12 @@
             "value" : "Online"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Online"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -443,6 +539,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ऑनलाइन"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Online"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Online"
           }
         },
         "hy" : {
@@ -505,10 +613,22 @@
             "value" : "Online"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Online"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Онлайн"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Online"
           }
         },
         "sv" : {
@@ -587,6 +707,12 @@
             "value" : "Pass & Play"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Δύο παίκτες"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -615,6 +741,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "पास एंड प्ले"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Igra udvoje"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kettesben"
           }
         },
         "hy" : {
@@ -677,10 +815,22 @@
             "value" : "Passar e Jogar"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Joc în doi"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Передай и играй"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hra vo dvoch"
           }
         },
         "sv" : {
@@ -759,6 +909,12 @@
             "value" : "Gegen die CPU"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Εναντίον υπολογιστή"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -787,6 +943,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "CPU के विरुद्ध"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Protiv računala"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gép ellen"
           }
         },
         "hy" : {
@@ -849,10 +1017,22 @@
             "value" : "Contra a CPU"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Contra calculatorului"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Против компьютера"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Proti počítaču"
           }
         },
         "sv" : {

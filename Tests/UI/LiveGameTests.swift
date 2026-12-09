@@ -155,7 +155,7 @@ struct LiveGameTests {
         // English may go without: the key is the English.
         for key in keys {
             let languages = (strings[key]?["localizations"] as? [String: Any])?.keys
-            #expect(languages?.filter { $0 != "en" }.count == 28, "\(key)")
+            #expect(languages?.filter { $0 != "en" }.count == 33, "\(key)")
         }
     }
 }

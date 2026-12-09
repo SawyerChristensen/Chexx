@@ -472,6 +472,11 @@
 				vi,
 				th,
 				cs,
+				hu,
+				el,
+				ro,
+				sk,
+				hr,
 			);
 			mainGroup = BE76A9A32C2A2602009113B4;
 			packageReferences = (

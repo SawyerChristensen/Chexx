@@ -39,6 +39,12 @@
             "value" : "%1$@ nach %2$@"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ στο %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -73,6 +79,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@ पर"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ na %2$@"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ lépett: %2$@"
           }
         },
         "hy" : {
@@ -135,10 +153,22 @@
             "value" : "%1$@ para %2$@"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ pe %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ на %2$@"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ na %2$@"
           }
         },
         "sv" : {
@@ -219,6 +249,12 @@
             "value" : "%1$@ schlug %2$@ auf %3$@"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ στο %3$@, πάρθηκε %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -253,6 +289,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ ने %3$@ पर %2$@ लिया"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ na %3$@, uzeto: %2$@"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ ütött: %2$@ (%3$@)"
           }
         },
         "hy" : {
@@ -315,10 +363,22 @@
             "value" : "%1$@ capturou %2$@ em %3$@"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ pe %3$@, captură: %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ бьёт: %2$@ на %3$@"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ na %3$@, zobraté: %2$@"
           }
         },
         "sv" : {
@@ -399,6 +459,12 @@
             "value" : "Vereinbarung"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "κοινή συμφωνία"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -427,6 +493,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "सहमति"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "dogovorom"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "megegyezéssel"
           }
         },
         "hy" : {
@@ -489,10 +567,22 @@
             "value" : "acordo mútuo"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "de comun acord"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "соглашение сторон"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "dohodou"
           }
         },
         "sv" : {
@@ -572,6 +662,12 @@
             "value" : "Schwarz"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Μαύρα"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -606,6 +702,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "काला"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Crni"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sötét"
           }
         },
         "hy" : {
@@ -668,10 +776,22 @@
             "value" : "Pretas"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Negru"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Чёрные"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Čierny"
           }
         },
         "sv" : {
@@ -752,6 +872,12 @@
             "value" : "Schach!"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Σαχ!"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -780,6 +906,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "शह!"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Šah!"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sakk!"
           }
         },
         "hy" : {
@@ -842,10 +980,22 @@
             "value" : "Xeque!"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Șah!"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Шах!"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Šach!"
           }
         },
         "sv" : {
@@ -926,6 +1076,12 @@
             "value" : "Schachmatt"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ματ"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -954,6 +1110,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "शह और मात"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mat"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Matt"
           }
         },
         "hy" : {
@@ -1016,10 +1184,22 @@
             "value" : "Xeque-mate"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Șah mat"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Шах и мат"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mat"
           }
         },
         "sv" : {
@@ -1099,6 +1279,12 @@
             "value" : "Wählen Sie eine Figur zur Umwandlung:"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Επιλέξτε κομμάτι για την προαγωγή:"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1127,6 +1313,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "पदोन्नति के लिए एक मोहरा चुनें:"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odaberite figuru za promociju:"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Válaszd ki, mivé változzon a gyalog:"
           }
         },
         "hy" : {
@@ -1189,10 +1387,22 @@
             "value" : "Escolha uma peça para a promoção:"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alegeți piesa pentru transformare:"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите фигуру для превращения:"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vyberte figúru na premenu:"
           }
         },
         "sv" : {
@@ -1273,6 +1483,12 @@
             "value" : "Remis durch %@!"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ισοπαλία με %@!"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1307,6 +1523,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ से ड्रॉ!"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remi %@!"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Döntetlen %@!"
           }
         },
         "hy" : {
@@ -1369,10 +1597,22 @@
             "value" : "Empate: %@!"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remiză %@!"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ничья: %@!"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remíza %@!"
           }
         },
         "sv" : {
@@ -1452,6 +1692,12 @@
             "value" : "Farn"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ελιά"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1480,6 +1726,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "पत्ता"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Maslina"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Moha"
           }
         },
         "hy" : {
@@ -1542,10 +1800,22 @@
             "value" : "Musgo"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salvie"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Мох"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mach"
           }
         },
         "sv" : {
@@ -1627,6 +1897,12 @@
             "value" : "die 50-Züge-Regel"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "τον κανόνα των 50 κινήσεων"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1661,6 +1937,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "50-चाल नियम"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "po pravilu 50 poteza"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "az 50 lépéses szabály alapján"
           }
         },
         "hy" : {
@@ -1723,10 +2011,22 @@
             "value" : "regra dos 50 lances"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "prin regula celor 50 de mutări"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "правило 50 ходов"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "podľa pravidla 50 ťahov"
           }
         },
         "sv" : {
@@ -1806,6 +2106,12 @@
             "value" : "Erster Zug"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Πρώτη κίνηση"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1834,6 +2140,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "पहली चाल"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prvi potez"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Első lépés"
           }
         },
         "hy" : {
@@ -1896,10 +2214,22 @@
             "value" : "Primeira jogada"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prima mutare"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Первый ход"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prvý ťah"
           }
         },
         "sv" : {
@@ -1979,6 +2309,12 @@
             "value" : "Honig"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Μέλι"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2007,6 +2343,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "शहद"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Med"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Méz"
           }
         },
         "hy" : {
@@ -2069,10 +2417,22 @@
             "value" : "Mel"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Miere"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Мёд"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Med"
           }
         },
         "sv" : {
@@ -2153,6 +2513,12 @@
             "value" : "Letzter Zug"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Τελευταία κίνηση"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2181,6 +2547,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "नवीनतम चाल"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Posljednji potez"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Legutóbbi lépés"
           }
         },
         "hy" : {
@@ -2243,10 +2621,22 @@
             "value" : "Última jogada"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ultima mutare"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Последний ход"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Posledný ťah"
           }
         },
         "sv" : {
@@ -2327,6 +2717,12 @@
             "value" : "Mach den ersten Zug!"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Κάντε την πρώτη κίνηση!"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2355,6 +2751,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "पहली चाल चलें!"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Povucite prvi potez!"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Te kezdesz!"
           }
         },
         "hy" : {
@@ -2417,10 +2825,22 @@
             "value" : "Faça o primeiro lance!"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Faceți prima mutare!"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сделай первый ход!"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prvý ťah je váš!"
           }
         },
         "sv" : {
@@ -2500,6 +2920,12 @@
             "value" : "Marine"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Θάλασσα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2528,6 +2954,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "सागर"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "More"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tenger"
           }
         },
         "hy" : {
@@ -2590,10 +3028,22 @@
             "value" : "Mar"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ocean"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Море"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "More"
           }
         },
         "sv" : {
@@ -2674,6 +3124,12 @@
             "value" : "Nächster Zug"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Επόμενη κίνηση"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2702,6 +3158,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "अगली चाल"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sljedeći potez"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Következő lépés"
           }
         },
         "hy" : {
@@ -2764,10 +3232,22 @@
             "value" : "Próxima jogada"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mutarea următoare"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Следующий ход"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ďalší ťah"
           }
         },
         "sv" : {
@@ -2847,6 +3327,12 @@
             "value" : "Bauernbeförderung"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Προαγωγή πιονιού!"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2875,6 +3361,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "प्यादा पदोन्नति!"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Promocija pješaka!"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gyalogátváltozás!"
           }
         },
         "hy" : {
@@ -2937,10 +3435,22 @@
             "value" : "Promoção de Peão!"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transformarea pionului!"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Превращение пешки!"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Premena pešiaka!"
           }
         },
         "sv" : {
@@ -3021,6 +3531,12 @@
             "value" : "Läufer"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Αξιωματικός"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3055,6 +3571,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ऊँट"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lovac"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Futó"
           }
         },
         "hy" : {
@@ -3117,10 +3645,22 @@
             "value" : "Bispo"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nebun"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Слон"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Strelec"
           }
         },
         "sv" : {
@@ -3201,6 +3741,12 @@
             "value" : "König"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Βασιλιάς"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3235,6 +3781,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "राजा"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kralj"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Király"
           }
         },
         "hy" : {
@@ -3297,10 +3855,22 @@
             "value" : "Rei"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rege"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Король"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kráľ"
           }
         },
         "sv" : {
@@ -3381,6 +3951,12 @@
             "value" : "Springer"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ίππος"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3415,6 +3991,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "घोड़ा"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Skakač"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Huszár"
           }
         },
         "hy" : {
@@ -3477,10 +4065,22 @@
             "value" : "Cavalo"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cal"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Конь"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jazdec"
           }
         },
         "sv" : {
@@ -3561,6 +4161,12 @@
             "value" : "Bauer"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Πιόνι"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3595,6 +4201,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "प्यादा"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pješak"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gyalog"
           }
         },
         "hy" : {
@@ -3657,10 +4275,22 @@
             "value" : "Peão"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pion"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пешка"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pešiak"
           }
         },
         "sv" : {
@@ -3741,6 +4371,12 @@
             "value" : "Dame"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Βασίλισσα"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3775,6 +4411,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "वज़ीर"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dama"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vezér"
           }
         },
         "hy" : {
@@ -3837,10 +4485,22 @@
             "value" : "Dama"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Damă"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ферзь"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dáma"
           }
         },
         "sv" : {
@@ -3921,6 +4581,12 @@
             "value" : "Turm"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Πύργος"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3955,6 +4621,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "हाथी"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Top"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bástya"
           }
         },
         "hy" : {
@@ -4017,10 +4695,22 @@
             "value" : "Torre"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Turn"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ладья"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Veža"
           }
         },
         "sv" : {
@@ -4100,6 +4790,12 @@
             "value" : "Vorheriger Zug"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Προηγούμενη κίνηση"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4128,6 +4824,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "पिछली चाल"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prethodni potez"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Előző lépés"
           }
         },
         "hy" : {
@@ -4190,10 +4898,22 @@
             "value" : "Jogada anterior"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mutarea anterioară"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Предыдущий ход"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Predchádzajúci ťah"
           }
         },
         "sv" : {
@@ -4274,6 +4994,12 @@
             "value" : "Aufgabe"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Παραίτηση"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4302,6 +5028,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "समर्पण"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Predaja"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Feladás"
           }
         },
         "hy" : {
@@ -4364,10 +5102,22 @@
             "value" : "Desistência"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abandon"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Сдача"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vzdanie partie"
           }
         },
         "sv" : {
@@ -4448,6 +5198,12 @@
             "value" : "Patt"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Πατ"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4476,6 +5232,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "गतिरोध"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pat"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Patt"
           }
         },
         "hy" : {
@@ -4538,10 +5306,22 @@
             "value" : "Afogamento"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pat"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пат"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pat"
           }
         },
         "sv" : {
@@ -4622,6 +5402,12 @@
             "value" : "dreifache Stellungswiederholung"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "τριπλή επανάληψη"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4656,6 +5442,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "तीन बार दोहराव"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "trostrukim ponavljanjem"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "háromszori lépésismétléssel"
           }
         },
         "hy" : {
@@ -4718,10 +5516,22 @@
             "value" : "tripla repetição"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "prin tripla repetare a poziției"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "троекратное повторение позиции"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "trojnásobným opakovaním pozície"
           }
         },
         "sv" : {
@@ -4802,6 +5612,12 @@
             "value" : "Gliński"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gliński"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4835,6 +5651,18 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Gliński"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gliński"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "Gliński"
           }
         },
@@ -4898,9 +5726,21 @@
             "value" : "Gliński"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gliński"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Gliński"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "Gliński"
           }
         },
@@ -4982,6 +5822,12 @@
             "value" : "McCooey"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "McCooey"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5015,6 +5861,18 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "McCooey"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "McCooey"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "McCooey"
           }
         },
@@ -5078,9 +5936,21 @@
             "value" : "McCooey"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "McCooey"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "McCooey"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "McCooey"
           }
         },
@@ -5162,6 +6032,12 @@
             "value" : "Warten auf %@…"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Αναμονή για %@…"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5190,6 +6066,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ की प्रतीक्षा…"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Čeka se %@…"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ lépésére várunk…"
           }
         },
         "hy" : {
@@ -5252,10 +6140,22 @@
             "value" : "Aguardando %@…"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La mutare: %@…"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ожидание: %@…"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Na ťahu: %@…"
           }
         },
         "sv" : {
@@ -5335,6 +6235,12 @@
             "value" : "Weiß"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Λευκά"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5369,6 +6275,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "सफ़ेद"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bijeli"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Világos"
           }
         },
         "hy" : {
@@ -5431,10 +6349,22 @@
             "value" : "Brancas"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alb"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Белые"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Biely"
           }
         },
         "sv" : {
@@ -5515,6 +6445,12 @@
             "value" : "Du hast verloren"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Χάσατε"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5549,6 +6485,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "आपकी हार"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Izgubili ste"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vesztettél"
           }
         },
         "hy" : {
@@ -5611,10 +6559,22 @@
             "value" : "Você perdeu"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ați pierdut"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Поражение"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prehra"
           }
         },
         "sv" : {
@@ -5695,6 +6655,12 @@
             "value" : "Du hast gewonnen!"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Κερδίσατε!"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5729,6 +6695,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "आपकी जीत!"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pobijedili ste!"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nyertél!"
           }
         },
         "hy" : {
@@ -5791,10 +6769,22 @@
             "value" : "Você venceu!"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ați câștigat!"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Победа!"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Výhra!"
           }
         },
         "sv" : {
@@ -5875,6 +6865,12 @@
             "value" : "Dein Gegner zieht zuerst"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ο αντίπαλος ξεκινά"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5903,6 +6899,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "आपका प्रतिद्वंद्वी पहले चाल चलेगा"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Protivnik je prvi na potezu"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Az ellenfeled kezd"
           }
         },
         "hy" : {
@@ -5965,10 +6973,22 @@
             "value" : "Seu oponente joga primeiro"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adversarul face prima mutare"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Соперник ходит первым"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Súper ťahá prvý"
           }
         },
         "sv" : {
@@ -6049,6 +7069,12 @@
             "value" : "Du bist dran!"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Σειρά σας!"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6083,6 +7109,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "आपकी बारी!"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Na potezu ste!"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Te jössz!"
           }
         },
         "hy" : {
@@ -6145,10 +7183,22 @@
             "value" : "Sua vez!"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mutați!"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Твой ход!"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ste na ťahu!"
           }
         },
         "sv" : {

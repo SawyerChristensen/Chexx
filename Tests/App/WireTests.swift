@@ -255,7 +255,7 @@ final class WireTests: XCTestCase {
             JSONSerialization.jsonObject(with: example("pushes")) as? [String: [String: [AnyHashable: Any]]])
         let languages = Bundle.main.localizations.filter { $0 != "Base" }
         XCTAssertEqual(pushes.count, 5)
-        XCTAssertGreaterThanOrEqual(languages.count, 29)
+        XCTAssertGreaterThanOrEqual(languages.count, 34)
 
         for (news, versions) in pushes {
             for (version, payload) in versions {

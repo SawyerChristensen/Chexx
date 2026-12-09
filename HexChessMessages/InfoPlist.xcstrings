@@ -34,6 +34,12 @@
             "value" : "Hexschach"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Εξαγωνικό σκάκι"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -68,6 +74,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "षट्कोणीय शतरंज"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heksašah"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexasakk"
           }
         },
         "hy" : {
@@ -130,10 +148,22 @@
             "value" : "Hexadrez"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Șah hexagonal"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Гекс-шахматы"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexašach"
           }
         },
         "sv" : {
@@ -214,6 +244,12 @@
             "value" : "Hexschach"
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Εξαγωνικό σκάκι"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -248,6 +284,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "षट्कोणीय शतरंज"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heksašah"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexasakk"
           }
         },
         "hy" : {
@@ -310,10 +358,22 @@
             "value" : "Hexadrez"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Șah hexagonal"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Гекс-шахматы"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexašach"
           }
         },
         "sv" : {
