@@ -188,8 +188,10 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   scrolls a page that does not fit rather than squeezing it, so a page that grew too tall still
   looks fine and only that test notices. The Mac window's minimum (`MacWindowMinimum` in
   `HexChessApp`) is sized for that page: 420 × 750 while the logo is over the buttons, 540 tall
-  once the window is wide enough for it to stand beside them. Making any Play page taller means
-  checking both. The menu's buttons and
+  once the window is wide enough for it to stand beside them (720). The two hold each other back:
+  a window under 750 tall is no narrower than 720, and one narrower no shorter than 750, so a page
+  is never laid out taller than its window (Sawyer, December 2026: dragging a short window narrower
+  cut a game off at the top and bottom). Making any Play page taller means checking both. The menu's buttons and
   pickers fill the width offered, up to `MenuButtonLabel.width`, and every button is
   `MenuButtonLabel.height` tall; each page has one filled button and the rest outlined. Every size
   on a Play page is a phone's times `menuScale` (`MenuScale`: 1 on a phone and a small Mac window,
@@ -201,6 +203,16 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   they read `ipados` alone, no iPhone build had either extension, and every test stayed green.
   `AppBundleTests` fails if that comes back. After a project change, look in the iPhone build's
   `HexChess.app/PlugIns`: `HexChessMessages.appex` and `HexChessWidgets.appex` must both be there.
+- **The Mac's text styles are a quarter smaller than a phone's, and Dynamic Type does nothing
+  there.** Its `.headline` is 13 points to a phone's 17, and `dynamicTypeSize` (so
+  `wideScreenTextBump`) changes nothing on it. A page of the app's own, words among shapes of fixed
+  sizes, sets its words with `Font.phone(_:design:weight:)` (`HexChessKit/UI/PhoneFont.swift`): the
+  text style itself on iPhone and iPad, the phone's size on the Mac (Sawyer, December 2026: after
+  the menu, a game, the profile and the Learn tab looked small and cramped on the Mac). A view that
+  keeps the system's text styles still builds and passes every test, and is small only on a Mac.
+  Don't enlarge a phone's layout with `scaleEffect` to fill a Mac window: what is drawn off screen
+  (a mask, a shadow, glass) is drawn at the small size and stretched, and Sawyer saw it blur. Give
+  the Mac a layout and sizes of its own instead, as a game's panel has (`BoardPageArrangement.panel`).
 - **Always build for the Mac.** A synchronized folder builds everything in it for every platform
   the target supports. The two storyboards are iOS-only and are kept out of the Mac build by
   `EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*] = *.storyboard`; without it the Mac build fails while
@@ -363,7 +375,10 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   puts on them all, so one given a style of its own loses it. A page's buttons stand off it on a
   soft shadow, lighter than the game-over card's (Sawyer, December 2026): one shadow cast by both
   pages' buttons together (the compositing group in `LogoAndButtons`), so that a page turning does
-  not cast two. The pickers stay flat.
+  not cast two. Every button shadow, the card's included, in the app and the iMessage app, was
+  made about 40% fainter (Sawyer, December 2026: 6% black for the menu's, 14% for the card's).
+  Every shadow's darkness is a multiple of 2%, its radius of 4 points and its drop of 2, a value between
+  rounded down (Sawyer, December 2026). The pickers stay flat.
 - **Games.** `GameScreen` (`HexChess/Features/Game/`), in the Play tab in the menu's place, shows
   a `GameController`, which plays a
   `HexChessCore` `Game`, asks its `GameMode` (`Modes/`: pass and play, CPU, online) for the moves
@@ -390,13 +405,35 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   is a `GameSeat`: the side's king, bare, or the player's photo in a hexagon (`SeatPortrait`),
   the name, which ends in a space and the flag (`Country.name`: one string, so the flag is the
   name's size, and goes where the name goes, a game nearby's hello and a game's link too; Sawyer,
-  December 2026), and the rating, under the name the pieces taken and the lead
-  (`GameMaterial`), and at
-  the right what the game says of them (`PlayerNote`: your turn, thinking, check, the score).
-  The picture and the name are large, a size smaller in the column, which is narrow. A king
+  December 2026), under them the rating, the pieces taken and the lead (`GameMaterial`), and at
+  the right what the game says of them (`PlayerNote`: your turn, check, the score, "Thinking..."
+  for the CPU and "Waiting..." for someone on another device). Where the name would not fit whole
+  beside it, the note goes instead toward the corner the hexagon leaves empty between the bar and
+  the board, at the right: just under the opponent's name, beside the rating (under the bar if
+  that line is too long), and over the player's bar, taking no room and moving nothing, and the
+  name has the bar's whole width; each bar decides for itself
+  (`PlayerBarLayout`; Sawyer, December 2026: the note cut long names short). The column beside a
+  board has no such corner. The picture and the name are large, a size smaller in the column,
+  which is narrow. The name is never shrunk: `PlayerNote` keeps room for the side's turn and check
+  whether they show or not, so the name, and where the note is, stay the same at every move, and a
+  name too long even for the whole bar is cut short (it shrank for "Your turn" and grew back after
+  it, at every move). The bar is laid out by that room alone: a wider note, a draw offered or how
+  the game ended, takes only what the name leaves beside it, and says less where that is too
+  little (the score alone, the offer over two lines); the Mac's panel, which is as wide as its
+  bars, keeps room from the start for every note its game may show (`GameTable.laterNotes`).
+  Sawyer, December 2026: at a resignation the Mac's board moved left, a phone's note jumped to
+  the corner and the column's name was cut shorter. A king
   there is raised until its weight, not its picture, is level with the name: its cross is thin
   over a heavy crown, and it looked low (`SeatPortrait.isBesideWords`).
-  Where the space is wide or folded, all but the board are a column beside it. Looking back is
+  Where the space is wide or folded, all but the board are a column beside it; on a Mac whose
+  window is wide, a panel as tall as the board, at the Mac's own sizes, as a desktop chess app has
+  (`BoardPageArrangement.panel`; Sawyer, December 2026): the opponent's bar level with the top of
+  the board, the moves listed down the middle (`MoveList`), and at its foot the step buttons over
+  the player's bar, level with the foot of the board. The room to spare is shared equally before the
+  board, between it and the panel and after the panel, as it is round the Puzzles tab's board and
+  column there (Sawyer, December 2026). The panel is never narrower than its two bars at their
+  whole width: as the window narrows the board shrinks, and a name is not cut short (Sawyer,
+  December 2026). Looking back is
   the controller's (`GameController.show(ply:)`, `shownGame`): the board shows the game as it was
   and takes no moves until it is back at the newest, and a move that arrives brings it back.
   Before the step buttons, in the same row, stands what the game's mode lets its players do to
@@ -472,9 +509,10 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   (`SharedGameTests`): one cut short, of a variant unknown or with a move from an empty tile is
   refused, never trapped on, and a link is no proof of who played. Its moves are tile indexes and
   a piece's place among the variant's, so a variant's board and the order of its pieces are for
-  good, as its id is. For a tap on a link to open the app, the site's association file must name
-  `/hexchess/game` (the OwlOrchardWebsite repository), which it does not yet; for a link to show
-  its board, Sawyer deploys the Worker (`npm run deploy:share`, the server's README). Over a game
+  good, as its id is. A tap on a link opens the app because the site's association file names
+  `/hexchess/game` (the OwlOrchardWebsite repository); that, and the Worker that shows its board,
+  are live since 10 December 2026. The Worker is deployed again with `npm run deploy:share`, at
+  Sawyer's word (the server's README). Over a game
   stays the Play tab's own `HomeTopBar`, its corner button now the way out of the game
   (`MenuCornerButton`'s `leavesGame`, `A11y.Game.back`) and the gear untouched. On the Mac the
   chevron is in the window's toolbar.
@@ -498,6 +536,11 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   (`[from, to]`, the ply counted from 0) and the end it saw, and hears the opponent's over a
   websocket (`GameSocket`, which reconnects and pings), with push for a game not on screen. A
   turn notification's tap opens its game (`AppDelegate`, `QuickActionManager.pendingGame`).
+  The Lock Screen's Live Activity is updated by the app while it runs and by the server while
+  it sleeps, as a locked phone's app soon does: the activity's push token goes to the server
+  (`OnlineMatch.followLiveActivity`), which pushes the game to it after each of the opponent's
+  moves (`Backend/cloudflare/src/push/live.ts`), as the app's `LiveGame` in JSON; the two are
+  checked against each other in `WireTests`. Only a phone tests the push itself.
   A resignation and a draw offer are requests too (`POST …/resign`, `…/draw`, or the socket's
   `resign` and `draw`): the server ends the game (`resignation`, rated as a win and a loss;
   `agreement`, a half each) and the apps never report such an end. An offer stands until the

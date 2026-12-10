@@ -136,7 +136,7 @@ struct MessagesScene: View {
             let carried = !(lowMotion || reduceMotion) && settled.map { $0.kingInBar != layout.kingInBar } == true
             MessagesTitleKing()
                 .scaleEffect(carried ? MessagesTitle.carriedScale : 1)
-                .shadow(color: .black.opacity(carried ? 0.4 : 0), radius: 6, y: 5)
+                .shadow(color: .black.opacity(carried ? 0.4 : 0), radius: 4, y: 4)
                 .animation(.snappy(duration: 0.2), value: carried)
                 .frame(width: layout.kingSide, height: layout.kingSide)
                 .position(layout.kingCenter)

@@ -28,6 +28,9 @@ struct RulesPageView: View {
                 inColumn
             }
         }
+        // A phone's sizes, on the Mac too, whose own are a quarter smaller (`Font.phone`): a book
+        // read there was set too small (Sawyer, December 2026).
+        .font(.phone(.body))
         .fontDesign(.serif)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(A11y.Learn.page(page.number))
@@ -72,6 +75,7 @@ struct RulesPageText: View {
             }
             PageNumber(page: page)
         }
+        .font(.phone(.body))
         .fontDesign(.serif)
         .environment(\.isBookPage, true)
         .environment(\.omitsPictures, true)
@@ -84,7 +88,7 @@ private struct PageNumber: View {
 
     var body: some View {
         Text(page.number, format: .number)
-            .font(.footnote)
+            .font(.phone(.footnote))
             .foregroundStyle(.secondary)
             .monospacedDigit()
     }

@@ -62,16 +62,19 @@ enum EarnedAchievements {
 
         switch outcome {
         case .checkmate:
-            // The loser down to a bare king.
-            if position.pieces(of: loser).count == 1 { earned.append(.hexecutioner) }
-
-            // The kings finished one tile from facing each other: there is a tile both could
-            // step to, were it not for check.
-            let winnerReach = kingReach(of: winner, in: position)
-            let loserReach = kingReach(of: loser, in: position)
-            if !winnerReach.isDisjoint(with: loserReach) { earned.append(.hextremeMeasures) }
-
+            // Every one of these is for mating, so only for a winner here: the CPU or someone on
+            // another device mating you earns you nothing (Sawyer, December 2026; 1.x gave
+            // Hexterminator and Hextreme Measures to whoever was on the board).
             if localUserWon {
+                // The loser down to a bare king.
+                if position.pieces(of: loser).count == 1 { earned.append(.hexecutioner) }
+
+                // The kings finished one tile from facing each other: there is a tile both could
+                // step to, were it not for check.
+                let winnerReach = kingReach(of: winner, in: position)
+                let loserReach = kingReach(of: loser, in: position)
+                if !winnerReach.isDisjoint(with: loserReach) { earned.append(.hextremeMeasures) }
+
                 // Put in check three times along the way. Checkmate is not counted.
                 if game.tally.timesInCheck(winner) >= 3 { earned.append(.greatHexcape) }
                 // Every piece the winner started with is still on the board.

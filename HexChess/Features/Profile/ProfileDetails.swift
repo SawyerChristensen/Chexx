@@ -39,11 +39,11 @@ private struct GoogleLink: View {
     var body: some View {
         VStack(spacing: 10) {
             Label("Signed in with Game Center", systemImage: "gamecontroller.fill")
-                .font(.footnote)
+                .font(.phone(.footnote))
                 .foregroundStyle(.secondary)
             if account.hasGoogle {
                 Label("Google Account Linked", systemImage: "checkmark.circle.fill")
-                    .font(.footnote)
+                    .font(.phone(.footnote))
                     .foregroundStyle(.secondary)
             } else {
                 GoogleButton("Link Google Account") {
@@ -67,6 +67,7 @@ private struct LegacyAccountButtons: View {
             HStack(spacing: 12) {
                 Button(action: account.signOut) {
                     Text("Sign Out")
+                        .font(.phone(.body, weight: .medium))
                         .frame(maxWidth: .infinity)
                 }
                 .accessibilityIdentifier(A11y.Profile.signOut)
@@ -75,11 +76,12 @@ private struct LegacyAccountButtons: View {
                     confirmsDeletion = true
                 } label: {
                     Text("Delete Account")
+                        .font(.phone(.body, weight: .medium))
                         .frame(maxWidth: .infinity)
                 }
                 .accessibilityIdentifier(A11y.Profile.deleteAccount)
             }
-            .font(.body.weight(.medium))
+            // On the words themselves: a Mac's button sets its own over one given to it.
             .profileButtonStyle()
             .frame(maxWidth: MenuButtonLabel.width)
             .alert("Delete Account", isPresented: $confirmsDeletion) {
@@ -99,7 +101,7 @@ private struct ProfileError: View {
     var body: some View {
         if !account.errorMessage.isEmpty {
             Text(account.errorMessage)
-                .font(.footnote)
+                .font(.phone(.footnote))
                 .foregroundStyle(.red)
                 .multilineTextAlignment(.center)
         }
@@ -117,7 +119,8 @@ extension View {
     }
 
     /// Glass from iOS 26 and macOS 26, a plain bordered button before. A `prominent` one, the
-    /// thing to press, is filled with the accent.
+    /// thing to press, is filled with the accent. Large, and on the Mac, whose large is a phone's
+    /// small, extra large.
     func profileButtonStyle(prominent: Bool = false) -> some View {
         modifier(ProfileButtonStyle(prominent: prominent))
     }
@@ -134,17 +137,23 @@ private struct ProfileCard: ViewModifier {
 private struct ProfileButtonStyle: ViewModifier {
     let prominent: Bool
 
+    #if os(macOS)
+    private let size = ControlSize.extraLarge
+    #else
+    private let size = ControlSize.large
+    #endif
+
     func body(content: Content) -> some View {
         if #available(iOS 26, macOS 26, *) {
             if prominent {
-                content.buttonStyle(.glassProminent).controlSize(.large)
+                content.buttonStyle(.glassProminent).controlSize(size)
             } else {
-                content.buttonStyle(.glass).controlSize(.large)
+                content.buttonStyle(.glass).controlSize(size)
             }
         } else if prominent {
-            content.buttonStyle(.borderedProminent).controlSize(.large)
+            content.buttonStyle(.borderedProminent).controlSize(size)
         } else {
-            content.buttonStyle(.bordered).controlSize(.large)
+            content.buttonStyle(.bordered).controlSize(size)
         }
     }
 }

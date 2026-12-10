@@ -237,7 +237,8 @@ struct MessagesMenuPanel: View {
 
 /// Under a menu's button, which stands off the page on a soft shadow, as the app's menu buttons
 /// do. In the keyboard's place, where the buttons are smaller and close together, a lighter and
-/// shorter one: the full one was heavy there (Sawyer, December 2026).
+/// shorter one: the full one was heavy there (Sawyer, December 2026). Both fainter than they
+/// were, as the app's are (Sawyer, December 2026: button shadows were too dark).
 private struct ButtonShadow: ViewModifier {
     let isLarge: Bool
 
@@ -246,9 +247,9 @@ private struct ButtonShadow: ViewModifier {
     func body(content: Content) -> some View {
         let dark = colorScheme == .dark
         if isLarge {
-            content.shadow(color: .black.opacity(dark ? 0.3 : 0.14), radius: 8, y: 3)
+            content.shadow(color: .black.opacity(dark ? 0.18 : 0.08), radius: 8, y: 2)
         } else {
-            content.shadow(color: .black.opacity(dark ? 0.18 : 0.07), radius: 5, y: 2)
+            content.shadow(color: .black.opacity(dark ? 0.10 : 0.04), radius: 4, y: 2)
         }
     }
 }

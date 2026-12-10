@@ -45,6 +45,8 @@ public struct LiveGameBanner: View {
     /// A little taller than the board, which stands at its middle: the Lock Screen gives a Live
     /// Activity at most 160 points.
     private static let column: CGFloat = 136
+    /// How far left of the middle the text stands.
+    private static let nudge: CGFloat = 4
 
     public var body: some View {
         HStack(spacing: 16) {
@@ -57,6 +59,9 @@ public struct LiveGameBanner: View {
                 game: game, photo: photo, spacing: game.isOpponentsMove ? 18 : 10, photoSize: 34,
                 nameFont: .headline, headlineFont: .title2, pieceSize: 34)
                 .frame(height: Self.column)
+                // A teensy bit left of the middle of what the board leaves (Sawyer, December
+                // 2026). Moved, not narrowed, so what fits on a line is unchanged.
+                .offset(x: -Self.nudge)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)

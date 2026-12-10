@@ -136,6 +136,35 @@ describe("the wire, as the app has it", () => {
     expect(drawn.body).toMatchObject({ status: "over", rated: true, end: (example("game-drawn") as { end: JSONValue }).end });
   });
 
+  it("follows a Live Activity as the app asks, and sends it the game as the app reads it", async () => {
+    const [alice, bob] = await Promise.all(["alice", "bob"].map((n) => devPlayer(n)));
+    const made = await callJSON<GameView>("/v1/games", { method: "POST", token: alice.token });
+    await callJSON(`/v1/games/${made.body.code}/join`, { method: "POST", token: bob.token });
+    const followed = await call(`/v1/games/${made.body.code}/live-activity`, { method: "PUT", token: bob.token, body: example("live-activity-request") });
+    expect(followed.status).toBe(204);
+
+    // The example game: Bob plays White and follows it; Alice's moves are sent to him, her mate last.
+    const moves = (example("game-over") as { moves: [number, number][] }).moves;
+    for (const [ply, move] of moves.entries()) {
+      const mover = ply % 2 === 0 ? bob : alice;
+      expect((await call(`/v1/games/${made.body.code}/moves`, { method: "POST", token: mover.token, body: { ply, move } })).status).toBe(200);
+    }
+    type Push = { kind: string; payload: { aps: { event: string; "content-state": { lastMove: number[]; lastUpdated: number } } } };
+    const sent = async () => (await callJSON<Push[]>("/v1/dev/pushes", { token: bob.token })).body.filter((p) => p.kind === "liveactivity");
+    await expect.poll(async () => (await sent()).length).toBe(moves.length / 2);
+    const examples = example("live-activity-pushes") as Record<"update" | "end", { aps: { "content-state": { lastMove: number[] } } }>;
+    for (const [event, expected] of Object.entries(examples)) {
+      const push = (await sent()).find((p) => p.payload.aps["content-state"].lastMove.join() === expected.aps["content-state"].lastMove.join());
+      expect(push, event).toBeDefined();
+      expectShape(push!.payload, expected as unknown as JSONValue, event);
+      // All but the times, which are now's.
+      const { lastUpdated: _, ...state } = push!.payload.aps["content-state"];
+      const { lastUpdated: __, ...expectedState } = expected.aps["content-state"] as { lastMove: number[]; lastUpdated?: number };
+      expect(push!.payload.aps.event).toBe(event);
+      expect(state, event).toEqual(expectedState);
+    }
+  });
+
   it("sends only the notifications the app has the words for, each naming its game", () => {
     const pushes = example("pushes") as Record<string, { named: { gameId: string }; unnamed: { gameId: string } }>;
     expect(Object.keys(pushes).sort()).toEqual(Object.keys(newsWords).sort());

@@ -167,6 +167,17 @@ struct DrawRequest: Encodable {
     let action: String
 }
 
+/// `PUT /v1/games/<code>/live-activity`: where the Lock Screen's activity of the game is reached,
+/// which the server sends the opponent's moves while the app is asleep.
+struct LiveActivityRequest: Encodable {
+    /// The activity's push token, in hex.
+    let token: String
+    /// A build run from Xcode, whose token only APNs' sandbox knows.
+    let sandbox: Bool
+    /// The opponent as the activity names them: the server's pushes name them so too.
+    let opponentName: String
+}
+
 /// `GET /v1/players/<id>`.
 struct PublicPlayer: Decodable {
     let id: String

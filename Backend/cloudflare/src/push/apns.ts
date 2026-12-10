@@ -23,6 +23,9 @@ export interface PushDevice {
 }
 
 export interface PushMessage {
+  /** A notification (the default), or a new state for a Live Activity (push/live.ts), which APNs
+   *  takes on the app's topic with `.push-type.liveactivity` after it. */
+  type?: "alert" | "liveactivity";
   /** The JSON body: `aps` and anything of the app's own beside it. */
   payload: Record<string, unknown>;
   /** A notification with the same ID replaces the one on the device. */
@@ -61,8 +64,8 @@ export async function sendPush(config: ApnsConfig, device: PushDevice, message: 
       method: "POST",
       headers: {
         authorization: `bearer ${jwt}`,
-        "apns-topic": config.topic,
-        "apns-push-type": "alert",
+        "apns-topic": message.type === "liveactivity" ? `${config.topic}.push-type.liveactivity` : config.topic,
+        "apns-push-type": message.type ?? "alert",
         "apns-priority": String(message.priority),
         "apns-expiration": String(Math.floor(now / 1000) + message.lasts),
         ...(message.collapseId ? { "apns-collapse-id": message.collapseId.slice(0, 64) } : {}),

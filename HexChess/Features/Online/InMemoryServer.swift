@@ -36,6 +36,9 @@ final class InMemoryServer {
     private var queue: [(id: UUID, playerID: String, found: CheckedContinuation<String, Error>)] = []
     /// Rated games between the same two players, by the pair.
     private var ratedGames: [String: Int] = [:]
+    /// Each player's Live Activity push token, by code and player: the real server sends those
+    /// activities the opponent's moves. Nothing here sends anything.
+    private(set) var liveActivities: [String: [String: String]] = [:]
     /// How many moves had been played when each player last offered a draw, by code and side.
     private var drawsOffered: [String: [Side: Int]] = [:]
     /// For UI tests, which have one device: this player joins every game made, a moment later,
@@ -182,6 +185,14 @@ final class InMemoryServer {
         save(game)
     }
 
+    /// `player`'s Live Activity of the game is reached at `token`. A game over keeps none.
+    func followLiveActivity(at token: String, in code: String, by player: String) throws {
+        guard let game = games[code] else { throw Refused.notFound }
+        guard game.side(of: player) != nil else { throw Refused.reason("notYourGame") }
+        guard game.status != .over else { return }
+        liveActivities[code, default: [:]][player] = token
+    }
+
     func leave(_ code: String, by player: String) {
         guard let game = games[code], game.black.id == player, game.status == .waiting else { return }
         games[code] = nil
@@ -263,6 +274,7 @@ final class InMemoryServer {
     /// app saw an end the server's game does not have.
     private func finish(_ game: inout OnlineGame, _ outcome: Outcome?) {
         game.status = .over
+        liveActivities[game.code] = nil
         game.end = OnlineGame.End(
             kind: outcome.map(Self.kind) ?? "disputed", winner: outcome?.winner, ply: game.moves.count)
         game.drawOffer = nil

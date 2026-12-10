@@ -74,13 +74,8 @@ final class WorkerAccountBackend: AccountBackend {
     }
 
     func setDevice(_ token: String, turnNotifications: Bool) async throws {
-        #if DEBUG
-        let sandbox = true // A build run from Xcode gets its token from APNs' sandbox.
-        #else
-        let sandbox = false
-        #endif
         try await api.send("PUT", "me/devices/\(token)",
-                           json: DeviceRequest(kind: "apns", sandbox: sandbox, turns: turnNotifications))
+                           json: DeviceRequest(kind: "apns", sandbox: DeviceRequest.isSandbox, turns: turnNotifications))
     }
 
     func signOut() async throws {

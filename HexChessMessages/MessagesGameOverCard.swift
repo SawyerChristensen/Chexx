@@ -54,7 +54,9 @@ struct MessagesGameOverCard: View {
         .padding(.bottom, 20)
         .frame(maxWidth: 360)
         .background(MessagesPage.color(colorScheme), in: .rect(cornerRadius: 26, style: .continuous))
-        .shadow(color: .black.opacity(0.25), radius: 24, y: 8)
+        // As the app's card's (`GameOverCard`): fainter than it was, as wide (Sawyer, December
+        // 2026).
+        .shadow(color: .black.opacity(0.14), radius: 24, y: 8)
     }
 
     /// The two players, White at the left, either side of the score.

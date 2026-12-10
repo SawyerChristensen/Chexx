@@ -81,7 +81,7 @@ struct MessagesSettingsCard: View {
         .background(
             Color(.secondarySystemBackground),
             in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .shadow(color: .black.opacity(0.18), radius: 30, y: 10)
+        .shadow(color: .black.opacity(0.18), radius: 28, y: 10)
         .padding(isCompact ? 8 : 20)
         .accessibilityAction(.escape, close)
     }

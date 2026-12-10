@@ -49,7 +49,7 @@ struct LeaderboardRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Text(verbatim: "\(rank)")
-                .font(.system(.subheadline, design: .serif).weight(.semibold))
+                .font(.phone(.subheadline, design: .serif, weight: .semibold))
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
                 .frame(width: rankWidth, alignment: .leading)
@@ -58,7 +58,7 @@ struct LeaderboardRow: View {
 
             HStack(spacing: 8) {
                 Text(verbatim: Country.name(entry.name, withFlagOf: entry.country))
-                    .font(.system(.body, design: .serif).weight(isYou ? .semibold : .regular))
+                    .font(.phone(.body, design: .serif, weight: isYou ? .semibold : .regular))
                     .lineLimit(1)
                 if isYou {
                     YouTag()
@@ -68,7 +68,7 @@ struct LeaderboardRow: View {
             Spacer(minLength: 8)
 
             Text(verbatim: "\(entry.elo)")
-                .font(.system(.body, design: .serif).weight(.semibold))
+                .font(.phone(.body, design: .serif, weight: .semibold))
                 .monospacedDigit()
         }
         .padding(.horizontal, 16)
@@ -137,7 +137,7 @@ struct YouTag: View {
 
     var body: some View {
         Text("You")
-            .font(.system(.caption, design: .serif).weight(.bold))
+            .font(.phone(.caption, design: .serif, weight: .bold))
             .lineLimit(1)
             .fixedSize()
             .foregroundStyle(colorScheme == .dark ? MenuBackground.color(colorScheme) : .white)

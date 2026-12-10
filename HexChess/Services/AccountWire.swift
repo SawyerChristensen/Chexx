@@ -112,6 +112,16 @@ struct DeviceRequest: Encodable {
     /// A build run from Xcode, whose token only APNs' sandbox knows.
     let sandbox: Bool
     let turns: Bool
+
+    /// A build run from Xcode gets its tokens, the device's and its Live Activities', from APNs'
+    /// sandbox.
+    static var isSandbox: Bool {
+        #if DEBUG
+        true
+        #else
+        false
+        #endif
+    }
 }
 
 extension ServerPlayer: Decodable {

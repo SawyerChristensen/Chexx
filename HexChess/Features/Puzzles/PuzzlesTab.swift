@@ -120,10 +120,10 @@ struct PuzzlesTab: View {
             }
             VStack(spacing: 4) {
                 Text(session.puzzle.solver == .white ? sideToMove.white : sideToMove.black)
-                    .font(.system(.title2, design: .serif).weight(.semibold))
+                    .font(.phone(.title2, design: .serif, weight: .semibold))
                     .foregroundStyle(Color.primary)
                 goal(of: session)
-                    .font(.system(.body, design: .serif))
+                    .font(.phone(.body, design: .serif))
                     .contentTransition(.numericText(countsDown: true))
                     .animation(lowMotionEnabled ? nil : .default, value: session.movesLeft)
                     .accessibilityIdentifier(A11y.Puzzle.goal)
@@ -175,7 +175,7 @@ struct PuzzlesTab: View {
 
     private func status(_ session: PuzzleSession) -> some View {
         statusText(session)
-            .font(.system(.title3, design: .serif).weight(.semibold))
+            .font(.phone(.title3, design: .serif, weight: .semibold))
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .frame(maxWidth: .infinity)

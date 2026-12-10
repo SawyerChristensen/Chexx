@@ -66,7 +66,7 @@ export async function tell(env: PushEnv, player: string, news: GameNews, opponen
 }
 
 /** Keeps a notification nothing could send, the last 50 a player. */
-async function keep(db: D1Database, player: string, kind: string, token: string, payload: unknown, now: number): Promise<void> {
+export async function keep(db: D1Database, player: string, kind: string, token: string, payload: unknown, now: number): Promise<void> {
   await db.batch([
     db.prepare("INSERT INTO pushes (player, kind, token, payload, at) VALUES (?, ?, ?, ?, ?)").bind(player, kind, token, JSON.stringify(payload), now),
     db.prepare("DELETE FROM pushes WHERE player = ? AND id NOT IN (SELECT id FROM pushes WHERE player = ? ORDER BY id DESC LIMIT 50)").bind(player, player),

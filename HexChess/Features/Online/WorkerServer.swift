@@ -59,6 +59,11 @@ final class WorkerServer: OnlineServer {
         }
     }
 
+    func followLiveActivity(at token: String, opponentName: String, in code: String) async throws {
+        let request = LiveActivityRequest(token: token, sandbox: DeviceRequest.isSandbox, opponentName: opponentName)
+        try await api.send("PUT", "games/\(code)/live-activity", json: request)
+    }
+
     func watch(_ code: String, onChange: @escaping @MainActor (OnlineGame) -> Void) -> any OnlineWatch {
         GameSocket(api: api, code: code, onChange: onChange)
     }

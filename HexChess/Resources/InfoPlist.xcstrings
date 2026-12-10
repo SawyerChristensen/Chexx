@@ -676,6 +676,7 @@
       }
     },
     "Pass & Play" : {
+      "comment" : "A Home Screen quick action. Say it as the main menu's Pass & Play button does.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -722,7 +723,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vaihda & Pelaa"
+            "value" : "Kaksinpeli"
           }
         },
         "fr" : {
@@ -758,7 +759,7 @@
         "hy" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Փոխանցել և խաղալ"
+            "value" : "Երկուսով"
           }
         },
         "id" : {
@@ -812,7 +813,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Passar e Jogar"
+            "value" : "Jogar a dois"
           }
         },
         "ro" : {
@@ -824,7 +825,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Передай и играй"
+            "value" : "Вдвоём"
           }
         },
         "sk" : {
@@ -836,7 +837,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skicka & Spela"
+            "value" : "Två spelare"
           }
         },
         "th" : {

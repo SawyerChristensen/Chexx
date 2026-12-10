@@ -15,7 +15,7 @@ struct ProfileStats: View {
             // syncs it once per launch, and an online game updates it the moment it ends.
             StatCell(title: "Elo Rating") {
                 Text(verbatim: "\(account.elo)")
-                    .font(.system(.title3, design: .serif).weight(.bold))
+                    .font(.phone(.title3, design: .serif, weight: .bold))
                     .monospacedDigit()
             }
             .accessibilityIdentifier(A11y.Profile.rating)
@@ -32,7 +32,7 @@ struct ProfileStats: View {
                         country
                         // Inside the value, so that the pair stays in the middle of the cell.
                         Image(systemName: "chevron.forward")
-                            .font(.caption2.weight(.bold))
+                            .font(.phone(.caption2, weight: .bold))
                             .foregroundStyle(.tertiary)
                             .accessibilityHidden(true)
                     }
@@ -61,19 +61,19 @@ struct ProfileStats: View {
     private var country: some View {
         if selection.wrappedValue == .noFlag {
             Text("None")
-                .font(.system(.headline, design: .serif))
+                .font(.phone(.headline, design: .serif))
         } else if let selectedCountry = selection.wrappedValue {
             HStack(spacing: 6) {
                 Text(verbatim: selectedCountry.emoji)
-                    .font(.title3)
+                    .font(.phone(.title3))
                 Text(verbatim: selectedCountry.localizedName)
-                    .font(.system(.headline, design: .serif))
+                    .font(.phone(.headline, design: .serif))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
         } else {
             Text("Country")
-                .font(.system(.headline, design: .serif))
+                .font(.phone(.headline, design: .serif))
                 .foregroundStyle(.secondary)
         }
     }
@@ -88,7 +88,7 @@ private struct StatCell<Value: View>: View {
     var body: some View {
         VStack(spacing: 3) {
             Text(title)
-                .font(.caption2.weight(.semibold))
+                .font(.phone(.caption2, weight: .semibold))
                 .textCase(.uppercase)
                 .tracking(0.8)
                 .foregroundStyle(.secondary)

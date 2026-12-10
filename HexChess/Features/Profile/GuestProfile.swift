@@ -13,14 +13,14 @@ import SwiftUI
 struct GuestProfile: View {
     @EnvironmentObject private var gameCenter: GameCenterManager
     @Environment(\.appTheme) private var theme
-    @ScaledMetric(relativeTo: .title) private var avatarWidth: CGFloat = 116
+    @ScaledMetric(relativeTo: .title) private var avatarWidth = ProfileAvatar.width
 
     var body: some View {
         VStack(spacing: 24) {
             VStack(spacing: 12) {
                 ProfileAvatar(image: nil, url: nil, name: "", width: avatarWidth)
                 Text("Guest")
-                    .font(.system(.title, design: .serif).weight(.semibold))
+                    .font(.phone(.title, design: .serif, weight: .semibold))
                     .accessibilityIdentifier(A11y.Profile.name)
             }
             gameCenterCard
@@ -44,15 +44,16 @@ struct GuestProfile: View {
                 Image(systemName: "gamecontroller.fill")
                     .foregroundStyle(theme.accent)
             }
-            .font(.subheadline)
+            .font(.phone(.subheadline))
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
 
             Button(action: gameCenter.signIn) {
+                // On the words themselves: a Mac's button sets its own over one given to it.
                 Text("Sign In to Game Center")
+                    .font(.phone(.body, weight: .semibold))
                     .frame(maxWidth: .infinity)
             }
-            .font(.body.weight(.semibold))
             .profileButtonStyle(prominent: true)
             .accessibilityIdentifier(A11y.Profile.gameCenterSignIn)
         }
@@ -77,7 +78,7 @@ struct ReturningSignIn: View {
                     Image(systemName: "chevron.down")
                         .rotationEffect(.degrees(showsReturningSignIn ? 180 : 0))
                 }
-                .font(.footnote.weight(.medium))
+                .font(.phone(.footnote, weight: .medium))
                 .foregroundStyle(.secondary)
                 .padding(.vertical, 6)
                 .contentShape(.rect)

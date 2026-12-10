@@ -129,7 +129,7 @@ struct TurnButton: View {
             TopBarIcon(systemName: systemName)
         } else {
             Image(systemName: systemName)
-                .font(.body.weight(.semibold))
+                .font(.phone(.body, weight: .semibold))
                 .frame(width: Self.size, height: Self.size)
                 .contentShape(Rectangle())
         }

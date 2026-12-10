@@ -27,9 +27,13 @@ final class SpyLiveActivity: LiveActivityReporting {
     private(set) var updates: [LiveGame] = []
     private(set) var finished: [LiveGame] = []
     private(set) var ends = 0
+    /// Where the last activity started hands its push token, as ActivityKit would.
+    private(set) var pushToken: (@MainActor @Sendable (String) -> Void)?
 
-    func start(gameID: String, showing game: LiveGame, photo: PlayerPhoto?) {
+    func start(gameID: String, showing game: LiveGame, photo: PlayerPhoto?,
+               pushToken: @escaping @MainActor @Sendable (String) -> Void) {
         started.append((gameID, game, photo))
+        self.pushToken = pushToken
     }
     func update(_ game: LiveGame) { updates.append(game) }
     func finish(_ game: LiveGame) { finished.append(game) }

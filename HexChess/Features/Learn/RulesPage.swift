@@ -87,7 +87,7 @@ struct RulesPageContent: View {
             Paragraph("      There is no castling in hexagonal chess. There are also nine pawns instead of eight, as well as three bishops (one for each color) instead of the usual two.")
             RulesPicture(.game)
             Paragraph("      All legal moves are highlighted by default when playing in any mode. To disable this, simply toggle the \"Show Legal Moves\" option in settings. When playing in the \"Pass & Play\" mode, the board rotates after each player's turn. To make this rotation instant, enable the \"Low Motion\" option in settings.")
-                .font(.footnote)
+                .font(.phone(.footnote))
         case .acknowledgements:
             PartHeading("4. Acknowledgements")
             Credit("      Original Rules by Władysław Gliński")
@@ -118,13 +118,13 @@ private struct RulesTitle: View {
                     .accessibilityHidden(true)
             }
             Text("How to Play Hexagonal Chess")
-                .font(.largeTitle)
+                .font(.phone(.largeTitle))
                 .fontWeight(.semibold)
                 .multilineTextAlignment(.center)
                 .padding(.top, 20)
             // The key misspells Gliński; its English translation does not.
             Text("Glińkski's Variant")
-                .font(.title3)
+                .font(.phone(.title3))
                 .fontWeight(.medium)
                 .italic()
             Divider()
@@ -143,7 +143,7 @@ private struct PartHeading: View {
 
     var body: some View {
         Text(text)
-            .font(.title2)
+            .font(.phone(.title2))
             .fontWeight(.medium)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 5)
@@ -161,7 +161,7 @@ private struct PieceHeading: View {
 
     var body: some View {
         Text(text)
-            .font(.title2)
+            .font(.phone(.title2))
             .italic()
             .fixedSize(horizontal: false, vertical: true)
     }

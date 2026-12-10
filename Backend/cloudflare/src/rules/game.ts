@@ -213,16 +213,17 @@ export class Game {
     return this.variant.pieces.find((k) => k.id === kind)?.letter ?? "?";
   }
 
+  /** A piece's letter, upper case for White: "." for none. */
+  pieceLetter(code: number): string {
+    if (code === 0) return ".";
+    const letter = this.letter(kindOf(code));
+    return sideOf(code) === 0 ? letter : letter.toLowerCase();
+  }
+
   /** The board as 1.x's fixtures write it: a letter or "." for each cell, upper case for White. */
   letters(): string {
     let text = "";
-    for (const code of this.board.cells) {
-      if (code === 0) text += ".";
-      else {
-        const letter = this.letter(kindOf(code));
-        text += sideOf(code) === 0 ? letter : letter.toLowerCase();
-      }
-    }
+    for (const code of this.board.cells) text += this.pieceLetter(code);
     return text;
   }
 }

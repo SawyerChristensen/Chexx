@@ -68,7 +68,8 @@ src/durable/          GameObject (one game) and MatchmakingObject (Random Match)
 src/accounts/         sign-in and the merge rules of plan §3.4 and §3.6, profiles, the leaderboard, the sweep
 src/auth/             each proof: device secret, Game Center, Apple, Google, Firebase (the 1.x claim), Play Games
 src/push/             APNs straight from the Worker: a move, a resignation, a draw offered or accepted,
-                      in the phone's language (`loc-key`); FCM stubbed until Android
+                      in the phone's language (`loc-key`); the Lock Screen's Live Activity after the
+                      opponent's moves (live.ts); FCM stubbed until Android
 src/avatar/           photos in R2
 src/google/           a service account's OAuth token; Firestore and Identity Toolkit, read-only
 src/share/            a second Worker, `hexchess-share`: a finished game's link as a page and a picture (below)
@@ -142,6 +143,8 @@ Anything else under `/hexchess/game*` is handed on to the site, as if the Worker
 - **Deploying is Sawyer's:** `npm run deploy:share`. No secret, no migration, and nothing of
   `hexchess-online` changes, so it can go live before launch day. It adds the route
   `owlorchard.com/hexchess/game*`; the site's own Worker, `owlorchardwebsite`, is not touched.
+  Live since 10 December 2026. A new route takes a few seconds to reach every address: until it
+  does, the site answers its 404.
 
 ## Bringing 1.x players over (plan §6)
 

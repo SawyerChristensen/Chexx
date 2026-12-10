@@ -105,8 +105,12 @@ final class OnlineMatch {
 
     /// `game` as the Lock Screen shows it: from this device's side, against the opponent.
     func liveGame(_ game: Game) -> LiveGame {
-        LiveGame(game, playedAs: side, against: opponent?.displayName
-            ?? NSLocalizedString("Unknown Player", comment: ""))
+        LiveGame(game, playedAs: side, against: liveOpponentName)
+    }
+
+    /// The opponent as the Lock Screen names them.
+    private var liveOpponentName: String {
+        opponent?.displayName ?? NSLocalizedString("Unknown Player", comment: "")
     }
 
     // MARK: - Playing
@@ -253,8 +257,17 @@ final class OnlineMatch {
             guard watch != nil, game.status != .over, board.outcome == nil else { return }
             // A stranger's photo is not shown, here as over the board.
             services.liveActivity.start(
-                gameID: code, showing: liveGame(board), photo: isRandomMatch ? nil : profile.photo)
+                gameID: code, showing: liveGame(board), photo: isRandomMatch ? nil : profile.photo,
+                pushToken: { [weak self] in self?.followLiveActivity(at: $0) })
         }
+    }
+
+    /// The server is told where the Lock Screen's activity is, to send it the opponent's moves
+    /// while the app is asleep: without it the activity said "Waiting on Sam…" after Sam moved.
+    private func followLiveActivity(at token: String) {
+        guard !isLeft else { return }
+        let name = liveOpponentName
+        enqueue { try await $0.followLiveActivity(at: token, opponentName: name, in: $1) }
     }
 
     /// The server worked out both ratings when the game ended (`docs/CLOUDFLARE_PLAN.md` §5.1).

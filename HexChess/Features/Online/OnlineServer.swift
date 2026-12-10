@@ -30,6 +30,10 @@ protocol OnlineServer: AnyObject {
     func draw(_ action: DrawAction, in code: String) async throws
     /// Leaves a game nobody joined, so that no one can join it later. A game under way stays.
     func leave(_ code: String) async throws
+    /// The Lock Screen's Live Activity of the game is reached by push at `token`, and names the
+    /// opponent `opponentName`. The server sends it the board after each of the opponent's moves,
+    /// and at the end the result: a locked phone has put the app to sleep.
+    func followLiveActivity(at token: String, opponentName: String, in code: String) async throws
     /// Calls `onChange` with the game soon after it is called, then after every change, until the
     /// watch is cancelled.
     func watch(_ code: String, onChange: @escaping @MainActor (OnlineGame) -> Void) -> any OnlineWatch

@@ -4532,32 +4532,32 @@
     "achievementLocalizations" : {
       "CloseHexcounters" : [
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "لقد فزت بمباراة عبر البلوتوث!",
+          "beforeEarnedDescription" : "فز بمباراة عبر البلوتوث.",
           "localID" : "CloseHexcounters-ar-SA",
           "locale" : "ar-SA",
-          "name" : "Close Hexcounters"
+          "name" : "لقاءات قريبة"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "Vyhráli jste partii přes Bluetooth!",
+          "beforeEarnedDescription" : "Vyhrajte partii přes Bluetooth.",
           "localID" : "CloseHexcounters-cs",
           "locale" : "cs",
-          "name" : "Close Hexcounters"
+          "name" : "Blízká setkání"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "Du vandt et spil over Bluetooth!",
+          "beforeEarnedDescription" : "Vind et spil over Bluetooth.",
           "localID" : "CloseHexcounters-da",
           "locale" : "da",
-          "name" : "Close Hexcounters"
+          "name" : "Nærkontakt"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "Du hast ein Spiel über Bluetooth gewonnen!",
+          "beforeEarnedDescription" : "Gewinne ein Spiel über Bluetooth.",
           "localID" : "CloseHexcounters-de-DE",
           "locale" : "de-DE",
-          "name" : "Close Hexcounters"
+          "name" : "Unheimliche Begegnung"
         },
         {
           "afterEarnedDescription" : "You won a game over Bluetooth!",
@@ -4567,172 +4567,172 @@
           "name" : "Close Hexcounters"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "¡Ganaste una partida por Bluetooth!",
+          "beforeEarnedDescription" : "Gana una partida por Bluetooth.",
           "localID" : "CloseHexcounters-es-ES",
           "locale" : "es-ES",
-          "name" : "Close Hexcounters"
+          "name" : "Encuentros cercanos"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "¡Ganaste una partida por Bluetooth!",
+          "beforeEarnedDescription" : "Gana una partida por Bluetooth.",
           "localID" : "CloseHexcounters-es-MX",
           "locale" : "es-MX",
-          "name" : "Close Hexcounters"
+          "name" : "Encuentros cercanos"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "Voitit pelin Bluetoothin kautta!",
+          "beforeEarnedDescription" : "Voita peli Bluetoothin kautta.",
           "localID" : "CloseHexcounters-fi",
           "locale" : "fi",
-          "name" : "Close Hexcounters"
+          "name" : "Lähikohtaaminen"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "Tu as remporté une partie par Bluetooth!",
+          "beforeEarnedDescription" : "Remporte une partie par Bluetooth.",
           "localID" : "CloseHexcounters-fr-CA",
           "locale" : "fr-CA",
-          "name" : "Close Hexcounters"
+          "name" : "Rencontre rapprochée"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "Tu as remporté une partie par Bluetooth !",
+          "beforeEarnedDescription" : "Remporte une partie par Bluetooth.",
           "localID" : "CloseHexcounters-fr-FR",
           "locale" : "fr-FR",
-          "name" : "Close Hexcounters"
+          "name" : "Rencontre rapprochée"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "ניצחת במשחק דרך Bluetooth!",
+          "beforeEarnedDescription" : "נצח במשחק דרך Bluetooth.",
           "localID" : "CloseHexcounters-he",
           "locale" : "he",
-          "name" : "Close Hexcounters"
+          "name" : "מפגשים קרובים"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "आपने ब्लूटूथ पर एक खेल जीता!",
+          "beforeEarnedDescription" : "ब्लूटूथ पर एक खेल जीतें।",
           "localID" : "CloseHexcounters-hi",
           "locale" : "hi",
-          "name" : "Close Hexcounters"
+          "name" : "नज़दीकी मुलाक़ात"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "Kamu memenangkan permainan lewat Bluetooth!",
+          "beforeEarnedDescription" : "Menangkan permainan lewat Bluetooth.",
           "localID" : "CloseHexcounters-id",
           "locale" : "id",
-          "name" : "Close Hexcounters"
+          "name" : "Pertemuan Dekat"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "Hai vinto una partita via Bluetooth!",
+          "beforeEarnedDescription" : "Vinci una partita via Bluetooth.",
           "localID" : "CloseHexcounters-it",
           "locale" : "it",
-          "name" : "Close Hexcounters"
+          "name" : "Incontri ravvicinati"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "Bluetoothで勝利しました！",
+          "beforeEarnedDescription" : "Bluetoothで勝利する",
           "localID" : "CloseHexcounters-ja",
           "locale" : "ja",
-          "name" : "Close Hexcounters"
+          "name" : "未知との遭遇"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "블루투스로 게임에서 승리했습니다!",
+          "beforeEarnedDescription" : "블루투스로 게임 승리",
           "localID" : "CloseHexcounters-ko",
           "locale" : "ko",
-          "name" : "Close Hexcounters"
+          "name" : "미지와의 조우"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "Je hebt een spel via Bluetooth gewonnen!",
+          "beforeEarnedDescription" : "Win een spel via Bluetooth.",
           "localID" : "CloseHexcounters-nl-NL",
           "locale" : "nl-NL",
-          "name" : "Close Hexcounters"
+          "name" : "Nauwe ontmoeting"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "Du vant et spill over Bluetooth!",
+          "beforeEarnedDescription" : "Vinn et spill over Bluetooth",
           "localID" : "CloseHexcounters-no",
           "locale" : "no",
-          "name" : "Close Hexcounters"
+          "name" : "Nærkontakt"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "Udało ci się wygrać partię przez Bluetooth!",
+          "beforeEarnedDescription" : "Wygraj partię przez Bluetooth",
           "localID" : "CloseHexcounters-pl",
           "locale" : "pl",
-          "name" : "Close Hexcounters"
+          "name" : "Bliskie spotkania"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "Você venceu uma partida por Bluetooth!",
+          "beforeEarnedDescription" : "Vença uma partida por Bluetooth",
           "localID" : "CloseHexcounters-pt-BR",
           "locale" : "pt-BR",
-          "name" : "Close Hexcounters"
+          "name" : "Contatos Imediatos"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "Venceste uma partida por Bluetooth!",
+          "beforeEarnedDescription" : "Vence uma partida por Bluetooth.",
           "localID" : "CloseHexcounters-pt-PT",
           "locale" : "pt-PT",
-          "name" : "Close Hexcounters"
+          "name" : "Contactos Imediatos"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "Вы выиграли партию по Bluetooth!",
+          "beforeEarnedDescription" : "Выиграйте партию по Bluetooth.",
           "localID" : "CloseHexcounters-ru",
           "locale" : "ru",
-          "name" : "Close Hexcounters"
+          "name" : "Близкие контакты"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "Du vann ett parti via Bluetooth!",
+          "beforeEarnedDescription" : "Vinn ett parti via Bluetooth.",
           "localID" : "CloseHexcounters-sv",
           "locale" : "sv",
-          "name" : "Close Hexcounters"
+          "name" : "Närkontakt"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "คุณชนะเกมผ่านบลูทูธแล้ว!",
+          "beforeEarnedDescription" : "ชนะเกมผ่านบลูทูธ",
           "localID" : "CloseHexcounters-th",
           "locale" : "th",
-          "name" : "Close Hexcounters"
+          "name" : "เผชิญหน้าใกล้ชิด"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "Bluetooth üzerinden bir oyun kazandın!",
+          "beforeEarnedDescription" : "Bluetooth üzerinden bir oyun kazan.",
           "localID" : "CloseHexcounters-tr",
           "locale" : "tr",
-          "name" : "Close Hexcounters"
+          "name" : "Yakın Temas"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "Ви виграли партію через Bluetooth!",
+          "beforeEarnedDescription" : "Виграйте партію через Bluetooth.",
           "localID" : "CloseHexcounters-uk",
           "locale" : "uk",
-          "name" : "Close Hexcounters"
+          "name" : "Близькі контакти"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "Bạn đã thắng một ván qua Bluetooth!",
+          "beforeEarnedDescription" : "Thắng một ván qua Bluetooth.",
           "localID" : "CloseHexcounters-vi",
           "locale" : "vi",
-          "name" : "Close Hexcounters"
+          "name" : "Cuộc gặp gỡ gần"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "你通过蓝牙赢了一局！",
+          "beforeEarnedDescription" : "通过蓝牙赢得一局。",
           "localID" : "CloseHexcounters-zh-Hans",
           "locale" : "zh-Hans",
-          "name" : "Close Hexcounters"
+          "name" : "第三类接触"
         },
         {
-          "afterEarnedDescription" : "You won a game over Bluetooth!",
-          "beforeEarnedDescription" : "Win a game over Bluetooth.",
+          "afterEarnedDescription" : "你透過藍牙贏了一局！",
+          "beforeEarnedDescription" : "透過藍牙贏得一局。",
           "localID" : "CloseHexcounters-zh-Hant",
           "locale" : "zh-Hant",
-          "name" : "Close Hexcounters"
+          "name" : "第三類接觸"
         }
       ],
       "FriendlyHexchange" : [
@@ -6172,32 +6172,32 @@
       ],
       "Hexcommunicated" : [
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "لقد أسرت أفيال خصمك الثلاثة!",
+          "beforeEarnedDescription" : "قم بأسر أفيال خصمك الثلاثة.",
           "localID" : "Hexcommunicated-ar-SA",
           "locale" : "ar-SA",
-          "name" : "Hexcommunicated"
+          "name" : "صيّاد الأفيال"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "Sebrali jste soupeři všechny tři střelce!",
+          "beforeEarnedDescription" : "Seberte soupeři všechny tři střelce.",
           "localID" : "Hexcommunicated-cs",
           "locale" : "cs",
-          "name" : "Hexcommunicated"
+          "name" : "Hexkomunikovaný"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "Du slog alle tre af modstanderens løbere!",
+          "beforeEarnedDescription" : "Slå alle tre af modstanderens løbere.",
           "localID" : "Hexcommunicated-da",
           "locale" : "da",
-          "name" : "Hexcommunicated"
+          "name" : "Hexkommunikeret"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "Du hast alle drei Läufer deines Gegners geschlagen!",
+          "beforeEarnedDescription" : "Schlage alle drei Läufer deines Gegners.",
           "localID" : "Hexcommunicated-de-DE",
           "locale" : "de-DE",
-          "name" : "Hexcommunicated"
+          "name" : "Hexkommuniziert"
         },
         {
           "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
@@ -6207,202 +6207,202 @@
           "name" : "Hexcommunicated"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "¡Capturaste los tres alfiles de tu rival!",
+          "beforeEarnedDescription" : "Captura los tres alfiles de tu rival.",
           "localID" : "Hexcommunicated-es-ES",
           "locale" : "es-ES",
-          "name" : "Hexcommunicated"
+          "name" : "Hexcomulgado"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "¡Capturaste los tres alfiles de tu rival!",
+          "beforeEarnedDescription" : "Captura los tres alfiles de tu rival.",
           "localID" : "Hexcommunicated-es-MX",
           "locale" : "es-MX",
-          "name" : "Hexcommunicated"
+          "name" : "Hexcomulgado"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "Löit kaikki kolme vastustajan lähettiä!",
+          "beforeEarnedDescription" : "Lyö kaikki kolme vastustajan lähettiä.",
           "localID" : "Hexcommunicated-fi",
           "locale" : "fi",
-          "name" : "Hexcommunicated"
+          "name" : "Kirkonkirous"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "Tu as pris les trois fous de ton adversaire!",
+          "beforeEarnedDescription" : "Prends les trois fous de ton adversaire.",
           "localID" : "Hexcommunicated-fr-CA",
           "locale" : "fr-CA",
-          "name" : "Hexcommunicated"
+          "name" : "Hexcommunié"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "Tu as pris les trois fous de ton adversaire !",
+          "beforeEarnedDescription" : "Prends les trois fous de ton adversaire.",
           "localID" : "Hexcommunicated-fr-FR",
           "locale" : "fr-FR",
-          "name" : "Hexcommunicated"
+          "name" : "Hexcommunié"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "לכדת את שלושת הרצים של היריב!",
+          "beforeEarnedDescription" : "לכוד את שלושת הרצים של היריב.",
           "localID" : "Hexcommunicated-he",
           "locale" : "he",
-          "name" : "Hexcommunicated"
+          "name" : "מנודה"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "आपने प्रतिद्वंद्वी के तीनों ऊँट पकड़ लिए!",
+          "beforeEarnedDescription" : "प्रतिद्वंद्वी के तीनों ऊँट पकड़ें।",
           "localID" : "Hexcommunicated-hi",
           "locale" : "hi",
-          "name" : "Hexcommunicated"
+          "name" : "ऊँटों का शिकारी"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "Kamu menangkap ketiga gajah lawanmu!",
+          "beforeEarnedDescription" : "Tangkap ketiga gajah lawanmu.",
           "localID" : "Hexcommunicated-id",
           "locale" : "id",
-          "name" : "Hexcommunicated"
+          "name" : "Pemburu Gajah"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "Hai catturato tutti e tre gli alfieri dell'avversario!",
+          "beforeEarnedDescription" : "Cattura tutti e tre gli alfieri dell'avversario.",
           "localID" : "Hexcommunicated-it",
           "locale" : "it",
-          "name" : "Hexcommunicated"
+          "name" : "Hexcomunicato"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "相手のビショップを3つとも取りました！",
+          "beforeEarnedDescription" : "相手のビショップを3つとも取る",
           "localID" : "Hexcommunicated-ja",
           "locale" : "ja",
-          "name" : "Hexcommunicated"
+          "name" : "破門宣告"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "상대 비숍 세 개를 모두 잡았습니다!",
+          "beforeEarnedDescription" : "상대 비숍 세 개 모두 잡기",
           "localID" : "Hexcommunicated-ko",
           "locale" : "ko",
-          "name" : "Hexcommunicated"
+          "name" : "헥스 파문"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "Je hebt alle drie lopers van je tegenstander geslagen!",
+          "beforeEarnedDescription" : "Sla alle drie lopers van je tegenstander.",
           "localID" : "Hexcommunicated-nl-NL",
           "locale" : "nl-NL",
-          "name" : "Hexcommunicated"
+          "name" : "Hexcommunicatie"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "Du slo alle tre løperne til motstanderen!",
+          "beforeEarnedDescription" : "Slå alle tre løperne til motstanderen",
           "localID" : "Hexcommunicated-no",
           "locale" : "no",
-          "name" : "Hexcommunicated"
+          "name" : "Hexkommunisert"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "Udało ci się zbić wszystkich trzech gońców przeciwnika!",
+          "beforeEarnedDescription" : "Zbij wszystkich trzech gońców przeciwnika",
           "localID" : "Hexcommunicated-pl",
           "locale" : "pl",
-          "name" : "Hexcommunicated"
+          "name" : "Hekskomunika"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "Você capturou os três bispos do adversário!",
+          "beforeEarnedDescription" : "Capture os três bispos do adversário",
           "localID" : "Hexcommunicated-pt-BR",
           "locale" : "pt-BR",
-          "name" : "Hexcommunicated"
+          "name" : "Hexcomungado"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "Capturaste os três bispos do adversário!",
+          "beforeEarnedDescription" : "Captura os três bispos do adversário.",
           "localID" : "Hexcommunicated-pt-PT",
           "locale" : "pt-PT",
-          "name" : "Hexcommunicated"
+          "name" : "Hexcomungado"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "Вы взяли всех трёх слонов соперника!",
+          "beforeEarnedDescription" : "Возьмите всех трёх слонов соперника.",
           "localID" : "Hexcommunicated-ru",
           "locale" : "ru",
-          "name" : "Hexcommunicated"
+          "name" : "Охотник на слонов"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "Du slog alla tre av motståndarens löpare!",
+          "beforeEarnedDescription" : "Slå alla tre av motståndarens löpare.",
           "localID" : "Hexcommunicated-sv",
           "locale" : "sv",
-          "name" : "Hexcommunicated"
+          "name" : "Bannlyst"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "คุณกินบิชอปทั้งสามตัวของคู่แข่งแล้ว!",
+          "beforeEarnedDescription" : "กินบิชอปทั้งสามตัวของคู่แข่ง",
           "localID" : "Hexcommunicated-th",
           "locale" : "th",
-          "name" : "Hexcommunicated"
+          "name" : "ล่าบิชอป"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "Rakibinin üç filini de aldın!",
+          "beforeEarnedDescription" : "Rakibinin üç filini de al.",
           "localID" : "Hexcommunicated-tr",
           "locale" : "tr",
-          "name" : "Hexcommunicated"
+          "name" : "Fil Avcısı"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "Ви взяли всіх трьох слонів суперника!",
+          "beforeEarnedDescription" : "Візьміть усіх трьох слонів суперника.",
           "localID" : "Hexcommunicated-uk",
           "locale" : "uk",
-          "name" : "Hexcommunicated"
+          "name" : "Мисливець на слонів"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "Bạn đã bắt cả ba quân Tượng của đối thủ!",
+          "beforeEarnedDescription" : "Bắt cả ba quân Tượng của đối thủ.",
           "localID" : "Hexcommunicated-vi",
           "locale" : "vi",
-          "name" : "Hexcommunicated"
+          "name" : "Thợ săn Tượng"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "你吃掉了对手的全部三个象！",
+          "beforeEarnedDescription" : "吃掉对手的全部三个象。",
           "localID" : "Hexcommunicated-zh-Hans",
           "locale" : "zh-Hans",
-          "name" : "Hexcommunicated"
+          "name" : "猎象者"
         },
         {
-          "afterEarnedDescription" : "You captured all three of your opponent's bishops!",
-          "beforeEarnedDescription" : "Capture all three of your opponent's bishops.",
+          "afterEarnedDescription" : "你吃掉了對手的全部三個象！",
+          "beforeEarnedDescription" : "吃掉對手的全部三個象。",
           "localID" : "Hexcommunicated-zh-Hant",
           "locale" : "zh-Hant",
-          "name" : "Hexcommunicated"
+          "name" : "獵象者"
         }
       ],
       "HexcuseMe" : [
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "لقد أسرت جنديًا بالمرور!",
+          "beforeEarnedDescription" : "قم بأسر جندي بالمرور (en passant).",
           "localID" : "HexcuseMe-ar-SA",
           "locale" : "ar-SA",
-          "name" : "Hexcuse Me"
+          "name" : "عذرًا، سأمرّ"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "Sebrali jste pěšce mimochodem!",
+          "beforeEarnedDescription" : "Seberte pěšce mimochodem.",
           "localID" : "HexcuseMe-cs",
           "locale" : "cs",
-          "name" : "Hexcuse Me"
+          "name" : "Mimochodem"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "Du slog en bonde en passant!",
+          "beforeEarnedDescription" : "Slå en bonde en passant.",
           "localID" : "HexcuseMe-da",
           "locale" : "da",
-          "name" : "Hexcuse Me"
+          "name" : "Undskyld mig"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "Du hast einen Bauern en passant geschlagen!",
+          "beforeEarnedDescription" : "Schlage einen Bauern en passant.",
           "localID" : "HexcuseMe-de-DE",
           "locale" : "de-DE",
-          "name" : "Hexcuse Me"
+          "name" : "Im Vorbeigehen"
         },
         {
           "afterEarnedDescription" : "You captured a pawn en passant!",
@@ -6412,172 +6412,172 @@
           "name" : "Hexcuse Me"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "¡Capturaste un peón al paso!",
+          "beforeEarnedDescription" : "Captura un peón al paso.",
           "localID" : "HexcuseMe-es-ES",
           "locale" : "es-ES",
-          "name" : "Hexcuse Me"
+          "name" : "Voy de paso"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "¡Capturaste un peón al paso!",
+          "beforeEarnedDescription" : "Captura un peón al paso.",
           "localID" : "HexcuseMe-es-MX",
           "locale" : "es-MX",
-          "name" : "Hexcuse Me"
+          "name" : "Voy de paso"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "Löit sotilaan ohestalyönnillä!",
+          "beforeEarnedDescription" : "Lyö sotilas ohestalyönnillä.",
           "localID" : "HexcuseMe-fi",
           "locale" : "fi",
-          "name" : "Hexcuse Me"
+          "name" : "Ohimennen"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "Tu as pris un pion en passant!",
+          "beforeEarnedDescription" : "Prends un pion en passant.",
           "localID" : "HexcuseMe-fr-CA",
           "locale" : "fr-CA",
-          "name" : "Hexcuse Me"
+          "name" : "Hexcusez-moi"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "Tu as pris un pion en passant !",
+          "beforeEarnedDescription" : "Prends un pion en passant.",
           "localID" : "HexcuseMe-fr-FR",
           "locale" : "fr-FR",
-          "name" : "Hexcuse Me"
+          "name" : "Hexcusez-moi"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "לכדת רגלי דרך הילוכו!",
+          "beforeEarnedDescription" : "לכוד רגלי דרך הילוכו (אן פסאן).",
           "localID" : "HexcuseMe-he",
           "locale" : "he",
-          "name" : "Hexcuse Me"
+          "name" : "סליחה, עובר"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "आपने en passant से एक प्यादा पकड़ा!",
+          "beforeEarnedDescription" : "en passant से एक प्यादा पकड़ें।",
           "localID" : "HexcuseMe-hi",
           "locale" : "hi",
-          "name" : "Hexcuse Me"
+          "name" : "माफ़ कीजिए"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "Kamu menangkap pion secara en passant!",
+          "beforeEarnedDescription" : "Tangkap pion secara en passant.",
           "localID" : "HexcuseMe-id",
           "locale" : "id",
-          "name" : "Hexcuse Me"
+          "name" : "Permisi, Numpang Lewat"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "Hai catturato un pedone en passant!",
+          "beforeEarnedDescription" : "Cattura un pedone en passant.",
           "localID" : "HexcuseMe-it",
           "locale" : "it",
-          "name" : "Hexcuse Me"
+          "name" : "Di passaggio"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "アンパッサンでポーンを取りました！",
+          "beforeEarnedDescription" : "アンパッサンでポーンを取る",
           "localID" : "HexcuseMe-ja",
           "locale" : "ja",
-          "name" : "Hexcuse Me"
+          "name" : "ちょっと失礼"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "앙파상으로 폰을 잡았습니다!",
+          "beforeEarnedDescription" : "앙파상으로 폰 잡기",
           "localID" : "HexcuseMe-ko",
           "locale" : "ko",
-          "name" : "Hexcuse Me"
+          "name" : "실례합니다"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "Je hebt een pion en passant geslagen!",
+          "beforeEarnedDescription" : "Sla een pion en passant.",
           "localID" : "HexcuseMe-nl-NL",
           "locale" : "nl-NL",
-          "name" : "Hexcuse Me"
+          "name" : "Mag ik er even langs?"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "Du slo en bonde en passant!",
+          "beforeEarnedDescription" : "Slå en bonde en passant",
           "localID" : "HexcuseMe-no",
           "locale" : "no",
-          "name" : "Hexcuse Me"
+          "name" : "Unnskyld meg"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "Udało ci się zbić piona w przelocie!",
+          "beforeEarnedDescription" : "Zbij piona w przelocie",
           "localID" : "HexcuseMe-pl",
           "locale" : "pl",
-          "name" : "Hexcuse Me"
+          "name" : "W przelocie"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "Você capturou um peão en passant!",
+          "beforeEarnedDescription" : "Capture um peão en passant",
           "localID" : "HexcuseMe-pt-BR",
           "locale" : "pt-BR",
-          "name" : "Hexcuse Me"
+          "name" : "Com Licença"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "Capturaste um peão en passant!",
+          "beforeEarnedDescription" : "Captura um peão en passant.",
           "localID" : "HexcuseMe-pt-PT",
           "locale" : "pt-PT",
-          "name" : "Hexcuse Me"
+          "name" : "Com Licença"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "Вы взяли пешку на проходе!",
+          "beforeEarnedDescription" : "Возьмите пешку на проходе.",
           "localID" : "HexcuseMe-ru",
           "locale" : "ru",
-          "name" : "Hexcuse Me"
+          "name" : "На проходе"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "Du slog en bonde en passant!",
+          "beforeEarnedDescription" : "Slå en bonde en passant.",
           "localID" : "HexcuseMe-sv",
           "locale" : "sv",
-          "name" : "Hexcuse Me"
+          "name" : "Ursäkta mig"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "คุณกินเบี้ยแบบอองปาซองต์แล้ว!",
+          "beforeEarnedDescription" : "กินเบี้ยแบบอองปาซองต์",
           "localID" : "HexcuseMe-th",
           "locale" : "th",
-          "name" : "Hexcuse Me"
+          "name" : "ขอทางหน่อย"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "Bir piyonu geçerken aldın!",
+          "beforeEarnedDescription" : "Bir piyonu geçerken al (en passant).",
           "localID" : "HexcuseMe-tr",
           "locale" : "tr",
-          "name" : "Hexcuse Me"
+          "name" : "Pardon, Geçiyorum"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "Ви взяли пішака на проході!",
+          "beforeEarnedDescription" : "Візьміть пішака на проході.",
           "localID" : "HexcuseMe-uk",
           "locale" : "uk",
-          "name" : "Hexcuse Me"
+          "name" : "На проході"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "Bạn đã bắt tốt qua đường!",
+          "beforeEarnedDescription" : "Bắt tốt qua đường.",
           "localID" : "HexcuseMe-vi",
           "locale" : "vi",
-          "name" : "Hexcuse Me"
+          "name" : "Xin phép đi qua"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "你吃了过路兵！",
+          "beforeEarnedDescription" : "吃过路兵。",
           "localID" : "HexcuseMe-zh-Hans",
           "locale" : "zh-Hans",
-          "name" : "Hexcuse Me"
+          "name" : "借过一下"
         },
         {
-          "afterEarnedDescription" : "You captured a pawn en passant!",
-          "beforeEarnedDescription" : "Capture a pawn en passant.",
+          "afterEarnedDescription" : "你吃了過路兵！",
+          "beforeEarnedDescription" : "吃過路兵。",
           "localID" : "HexcuseMe-zh-Hant",
           "locale" : "zh-Hant",
-          "name" : "Hexcuse Me"
+          "name" : "借過一下"
         }
       ],
       "Hexecutioner" : [
@@ -6992,32 +6992,32 @@
       ],
       "HexistentialCrisis" : [
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "لم يبقَ على الرقعة سوى الملكين!",
+          "beforeEarnedDescription" : "العب مباراة حتى لا يبقى سوى الملكين.",
           "localID" : "HexistentialCrisis-ar-SA",
           "locale" : "ar-SA",
-          "name" : "Hexistential Crisis"
+          "name" : "أزمة وجودية"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "Na šachovnici zůstali jen dva králové!",
+          "beforeEarnedDescription" : "Hrajte partii, dokud nezůstanou jen dva králové.",
           "localID" : "HexistentialCrisis-cs",
           "locale" : "cs",
-          "name" : "Hexistential Crisis"
+          "name" : "Hexistenciální krize"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "Kun de to konger var tilbage på brættet!",
+          "beforeEarnedDescription" : "Spil, til kun de to konger er tilbage.",
           "localID" : "HexistentialCrisis-da",
           "locale" : "da",
-          "name" : "Hexistential Crisis"
+          "name" : "Hexistentiel krise"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "Nur noch die beiden Könige standen auf dem Brett!",
+          "beforeEarnedDescription" : "Spiele, bis nur noch die beiden Könige übrig sind.",
           "localID" : "HexistentialCrisis-de-DE",
           "locale" : "de-DE",
-          "name" : "Hexistential Crisis"
+          "name" : "Hexistenzkrise"
         },
         {
           "afterEarnedDescription" : "Only the two kings were left on the board!",
@@ -7027,199 +7027,199 @@
           "name" : "Hexistential Crisis"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "¡Solo quedaron los dos reyes en el tablero!",
+          "beforeEarnedDescription" : "Juega hasta que solo queden los dos reyes.",
           "localID" : "HexistentialCrisis-es-ES",
           "locale" : "es-ES",
-          "name" : "Hexistential Crisis"
+          "name" : "Crisis hexistencial"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "¡Solo quedaron los dos reyes en el tablero!",
+          "beforeEarnedDescription" : "Juega hasta que solo queden los dos reyes.",
           "localID" : "HexistentialCrisis-es-MX",
           "locale" : "es-MX",
-          "name" : "Hexistential Crisis"
+          "name" : "Crisis hexistencial"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "Laudalle jäi vain kaksi kuningasta!",
+          "beforeEarnedDescription" : "Pelaa, kunnes laudalla on vain kaksi kuningasta.",
           "localID" : "HexistentialCrisis-fi",
           "locale" : "fi",
-          "name" : "Hexistential Crisis"
+          "name" : "Eksistentiaalikriisi"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "Il ne restait que les deux rois sur l'échiquier!",
+          "beforeEarnedDescription" : "Joue une partie jusqu'à ce qu'il ne reste que les deux rois.",
           "localID" : "HexistentialCrisis-fr-CA",
           "locale" : "fr-CA",
-          "name" : "Hexistential Crisis"
+          "name" : "Crise hexistentielle"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "Il ne restait que les deux rois sur l'échiquier !",
+          "beforeEarnedDescription" : "Joue une partie jusqu'à ce qu'il ne reste que les deux rois.",
           "localID" : "HexistentialCrisis-fr-FR",
           "locale" : "fr-FR",
-          "name" : "Hexistential Crisis"
+          "name" : "Crise hexistentielle"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "רק שני המלכים נותרו על הלוח!",
+          "beforeEarnedDescription" : "שחק עד שנותרים על הלוח רק שני המלכים.",
           "localID" : "HexistentialCrisis-he",
           "locale" : "he",
-          "name" : "Hexistential Crisis"
+          "name" : "משבר קיומי"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "बोर्ड पर सिर्फ़ दोनों राजा बचे!",
+          "beforeEarnedDescription" : "तब तक खेलें जब तक सिर्फ़ दोनों राजा न बचें।",
           "localID" : "HexistentialCrisis-hi",
           "locale" : "hi",
-          "name" : "Hexistential Crisis"
+          "name" : "अस्तित्व का संकट"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "Hanya kedua raja yang tersisa di papan!",
+          "beforeEarnedDescription" : "Bermainlah hingga hanya tersisa kedua raja.",
           "localID" : "HexistentialCrisis-id",
           "locale" : "id",
-          "name" : "Hexistential Crisis"
+          "name" : "Krisis Eksistensial"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "Sulla scacchiera sono rimasti solo i due re!",
+          "beforeEarnedDescription" : "Gioca finché restano solo i due re.",
           "localID" : "HexistentialCrisis-it",
           "locale" : "it",
-          "name" : "Hexistential Crisis"
+          "name" : "Crisi esistenziale"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "盤上にはキング2つだけが残りました！",
+          "beforeEarnedDescription" : "キング2つだけになるまでゲームを続ける",
           "localID" : "HexistentialCrisis-ja",
           "locale" : "ja",
-          "name" : "Hexistential Crisis"
+          "name" : "存在の危機"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "보드에 두 킹만 남았습니다!",
+          "beforeEarnedDescription" : "두 킹만 남을 때까지 게임 진행",
           "localID" : "HexistentialCrisis-ko",
           "locale" : "ko",
-          "name" : "Hexistential Crisis"
+          "name" : "실존적 위기"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "Alleen de twee koningen bleven over op het bord!",
+          "beforeEarnedDescription" : "Speel tot alleen de twee koningen over zijn.",
           "localID" : "HexistentialCrisis-nl-NL",
           "locale" : "nl-NL",
-          "name" : "Hexistential Crisis"
+          "name" : "Hexistentiële crisis"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "Bare de to kongene var igjen på brettet!",
+          "beforeEarnedDescription" : "Spill til bare de to kongene er igjen",
           "localID" : "HexistentialCrisis-no",
           "locale" : "no",
-          "name" : "Hexistential Crisis"
+          "name" : "Hexistensiell krise"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "Na planszy zostały tylko dwa króle!",
+          "beforeEarnedDescription" : "Graj, aż zostaną tylko dwa króle",
           "localID" : "HexistentialCrisis-pl",
           "locale" : "pl",
-          "name" : "Hexistential Crisis"
+          "name" : "Kryzys heksystencjalny"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "Só restaram os dois reis no tabuleiro!",
+          "beforeEarnedDescription" : "Jogue até restarem apenas os dois reis",
           "localID" : "HexistentialCrisis-pt-BR",
           "locale" : "pt-BR",
-          "name" : "Hexistential Crisis"
+          "name" : "Crise Hexistencial"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "Só restaram os dois reis no tabuleiro!",
+          "beforeEarnedDescription" : "Joga até restarem apenas os dois reis.",
           "localID" : "HexistentialCrisis-pt-PT",
           "locale" : "pt-PT",
-          "name" : "Hexistential Crisis"
+          "name" : "Crise Hexistencial"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "На доске остались только два короля!",
+          "beforeEarnedDescription" : "Играйте, пока на доске не останутся только два короля.",
           "localID" : "HexistentialCrisis-ru",
           "locale" : "ru",
-          "name" : "Hexistential Crisis"
+          "name" : "Экзистенциальный кризис"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "Bara de två kungarna var kvar på brädet!",
+          "beforeEarnedDescription" : "Spela tills bara de två kungarna är kvar.",
           "localID" : "HexistentialCrisis-sv",
           "locale" : "sv",
-          "name" : "Hexistential Crisis"
+          "name" : "Hexistentiell kris"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "บนกระดานเหลือแค่คิงสองตัวแล้ว!",
+          "beforeEarnedDescription" : "เล่นจนเหลือแค่คิงสองตัว",
           "localID" : "HexistentialCrisis-th",
           "locale" : "th",
-          "name" : "Hexistential Crisis"
+          "name" : "วิกฤตอัตถิภาวะ"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "Tahtada yalnızca iki şah kaldı!",
+          "beforeEarnedDescription" : "Tahtada yalnızca iki şah kalana kadar oyna.",
           "localID" : "HexistentialCrisis-tr",
           "locale" : "tr",
-          "name" : "Hexistential Crisis"
+          "name" : "Varoluş Krizi"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "На дошці залишилися лише два королі!",
+          "beforeEarnedDescription" : "Грайте, доки на дошці не залишаться лише два королі.",
           "localID" : "HexistentialCrisis-uk",
           "locale" : "uk",
-          "name" : "Hexistential Crisis"
+          "name" : "Гекзистенційна криза"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "Trên bàn cờ chỉ còn lại hai quân Vua!",
+          "beforeEarnedDescription" : "Chơi đến khi chỉ còn lại hai quân Vua.",
           "localID" : "HexistentialCrisis-vi",
           "locale" : "vi",
-          "name" : "Hexistential Crisis"
+          "name" : "Khủng hoảng hiện sinh"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "棋盘上只剩下两个王！",
+          "beforeEarnedDescription" : "一局下到只剩两个王。",
           "localID" : "HexistentialCrisis-zh-Hans",
           "locale" : "zh-Hans",
-          "name" : "Hexistential Crisis"
+          "name" : "存在危机"
         },
         {
-          "afterEarnedDescription" : "Only the two kings were left on the board!",
-          "beforeEarnedDescription" : "Play a game down to the two kings alone.",
+          "afterEarnedDescription" : "棋盤上只剩下兩個王！",
+          "beforeEarnedDescription" : "一局下到只剩兩個王。",
           "localID" : "HexistentialCrisis-zh-Hant",
           "locale" : "zh-Hant",
-          "name" : "Hexistential Crisis"
+          "name" : "存在危機"
         }
       ],
       "Hexodus" : [
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "غادرت كل قطعة من قطعك خانة بدايتها!",
+          "beforeEarnedDescription" : "حرّك كل قطعة من قطعك عن خانة بدايتها في مباراة واحدة.",
           "localID" : "Hexodus-ar-SA",
           "locale" : "ar-SA",
-          "name" : "Hexodus"
+          "name" : "الخروج الكبير"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "Každá vaše figura opustila své výchozí pole!",
+          "beforeEarnedDescription" : "V jedné partii táhněte každou svou figurou z jejího výchozího pole.",
           "localID" : "Hexodus-cs",
           "locale" : "cs",
           "name" : "Hexodus"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "Hver eneste af dine brikker forlod sit startfelt!",
+          "beforeEarnedDescription" : "Flyt hver eneste af dine brikker fra sit startfelt i ét spil.",
           "localID" : "Hexodus-da",
           "locale" : "da",
           "name" : "Hexodus"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "Jede deiner Figuren hat ihr Startfeld verlassen!",
+          "beforeEarnedDescription" : "Ziehe in einem Spiel jede deiner Figuren von ihrem Startfeld.",
           "localID" : "Hexodus-de-DE",
           "locale" : "de-DE",
           "name" : "Hexodus"
@@ -7232,172 +7232,172 @@
           "name" : "Hexodus"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "¡Todas tus piezas dejaron su casilla inicial!",
+          "beforeEarnedDescription" : "Mueve cada una de tus piezas fuera de su casilla inicial en una sola partida.",
           "localID" : "Hexodus-es-ES",
           "locale" : "es-ES",
-          "name" : "Hexodus"
+          "name" : "Héxodo"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "¡Todas tus piezas dejaron su casilla inicial!",
+          "beforeEarnedDescription" : "Mueve cada una de tus piezas fuera de su casilla inicial en una misma partida.",
           "localID" : "Hexodus-es-MX",
           "locale" : "es-MX",
-          "name" : "Hexodus"
+          "name" : "Héxodo"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "Jokainen nappulasi lähti aloitusruudultaan!",
+          "beforeEarnedDescription" : "Siirrä yhden pelin aikana jokainen nappulasi pois aloitusruudultaan.",
           "localID" : "Hexodus-fi",
           "locale" : "fi",
-          "name" : "Hexodus"
+          "name" : "Suuri muutto"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "Chacune de tes pièces a quitté sa case de départ!",
+          "beforeEarnedDescription" : "Déplace chacune de tes pièces hors de sa case de départ dans une même partie.",
           "localID" : "Hexodus-fr-CA",
           "locale" : "fr-CA",
-          "name" : "Hexodus"
+          "name" : "Hexode"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "Chacune de tes pièces a quitté sa case de départ !",
+          "beforeEarnedDescription" : "Déplace chacune de tes pièces hors de sa case de départ en une seule partie.",
           "localID" : "Hexodus-fr-FR",
           "locale" : "fr-FR",
-          "name" : "Hexodus"
+          "name" : "Hexode"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "כל אחד מהכלים שלך עזב את משבצת הפתיחה שלו!",
+          "beforeEarnedDescription" : "הזז כל אחד מהכלים שלך ממשבצת הפתיחה שלו במשחק אחד.",
           "localID" : "Hexodus-he",
           "locale" : "he",
-          "name" : "Hexodus"
+          "name" : "יציאת מצרים"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "आपका हर मोहरा अपने शुरुआती खाने से हट गया!",
+          "beforeEarnedDescription" : "एक ही खेल में अपने हर मोहरे को उसके शुरुआती खाने से हटाएँ।",
           "localID" : "Hexodus-hi",
           "locale" : "hi",
-          "name" : "Hexodus"
+          "name" : "महाप्रस्थान"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "Setiap bidakmu sudah meninggalkan petak awalnya!",
+          "beforeEarnedDescription" : "Gerakkan setiap bidakmu dari petak awalnya dalam satu permainan.",
           "localID" : "Hexodus-id",
           "locale" : "id",
-          "name" : "Hexodus"
+          "name" : "Eksodus Besar"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "Ogni tuo pezzo ha lasciato la sua casella di partenza!",
+          "beforeEarnedDescription" : "Sposta ogni tuo pezzo dalla sua casella di partenza in una sola partita.",
           "localID" : "Hexodus-it",
           "locale" : "it",
-          "name" : "Hexodus"
+          "name" : "Esodo"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "全ての駒が初期位置を離れました！",
+          "beforeEarnedDescription" : "1回のゲームで全ての駒を初期位置から動かす",
           "localID" : "Hexodus-ja",
           "locale" : "ja",
-          "name" : "Hexodus"
+          "name" : "総出陣"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "모든 기물이 시작 칸을 떠났습니다!",
+          "beforeEarnedDescription" : "한 게임에서 모든 기물을 시작 칸에서 이동",
           "localID" : "Hexodus-ko",
           "locale" : "ko",
-          "name" : "Hexodus"
+          "name" : "총출동"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "Elk van je stukken heeft zijn beginveld verlaten!",
+          "beforeEarnedDescription" : "Zet in één spel elk van je stukken van zijn beginveld.",
           "localID" : "Hexodus-nl-NL",
           "locale" : "nl-NL",
           "name" : "Hexodus"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "Hver eneste av brikkene dine forlot startruten sin!",
+          "beforeEarnedDescription" : "Flytt hver eneste av brikkene dine fra startruten i ett spill",
           "localID" : "Hexodus-no",
           "locale" : "no",
           "name" : "Hexodus"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "Udało ci się ruszyć każdą bierkę z jej pola startowego!",
+          "beforeEarnedDescription" : "W jednej partii zabierz każdą swoją bierkę z jej pola startowego",
           "localID" : "Hexodus-pl",
           "locale" : "pl",
-          "name" : "Hexodus"
+          "name" : "Heksodus"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "Todas as suas peças deixaram a casa inicial!",
+          "beforeEarnedDescription" : "Mova cada uma das suas peças para fora da casa inicial em uma única partida",
           "localID" : "Hexodus-pt-BR",
           "locale" : "pt-BR",
-          "name" : "Hexodus"
+          "name" : "Hêxodo"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "Todas as tuas peças deixaram a casa inicial!",
+          "beforeEarnedDescription" : "Move cada uma das tuas peças para fora da casa inicial numa só partida.",
           "localID" : "Hexodus-pt-PT",
           "locale" : "pt-PT",
-          "name" : "Hexodus"
+          "name" : "Hêxodo"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "Каждая ваша фигура покинула своё начальное поле!",
+          "beforeEarnedDescription" : "За одну партию сдвиньте каждую свою фигуру с её начального поля.",
           "localID" : "Hexodus-ru",
           "locale" : "ru",
-          "name" : "Hexodus"
+          "name" : "Исход"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "Var och en av dina pjäser lämnade sin startruta!",
+          "beforeEarnedDescription" : "Flytta var och en av dina pjäser från sin startruta i ett och samma parti.",
           "localID" : "Hexodus-sv",
           "locale" : "sv",
           "name" : "Hexodus"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "หมากทุกตัวของคุณออกจากช่องเริ่มต้นแล้ว!",
+          "beforeEarnedDescription" : "เดินหมากทุกตัวออกจากช่องเริ่มต้นในเกมเดียว",
           "localID" : "Hexodus-th",
           "locale" : "th",
-          "name" : "Hexodus"
+          "name" : "อพยพใหญ่"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "Taşlarının her biri başlangıç karesinden ayrıldı!",
+          "beforeEarnedDescription" : "Tek bir oyunda taşlarının her birini başlangıç karesinden oynat.",
           "localID" : "Hexodus-tr",
           "locale" : "tr",
-          "name" : "Hexodus"
+          "name" : "Büyük Göç"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "Кожна ваша фігура залишила своє початкове поле!",
+          "beforeEarnedDescription" : "За одну партію зруште кожну свою фігуру з її початкового поля.",
           "localID" : "Hexodus-uk",
           "locale" : "uk",
-          "name" : "Hexodus"
+          "name" : "Гексодус"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "Mọi quân của bạn đã rời ô xuất phát!",
+          "beforeEarnedDescription" : "Di chuyển mọi quân của bạn khỏi ô xuất phát trong một ván.",
           "localID" : "Hexodus-vi",
           "locale" : "vi",
-          "name" : "Hexodus"
+          "name" : "Cuộc di cư lớn"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "你的每个棋子都离开了初始格！",
+          "beforeEarnedDescription" : "在一局中让每个棋子都离开初始格。",
           "localID" : "Hexodus-zh-Hans",
           "locale" : "zh-Hans",
-          "name" : "Hexodus"
+          "name" : "全军出动"
         },
         {
-          "afterEarnedDescription" : "Every one of your pieces left its starting tile!",
-          "beforeEarnedDescription" : "Move every one of your pieces off its starting tile in a single game.",
+          "afterEarnedDescription" : "你的每個棋子都離開了初始格！",
+          "beforeEarnedDescription" : "在一局中讓每個棋子都離開初始格。",
           "localID" : "Hexodus-zh-Hant",
           "locale" : "zh-Hant",
-          "name" : "Hexodus"
+          "name" : "全軍出動"
         }
       ],
       "HexpectTheUnexpected" : [
@@ -8427,32 +8427,32 @@
       ],
       "Hextraordinary" : [
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "لقد فزت بـ 100 مباراة!",
+          "beforeEarnedDescription" : "فز بـ 100 مباراة.",
           "localID" : "Hextraordinary-ar-SA",
           "locale" : "ar-SA",
-          "name" : "Hextraordinary"
+          "name" : "خارق للعادة"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "Vyhráli jste 100 partií!",
+          "beforeEarnedDescription" : "Vyhrajte 100 partií.",
           "localID" : "Hextraordinary-cs",
           "locale" : "cs",
-          "name" : "Hextraordinary"
+          "name" : "Hextra třída"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "Du vandt 100 spil!",
+          "beforeEarnedDescription" : "Vind 100 spil.",
           "localID" : "Hextraordinary-da",
           "locale" : "da",
-          "name" : "Hextraordinary"
+          "name" : "Hexstraordinær"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "Du hast 100 Spiele gewonnen!",
+          "beforeEarnedDescription" : "Gewinne 100 Spiele.",
           "localID" : "Hextraordinary-de-DE",
           "locale" : "de-DE",
-          "name" : "Hextraordinary"
+          "name" : "Hextraklasse"
         },
         {
           "afterEarnedDescription" : "You won 100 games!",
@@ -8462,172 +8462,172 @@
           "name" : "Hextraordinary"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "¡Ganaste 100 partidas!",
+          "beforeEarnedDescription" : "Gana 100 partidas.",
           "localID" : "Hextraordinary-es-ES",
           "locale" : "es-ES",
-          "name" : "Hextraordinary"
+          "name" : "Hextraordinario"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "¡Ganaste 100 partidas!",
+          "beforeEarnedDescription" : "Gana 100 partidas.",
           "localID" : "Hextraordinary-es-MX",
           "locale" : "es-MX",
-          "name" : "Hextraordinary"
+          "name" : "Hextraordinario"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "Voitit 100 peliä!",
+          "beforeEarnedDescription" : "Voita 100 peliä.",
           "localID" : "Hextraordinary-fi",
           "locale" : "fi",
-          "name" : "Hextraordinary"
+          "name" : "Ylivertainen"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "Tu as gagné 100 parties!",
+          "beforeEarnedDescription" : "Gagne 100 parties.",
           "localID" : "Hextraordinary-fr-CA",
           "locale" : "fr-CA",
-          "name" : "Hextraordinary"
+          "name" : "Hextraordinaire"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "Tu as gagné 100 parties !",
+          "beforeEarnedDescription" : "Gagne 100 parties.",
           "localID" : "Hextraordinary-fr-FR",
           "locale" : "fr-FR",
-          "name" : "Hextraordinary"
+          "name" : "Hextraordinaire"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "ניצחת ב-100 משחקים!",
+          "beforeEarnedDescription" : "נצח ב-100 משחקים.",
           "localID" : "Hextraordinary-he",
           "locale" : "he",
-          "name" : "Hextraordinary"
+          "name" : "יוצא מן הכלל"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "आपने 100 खेल जीते!",
+          "beforeEarnedDescription" : "100 खेल जीतें।",
           "localID" : "Hextraordinary-hi",
           "locale" : "hi",
-          "name" : "Hextraordinary"
+          "name" : "असाधारण"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "Kamu memenangkan 100 permainan!",
+          "beforeEarnedDescription" : "Menangkan 100 permainan.",
           "localID" : "Hextraordinary-id",
           "locale" : "id",
-          "name" : "Hextraordinary"
+          "name" : "Sang Legenda"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "Hai vinto 100 partite!",
+          "beforeEarnedDescription" : "Vinci 100 partite.",
           "localID" : "Hextraordinary-it",
           "locale" : "it",
-          "name" : "Hextraordinary"
+          "name" : "Straordinario"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "100勝しました！",
+          "beforeEarnedDescription" : "100勝する",
           "localID" : "Hextraordinary-ja",
           "locale" : "ja",
-          "name" : "Hextraordinary"
+          "name" : "百戦錬磨"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "100게임에서 승리했습니다!",
+          "beforeEarnedDescription" : "100게임 승리",
           "localID" : "Hextraordinary-ko",
           "locale" : "ko",
-          "name" : "Hextraordinary"
+          "name" : "백전노장"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "Je hebt 100 spellen gewonnen!",
+          "beforeEarnedDescription" : "Win 100 spellen.",
           "localID" : "Hextraordinary-nl-NL",
           "locale" : "nl-NL",
-          "name" : "Hextraordinary"
+          "name" : "Hextraordinair"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "Du vant 100 spill!",
+          "beforeEarnedDescription" : "Vinn 100 spill",
           "localID" : "Hextraordinary-no",
           "locale" : "no",
-          "name" : "Hextraordinary"
+          "name" : "Hexstraordinær"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "Udało ci się wygrać 100 partii!",
+          "beforeEarnedDescription" : "Wygraj 100 partii",
           "localID" : "Hextraordinary-pl",
           "locale" : "pl",
-          "name" : "Hextraordinary"
+          "name" : "Nadzwyczajny"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "Você venceu 100 partidas!",
+          "beforeEarnedDescription" : "Vença 100 partidas",
           "localID" : "Hextraordinary-pt-BR",
           "locale" : "pt-BR",
-          "name" : "Hextraordinary"
+          "name" : "Hextraordinário"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "Venceste 100 partidas!",
+          "beforeEarnedDescription" : "Vence 100 partidas.",
           "localID" : "Hextraordinary-pt-PT",
           "locale" : "pt-PT",
-          "name" : "Hextraordinary"
+          "name" : "Hextraordinário"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "Вы выиграли 100 партий!",
+          "beforeEarnedDescription" : "Выиграйте 100 партий.",
           "localID" : "Hextraordinary-ru",
           "locale" : "ru",
-          "name" : "Hextraordinary"
+          "name" : "Непревзойдённый"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "Du vann 100 partier!",
+          "beforeEarnedDescription" : "Vinn 100 partier.",
           "localID" : "Hextraordinary-sv",
           "locale" : "sv",
-          "name" : "Hextraordinary"
+          "name" : "Hextraordinär"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "คุณชนะครบ 100 เกมแล้ว!",
+          "beforeEarnedDescription" : "ชนะ 100 เกม",
           "localID" : "Hextraordinary-th",
           "locale" : "th",
-          "name" : "Hextraordinary"
+          "name" : "ร้อยชัยชนะ"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "100 oyun kazandın!",
+          "beforeEarnedDescription" : "100 oyun kazan.",
           "localID" : "Hextraordinary-tr",
           "locale" : "tr",
-          "name" : "Hextraordinary"
+          "name" : "Efsane"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "Ви виграли 100 партій!",
+          "beforeEarnedDescription" : "Виграйте 100 партій.",
           "localID" : "Hextraordinary-uk",
           "locale" : "uk",
-          "name" : "Hextraordinary"
+          "name" : "Гекстраординарний"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "Bạn đã thắng 100 ván!",
+          "beforeEarnedDescription" : "Thắng 100 ván.",
           "localID" : "Hextraordinary-vi",
           "locale" : "vi",
-          "name" : "Hextraordinary"
+          "name" : "Bách chiến bách thắng"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "你赢了100局！",
+          "beforeEarnedDescription" : "赢得100局。",
           "localID" : "Hextraordinary-zh-Hans",
           "locale" : "zh-Hans",
-          "name" : "Hextraordinary"
+          "name" : "百战百胜"
         },
         {
-          "afterEarnedDescription" : "You won 100 games!",
-          "beforeEarnedDescription" : "Win 100 games.",
+          "afterEarnedDescription" : "你贏了100局！",
+          "beforeEarnedDescription" : "贏得100局。",
           "localID" : "Hextraordinary-zh-Hant",
           "locale" : "zh-Hant",
-          "name" : "Hextraordinary"
+          "name" : "百戰百勝"
         }
       ],
       "HextremeMeasures" : [
@@ -9042,32 +9042,32 @@
       ],
       "SixthSense" : [
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "لقد حللت لغز اليوم ستة أيام متتالية!",
+          "beforeEarnedDescription" : "حل لغز اليوم ستة أيام متتالية.",
           "localID" : "SixthSense-ar-SA",
           "locale" : "ar-SA",
-          "name" : "Sixth Sense"
+          "name" : "الحاسة السادسة"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "Vyřešili jste úlohu dne šest dní po sobě!",
+          "beforeEarnedDescription" : "Vyřešte úlohu dne šest dní po sobě.",
           "localID" : "SixthSense-cs",
           "locale" : "cs",
-          "name" : "Sixth Sense"
+          "name" : "Šestý smysl"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "Du løste dagens opgave seks dage i træk!",
+          "beforeEarnedDescription" : "Løs dagens opgave seks dage i træk.",
           "localID" : "SixthSense-da",
           "locale" : "da",
-          "name" : "Sixth Sense"
+          "name" : "Sjette sans"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "Du hast das tägliche Rätsel sechs Tage in Folge gelöst!",
+          "beforeEarnedDescription" : "Löse das tägliche Rätsel sechs Tage in Folge.",
           "localID" : "SixthSense-de-DE",
           "locale" : "de-DE",
-          "name" : "Sixth Sense"
+          "name" : "Der sechste Sinn"
         },
         {
           "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
@@ -9077,172 +9077,172 @@
           "name" : "Sixth Sense"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "¡Resolviste el problema del día seis días seguidos!",
+          "beforeEarnedDescription" : "Resuelve el problema del día seis días seguidos.",
           "localID" : "SixthSense-es-ES",
           "locale" : "es-ES",
-          "name" : "Sixth Sense"
+          "name" : "Sexto sentido"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "¡Resolviste el problema del día seis días seguidos!",
+          "beforeEarnedDescription" : "Resuelve el problema del día seis días seguidos.",
           "localID" : "SixthSense-es-MX",
           "locale" : "es-MX",
-          "name" : "Sixth Sense"
+          "name" : "Sexto sentido"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "Ratkaisit päivän tehtävän kuutena päivänä peräkkäin!",
+          "beforeEarnedDescription" : "Ratkaise päivän tehtävä kuutena päivänä peräkkäin.",
           "localID" : "SixthSense-fi",
           "locale" : "fi",
-          "name" : "Sixth Sense"
+          "name" : "Kuudes aisti"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "Tu as résolu le problème du jour six jours d'affilée!",
+          "beforeEarnedDescription" : "Résous le problème du jour six jours d'affilée.",
           "localID" : "SixthSense-fr-CA",
           "locale" : "fr-CA",
-          "name" : "Sixth Sense"
+          "name" : "Sixième sens"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "Tu as résolu le problème du jour six jours d'affilée !",
+          "beforeEarnedDescription" : "Résous le problème du jour six jours d'affilée.",
           "localID" : "SixthSense-fr-FR",
           "locale" : "fr-FR",
-          "name" : "Sixth Sense"
+          "name" : "Sixième sens"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "פתרת את החידה היומית שישה ימים ברציפות!",
+          "beforeEarnedDescription" : "פתור את החידה היומית שישה ימים ברציפות.",
           "localID" : "SixthSense-he",
           "locale" : "he",
-          "name" : "Sixth Sense"
+          "name" : "חוש שישי"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "आपने लगातार छह दिन दैनिक पहेली हल की!",
+          "beforeEarnedDescription" : "लगातार छह दिन दैनिक पहेली हल करें।",
           "localID" : "SixthSense-hi",
           "locale" : "hi",
-          "name" : "Sixth Sense"
+          "name" : "छठी इंद्रिय"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "Kamu memecahkan teka-teki harian enam hari berturut-turut!",
+          "beforeEarnedDescription" : "Pecahkan teka-teki harian enam hari berturut-turut.",
           "localID" : "SixthSense-id",
           "locale" : "id",
-          "name" : "Sixth Sense"
+          "name" : "Indra Keenam"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "Hai risolto il problema del giorno sei giorni di fila!",
+          "beforeEarnedDescription" : "Risolvi il problema del giorno sei giorni di fila.",
           "localID" : "SixthSense-it",
           "locale" : "it",
-          "name" : "Sixth Sense"
+          "name" : "Il sesto senso"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "6日連続で今日のパズルを解きました！",
+          "beforeEarnedDescription" : "6日連続で今日のパズルを解く",
           "localID" : "SixthSense-ja",
           "locale" : "ja",
-          "name" : "Sixth Sense"
+          "name" : "第六感"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "6일 연속으로 오늘의 퍼즐을 풀었습니다!",
+          "beforeEarnedDescription" : "6일 연속 오늘의 퍼즐 풀기",
           "localID" : "SixthSense-ko",
           "locale" : "ko",
-          "name" : "Sixth Sense"
+          "name" : "육감"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "Je hebt zes dagen op rij de dagelijkse puzzel opgelost!",
+          "beforeEarnedDescription" : "Los zes dagen op rij de dagelijkse puzzel op.",
           "localID" : "SixthSense-nl-NL",
           "locale" : "nl-NL",
-          "name" : "Sixth Sense"
+          "name" : "Zesde zintuig"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "Du løste dagens oppgave seks dager på rad!",
+          "beforeEarnedDescription" : "Løs dagens oppgave seks dager på rad",
           "localID" : "SixthSense-no",
           "locale" : "no",
-          "name" : "Sixth Sense"
+          "name" : "Sjette sans"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "Udało ci się rozwiązać zadanie dnia sześć dni z rzędu!",
+          "beforeEarnedDescription" : "Rozwiąż zadanie dnia sześć dni z rzędu",
           "localID" : "SixthSense-pl",
           "locale" : "pl",
-          "name" : "Sixth Sense"
+          "name" : "Szósty zmysł"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "Você resolveu o problema do dia seis dias seguidos!",
+          "beforeEarnedDescription" : "Resolva o problema do dia seis dias seguidos",
           "localID" : "SixthSense-pt-BR",
           "locale" : "pt-BR",
-          "name" : "Sixth Sense"
+          "name" : "Sexto Sentido"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "Resolveste o problema do dia seis dias seguidos!",
+          "beforeEarnedDescription" : "Resolve o problema do dia seis dias seguidos.",
           "localID" : "SixthSense-pt-PT",
           "locale" : "pt-PT",
-          "name" : "Sixth Sense"
+          "name" : "Sexto Sentido"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "Вы решили задачу дня шесть дней подряд!",
+          "beforeEarnedDescription" : "Решите задачу дня шесть дней подряд.",
           "localID" : "SixthSense-ru",
           "locale" : "ru",
-          "name" : "Sixth Sense"
+          "name" : "Шестое чувство"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "Du löste dagens problem sex dagar i rad!",
+          "beforeEarnedDescription" : "Lös dagens problem sex dagar i rad.",
           "localID" : "SixthSense-sv",
           "locale" : "sv",
-          "name" : "Sixth Sense"
+          "name" : "Sjätte sinnet"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "คุณไขปริศนาประจำวันติดต่อกันครบหกวันแล้ว!",
+          "beforeEarnedDescription" : "ไขปริศนาประจำวันติดต่อกันหกวัน",
           "localID" : "SixthSense-th",
           "locale" : "th",
-          "name" : "Sixth Sense"
+          "name" : "สัมผัสที่หก"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "Günün bulmacasını art arda altı gün çözdün!",
+          "beforeEarnedDescription" : "Günün bulmacasını art arda altı gün çöz.",
           "localID" : "SixthSense-tr",
           "locale" : "tr",
-          "name" : "Sixth Sense"
+          "name" : "Altıncı His"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "Ви розв'язали задачу дня шість днів поспіль!",
+          "beforeEarnedDescription" : "Розв'яжіть задачу дня шість днів поспіль.",
           "localID" : "SixthSense-uk",
           "locale" : "uk",
-          "name" : "Sixth Sense"
+          "name" : "Шосте чуття"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "Bạn đã giải câu đố hằng ngày sáu ngày liên tiếp!",
+          "beforeEarnedDescription" : "Giải câu đố hằng ngày sáu ngày liên tiếp.",
           "localID" : "SixthSense-vi",
           "locale" : "vi",
-          "name" : "Sixth Sense"
+          "name" : "Giác quan thứ sáu"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "你连续六天解出了每日谜题！",
+          "beforeEarnedDescription" : "连续六天解出每日谜题。",
           "localID" : "SixthSense-zh-Hans",
           "locale" : "zh-Hans",
-          "name" : "Sixth Sense"
+          "name" : "第六感"
         },
         {
-          "afterEarnedDescription" : "You solved the daily puzzle six days in a row!",
-          "beforeEarnedDescription" : "Solve the daily puzzle six days in a row.",
+          "afterEarnedDescription" : "你連續六天解出了每日謎題！",
+          "beforeEarnedDescription" : "連續六天解出每日謎題。",
           "localID" : "SixthSense-zh-Hant",
           "locale" : "zh-Hant",
-          "name" : "Sixth Sense"
+          "name" : "第六感"
         }
       ],
       "TacticalHexcellence" : [

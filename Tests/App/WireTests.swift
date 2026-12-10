@@ -1,6 +1,7 @@
 import Foundation
 import HexChessCore
 import HexChessFormats
+import HexChessUI
 import XCTest
 @testable import HexChess
 
@@ -88,6 +89,44 @@ final class WireTests: XCTestCase {
 
     func testTurnNotificationsForThisDevice() throws {
         try assertSends(DeviceRequest(kind: "apns", sandbox: true, turns: true), as: "device-request")
+    }
+
+    // MARK: - The Lock Screen
+
+    func testALiveActivityIsFollowedAsTheServerReadsIt() throws {
+        let token = "80" + String(repeating: "a1b2c3d4e5f60718293a4b5c6d7e8f90", count: 4)
+            + "a1b2c3d4e5f60718293a4b5c6d7e8f"
+        try assertSends(LiveActivityRequest(token: token, sandbox: true, opponentName: "Alice"),
+                        as: "live-activity-request")
+    }
+
+    /// What the server pushes to the Lock Screen's activity, read as ActivityKit reads it, with a
+    /// plain `JSONDecoder`, is the app's own `LiveGame` for the same game: the same board, last
+    /// move, capture, check and end, and a date Foundation reads as the push's own time.
+    func testTheServersLiveActivityPushesAreTheAppsOwnState() throws {
+        struct Push: Decodable {
+            struct APS: Decodable {
+                let timestamp: Int
+                let event: String
+                let state: LiveGame
+                enum CodingKeys: String, CodingKey { case timestamp, event, state = "content-state" }
+            }
+            let aps: APS
+        }
+        let pushes = try JSONDecoder().decode([String: Push].self, from: example("live-activity-pushes"))
+        let moves = try decode(OnlineGame.self, from: "game-over").moves
+        // Bob, as White, follows the game: the update after Alice's 8th move, Rxi2+, and the end
+        // after her mate.
+        for (event, plies) in [("update", 8), ("end", moves.count)] {
+            let push = try XCTUnwrap(pushes[event], event).aps
+            XCTAssertEqual(push.event, event)
+            let game = try Game(.glinski, replaying: Array(moves.prefix(plies)))
+            XCTAssertEqual(push.state, LiveGame(game, playedAs: .white, against: "Alice", at: push.state.lastUpdated), event)
+            XCTAssertEqual(push.state.lastUpdated.timeIntervalSince1970, Double(push.timestamp), accuracy: 1, event)
+        }
+        XCTAssertNotNil(pushes["update"]?.aps.state.captured)
+        XCTAssertNotNil(pushes["update"]?.aps.state.check)
+        XCTAssertEqual(pushes["end"]?.aps.state.headline, "You lost")
     }
 
     /// A guest's `elo` is the server's starting figure, which counts for nothing.

@@ -38,6 +38,10 @@ final class InMemorySession: OnlineServer {
 
     func leave(_ code: String) async throws { server.leave(code, by: try me()) }
 
+    func followLiveActivity(at token: String, opponentName: String, in code: String) async throws {
+        try server.followLiveActivity(at: token, in: code, by: try me())
+    }
+
     func watch(_ code: String, onChange: @escaping @MainActor (OnlineGame) -> Void) -> any OnlineWatch {
         server.watch(code, onChange: onChange)
     }

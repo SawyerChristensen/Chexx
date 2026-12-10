@@ -29,10 +29,13 @@ struct AchievementList: View {
             }
             .profileCard()
             if account.isGameCenterAccount {
-                Button("View in Game Center", systemImage: "gamecontroller.fill") {
+                Button {
                     gameCenter.showAchievements()
+                } label: {
+                    // On the words themselves: a Mac's button sets its own over one given to it.
+                    Label("View in Game Center", systemImage: "gamecontroller.fill")
+                        .font(.phone(.body, weight: .medium))
                 }
-                .font(.body.weight(.medium))
                 .profileButtonStyle()
                 .frame(maxWidth: .infinity)
                 .padding(.top, 4)
@@ -63,10 +66,10 @@ struct AchievementHeading: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Achievements")
-                    .font(.system(.title2, design: .serif).weight(.semibold))
+                    .font(.phone(.title2, design: .serif, weight: .semibold))
                 Spacer()
                 Text(verbatim: "\(earned)/\(achievementManager.achievements.count)")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.phone(.subheadline, weight: .semibold))
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
             }
@@ -94,9 +97,9 @@ private struct AchievementRow: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(achievement.title)
-                    .font(.system(.body, design: .serif).weight(.semibold))
+                    .font(.phone(.body, design: .serif, weight: .semibold))
                 Text(achievement.description)
-                    .font(.footnote)
+                    .font(.phone(.footnote))
                     .foregroundStyle(.secondary)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -106,7 +109,7 @@ private struct AchievementRow: View {
             if achievement.isUnlocked {
                 // In the same gold gradient as the trophy's disc beside it.
                 Image(systemName: "checkmark.seal.fill")
-                    .font(.title3)
+                    .font(.phone(.title3))
                     .foregroundStyle(Medal.color(forPlace: 1).gradient)
             }
         }

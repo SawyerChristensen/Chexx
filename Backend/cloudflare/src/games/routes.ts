@@ -4,6 +4,7 @@
 import type { Refusal } from "../durable/game-object";
 import type { Env } from "../env";
 import { json, notFound, readBody } from "../http";
+import { readFollower } from "../push/live";
 import { newCode, readCode } from "./match";
 
 const gameOf = (env: Env, code: string) => env.GAME.get(env.GAME.idFromName(code));
@@ -78,6 +79,20 @@ export async function drawGame(request: Request, env: Env, value: string, player
 function ending(answer: { game: unknown } | { refused: Refusal } | { error: "notFound" }): Response {
   if ("game" in answer) return json(answer.game);
   if ("refused" in answer) return json({ error: "refused", ply: answer.refused.ply, reason: answer.refused.reason }, 409);
+  return notFound();
+}
+
+/** `PUT /v1/games/<code>/live-activity` `{token, sandbox, opponentName}`: where the player's Live
+ *  Activity of the game is, to be sent the board after each of the other player's moves (push/live.ts). */
+export async function followGame(request: Request, env: Env, value: string, player: string): Promise<Response> {
+  const code = readCode(value);
+  const body = await readBody(request);
+  if (!code) return notFound();
+  const follower = body ? readFollower(body) : null;
+  if (!follower) return json({ error: "expected a token and a name" }, 400);
+  const answer = await gameOf(env, code).follow(player, follower);
+  if (answer === "followed") return new Response(null, { status: 204 });
+  if (answer === "notYours") return json({ error: "notYourGame" }, 403);
   return notFound();
 }
 

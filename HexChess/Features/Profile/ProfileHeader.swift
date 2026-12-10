@@ -15,7 +15,7 @@ struct ProfileHeader: View {
 
     @EnvironmentObject private var account: Account
     @EnvironmentObject private var gameCenter: GameCenterManager
-    @ScaledMetric(relativeTo: .title) private var avatarWidth: CGFloat = 116
+    @ScaledMetric(relativeTo: .title) private var avatarWidth = ProfileAvatar.width
 
     var body: some View {
         VStack(spacing: 12) {
@@ -54,7 +54,7 @@ struct ProfileHeader: View {
 
     private var name: some View {
         Text(verbatim: account.displayName)
-            .font(.system(.title, design: .serif).weight(.semibold))
+            .font(.phone(.title, design: .serif, weight: .semibold))
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .accessibilityIdentifier(A11y.Profile.name)
@@ -74,7 +74,7 @@ private struct EditableName: View {
         if isEditing {
             TextField("Enter new display name", text: $newName)
                 .focused($focus, equals: .displayName)
-                .font(.system(.title3, design: .serif))
+                .font(.phone(.title3, design: .serif))
                 .multilineTextAlignment(.center)
                 .crossPlatformTextInputAutocapitalization(.words)
                 .disableAutocorrection(true)
@@ -90,7 +90,7 @@ private struct EditableName: View {
         } else {
             HStack(spacing: 8) {
                 Text(verbatim: account.displayName)
-                    .font(.system(.title, design: .serif).weight(.semibold))
+                    .font(.phone(.title, design: .serif, weight: .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .accessibilityIdentifier(A11y.Profile.name)
@@ -99,7 +99,7 @@ private struct EditableName: View {
                     isEditing = true
                 } label: {
                     Image(systemName: "pencil")
-                        .font(.body.weight(.semibold))
+                        .font(.phone(.body, weight: .semibold))
                         .foregroundStyle(.secondary)
                         .padding(8)
                         .background(MenuBackground.track(colorScheme, theme), in: Circle())
@@ -127,6 +127,14 @@ struct ProfileAvatar: View {
     let url: URL?
     let name: String
     let width: CGFloat
+
+    /// The profile's own picture's width, before Dynamic Type: larger on the Mac, where the
+    /// profile has half a wide window and the words are larger too (`Font.phone`).
+    #if os(macOS)
+    static let width: CGFloat = 150
+    #else
+    static let width: CGFloat = 116
+    #endif
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.appTheme) private var theme

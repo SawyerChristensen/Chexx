@@ -42,10 +42,11 @@ private extension View {
     /// What the menu's buttons and logo stand off the page on: a soft shadow, as the game-over
     /// card's, but lighter and closer (Sawyer, December 2026). The card's own, under three buttons
     /// a row apart, pooled into a grey cloud between the rows. The compositing group makes it one
-    /// shadow of the whole, not one per piece.
+    /// shadow of the whole, not one per piece. Fainter than it was, at 0.12 too dark (Sawyer,
+    /// December 2026).
     func standsOffPage(scale: CGFloat) -> some View {
         compositingGroup()
-            .shadow(color: .black.opacity(0.12), radius: 14 * scale, y: 5 * scale)
+            .shadow(color: .black.opacity(0.06), radius: 12 * scale, y: 4 * scale)
     }
 }
 

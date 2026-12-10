@@ -94,7 +94,7 @@ struct PuzzleFinishedNote: View {
         // it has already said how the puzzle went.
         VStack(spacing: 14) {
             headline
-                .font(.system(.title3, design: .serif).weight(.semibold))
+                .font(.phone(.title3, design: .serif, weight: .semibold))
                 .foregroundStyle(Color.primary)
             if reminderEnabled || notificationsDenied {
                 countdown
@@ -132,7 +132,7 @@ struct PuzzleFinishedNote: View {
     /// Counts down to midnight, when the next puzzle is set.
     private var countdown: some View {
         Text("New puzzle in \(Text(timerInterval: Date.now...PuzzleSession.nextPuzzleTime(), countsDown: true))")
-            .font(.system(.callout, design: .serif))
+            .font(.phone(.callout, design: .serif))
             .monospacedDigit()
             .foregroundStyle(Color.secondary)
     }
@@ -140,7 +140,7 @@ struct PuzzleFinishedNote: View {
     private var remindMe: some View {
         Button(action: turnOnReminders) {
             Label("Remind me when it's ready", systemImage: "bell.fill")
-                .font(.system(.callout, design: .serif).weight(.semibold))
+                .font(.phone(.callout, design: .serif, weight: .semibold))
                 .foregroundStyle(theme.words(in: colorScheme))
                 .lineLimit(1)
                 .padding(.horizontal, 22)

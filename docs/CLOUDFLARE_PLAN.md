@@ -229,8 +229,14 @@ R2 is the plainer fit. This is decision C12.
   last move had none before).
 - **The Mac** has no push today (`HexChessMac.entitlements` has no `aps-environment`). That does
   not change.
-- **The Live Activity** runs on the phone alone (`LiveActivityManager.swift` asks for no push
-  type). A server-updated Live Activity is possible later; it is not part of this plan.
+- **The Live Activity** is updated by the app while it runs, and by the server while it sleeps
+  (built 2026-12-09: a locked phone kept "Waiting on Sam…" after Sam moved). The app asks
+  ActivityKit for a push token and sends it, with the name the activity shows the opponent by,
+  to `PUT /v1/games/<code>/live-activity`; the game's object keeps it, and after each move,
+  resignation or agreed draw sends the other player's activity the game as it now stands
+  (`apns-push-type: liveactivity`, on the bundle id's `.push-type.liveactivity` topic), and at
+  the end the result, then forgets it (`src/push/live.ts`). The state is the app's `LiveGame` as
+  JSON, which ActivityKit decodes with a plain `JSONDecoder`: its date is seconds since 2001.
 
 ### 2.6 Rate limits and logs
 

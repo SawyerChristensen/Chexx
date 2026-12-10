@@ -29,7 +29,7 @@ Decided 2026-12-05: this ships in 2.0. The screenshots, the upload and TestFligh
   - [x] Share, the arrow at the card's top corner, to the system's share sheet: the game's link, alone, which a message shows as one bubble with a picture of the finished board (Sawyer, 2026-12-08: "why dont we just send a link that has a picture built in like the game invite?"; before that a picture from the app, a line and the link, which arrived as three things, and before that the game as text, which `GameTranscript.text` still writes and nothing sends)
   - [x] after View Board, a checkered flag in the row under the board brings the card back
   - [x] the link opens the game in Hex Chess to step through: the whole game is in the link (nothing is kept on a server), with who played; opened, the players show by the names in the link, or by their name and picture as the server has them now
-  - [ ] put the Worker that draws a shared game's board live (`npm run deploy:share`), and on the studio's site name `/hexchess/game` in the association file, so a tap on a link opens the app (`TO DO_human.md`) — 👤 human
+  - [x] put the Worker that draws a shared game's board live, and on the studio's site name `/hexchess/game` in the association file, so a tap on a link opens the app (both 2026-12-10; a phone's check is in `TO DO_human.md`)
   - [x] the link's preview in a message is that game's board, with how it ended for its title (Sawyer chose 2026-12-08: one link with its board): a small Worker of its own on the studio's site, `hexchess-share`, plays the link's moves again and draws it, and keeps nothing (`Backend/cloudflare/src/share`); the app no longer sends a picture of its own. The picture is beige and from White's side, the title in English. The share sheet leaves out Reminders — 👤 only a phone shows the bubble in Messages, once the Worker is live
   - [x] a look on a phone (`TO DO_human.md`) — 👤 human
 - [x] Add an option for app themes somewhere. default to beige, but allow a green color scheme thats like chess.com's. maybe a third color scheme as well. possibly but this in settings?
@@ -77,7 +77,7 @@ In the order of *Before 2.0 ships*. Claude never uploads, deploys, merges into `
 - [x] New achievement icons: the seven newest, drawn 8 December 2026 — 🤖 agent
 
 ## ❓ Open questions (not blocking)
-- [ ] Achievements: who earns Hexplorer, Hexterminator and Hextreme Measures — 👤 human
+- [ ] Achievements: who earns Hexplorer — 👤 human
 - [ ] A sound of its own for a draw — 👤 human
 - [ ] Country list: territories too? — 👤 human
 

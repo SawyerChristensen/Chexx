@@ -9,6 +9,8 @@
 //   by HTTP or down the socket, as a move is.
 // - A player with no socket open to the game is sent a notification of each move, resignation,
 //   draw offered and draw accepted that the other makes (push/push.ts).
+// - A player whose phone shows the game on its Lock Screen is sent the board after each move the
+//   other makes, socket or not, and at the end the result (push/live.ts): one `live` row a player.
 // - One alarm, written only when it moves: a game nobody joins goes after 7 days, a finished game
 //   7 days after its end, and one nobody has moved in for 90 days ends unrated.
 // - At the end it writes the result and both ratings to D1 (games/results.ts), and again from the
@@ -18,6 +20,7 @@ import { DurableObject } from "cloudflare:workers";
 import type { Env } from "../env";
 import { Match, type Color, type EndingResult, type MatchRecord, type PlayedMove, type Seat } from "../games/match";
 import { recordDisagreement, recordResult, voidResult } from "../games/results";
+import { liveGame, tellLiveActivity, type LiveFollower } from "../push/live";
 import { tell, type GameNews } from "../push/push";
 import { alarmChange } from "./alarm";
 
@@ -61,6 +64,7 @@ export class GameObject extends DurableObject<Env> {
     sql.exec("CREATE TABLE IF NOT EXISTS game (k INTEGER PRIMARY KEY CHECK (k = 1), record TEXT NOT NULL)");
     sql.exec("CREATE TABLE IF NOT EXISTS moves (ply INTEGER PRIMARY KEY, from_cell INTEGER NOT NULL, to_value INTEGER NOT NULL, at INTEGER NOT NULL, trusted INTEGER NOT NULL)");
     sql.exec("INSERT OR REPLACE INTO game (k, record) VALUES (1, ?)", JSON.stringify(this.match!.record));
+    sql.exec("CREATE TABLE IF NOT EXISTS live (player TEXT PRIMARY KEY, token TEXT NOT NULL, sandbox INTEGER NOT NULL, opponent TEXT NOT NULL)");
   }
 
   private get shadow(): boolean {
@@ -154,6 +158,17 @@ export class GameObject extends DurableObject<Env> {
     return { ok: true };
   }
 
+  /** `player`'s Live Activity of this game, sent the board after the other's moves. A game already
+   *  over has nothing more to show, and keeps nothing. */
+  follow(player: string, follower: LiveFollower): "followed" | "notFound" | "notYours" {
+    if (!this.match) return "notFound";
+    if (!this.match.colorOf(player)) return "notYours";
+    if (this.match.record.status === "over") return "followed";
+    this.save();
+    this.ctx.storage.sql.exec("INSERT OR REPLACE INTO live (player, token, sandbox, opponent) VALUES (?, ?, ?, ?)", player, follower.token, follower.sandbox ? 1 : 0, follower.opponentName);
+    return "followed";
+  }
+
   /** Leaves a game nobody joined (`OnlineMatch.leave`): it goes, so no one can join it later. */
   async leave(player: string): Promise<"left" | "notFound" | "started" | "notYours"> {
     const match = this.match;
@@ -237,6 +252,7 @@ export class GameObject extends DurableObject<Env> {
     if (result.ended) await this.finish(now);
     else if (result.offerLapsed) this.broadcast({ t: "draw", by: null });
     this.notifyOpponent(player, result.ended ? "over" : "turn");
+    this.updateLiveActivity(player);
     return null;
   }
 
@@ -252,6 +268,7 @@ export class GameObject extends DurableObject<Env> {
     else this.broadcast({ t: "draw", by: record.drawOffer ?? null });
     if (result.kind === "offered") this.notifyOpponent(player, "drawOffered");
     else if (result.kind === "ended") this.notifyOpponent(player, record.end?.kind === "resignation" ? "resigned" : "drawAccepted");
+    if (result.kind === "ended") this.updateLiveActivity(player);
     return null;
   }
 
@@ -265,6 +282,25 @@ export class GameObject extends DurableObject<Env> {
     if (this.ctx.getWebSockets(opponent.id).some((ws) => ws.readyState === WebSocket.OPEN)) return;
     const name = match.seat(color)?.name ?? "";
     this.ctx.waitUntil(tell(this.env, opponent.id, news, name, match.record.code).catch((e) => console.error(`push failed: ${e}`)));
+  }
+
+  /** The other player's Live Activity is shown what `actor` did: their phone may be locked, the app
+   *  asleep. `actor`'s own app showed it as it happened. Once the game is over, no activity is kept. */
+  private updateLiveActivity(actor: string): void {
+    const match = this.match!;
+    const color = match.colorOf(actor);
+    const opponent = color ? match.seat(other(color)) : null;
+    if (!color || !opponent || opponent.id === actor) return;
+    const sql = this.ctx.storage.sql;
+    const row = sql.exec<{ token: string; sandbox: number; opponent: string }>("SELECT token, sandbox, opponent FROM live WHERE player = ?", opponent.id).toArray()[0];
+    if (match.record.status === "over") sql.exec("DELETE FROM live");
+    const state = row ? liveGame(match, other(color), row.opponent, Date.now()) : null;
+    if (!row || !state) return;
+    const follower: LiveFollower = { token: row.token, sandbox: row.sandbox === 1, opponentName: row.opponent };
+    const sent = tellLiveActivity(this.env, opponent.id, follower, state).then((result) => {
+      if (result === "gone") sql.exec("DELETE FROM live WHERE player = ? AND token = ?", opponent.id, row.token);
+    });
+    this.ctx.waitUntil(sent.catch((e) => console.error(`live activity push failed: ${e}`)));
   }
 
   /** The game is over: the result and ratings go to D1, and both players hear. */

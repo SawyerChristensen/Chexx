@@ -76,7 +76,7 @@ struct LeaderboardView: View {
         .background { MenuBackground().ignoresSafeArea() }
         // The cover opens from the top bar, whose large accent-coloured icon font a presentation
         // inherits. Back to the system's own.
-        .font(.body)
+        .font(.phone(.body))
         .foregroundStyle(Color.primary)
         .wideScreenTextBump()
         .task { await load() }
@@ -249,7 +249,8 @@ struct LeaderboardView: View {
                     HexagonEdgeRectangleShape()
                         .fill(MenuBackground.color(colorScheme))
                         .overlay(HexagonEdgeRectangleShape().stroke(theme.accent, lineWidth: 2).padding(1))
-                        .shadow(color: .black.opacity(colorScheme == .dark ? 0.4 : 0.1), radius: 10, y: 3)
+                        // Fainter than it was (Sawyer, December 2026: button shadows were too dark).
+                        .shadow(color: .black.opacity(colorScheme == .dark ? 0.24 : 0.06), radius: 8, y: 2)
                 }
                 .contentShape(HexagonEdgeRectangleShape())
         }
@@ -282,7 +283,7 @@ struct LeaderboardView: View {
                 .font(.system(size: 44, weight: .medium))
                 .foregroundStyle(theme.accent)
             Text(text)
-                .font(.system(.title3, design: .serif))
+                .font(.phone(.title3, design: .serif))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             action()

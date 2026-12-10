@@ -8,10 +8,16 @@ import HexChessUI
 
 /// What the Lock Screen and the Dynamic Island show of an online game in progress: the board,
 /// whose turn it is, the last move, and at the end the result (`LiveGame`).
+///
+/// The app updates it while it runs. A locked phone soon puts the app to sleep, so the server
+/// updates it too, by push: `pushToken` hears the activity's push token, and any new one, which
+/// the server is sent (`OnlineServer.followLiveActivity`), and the server then sends it the board
+/// after each of the opponent's moves (`Backend/cloudflare/src/push/live.ts`).
 @MainActor
 protocol LiveActivityReporting: AnyObject {
     /// `photo` is the opponent's, or nil for a stranger from Random Match.
-    func start(gameID: String, showing game: LiveGame, photo: PlayerPhoto?)
+    func start(gameID: String, showing game: LiveGame, photo: PlayerPhoto?,
+               pushToken: @escaping @MainActor @Sendable (String) -> Void)
     func update(_ game: LiveGame)
     /// The game is over: the result stays on the Lock Screen for a while.
     func finish(_ game: LiveGame)
@@ -21,7 +27,8 @@ protocol LiveActivityReporting: AnyObject {
 
 /// Shows nothing: for the Mac, tests and UI tests.
 final class NoLiveActivity: LiveActivityReporting {
-    func start(gameID: String, showing game: LiveGame, photo: PlayerPhoto?) {}
+    func start(gameID: String, showing game: LiveGame, photo: PlayerPhoto?,
+               pushToken: @escaping @MainActor @Sendable (String) -> Void) {}
     func update(_ game: LiveGame) {}
     func finish(_ game: LiveGame) {}
     func end() {}
@@ -45,10 +52,12 @@ final class NoLiveActivity: LiveActivityReporting {
 /// `Activity` into ActivityKit's own nonisolated async methods. Neither annotation is a fix.
 ///
 /// So the handle never leaves one isolation domain: this actor requests it, updates it and ends
-/// it, and the only things crossing the boundary are values: the game's id, a `LiveGame` and the
-/// photo's bytes.
+/// it, and the only things crossing the boundary are values: the game's id, a `LiveGame`, the
+/// photo's bytes and the push token.
 private actor LiveActivityStore {
     private var current: Activity<GameLiveActivityAttributes>?
+    /// Hands the current activity's push tokens on, until it ends.
+    private var tokens: Task<Void, Never>?
     /// The newest state, kept while a start waits for the opponent's photo, so that a move made
     /// meanwhile is not lost.
     private var latest: LiveGame?
@@ -56,11 +65,13 @@ private actor LiveActivityStore {
     /// game it was for has since been ended or started again.
     private var generation = 0
 
-    /// How long a finished game's result stays on the Lock Screen.
+    /// How long a finished game's result stays on the Lock Screen; the server's last push keeps it
+    /// as long (`resultLasts` in `Backend/cloudflare/src/push/live.ts`).
     private static let resultLasts: TimeInterval = 15 * 60
 
     func start(
-        gameId: String, showing game: LiveGame, theme: AppTheme, photo: @Sendable () async -> Data?
+        gameId: String, showing game: LiveGame, theme: AppTheme, photo: @Sendable () async -> Data?,
+        pushToken: @escaping @MainActor @Sendable (String) -> Void
     ) async {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         await end()
@@ -73,6 +84,13 @@ private actor LiveActivityStore {
         // A photo that makes the activity too large is left out rather than the whole activity.
         current = request(gameId: gameId, photo: picture, theme: theme, state: state)
             ?? (picture == nil ? nil : request(gameId: gameId, photo: nil, theme: theme, state: state))
+        guard let activity = current else { return }
+        tokens = Task { [self] in
+            // In hex, as APNs names a device. A new one comes if the system changes it.
+            for await token in activity.pushTokenUpdates {
+                await pushToken(token.map { String(format: "%02x", $0) }.joined())
+            }
+        }
     }
 
     private func request(
@@ -81,7 +99,8 @@ private actor LiveActivityStore {
         do {
             return try Activity.request(
                 attributes: GameLiveActivityAttributes(gameId: gameId, opponentPhoto: photo, theme: theme),
-                content: .init(state: state, staleDate: nil)
+                content: .init(state: state, staleDate: nil),
+                pushType: .token
             )
         } catch {
             print("Failed to start live activity: \(error.localizedDescription)")
@@ -98,6 +117,7 @@ private actor LiveActivityStore {
     func finish(_ game: LiveGame) async {
         generation += 1
         latest = nil
+        tokens?.cancel()
         guard let activity = current else { return }
         current = nil
         await activity.end(
@@ -108,6 +128,7 @@ private actor LiveActivityStore {
     func end() async {
         generation += 1
         latest = nil
+        tokens?.cancel()
         guard let activity = current else { return }
         current = nil
         await activity.end(nil, dismissalPolicy: .immediate)
@@ -135,14 +156,15 @@ final class LiveActivityManager: LiveActivityReporting {
         Task { [store] in await store.endLeftovers() }
     }
 
-    func start(gameID: String, showing game: LiveGame, photo: PlayerPhoto?) {
+    func start(gameID: String, showing game: LiveGame, photo: PlayerPhoto?,
+               pushToken: @escaping @MainActor @Sendable (String) -> Void) {
         // The theme chosen now, for the whole game: the widget cannot read the app's settings.
         let theme = AppTheme.chosen(in: settings)
         Task { [store] in
-            await store.start(gameId: gameID, showing: game, theme: theme) {
+            await store.start(gameId: gameID, showing: game, theme: theme, photo: {
                 guard let photo else { return nil }
                 return await LiveActivityPhoto.thumbnail(of: photo)
-            }
+            }, pushToken: pushToken)
         }
     }
 

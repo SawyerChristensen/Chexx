@@ -1,0 +1,45 @@
+{
+  "update": {
+    "aps": {
+      "timestamp": 1796483196,
+      "event": "update",
+      "content-state": {
+        "variant": "glinski",
+        "opponentName": "Alice",
+        "playsWhite": true,
+        "whiteToMove": true,
+        "board": "......P....npRP....prN.P...p..Q..P..p..qB.B.P.p.bbb.....Pp..kNKP...p.nRr......P.....p......",
+        "lastMove": [
+          74,
+          71
+        ],
+        "lastUpdated": 818175996.0339999,
+        "captured": "P",
+        "check": 62
+      }
+    }
+  },
+  "end": {
+    "aps": {
+      "timestamp": 1796483196,
+      "event": "end",
+      "content-state": {
+        "variant": "glinski",
+        "opponentName": "Alice",
+        "playsWhite": true,
+        "whiteToMove": true,
+        "board": "......P....npRP....prN.P...p..Q..P..p...B.B.PKp.bbb.....rp..kN.P...p.nR.......P.....p......",
+        "lastMove": [
+          52,
+          56
+        ],
+        "lastUpdated": 818175996.22,
+        "captured": "P",
+        "check": 45,
+        "result": "lost",
+        "ending": "Checkmate"
+      },
+      "dismissal-date": 1796484096
+    }
+  }
+}

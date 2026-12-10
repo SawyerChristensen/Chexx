@@ -3279,6 +3279,7 @@
       }
     },
     "New Game" : {
+      "comment" : "A button that starts a new game: on a Play page, on the game-over card beside View Board, and in the iMessage app, at most 112 points wide there. Keep it short.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3367,7 +3368,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permainan Baru"
+            "value" : "Game Baru"
           }
         },
         "is" : {
@@ -6529,6 +6530,7 @@
       }
     },
     "View Board" : {
+      "comment" : "A button on the game-over card, beside New Game, which puts the card away to look at the board; in the iMessage app, a button that opens the board, at most 112 points wide. Narrow: where \"View the board\" does not fit, \"Chessboard\" or \"To the board\" is fine (Šachovnice, К доске) (Sawyer, December 2026).",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6544,8 +6546,8 @@
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Zobrazit šachovnici"
+            "state" : "translated",
+            "value" : "Šachovnice"
           }
         },
         "da" : {
@@ -6562,8 +6564,8 @@
         },
         "el" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Προβολή σκακιέρας"
+            "state" : "translated",
+            "value" : "Σκακιέρα"
           }
         },
         "es" : {
@@ -6581,7 +6583,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afficher le plateau"
+            "value" : "Échiquier"
           }
         },
         "he" : {
@@ -6611,7 +6613,7 @@
         "hy" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Դիտել տախտակը"
+            "value" : "Տախտակը"
           }
         },
         "id" : {
@@ -6629,7 +6631,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vedi Scacchiera"
+            "value" : "Scacchiera"
           }
         },
         "ja" : {
@@ -6677,13 +6679,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показать доску"
+            "value" : "К доске"
           }
         },
         "sk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Zobraziť šachovnicu"
+            "state" : "translated",
+            "value" : "Šachovnica"
           }
         },
         "sv" : {
@@ -6701,13 +6703,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tahtayı Görüntüle"
+            "value" : "Tahtayı Gör"
           }
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Показати дошку"
+            "state" : "translated",
+            "value" : "До дошки"
           }
         },
         "vi" : {

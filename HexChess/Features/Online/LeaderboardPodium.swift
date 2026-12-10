@@ -48,7 +48,7 @@ private struct PodiumPlace: View {
                 // Room for the place, which hangs off the bottom.
                 .padding(.bottom, 14)
             Text(verbatim: Country.name(entry.name, withFlagOf: entry.country))
-                .font(.system(.subheadline, design: .serif).weight(.semibold))
+                .font(.phone(.subheadline, design: .serif, weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .alignmentGuide(.podiumName) { $0[.firstTextBaseline] }
@@ -56,7 +56,7 @@ private struct PodiumPlace: View {
                 YouTag()
             }
             Text(verbatim: "\(entry.elo)")
-                .font(.system(rank == 1 ? .title2 : .title3, design: .serif).weight(.bold))
+                .font(.phone(rank == 1 ? .title2 : .title3, design: .serif, weight: .bold))
                 .monospacedDigit()
         }
         .frame(maxWidth: .infinity)

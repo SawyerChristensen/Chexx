@@ -89,6 +89,31 @@ final class EarnedAchievementsTests: XCTestCase {
         }
     }
 
+    /// 1.x gave Hexterminator and Hextreme Measures to whoever was on the board, so the CPU mating
+    /// you with its king earned you Hextreme Measures. 2.0 gives them only to a winner here, as
+    /// every newer achievement for mating: each 1.x game that earned one is played again with the
+    /// winner here and the CPU or someone online losing, then the other way round.
+    func testMatingAchievementsGoOnlyToAWinnerHere() throws {
+        let mating: Set<String> = [AchievementID.hexecutioner.rawValue, AchievementID.hextremeMeasures.rawValue]
+        var compared = 0
+        for (number, v1) in try v1Games().enumerated() where !mating.isDisjoint(with: v1.earnedAtEnd) {
+            let game = try positions(of: HexPgnV1.moves(from: v1.hexPgn)).last!
+            guard let outcome = game.outcome, outcome == expectedOutcome(v1), let winner = outcome.winner else { continue }
+            let expected = mating.intersection(v1.earnedAtEnd)
+
+            for other in [Players.Player.cpu, .remote] {
+                let winnerHere = winner == .white ? Players(white: .person, black: other) : Players(white: other, black: .person)
+                let loserHere = winner == .white ? Players(white: other, black: .person) : Players(white: .person, black: other)
+                let won = Set(EarnedAchievements.atEnd(outcome, in: game, players: winnerHere).map(\.rawValue))
+                let lost = Set(EarnedAchievements.atEnd(outcome, in: game, players: loserHere).map(\.rawValue))
+                XCTAssertEqual(won.intersection(mating), expected, "game \(number), winning against \(other)")
+                XCTAssertEqual(lost, [], "game \(number), mated by \(other)")
+            }
+            compared += 1
+        }
+        XCTAssertGreaterThan(compared, 0)
+    }
+
     private func expectedOutcome(_ v1: V1Game) -> Outcome? {
         let winner: Side? = v1.winner.map { $0 == "white" ? .white : .black }
         switch (v1.status, winner) {
