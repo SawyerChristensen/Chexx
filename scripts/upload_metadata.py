@@ -444,14 +444,17 @@ def find_app_id(client: ASCClient, bundle_id: str) -> str:
 
 def find_editable_version(client: ASCClient, app_id: str,
                           version_string: str | None) -> str:
-    """Find a version that's still editable (whatsNew etc. can be changed)."""
+    """Find a version that's still editable (whatsNew etc. can be changed).
+
+    iOS only: the app also has a Mac version (1.0, from 10 December 2026), whose page has no
+    What's New and leaves out the iMessage app; this script writes the iPhone and iPad page."""
     editable_states = {
         "PREPARE_FOR_SUBMISSION", "WAITING_FOR_REVIEW", "METADATA_REJECTED",
         "REJECTED", "DEVELOPER_REJECTED", "INVALID_BINARY",
         "DEVELOPER_REMOVED_FROM_SALE", "REPLACED_WITH_NEW_VERSION",
     }
     data = client.get(f"apps/{app_id}/appStoreVersions",
-                      params={"limit": 20})["data"]
+                      params={"limit": 20, "filter[platform]": "IOS"})["data"]
     for v in data:
         attrs = v["attributes"]
         if version_string and attrs["versionString"] != version_string:
@@ -467,7 +470,7 @@ def find_previous_version_localizations(client: ASCClient, app_id: str,
     """Return {asc_locale: {asc_attr: value}} from the most recent prior version
     that has localization data. Used to inherit description, keywords, etc."""
     data = client.get(f"apps/{app_id}/appStoreVersions",
-                      params={"limit": 20})["data"]
+                      params={"limit": 20, "filter[platform]": "IOS"})["data"]
     # Apple returns newest first, but be explicit
     versions = sorted(data, key=lambda v: v["attributes"].get("createdDate", ""), reverse=True)
     for v in versions:
