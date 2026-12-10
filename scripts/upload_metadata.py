@@ -24,6 +24,11 @@ What a null means depends on the field:
 Wherever metadata.json gives a value, it's written only where it differs from the
 live one, so an unchanged locale is left alone.
 
+--only and --fields narrow a run to some locales (as metadata.json or the store
+names them) and some fields. Nothing else in the file is written or inherited, so
+a change half made elsewhere in it stays off the store. Each value written is
+printed beside the one it replaces, and App Store Connect's answer must hold it.
+
 A locale new to the store (in _meta.locales, with no page in App Store Connect
 yet) has nothing to inherit, so metadata.json gives it a name, subtitle,
 description and keywords of its own. It's created with those, and with en-US's
@@ -39,6 +44,7 @@ Usage:
     python upload_metadata.py --translate-only  # fill JSON via Claude API, don't upload
     python upload_metadata.py --whats-new-only  # push only whatsNew to existing pages, skip everything else
     python upload_metadata.py --skip-whats-new  # everything but whatsNew, while the release still changes
+    python upload_metadata.py --only fi,es-MX --fields name,subtitle --dry-run  # just these
 
 Requires env vars (load from ~/.appstoreconnect/config.env or your shell):
     ASC_KEY_ID         App Store Connect API key ID (10-char string)
@@ -188,6 +194,8 @@ REQUIRED_NEW_VERSION_ATTRS = ("description", "keywords")
 # Copied from en-US's live page onto a page being created.
 VERSION_URL_ATTRS = ("supportUrl", "marketingUrl")
 APP_INFO_URL_ATTRS = ("privacyPolicyUrl", "privacyChoicesUrl")
+# What --fields may name.
+FIELD_CHOICES = (*APP_INFO_ATTR_MAP, *VERSION_ATTR_MAP, "achievements")
 
 
 # ---------- Translation via Claude ----------
@@ -405,6 +413,28 @@ class ASCClient:
         self._send("DELETE", url, path)
 
 
+def _short(value: Any) -> str:
+    text = " ".join(str(value).split())
+    return repr(text if len(text) <= 60 else text[:59] + "…")
+
+
+def report_changes(live: dict, attributes: dict) -> None:
+    """Prints each attribute about to be written beside the text it replaces."""
+    for key, value in attributes.items():
+        before = _short(live[key]) if live.get(key) else "(none)"
+        print(f"      {key}: {before} → {_short(value)}")
+
+
+def check_written(answer: dict, attributes: dict, label: str) -> None:
+    """Stops the run if App Store Connect's answer to a write doesn't hold what was sent."""
+    stored = answer.get("data", {}).get("attributes")
+    if stored is None:  # a dry run
+        return
+    wrong = [key for key, value in attributes.items() if stored.get(key) != value]
+    if wrong:
+        sys.exit(f"{label}: App Store Connect holds something else for {', '.join(wrong)}.")
+
+
 def find_app_id(client: ASCClient, bundle_id: str) -> str:
     data = client.get("apps", params={"filter[bundleId]": bundle_id})["data"]
     if not data:
@@ -458,7 +488,8 @@ def find_previous_version_localizations(client: ASCClient, app_id: str,
 
 def upload_version_localizations(client: ASCClient, app_id: str, version_id: str,
                                  metadata: dict, whats_new_only: bool = False,
-                                 skip_whats_new: bool = False) -> None:
+                                 skip_whats_new: bool = False,
+                                 fields: set[str] | None = None) -> None:
     """PATCH whatsNew (from metadata.json) and inherit everything else
     (description, keywords, promotionalText) from the most recent prior version
     unless metadata.json explicitly overrides.
@@ -470,7 +501,8 @@ def upload_version_localizations(client: ASCClient, app_id: str, version_id: str
     If whats_new_only is set, only the whatsNew field is considered — no
     inheritance lookup, no description/keywords/promotionalText pushes, and no
     new pages. If skip_whats_new is set, whatsNew is left as it is, while the app
-    still changes before a release."""
+    still changes before a release. If fields is given, only those keys of
+    VERSION_ATTR_MAP are written; the others are neither written nor inherited."""
     existing = client.get(f"appStoreVersions/{version_id}/appStoreVersionLocalizations",
                           params={"limit": 50})["data"]
     by_locale = {loc["attributes"]["locale"]: loc["id"] for loc in existing}
@@ -495,6 +527,8 @@ def upload_version_localizations(client: ASCClient, app_id: str, version_id: str
         attributes = {}
         sources: list[str] = []
         for json_key, asc_attr in VERSION_ATTR_MAP.items():
+            if fields is not None and json_key not in fields:
+                continue
             if whats_new_only and json_key != "whats_new":
                 continue
             if skip_whats_new and json_key == "whats_new":
@@ -534,13 +568,15 @@ def upload_version_localizations(client: ASCClient, app_id: str, version_id: str
         if asc_loc in by_locale:
             loc_id = by_locale[asc_loc]
             print(f"  [{asc_loc}] updating: {', '.join(sources)}")
-            client.patch(f"appStoreVersionLocalizations/{loc_id}", {
+            report_changes(current_attrs[asc_loc], attributes)
+            answer = client.patch(f"appStoreVersionLocalizations/{loc_id}", {
                 "data": {
                     "type": "appStoreVersionLocalizations",
                     "id": loc_id,
                     "attributes": attributes,
                 }
             })
+            check_written(answer, attributes, f"[{asc_loc}] version page")
         else:
             print(f"  [{asc_loc}] creating: {', '.join(sources)}")
             attributes["locale"] = asc_loc
@@ -577,13 +613,15 @@ def find_editable_app_info(client: ASCClient, app_id: str) -> str | None:
     return None
 
 
-def upload_app_info_localizations(client: ASCClient, app_id: str, metadata: dict) -> None:
+def upload_app_info_localizations(client: ASCClient, app_id: str, metadata: dict,
+                                  fields: set[str] | None = None) -> None:
     """Write app_info's name and subtitle to the editable app info's localizations.
 
     A value is written only where it differs from the live one; a null keeps the
     live text. A locale with no localization yet is created with its name and
     subtitle and with en-US's privacy policy URL; one without a name is skipped
-    with a warning, as App Store Connect won't create it."""
+    with a warning, as App Store Connect won't create it. If fields is given, only
+    those keys of APP_INFO_ATTR_MAP are written."""
     info_id = find_editable_app_info(client, app_id)
     if not info_id:
         print("  ⚠ No editable app info (name, subtitle) found. Create a new App Store "
@@ -603,6 +641,8 @@ def upload_app_info_localizations(client: ASCClient, app_id: str, metadata: dict
         attributes = {}
         sources: list[str] = []
         for json_key, asc_attr in APP_INFO_ATTR_MAP.items():
+            if fields is not None and json_key not in fields:
+                continue
             value = section.get(json_key, {}).get(xcode_loc)
             if value and live.get(asc_attr) != value:
                 attributes[asc_attr] = value
@@ -613,13 +653,15 @@ def upload_app_info_localizations(client: ASCClient, app_id: str, metadata: dict
                 continue
             loc_id = by_locale[asc_loc]
             print(f"  [{asc_loc}] updating: {', '.join(sources)}")
-            client.patch(f"appInfoLocalizations/{loc_id}", {
+            report_changes(live, attributes)
+            answer = client.patch(f"appInfoLocalizations/{loc_id}", {
                 "data": {
                     "type": "appInfoLocalizations",
                     "id": loc_id,
                     "attributes": attributes,
                 }
             })
+            check_written(answer, attributes, f"[{asc_loc}] name and subtitle")
             continue
 
         if not attributes.get("name"):
@@ -771,13 +813,15 @@ def upload_achievements(client: ASCClient, app_id: str, metadata: dict) -> None:
                            if live_attrs[asc_loc].get(k) != v}
                 if changed:
                     print(f"  [{asc_loc}] updating: {', '.join(changed)}")
-                    client.patch(f"gameCenterAchievementLocalizations/{loc_id}", {
+                    report_changes(live_attrs[asc_loc], changed)
+                    answer = client.patch(f"gameCenterAchievementLocalizations/{loc_id}", {
                         "data": {
                             "type": "gameCenterAchievementLocalizations",
                             "id": loc_id,
                             "attributes": changed,
                         }
                     })
+                    check_written(answer, changed, f"[{asc_loc}] {ach_id}")
                 # Self-heal: a localization created on a prior run may be missing
                 # its image, or have an image that was reserved but never finished
                 # uploading (e.g. the token expired before the final "uploaded"
@@ -843,12 +887,46 @@ def main() -> None:
     parser.add_argument("--skip-whats-new", action="store_true",
                         help="Push everything but the whatsNew field, which is left as it "
                              "is (new pages are created without it).")
+    parser.add_argument("--only", metavar="LOCALES",
+                        help="Write only these locales, comma-separated, as metadata.json or "
+                             "App Store Connect names them (es or es-ES). The others are left "
+                             "as they are.")
+    parser.add_argument("--fields", metavar="FIELDS",
+                        help="Write only these fields, comma-separated: "
+                             + ", ".join(FIELD_CHOICES) + ". The others are left as they "
+                             "are, and nothing is inherited for them.")
     args = parser.parse_args()
     if args.whats_new_only and args.skip_whats_new:
         parser.error("--whats-new-only and --skip-whats-new contradict each other.")
+    if args.fields and (args.whats_new_only or args.skip_whats_new):
+        parser.error("--fields says which fields to write: leave out --whats-new-only and "
+                     "--skip-whats-new.")
+    if (args.only or args.fields) and (args.translate or args.translate_only):
+        parser.error("Translate first, then upload with --only or --fields.")
+    fields = None
+    if args.fields:
+        fields = {name.strip() for name in args.fields.split(",") if name.strip()}
+        if unknown := sorted(fields - set(FIELD_CHOICES)):
+            parser.error(f"--fields: there is no {', '.join(unknown)}. "
+                         f"Choose from {', '.join(FIELD_CHOICES)}.")
 
     load_config()
     metadata = json.loads(METADATA_PATH.read_text())
+
+    if args.only:
+        locales = metadata["_meta"]["locales"]
+        by_store = {LOCALE_MAP[key]: key for key in locales}
+        chosen = set()
+        for name in (n.strip() for n in args.only.split(",") if n.strip()):
+            key = name if name in locales else by_store.get(name)
+            if not key:
+                parser.error(f"--only: metadata.json has no locale {name}.")
+            chosen.add(key)
+        # Every upload below goes through _meta.locales. The file itself is not written.
+        metadata["_meta"]["locales"] = [key for key in locales if key in chosen]
+        print("Only " + ", ".join(LOCALE_MAP[key] for key in metadata["_meta"]["locales"]))
+    if fields is not None:
+        print("Only " + ", ".join(sorted(fields)))
 
     if args.translate or args.translate_only:
         n = fill_translations(metadata)
@@ -864,18 +942,23 @@ def main() -> None:
     print(f"\nLooking up app {bundle_id}...")
     app_id = find_app_id(client, bundle_id)
 
-    if not args.skip_version:
+    version_fields = None if fields is None else fields & set(VERSION_ATTR_MAP)
+    app_info_fields = None if fields is None else fields & set(APP_INFO_ATTR_MAP)
+
+    if not args.skip_version and version_fields != set():
         print("\n=== App Store version localizations ===")
         version_id = find_editable_version(client, app_id, args.version)
         upload_version_localizations(client, app_id, version_id, metadata,
                                      whats_new_only=args.whats_new_only,
-                                     skip_whats_new=args.skip_whats_new)
+                                     skip_whats_new=args.skip_whats_new,
+                                     fields=version_fields)
 
-    if not args.skip_version and not args.whats_new_only:
+    if not args.skip_version and not args.whats_new_only and app_info_fields != set():
         print("\n=== App info localizations (name, subtitle) ===")
-        upload_app_info_localizations(client, app_id, metadata)
+        upload_app_info_localizations(client, app_id, metadata, fields=app_info_fields)
 
-    if not args.skip_achievements and not args.whats_new_only:
+    if not args.skip_achievements and not args.whats_new_only and \
+            (fields is None or "achievements" in fields):
         print("\n=== Game Center achievements ===")
         upload_achievements(client, app_id, metadata)
 
