@@ -7880,7 +7880,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aliylennä sotilas ratsuksi"
+            "value" : "Alikorota sotilas ratsuksi"
           }
         },
         "fr" : {
@@ -7928,7 +7928,7 @@
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vanuppfærðu peð í riddara"
+            "value" : "Gerðu peð að riddara í stað drottningar"
           }
         },
         "it" : {
@@ -8716,7 +8716,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ylennä 3 sotilasta yhdessä pelissä"
+            "value" : "Korota 3 sotilasta yhdessä pelissä"
           }
         },
         "fr" : {
@@ -8764,7 +8764,7 @@
         "is" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Uppfærðu 3 peð í einum leik"
+            "value" : "Hækkaðu 3 peð í tign í einum leik"
           }
         },
         "it" : {
@@ -9982,7 +9982,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "לכוד רגלי בדרך אגב (אן פסאן)"
+            "value" : "לכוד רגלי דרך הילוכו (אן פסאן)"
           }
         },
         "hi" : {
@@ -13732,7 +13732,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ylennä sotilas ensimmäistä kertaa"
+            "value" : "Korota sotilas ensimmäistä kertaa"
           }
         },
         "fr" : {
@@ -13780,7 +13780,7 @@
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uppfærðu peð í fyrsta sinn"
+            "value" : "Hækkaðu peð í tign í fyrsta sinn"
           }
         },
         "it" : {
@@ -18178,7 +18178,7 @@
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "গজ (Bishop)"
+            "value" : "গজ"
           }
         },
         "cs" : {
@@ -20797,7 +20797,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valitse nappula, joksi ylennät:"
+            "value" : "Valitse nappula, joksi korotat:"
           }
         },
         "fr" : {
@@ -20845,7 +20845,7 @@
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veldu mann til að uppfæra í:"
+            "value" : "Veldu mann sem peðið verður:"
           }
         },
         "it" : {
@@ -34331,7 +34331,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sotilaan ylennys!"
+            "value" : "Sotilaan korotus!"
           }
         },
         "fr" : {
@@ -34379,7 +34379,7 @@
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Peðsuppfærsla!"
+            "value" : "Peðið hækkar í tign!"
           }
         },
         "it" : {
@@ -36616,7 +36616,7 @@
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "গজ (Bishop)"
+            "value" : "গজ"
           }
         },
         "cs" : {
@@ -36826,7 +36826,7 @@
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ঘোড়া (Knight)"
+            "value" : "ঘোড়া"
           }
         },
         "cs" : {
@@ -37036,7 +37036,7 @@
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "রানি (Queen)"
+            "value" : "রানি"
           }
         },
         "cs" : {
@@ -37246,7 +37246,7 @@
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "নৌকা (Rook)"
+            "value" : "নৌকা"
           }
         },
         "cs" : {
@@ -39482,7 +39482,7 @@
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "নৌকা (Rook)"
+            "value" : "নৌকা"
           }
         },
         "cs" : {

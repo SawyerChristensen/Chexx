@@ -1294,7 +1294,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valitse nappula, joksi ylennät:"
+            "value" : "Valitse nappula, joksi korotat:"
           }
         },
         "fr" : {
@@ -1342,7 +1342,7 @@
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veldu mann til að uppfæra í:"
+            "value" : "Veldu mann sem peðið verður:"
           }
         },
         "it" : {
@@ -3342,7 +3342,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sotilaan ylennys!"
+            "value" : "Sotilaan korotus!"
           }
         },
         "fr" : {
@@ -3390,7 +3390,7 @@
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Peðsuppfærsla!"
+            "value" : "Peðið hækkar í tign!"
           }
         },
         "it" : {
