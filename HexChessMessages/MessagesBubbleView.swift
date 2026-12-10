@@ -127,11 +127,17 @@ struct MessagesBubbleView: View {
             case .said(let words, let then):
                 said(words, then: then)
                     .lineLimit(1)
+                    // A line too long even at its smallest loses the middle of the move, never what
+                    // the move leaves the person looking with: in Japanese and Greek "Check!" was
+                    // cut off (December 2026).
+                    .truncationMode(.middle)
             }
         }
         .font(.system(.body, design: .serif).weight(.medium))
         .foregroundStyle(Color.primary)
-        .minimumScaleFactor(0.7)
+        // Smaller than the menu's lines go: one line has to say a long language's capture and
+        // what it leaves the person with.
+        .minimumScaleFactor(0.6)
         .padding(.horizontal, 12)
         // A little over the middle of the bar: the bubble's corners take the bottom of it.
         .padding(.top, 6)

@@ -131,14 +131,20 @@ extension LiveGame {
         }
         guard lastMove.count == 2, let rules, lastMove[1] < rules.board.cellCount,
               let mover = movedPiece(in: rules).flatMap({ rules.kind(withID: $0.kind) }) else { return nil }
-        let tile = rules.board.name(of: Cell(index: lastMove[1]))
         let taken = captured?.first.flatMap { Self.piece(lettered: $0, in: rules) }
             .flatMap { rules.kind(withID: $0.kind) }
-            .map(Self.nameInASentence)
-        if let taken {
-            return String(format: packageString("%@ took %@ on %@"), mover.localizedName, taken, tile)
+        return Self.moveWords(mover, taking: taken, to: rules.board.name(of: Cell(index: lastMove[1])))
+    }
+
+    /// "Rook to i5", or "Bishop took pawn on k7": the words of `moveLine` and of a game's
+    /// `lastMoveLine`, with Korean's particles those the names take (`KoreanParticles`).
+    static func moveWords(_ mover: PieceKind, taking taken: PieceKind?, to tile: String) -> String {
+        let words = if let taken {
+            String(format: packageString("%@ took %@ on %@"), mover.localizedName, nameInASentence(taken), tile)
+        } else {
+            String(format: packageString("%@ to %@"), mover.localizedName, tile)
         }
-        return String(format: packageString("%@ to %@"), mover.localizedName, tile)
+        return KoreanParticles.resolved(words)
     }
 
     /// A piece's name inside a sentence. The names are capitalised as titles, as the promotion

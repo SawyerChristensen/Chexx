@@ -51,6 +51,9 @@ public struct BoardCloseUp: View {
                 x: framing.origin.x + framing.boardSize.width / 2,
                 y: framing.origin.y + framing.boardSize.height / 2)
         }
+        // The framing is measured from the left, as the board is drawn: in Arabic and Hebrew
+        // `position` measured it from the right, and the picture showed another part of the board.
+        .neverMirrored()
         .clipped()
         .allowsHitTesting(false)
         .accessibilityHidden(true)

@@ -10,12 +10,7 @@ extension Game {
     public var lastMoveLine: String? {
         guard let record = lastMove,
               let mover = variant.kind(withID: record.move.promotion ?? record.piece.kind) else { return nil }
-        let tile = board.name(of: record.move.to)
-        if let taken = record.captured.flatMap({ variant.kind(withID: $0.kind) }) {
-            return String(
-                format: packageString("%@ took %@ on %@"), mover.localizedName,
-                LiveGame.nameInASentence(taken), tile)
-        }
-        return String(format: packageString("%@ to %@"), mover.localizedName, tile)
+        let taken = record.captured.flatMap { variant.kind(withID: $0.kind) }
+        return LiveGame.moveWords(mover, taking: taken, to: board.name(of: record.move.to))
     }
 }

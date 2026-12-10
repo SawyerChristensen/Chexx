@@ -147,6 +147,11 @@ struct MessagesLayout: Equatable {
     /// How far right of where its edge runs clear of the menu the board stands in the keyboard's
     /// place (Sawyer, December 2026).
     private static let smallBoardShift: CGFloat = 4
+    /// In the keyboard's place, the least between the foot of the small name and the top of whose
+    /// move it is, over the menu's button: as it stands on a phone whose keyboard has its row of
+    /// suggestions. Without that row the window is 42 points shorter, and the name stood over
+    /// "Check!" (December 2026).
+    private static let smallStatusGap: CGFloat = 2.5
 
     /// Where the king and the name go side by side, the king first, drawn `scale` times smaller,
     /// their middles `y` down: in the middle of the window, or in from its leading edge.
@@ -202,12 +207,20 @@ struct MessagesLayout: Equatable {
             // Over the middle of what is under the gear's row, with the waiting line as far over
             // the button as it is.
             let under = CGRect(x: left, y: Self.topBar + 4, width: width - 16 - left, height: height - Self.topBar - 18)
+            let underName = Self.rowMiddle + MessagesTitle.smallHeight / 2
+            // On a short window the menu and the board come down together, as far as keeps whose
+            // move it is clear of the name, and the board runs further off the window's foot.
+            // That line stands over the menu's middle as far as the second button's foot is under
+            // it (`compactSecondFoot`), and raised.
+            let lowestMenu = underName + Self.smallStatusGap + MessagesMenuPanel.compactStatusRaise
+                + MessagesMenuPanel.compactSecondFoot
+            let drop = max(0, lowestMenu - (under.midY - Self.smallMenuRaise))
             // Its corner comes up beside the menu, and its edge runs down clear of the button and
             // of the line under it, where the button stood before it moved over.
-            let middle = height + bottomInset + boardSize.height * 0.02 - Self.smallBoardRaise
+            let middle = height + bottomInset + boardSize.height * 0.02 - Self.smallBoardRaise + drop
             let across = Self.middle(
                 ofBoard: boardWidth, down: middle,
-                clearOf: CGPoint(x: left + 14, y: under.midY + 52 - Self.smallBoardRaise))
+                clearOf: CGPoint(x: left + 14, y: under.midY + 52 - Self.smallBoardRaise + drop))
             boardCenter = CGPoint(
                 x: min(max(across, width * 0.08), width * 0.3) + Self.smallBoardShift, y: middle)
             // Its button's point as far in from the window's edge as the gear's symbol: it went
@@ -216,7 +229,7 @@ struct MessagesLayout: Equatable {
             // menu goes over only as far as the second button, at its widest and lowest, must to
             // stay clear of it.
             let level = under.offsetBy(
-                dx: width - MessagesSettingsButton.symbolInset - under.maxX, dy: -Self.smallMenuRaise)
+                dx: width - MessagesSettingsButton.symbolInset - under.maxX, dy: drop - Self.smallMenuRaise)
             let secondCorner = CGPoint(
                 x: level.midX - MessagesMenuPanel.compactSecondWidest / 2 + MessagesButtonLabel.Size.small.height / 4,
                 y: level.midY + MessagesMenuPanel.compactSecondFoot)
@@ -224,7 +237,6 @@ struct MessagesLayout: Equatable {
                 dx: Self.shift(
                     secondCorner, clearOf: board, width: boardWidth, at: boardCenter, by: Self.smallSecondButtonGap),
                 dy: 0)
-            let underName = Self.rowMiddle + MessagesTitle.smallHeight / 2
             let overButton = menu.midY - Self.smallMenuPair / 2
             // On a short window it stays clear of the name.
             waitingLine = CGPoint(x: width / 2, y: max(underName + 13, overButton - Self.waitingLineGap))

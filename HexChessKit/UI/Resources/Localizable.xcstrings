@@ -126,7 +126,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@(으)로"
+            "value" : "%1$@이(가) %2$@(으)로 이동했음"
           }
         },
         "nb" : {

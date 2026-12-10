@@ -1,5 +1,7 @@
 import CoreGraphics
 import HexChessCore
+import HexChessTestSupport
+import SwiftUI
 import Testing
 @testable import HexChessUI
 
@@ -87,6 +89,31 @@ struct BoardFramingTests {
         // Left and right, up and down, change places.
         #expect(abs(seenByWhite.x - (frame.width - seenByBlack.x)) < 0.001)
         #expect(abs(seenByWhite.y - (frame.height - seenByBlack.y)) < 0.001)
+    }
+
+    /// In Arabic and Hebrew too, the picture is of the tiles the move was on: placed from the
+    /// right there, the board showed the other side's tiles.
+    @MainActor
+    @Test func aRightToLeftLanguageSeesTheSamePicture() throws {
+        // A pawn's step near White's left: framed from the right, the picture is of other tiles.
+        let game = try Game(.glinski).playing(Variant.glinski.move("b1 b2")).game
+        func picture(_ direction: LayoutDirection) throws -> [UInt8] {
+            let renderer = ImageRenderer(
+                content: BoardCloseUp(game: game, side: .white)
+                    .frame(width: frame.width, height: frame.height)
+                    .environment(\.layoutDirection, direction))
+            let image = try #require(renderer.cgImage)
+            var pixels = [UInt8](repeating: 0, count: image.width * image.height * 4)
+            let context = try #require(CGContext(
+                data: &pixels, width: image.width, height: image.height, bitsPerComponent: 8,
+                bytesPerRow: image.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+            return pixels
+        }
+        let leftToRight = try picture(.leftToRight)
+        #expect(Set(leftToRight).count > 2, "something is drawn")
+        #expect(try picture(.rightToLeft) == leftToRight)
     }
 
     @Test func withNothingToShowTheWholeBoardFits() {
