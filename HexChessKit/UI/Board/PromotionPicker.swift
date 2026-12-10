@@ -26,9 +26,9 @@ struct PromotionPicker: View {
     private var panel: some View {
         VStack(spacing: 12) {
             Text(packageString("Pawn Promotion!"))
-                .font(.system(.title, design: .serif, weight: .semibold))
+                .font(.phone(.title, design: .serif, weight: .semibold))
             Text(packageString("Choose a piece to promote to:"))
-                .font(.system(.callout, design: .serif, weight: .light))
+                .font(.phone(.callout, design: .serif, weight: .light))
             HStack(spacing: 10) {
                 ForEach(moves, id: \.self) { move in
                     button(for: move)
@@ -41,7 +41,7 @@ struct PromotionPicker: View {
         // Whatever colour the screen behind uses for its text.
         .foregroundStyle(Color.primary)
         .background {
-            RoundedRectangle(cornerRadius: 16).fill(.background).shadow(radius: 10)
+            RoundedRectangle(cornerRadius: 16).fill(.background).shadow(color: .black.opacity(0.32), radius: 8)
         }
         .padding(8)
     }

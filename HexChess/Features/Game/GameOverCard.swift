@@ -48,12 +48,12 @@ struct GameOverCard: View {
         VStack(spacing: 18) {
             VStack(spacing: 6) {
                 Text("Game Over!")
-                    .font(.system(.subheadline, design: .serif).weight(.semibold))
+                    .font(.phone(.subheadline, design: .serif, weight: .semibold))
                     .textCase(.uppercase)
                     .kerning(1.2)
                     .foregroundStyle(theme.words(in: colorScheme))
                 Text(verbatim: result)
-                    .font(.system(.title2, design: .serif).weight(.semibold))
+                    .font(.phone(.title2, design: .serif, weight: .semibold))
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.7)
                     .accessibilityAddTraits(.isHeader)
@@ -62,7 +62,7 @@ struct GameOverCard: View {
             score
             if !rating.isEmpty {
                 Text(verbatim: rating)
-                    .font(.system(.subheadline, design: .serif))
+                    .font(.phone(.subheadline, design: .serif))
                     .foregroundStyle(Color.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -78,8 +78,9 @@ struct GameOverCard: View {
         }
         // No compositing group, on purpose: the shadow falls from the card and from everything on
         // it, the buttons most of all. Sawyer likes that (December 2026), and the Play pages'
-        // buttons have a lighter one of their own (`LogoAndButtons`).
-        .shadow(color: .black.opacity(0.25), radius: 24, y: 8)
+        // buttons have a lighter one of their own (`LogoAndButtons`). As wide as it was, but
+        // fainter: at 0.25 it was too dark (Sawyer, December 2026).
+        .shadow(color: .black.opacity(0.14), radius: 24, y: 8)
     }
 
     /// The two players, White at the left, either side of the score.
@@ -87,7 +88,7 @@ struct GameOverCard: View {
         HStack(alignment: .top, spacing: 8) {
             player(seats.white)
             Text(verbatim: scoreText)
-                .font(.system(.title, design: .serif).weight(.bold).monospacedDigit())
+                .font(.phone(.title, design: .serif, weight: .bold).monospacedDigit())
                 .fixedSize()
                 .frame(height: 56 * CGFloat(3).squareRoot() / 2)
                 .accessibilityLabel(Text(verbatim: scoreText))
@@ -107,6 +108,17 @@ struct GameOverCard: View {
         }
     }
 
+    /// The players' names under their pictures. On the Mac a size larger, beside the larger bars
+    /// of its panel, and over two lines where one is too short rather than shrunk (Sawyer,
+    /// December 2026: at a phone's size, and a long one shrunk to fit, they were minuscule there).
+    #if os(macOS)
+    private static let nameFont = Font.phone(.headline, design: .serif, weight: .semibold)
+    private static let nameLines = 2
+    #else
+    private static let nameFont = Font.phone(.footnote, design: .serif, weight: .semibold)
+    private static let nameLines = 1
+    #endif
+
     private func player(_ seat: GameSeat) -> some View {
         VStack(spacing: 6) {
             SeatPortrait(seat: seat, variant: variant, width: 56)
@@ -120,9 +132,10 @@ struct GameOverCard: View {
                     }
                 }
             Text(verbatim: seat.name)
-                .font(.system(.footnote, design: .serif).weight(.semibold))
+                .font(Self.nameFont)
                 .foregroundStyle(seat.side == winner ? Color.primary : Color.secondary)
-                .lineLimit(1)
+                .lineLimit(Self.nameLines)
+                .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
@@ -177,7 +190,9 @@ struct GameOverCard: View {
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            MenuButtonLabel(title, size: .regular, style: style)
+            // The filled one's words a size larger, as a Play page's featured button has them
+            // over its pair (Sawyer, December 2026).
+            MenuButtonLabel(title, size: style == .filled ? .large : .regular, style: style)
         }
         .buttonStyle(.plain)
         .crossPlatformHoverEffect()

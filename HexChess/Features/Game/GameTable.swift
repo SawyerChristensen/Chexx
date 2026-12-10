@@ -8,11 +8,19 @@ import SwiftUI
 /// forward through the game (`GameControls`). The board is in the middle of the screen, the moves
 /// half way between the top bar's buttons and the opponent's bar, and the step buttons half way
 /// between the player's bar and the tab bar (`BoardPageLayout`). Where the space is wide or
-/// folded, all but the board are a column beside it (`BoardPage`).
+/// folded, all but the board are a column beside it (`BoardPage`). On a Mac whose window is wide
+/// they are a panel as tall as the board, as a desktop chess app has: the opponent's bar at its
+/// top, the moves listed down the middle (`MoveList`), and at its foot the step buttons over the
+/// player's bar (`BoardPageArrangement.panel`).
+///
+/// The two sides are alike: the moves and the opponent's bar are the page's `above` and heading,
+/// the player's bar and the step buttons its footer and `below`, each the same view wherever the
+/// page puts it, so all four glide when the page changes arrangement.
 ///
 /// Whose move it is, check, the CPU thinking and the score at the end are said in the bars, at
-/// their right, where chess.com has the clocks (`PlayerNote`). In a game passed between two
-/// people the board turns to whoever is to move, and the bars change places with it.
+/// their right, where chess.com has the clocks (`PlayerNote`), or beside a long name in the corner
+/// the hexagon leaves empty between the bar and the board (`PlayerBarLayout`). In a game passed
+/// between two people the board turns to whoever is to move, and the bars change places with it.
 struct GameTable: View {
     let controller: GameController
     let seats: GameSeats
@@ -36,17 +44,11 @@ struct GameTable: View {
         } above: {
             Moves(moves: game.records.map(\.notation), shownPly: controller.shownPly, show: controller.show)
         } heading: {
-            bar(for: controller.orientation.opponent, material)
+            bar(for: controller.orientation.opponent, toward: .bottom, material)
         } footer: { _ in
-            // Under a board in the middle of the screen the footer has room to spare
-            // (`BoardPageLayout`): the step buttons are in the middle of it, half way between
-            // the player's bar and the tab bar. In the column beside a board there is none.
-            VStack(spacing: 0) {
-                bar(for: controller.orientation, material)
-                Spacer(minLength: 10)
-                GameControls(controller: controller, showResult: showResult)
-                Spacer(minLength: 0)
-            }
+            bar(for: controller.orientation, toward: .top, material)
+        } below: {
+            GameControls(controller: controller, showResult: showResult)
         }
     }
 
@@ -60,10 +62,12 @@ struct GameTable: View {
         .accessibilityIdentifier(A11y.Game.board)
     }
 
-    private func bar(for side: Side, _ material: GameMaterial) -> some View {
+    /// `side`'s bar, with the board on its `boardEdge`.
+    private func bar(for side: Side, toward boardEdge: VerticalEdge, _ material: GameMaterial) -> some View {
         PlayerBar(
             seat: seats[side], variant: game.variant, taken: material.taken(by: side),
-            lead: material.lead(of: side), note: note(for: side))
+            lead: material.lead(of: side), note: note(for: side), turnNote: turnNote(for: side),
+            laterNotes: laterNotes(for: side), boardEdge: boardEdge)
             // A game passed between two people: the bars change places as the board turns.
             .id(side)
             .transition(.opacity)
@@ -89,12 +93,42 @@ struct GameTable: View {
             return .drawOffered
         }
         guard isToMove else { return .none }
-        return controller.mode.players[side] == .person ? .yourTurn : .thinking
+        return turnNote(for: side)
+    }
+
+    /// What else `side`'s bar may come to say in this game, which the Mac's panel keeps room for
+    /// from the first move (`PlayerNote.later`): that they resigned, where the mode lets them and
+    /// they are not the CPU, which never does; a draw offered and agreed, online; a partner gone,
+    /// nearby; and once the game is over, what it says then.
+    private func laterNotes(for side: Side) -> [PlayerNote.Kind] {
+        var notes: [PlayerNote.Kind] = []
+        let actions = controller.mode.actions
+        if actions.contains(.resign), controller.mode.players[side] != .cpu {
+            notes.append(.score("0", won: false, how: .resigned))
+        }
+        if actions.contains(.offerDraw) {
+            notes += [.drawOffered, .score("½", won: false, how: .drawAgreed)]
+        }
+        if nearby != nil, seats[side].isOpponentElsewhere { notes.append(.left) }
+        let now = note(for: side)
+        if game.outcome != nil, !notes.contains(now) { notes.append(now) }
+        return notes
+    }
+
+    /// What `side`'s bar says at each of its turns: "Your turn" for whoever plays on this device,
+    /// "Thinking..." for the CPU and "Waiting..." for someone on another device.
+    private func turnNote(for side: Side) -> PlayerNote.Kind {
+        switch controller.mode.players[side] {
+        case .person: .yourTurn
+        case .cpu: .thinking
+        case .remote: .waiting
+        }
     }
 }
 
 /// The game's moves (`MoveHistoryStrip`, which the iMessage app's games have too), in the menu's
-/// colours: across the screen from edge to edge, and a panel in the column beside a board.
+/// colours: across the screen from edge to edge, and a panel in the column beside a board; on the
+/// Mac, listed down its panel (`MoveList`).
 private struct Moves: View {
     let moves: [String]
     let shownPly: Int
@@ -104,14 +138,26 @@ private struct Moves: View {
     @Environment(\.appTheme) private var theme
     @Environment(\.boardPageArrangement) private var arrangement
 
+    // Every game is Gliński's while switching variants is off (`VariantPicker`). The key
+    // misspells Gliński; its English translation does not.
+    private var title: Text { Text("Glińkski's Variant") }
+
+    private var track: Color { MenuBackground.track(colorScheme, theme) }
+
+    /// The words on a filled menu button: white, or in dark mode the background's own dark.
+    private var wordsOnAccent: Color {
+        colorScheme == .dark ? MenuBackground.color(colorScheme) : .white
+    }
+
     var body: some View {
-        MoveHistoryStrip(
-            // Every game is Gliński's while switching variants is off (`VariantPicker`). The key
-            // misspells Gliński; its English translation does not.
-            title: Text("Glińkski's Variant"), moves: moves, shownPly: shownPly,
-            track: MenuBackground.track(colorScheme, theme),
-            // The words on a filled menu button: white, or in dark mode the background's own dark.
-            wordsOnAccent: colorScheme == .dark ? MenuBackground.color(colorScheme) : .white,
-            isPanel: arrangement == .column, show: show)
+        if arrangement == .panel {
+            MoveList(
+                title: title, moves: moves, shownPly: shownPly, track: track, wordsOnAccent: wordsOnAccent,
+                show: show)
+        } else {
+            MoveHistoryStrip(
+                title: title, moves: moves, shownPly: shownPly, track: track, wordsOnAccent: wordsOnAccent,
+                isPanel: arrangement == .column, show: show)
+        }
     }
 }

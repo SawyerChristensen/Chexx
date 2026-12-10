@@ -94,13 +94,13 @@ public struct MoveHistoryStrip: View {
             }
         }
         .mask(fade)
-        .font(.system(.subheadline, design: .serif).monospacedDigit())
+        .font(.phone(.subheadline, design: .serif).monospacedDigit())
         .foregroundStyle(Color.primary)
         .frame(height: Self.height)
         .overlay {
             if moves.isEmpty {
                 title
-                    .font(.system(.subheadline, design: .serif).smallCaps())
+                    .font(.phone(.subheadline, design: .serif).smallCaps())
                     .tracking(1)
                     .foregroundStyle(Color.secondary)
                     .lineLimit(1)

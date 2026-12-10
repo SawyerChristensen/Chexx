@@ -53,7 +53,7 @@ struct GameControls: View {
             }
         }
         .frame(height: Self.height)
-        .padding(.horizontal, arrangement == .column ? 0 : 16)
+        .padding(.horizontal, arrangement == .stacked ? 16 : 0)
         .animation(.easeInOut(duration: 0.2), value: question)
         .animation(.easeInOut(duration: 0.2), value: actions)
         .animation(.easeInOut(duration: 0.2), value: isOver)

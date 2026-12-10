@@ -7,23 +7,26 @@ public struct TakenPieces: View {
     let pieces: [Piece]
     let lead: Int?
     let variant: Variant
+    let size: CGFloat
 
     /// - Parameters:
     ///   - pieces: What the side has taken, the least valuable first (`GameMaterial.taken(by:)`).
     ///   - lead: By how much the side is ahead on the board, if it is.
-    public init(pieces: [Piece], lead: Int?, variant: Variant) {
+    ///   - size: A piece's height, and the row's: larger beside the larger name of a Mac's panel.
+    public init(pieces: [Piece], lead: Int?, variant: Variant, size: CGFloat = 17) {
         self.pieces = pieces
         self.lead = lead
         self.variant = variant
+        self.size = size
     }
 
     public var body: some View {
         // Smaller where a long game's takings would not fit beside the name.
         ViewThatFits(in: .horizontal) {
-            row(size: 17)
-            row(size: 13)
+            row(size: size)
+            row(size: size * 13 / 17)
         }
-        .frame(height: 17, alignment: .leading)
+        .frame(height: size, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: spoken))
         .accessibilityHidden(pieces.isEmpty && lead == nil)
@@ -37,7 +40,7 @@ public struct TakenPieces: View {
                         ForEach(0..<group.count, id: \.self) { _ in
                             PieceImage(piece: group.piece, variant: variant)
                                 .frame(width: size, height: size)
-                                .modifier(PieceOutline(width: 0.6))
+                                .modifier(PieceOutline(width: 0.6 * size / 17))
                         }
                     }
                 }

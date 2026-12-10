@@ -8,14 +8,23 @@ import SwiftUI
 /// between them and the bars. They are the same views either way, and glide from one place to the
 /// other as the space changes (`BoardPageLayout`).
 ///
+/// The page is the same five parts in that order in every arrangement: `above`, the heading, the
+/// board, the footer and `below`, the first two the mirror of the last two (a game's moves over the
+/// opponent's bar, and its step buttons under the player's). A builder that gave a part other views
+/// in another arrangement would have them fade out and in where the rest glide: give the layout
+/// the choice of where they go instead (Sawyer, December 2026: the player's bar and the step
+/// buttons were built one way in the Mac's panel and another elsewhere, and only the opponent's
+/// bar glided between them).
+///
 /// Where the system's bars run down the side of the screen (an iPhone Duo), nothing is drawn along
 /// its top and bottom: the board may go to within a tile's radius of those edges.
-struct BoardPage<Board: View, Above: View, Heading: View, Footer: View>: View {
+struct BoardPage<Board: View, Above: View, Heading: View, Footer: View, Below: View>: View {
     private let shape: BoardShape
     private let board: Board
     private let above: Above
     private let heading: Heading
     private let footer: (BoardPageArrangement) -> Footer
+    private let below: Below
 
     #if canImport(UIKit)
     /// The system's bars run down the side of the screen (`readsVerticalBar(_:)`).
@@ -30,13 +39,16 @@ struct BoardPage<Board: View, Above: View, Heading: View, Footer: View>: View {
     ///   - shape: The board's shape, which says how large it can be drawn.
     ///   - above: Over the heading, half way between it and the top bar, in a band of its own
     ///     height that is left empty under the footer too, so the board stays centred; at the top
-    ///     of the column where it is wide (a game's moves).
+    ///     of the column where it is wide, and under the heading in the Mac's panel (a game's
+    ///     moves).
     ///   - hugsBoard: The board is in the middle of the screen, the heading and the footer are
     ///     against it, as a game's player bars are, `above` is a bar across the space, half way
-    ///     between the top bar and the heading, and the footer has the room down to the bottom of
-    ///     the space (`BoardPageLayout`).
+    ///     between the top bar and the heading, and `below` half way between the footer and the
+    ///     bottom of the space (`BoardPageLayout`).
     ///   - heading: Over the board, or at the top of the column.
     ///   - footer: Under the board, or under the heading in the column.
+    ///   - below: The mirror of `above`: under the footer, at the foot of the column, and over the
+    ///     footer in the Mac's panel (a game's step buttons).
     init(
         shape: BoardShape,
         aboveHeight: CGFloat = 0,
@@ -44,7 +56,8 @@ struct BoardPage<Board: View, Above: View, Heading: View, Footer: View>: View {
         @ViewBuilder board: () -> Board,
         @ViewBuilder above: () -> Above,
         @ViewBuilder heading: () -> Heading,
-        @ViewBuilder footer: @escaping (BoardPageArrangement) -> Footer
+        @ViewBuilder footer: @escaping (BoardPageArrangement) -> Footer,
+        @ViewBuilder below: () -> Below
     ) {
         self.shape = shape
         self.aboveHeight = aboveHeight
@@ -53,6 +66,7 @@ struct BoardPage<Board: View, Above: View, Heading: View, Footer: View>: View {
         self.above = above()
         self.heading = heading()
         self.footer = footer
+        self.below = below()
     }
 
     /// The height of `above`, which the gaps over the heading and under the footer keep clear.
@@ -78,14 +92,15 @@ struct BoardPage<Board: View, Above: View, Heading: View, Footer: View>: View {
             let layout = BoardPageLayout(
                 size: space.size, safe: safe, fold: band, board: shape, gapOutside: gapOutside,
                 hugsBoard: hugsBoard, bars: hasVerticalBar ? EdgeInsets() : space.safeAreaInsets)
-            // The same four parts in every arrangement, each one view whatever its builder gave
-            // (none, for no `above`), so that they glide from one arrangement to the next rather
-            // than being built anew in it.
+            // The same five parts in every arrangement, each one view whatever its builder gave
+            // (none, for no `above` or `below`), so that they glide from one arrangement to the
+            // next rather than being built anew in it.
             layout {
                 VStack(spacing: BoardPageLayout.spacing) { above }
                 VStack(spacing: BoardPageLayout.spacing) { heading }
                 VStack(spacing: BoardPageLayout.spacing) { board }
                 VStack(spacing: BoardPageLayout.spacing) { footer(layout.arrangement) }
+                VStack(spacing: BoardPageLayout.spacing) { below }
             }
             .environment(\.boardPageArrangement, layout.arrangement)
             // Widening, turning, folding and unfolding, once the page is up: from one arrangement
@@ -121,25 +136,34 @@ struct BoardPage<Board: View, Above: View, Heading: View, Footer: View>: View {
     }
 }
 
-extension BoardPage where Above == EmptyView {
+extension BoardPage where Above == EmptyView, Below == EmptyView {
     init(
         shape: BoardShape,
         @ViewBuilder board: () -> Board,
         @ViewBuilder heading: () -> Heading,
         @ViewBuilder footer: @escaping (BoardPageArrangement) -> Footer
     ) {
-        self.init(shape: shape, board: board, above: { EmptyView() }, heading: heading, footer: footer)
+        self.init(
+            shape: shape, board: board, above: { EmptyView() }, heading: heading, footer: footer,
+            below: { EmptyView() })
     }
 }
 
-/// Where a `BoardPage`'s footer is: in the column beside the board, or under it. Not nested in
-/// `BoardPage`, whose footer's type would then depend on itself.
+/// Where a `BoardPage`'s footer is: in the column beside the board, under it, or at the foot of
+/// the Mac's panel. Not nested in `BoardPage`, whose footer's type would then depend on itself.
 enum BoardPageArrangement {
     case column, stacked
+    /// A game on the Mac, in a wide window: a panel beside the board, as tall as it, as a desktop
+    /// chess app has: the heading at its top and the footer at its foot, `above` under the one (the
+    /// moves) and `below` over the other (the step buttons), all at the Mac's own sizes
+    /// (`BoardPageLayout`).
+    /// A phone's column there stood small and squeezed in the middle of the room (Sawyer, December
+    /// 2026).
+    case panel
 }
 
 extension EnvironmentValues {
-    /// Where the parts of the `BoardPage` a view is in are: under the board's own width, or in the
-    /// narrower column beside it, which has margins of its own.
+    /// Where the parts of the `BoardPage` a view is in are: under the board's own width, in the
+    /// narrower column beside it, which has margins of its own, or in the Mac's panel.
     @Entry var boardPageArrangement = BoardPageArrangement.stacked
 }

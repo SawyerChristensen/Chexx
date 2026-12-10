@@ -60,17 +60,35 @@ struct HexChessApp: App {
 /// buttons (`MenuArrangement.sideBySideWidth`), the page is about 450 points tall, and the window
 /// goes down to that and the top bar, with a little room.
 ///
-/// Until the window has been measured it is taken to be as wide as it opens: measured as no width
-/// at all, the window opened as tall as a narrow window must be, whatever its default height.
+/// The two minimums hold each other back: a window too short to be narrow is no narrower than the
+/// logo needs to stand beside the buttons, and one narrower than that no shorter than it needs to
+/// be narrow. A short window dragged narrower than that once had a page taller than itself at
+/// once, cut off at the top and the bottom, its board grown, until the window caught up (Sawyer,
+/// December 2026); now it stops there, as a window does at its smallest. To be narrower, it is
+/// made taller first.
+///
+/// Until the window has been measured it is taken to be as wide as it opens and as tall as can be,
+/// which asks nothing of it: measured as no width at all, the window opened as tall as a narrow
+/// window must be, whatever its default height.
 private struct MacWindowMinimum: ViewModifier {
     static let defaultSize = CGSize(width: 1100, height: 730)
+    /// The least height of a window too narrow for the logo to stand beside the buttons, and of
+    /// one wide enough.
+    private static let narrowHeight: CGFloat = 750
+    private static let wideHeight: CGFloat = 540
+    /// The least width of a window tall enough for the logo to stand over the buttons.
+    private static let tallWidth: CGFloat = 420
 
-    @State private var width = Self.defaultSize.width
+    @State private var size = CGSize(width: Self.defaultSize.width, height: .infinity)
 
     func body(content: Content) -> some View {
+        let isTall = size.height >= Self.narrowHeight
+        let isWide = size.width >= MenuArrangement.sideBySideWidth
         content
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-            .frame(minWidth: 420, minHeight: width >= MenuArrangement.sideBySideWidth ? 540 : 750)
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+            .frame(
+                minWidth: isTall ? Self.tallWidth : MenuArrangement.sideBySideWidth,
+                minHeight: isWide ? Self.wideHeight : Self.narrowHeight)
     }
 }
 #endif

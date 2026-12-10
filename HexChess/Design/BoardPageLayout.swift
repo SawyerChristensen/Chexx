@@ -2,31 +2,42 @@ import HexChessCore
 import HexChessUI
 import SwiftUI
 
-/// Lays out a `BoardPage`'s four parts, in this order: what goes above the heading, the heading,
-/// the board and the footer. The same four views in every arrangement, so that when the space
-/// changes from one to another (a Mac window made wider than tall, an iPad turning, an iPhone Duo
-/// folding) each glides to its new place instead of being built anew there (`BoardPage`).
+/// Lays out a `BoardPage`'s five parts, in this order: what goes above the heading, the heading,
+/// the board, the footer and what goes below the footer. The same five views in every
+/// arrangement, so that when the space changes from one to another (a Mac window made wider than
+/// tall, an iPad turning, an iPhone Duo folding) each glides to its new place instead of being
+/// built anew there (`BoardPage`). `above` and `below` are each other's mirror in every
+/// arrangement: what is said of one is said of the other, the other way up.
 ///
 /// Wide, the board is at the leading edge, as large as fits with no tile nearer than a tile's
 /// radius to an edge of the space, leaving the column room enough, and the column is in the middle
-/// of what it leaves: the other three parts one over the other, `spacing` apart, in the middle of
+/// of what it leaves: the other four parts one over the other, `spacing` apart, in the middle of
 /// it. Partly folded (an iPhone Duo open like a book, or like a laptop), the board has the half
 /// before the fold to itself, as large as fits there in the same way, and the column is in the
 /// middle of the half after it: down the other page held like a book, under the board held like a
 /// laptop. Nothing is on the fold.
 ///
+/// On the Mac, a page that hugs its board (a game) is wide another way, as a desktop chess app is:
+/// the board and a panel beside it as tall as it, the room to spare shared equally before the
+/// board, between the two and after the panel (Sawyer, December 2026: centred together, they
+/// looked glued in the middle of the window). The
+/// heading is at the top of the panel, level with the top of the board, the footer at its foot,
+/// level with the board's, `below` over the footer, and `above` under the heading fills the room
+/// between (`placeInPanel`).
+/// A page that does not hug its board (a puzzle) keeps the column, its room shared so too: its
+/// board, at the window's side, looked glued to it (`spread`).
+///
 /// Upright and flat, the heading is over the board and the footer under it, the board as large as
-/// fits between them, with equal gaps between them and the edges of `safe`. What goes above the
-/// heading takes no room of its own: it sits in the middle of the gap over the heading, which is
-/// kept at least `gapOutside` tall for it, and the gap under the footer as tall again, so the
-/// board stays centred.
+/// fits between them, with equal gaps between them and the edges of `safe`. `above` and `below`
+/// take no room of their own: they sit in the middle of the gap over the heading and of the gap
+/// under the footer, which are kept at least `gapOutside` tall for them, so the board stays
+/// centred.
 ///
 /// A page that hugs its board (a game) is upright another way: the board is in the middle of the
 /// screen, bars and all (Sawyer, December 2026), and the heading and the footer are against it, as
-/// chess.com has a game's two players. What goes above the heading is a bar across the space, half
-/// way between the top bar's buttons and what the heading shows. The footer has all the room from
-/// the board down to the bottom of the space, to spread what it holds in (a game's step buttons,
-/// half way between the player's bar and the tab bar).
+/// chess.com has a game's two players. `above` is a bar across the space, half way between the top
+/// bar's buttons and what the heading shows, and `below` half way between what the footer shows and
+/// the tab bar (a game's moves, and its step buttons).
 ///
 /// The space may run on under the screen's edges where nothing is drawn there (`safe` is the part
 /// clear of them): the board goes to within a radius of the screen's edge, and everything else
@@ -46,10 +57,52 @@ nonisolated struct BoardPageLayout: Layout, Equatable {
     /// How far past the board its files' letters reach, under it or over it, for each point of the
     /// board's width (`BoardView.roomForCoordinates`).
     private let lettersRoom: CGFloat
+    /// How large the board is drawn in a room, which the Mac's panel works out again once its bars
+    /// are measured (`placeSubviews`).
+    private let boardFit: BoardFit
+
+    /// How large a board is drawn in a room, worked out off the main actor: in proportion to the
+    /// room's width or its height, whichever leaves it smaller, as `BoardView.size(of:clearOfEdgesIn:)`.
+    nonisolated struct BoardFit: Equatable {
+        /// The board's size for each point of the room's width, where that is what limits it.
+        private let perWidth: CGSize
+        /// Over its width for each point of the room's height, where that is what limits it.
+        private let widthPerHeight: CGFloat
+
+        @MainActor init(_ shape: BoardShape) {
+            let probe: CGFloat = 1000, far = CGFloat.greatestFiniteMagnitude
+            let wide = BoardView.size(of: shape, clearOfEdgesIn: CGSize(width: probe, height: far))
+            let tall = BoardView.size(of: shape, clearOfEdgesIn: CGSize(width: far, height: probe))
+            perWidth = CGSize(width: wide.width / probe, height: wide.height / probe)
+            widthPerHeight = tall.width / probe
+        }
+
+        func size(in room: CGSize) -> CGSize {
+            guard perWidth.width > 0 else { return .zero }
+            let width = max(0, min(room.width, room.height * widthPerHeight / perWidth.width))
+            return CGSize(width: perWidth.width * width, height: perWidth.height * width)
+        }
+    }
+
+    /// The page's parts, in the order `BoardPage` gives them.
+    private nonisolated struct Parts {
+        let above, heading, board, footer, below: LayoutSubview
+
+        init?(_ subviews: Subviews) {
+            guard subviews.count == 5 else { return nil }
+            above = subviews[0]
+            heading = subviews[1]
+            board = subviews[2]
+            footer = subviews[3]
+            below = subviews[4]
+        }
+    }
 
     nonisolated struct Beside: Equatable {
         let board: CGRect
         let column: CGRect
+        /// The column is the Mac's panel, as tall as the board (`BoardPageArrangement.panel`).
+        var isPanel = false
     }
 
     /// Between the parts in the column, and the least room between the column and the board or
@@ -59,7 +112,13 @@ nonisolated struct BoardPageLayout: Layout, Equatable {
     private static let columnWidth: CGFloat = 260
     /// Upright, the least gap between the board and the heading or the footer.
     private static let gapToBoard: CGFloat = 8
-    /// Hugging the board, the least room over the bar across the space and under it, together.
+    /// On the Mac, the narrowest and the widest the panel beside a game's board gets, and the least
+    /// room before the board, between the board's frame and the column, and after the column.
+    private static let narrowestPanel: CGFloat = 300
+    private static let widestPanel: CGFloat = 340
+    private static let panelGap: CGFloat = 24
+    /// Hugging the board, the least room over a bar across the space (`above` or `below`) and
+    /// under it, together.
     private static let leastRoundBar: CGFloat = 18
     /// Hugging the board, how far inside its frame what a heading or a footer shows begins: a
     /// `PlayerBar`'s king, and the capsule at its right. What goes half way between such a bar
@@ -72,7 +131,9 @@ nonisolated struct BoardPageLayout: Layout, Equatable {
         size: CGSize, safe: CGRect, fold band: CGRect?, board shape: BoardShape, gapOutside: CGFloat,
         hugsBoard: Bool = false, bars: EdgeInsets = EdgeInsets()
     ) {
-        self.beside = Self.beside(size: size, safe: safe, fold: band, board: shape)
+        boardFit = BoardFit(shape)
+        self.beside = Self.beside(
+            size: size, safe: safe, fold: band, board: shape, fit: boardFit, hugsBoard: hugsBoard)
         self.safe = safe
         self.gapOutside = gapOutside
         self.hugsBoard = hugsBoard
@@ -80,11 +141,15 @@ nonisolated struct BoardPageLayout: Layout, Equatable {
         lettersRoom = BoardView.roomForCoordinates(beside: shape, width: 1000) / 1000
     }
 
-    /// The footer is in the column, or under the board.
-    var arrangement: BoardPageArrangement { beside == nil ? .stacked : .column }
+    /// The footer is in the column, under the board, or at the foot of the Mac's panel.
+    var arrangement: BoardPageArrangement {
+        guard let beside else { return .stacked }
+        return beside.isPanel ? .panel : .column
+    }
 
     @MainActor private static func beside(
-        size: CGSize, safe: CGRect, fold band: CGRect?, board shape: BoardShape
+        size: CGSize, safe: CGRect, fold band: CGRect?, board shape: BoardShape, fit: BoardFit,
+        hugsBoard: Bool
     ) -> Beside? {
         let board: CGRect, rest: CGRect
         if let band, let fold = MenuFold(band: band, in: size) {
@@ -99,17 +164,51 @@ nonisolated struct BoardPageLayout: Layout, Equatable {
             board = centered(BoardView.size(of: shape, clearOfEdgesIn: before.size), in: before)
             rest = after.intersection(safe)
         } else if size.width > size.height * 1.2 {
+            #if os(macOS)
+            return spread(size: size, safe: safe, fit: fit, isPanel: hugsBoard)
+            #else
             let room = CGSize(width: size.width - columnWidth - 2 * spacing, height: size.height)
             let boardSize = BoardView.size(of: shape, clearOfEdgesIn: room)
             board = CGRect(origin: CGPoint(x: 0, y: (size.height - boardSize.height) / 2), size: boardSize)
             rest = CGRect(x: board.maxX, y: 0, width: size.width - board.maxX, height: size.height)
                 .intersection(safe)
+            #endif
         } else {
             return nil
         }
         let column = centered(
             CGSize(width: min(columnWidth, rest.width - 2 * spacing), height: rest.height), in: rest)
         return Beside(board: board, column: column)
+    }
+
+    /// On the Mac, the board as large as fits with the narrowest column beside it, and the column:
+    /// a game's panel, as tall as the board's frame (from the top of its top tile to the foot of its
+    /// bottom one) and as wide as the room left allows, or the puzzle's column, the window's height.
+    /// What room is left over is shared equally before the board, between the two and after the
+    /// column, so that neither is against the window's side.
+    ///
+    /// The panel is never narrower than its bars `need` (their ideal width): as the window
+    /// narrows, the panel's room to spare goes first and then the board shrinks, and a name is cut
+    /// short only past half the window (Sawyer, December 2026: the CPU's name was cut short
+    /// before the board shrank at all).
+    private static func spread(
+        size: CGSize, safe: CGRect, fit: BoardFit, isPanel: Bool, need: CGFloat = 0
+    ) -> Beside {
+        let gaps = 3 * panelGap
+        let narrowest = isPanel
+            ? min(max(narrowestPanel, need.rounded(.up)), max(narrowestPanel, (size.width - gaps) / 2))
+            : columnWidth
+        let widest = isPanel ? max(widestPanel, narrowest) : columnWidth
+        let boardSize = fit.size(in: CGSize(width: size.width - narrowest - gaps, height: size.height))
+        let width = min(widest, max(narrowest, size.width - boardSize.width - gaps))
+        let gap = max(0, size.width - boardSize.width - width) / 3
+        let board = CGRect(
+            x: gap, y: (size.height - boardSize.height) / 2,
+            width: boardSize.width, height: boardSize.height)
+        let column = isPanel
+            ? CGRect(x: board.maxX + gap, y: board.minY, width: width, height: board.height)
+            : CGRect(x: board.maxX + gap, y: 0, width: width, height: size.height)
+        return Beside(board: board, column: column.intersection(safe), isPanel: isPanel)
     }
 
     private static func centered(_ size: CGSize, in rect: CGRect) -> CGRect {
@@ -126,66 +225,75 @@ nonisolated struct BoardPageLayout: Layout, Equatable {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        guard subviews.count == 4 else { return }
-        let above = subviews[0], heading = subviews[1], board = subviews[2], footer = subviews[3]
-        if let beside {
+        guard let parts = Parts(subviews) else { return }
+        if var beside {
+            if beside.isPanel {
+                // As wide as what is in it needs, which only it can say.
+                let need = [parts.heading, parts.footer, parts.below]
+                    .map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+                beside = Self.spread(
+                    size: bounds.size, safe: safe, fit: boardFit, isPanel: true, need: need)
+            }
             // From the space's corner, so a fold lines up with the screen's.
             let frame = beside.board.offsetBy(dx: bounds.minX, dy: bounds.minY)
-            board.place(at: frame.origin, proposal: ProposedViewSize(frame.size))
-            placeInColumn(
-                [above, heading, footer], beside.column.offsetBy(dx: bounds.minX, dy: bounds.minY))
+            parts.board.place(at: frame.origin, proposal: ProposedViewSize(frame.size))
+            let column = beside.column.offsetBy(dx: bounds.minX, dy: bounds.minY)
+            if beside.isPanel {
+                placeInPanel(parts, column)
+            } else {
+                placeInColumn([parts.above, parts.heading, parts.footer, parts.below], column)
+            }
         } else if hugsBoard {
-            placeHugging(above: above, heading: heading, board: board, footer: footer, in: bounds)
+            placeHugging(parts, in: bounds)
         } else {
-            placeStacked(above: above, heading: heading, board: board, footer: footer, in: bounds)
+            placeStacked(parts, in: bounds)
         }
     }
 
     /// The board in the middle of the screen, or as near it as what is over and under it leaves;
     /// the heading and the footer against it; `above` half way between the top of the space and
-    /// what the heading shows; the footer given the room down to the bottom of the space.
-    private func placeHugging(
-        above: LayoutSubview, heading: LayoutSubview, board: LayoutSubview, footer: LayoutSubview,
-        in bounds: CGRect
-    ) {
+    /// what the heading shows, and `below` half way between what the footer shows and the bottom.
+    private func placeHugging(_ parts: Parts, in bounds: CGRect) {
         let area = CGRect(x: bounds.minX, y: bounds.minY + safe.minY, width: bounds.width, height: safe.height)
         let free = ProposedViewSize(width: area.width, height: nil)
-        let barHeight = above.sizeThatFits(free).height
-        let headingHeight = heading.sizeThatFits(free).height
-        // The least the footer takes: it may be given more.
-        let footerHeight = footer.sizeThatFits(free).height
+        let aboveHeight = parts.above.sizeThatFits(free).height
+        let headingHeight = parts.heading.sizeThatFits(free).height
+        let footerHeight = parts.footer.sizeThatFits(free).height
+        let belowHeight = parts.below.sizeThatFits(free).height
         // Room for the board's files' letters, which are past its frame: under it for White and
         // over it for Black, so both, and the board keeps its place when it turns.
         let gap = max(Self.gapToBoard, area.width * lettersRoom)
         // The least there is over the board, and under it.
-        let over = barHeight + Self.leastRoundBar + headingHeight + gap
-        let under = gap + footerHeight + Self.gapToBoard
-        let boardSize = board.sizeThatFits(ProposedViewSize(
+        let over = aboveHeight + Self.leastRoundBar + headingHeight + gap
+        let under = gap + footerHeight + Self.leastRoundBar + belowHeight
+        let boardSize = parts.board.sizeThatFits(ProposedViewSize(
             width: area.width, height: max(0, area.height - over - under)))
         let highest = area.minY + over
         let lowest = max(highest, area.maxY - under - boardSize.height)
         let boardTop = min(max(bounds.minY + screenMidY - boardSize.height / 2, highest), lowest)
 
         let headingTop = boardTop - gap - headingHeight
-        above.place(
-            at: CGPoint(x: area.midX, y: (area.minY + headingTop + Self.barInset - barHeight) / 2),
-            anchor: .top, proposal: ProposedViewSize(width: area.width, height: barHeight))
-        heading.place(
+        let footerTop = boardTop + boardSize.height + gap
+        // What a bar shows is `barInset` inside its frame, so that is what the bars across the
+        // space are half way to.
+        parts.above.place(
+            at: CGPoint(x: area.midX, y: (area.minY + headingTop + Self.barInset) / 2), anchor: .center,
+            proposal: ProposedViewSize(width: area.width, height: aboveHeight))
+        parts.heading.place(
             at: CGPoint(x: area.midX, y: headingTop), anchor: .top,
             proposal: ProposedViewSize(width: area.width, height: headingHeight))
-        board.place(at: CGPoint(x: area.midX, y: boardTop), anchor: .top, proposal: ProposedViewSize(boardSize))
-        // Short of the bottom by as much as the footer's own bar is inside its frame, so that
-        // what the footer puts in the middle of its spare room has as much to see over it as
-        // under it.
-        let footerTop = boardTop + boardSize.height + gap
-        footer.place(
+        parts.board.place(
+            at: CGPoint(x: area.midX, y: boardTop), anchor: .top, proposal: ProposedViewSize(boardSize))
+        parts.footer.place(
             at: CGPoint(x: area.midX, y: footerTop), anchor: .top,
-            proposal: ProposedViewSize(
-                width: area.width, height: max(footerHeight, area.maxY - footerTop - Self.barInset)))
+            proposal: ProposedViewSize(width: area.width, height: footerHeight))
+        parts.below.place(
+            at: CGPoint(x: area.midX, y: (footerTop + footerHeight - Self.barInset + area.maxY) / 2),
+            anchor: .center, proposal: ProposedViewSize(width: area.width, height: belowHeight))
     }
 
     /// One over the other, `spacing` apart, in the middle of `column`. A part with no height (no
-    /// `above`) takes no spacing either.
+    /// `above` or `below`) takes no spacing either.
     private func placeInColumn(_ parts: [LayoutSubview], _ column: CGRect) {
         let width = ProposedViewSize(width: column.width, height: nil)
         let heights = parts.map { $0.sizeThatFits(width).height }
@@ -199,19 +307,41 @@ nonisolated struct BoardPageLayout: Layout, Equatable {
         }
     }
 
-    private func placeStacked(
-        above: LayoutSubview, heading: LayoutSubview, board: LayoutSubview, footer: LayoutSubview,
-        in bounds: CGRect
-    ) {
+    /// The heading at the top of the Mac's panel and the footer at its foot, `below` over the
+    /// footer, and `above` in the room between, `spacing` from each, from the top: as tall as the
+    /// room, or as it needs (the moves, which take more of it as they come).
+    private func placeInPanel(_ parts: Parts, _ panel: CGRect) {
+        let width = ProposedViewSize(width: panel.width, height: nil)
+        let headingHeight = parts.heading.sizeThatFits(width).height
+        let footerHeight = parts.footer.sizeThatFits(width).height
+        let belowHeight = parts.below.sizeThatFits(width).height
+        parts.heading.place(
+            at: panel.origin, anchor: .topLeading,
+            proposal: ProposedViewSize(width: panel.width, height: headingHeight))
+        parts.footer.place(
+            at: CGPoint(x: panel.minX, y: panel.maxY), anchor: .bottomLeading,
+            proposal: ProposedViewSize(width: panel.width, height: footerHeight))
+        var bottom = panel.maxY - footerHeight - Self.spacing
+        parts.below.place(
+            at: CGPoint(x: panel.minX, y: bottom), anchor: .bottomLeading,
+            proposal: ProposedViewSize(width: panel.width, height: belowHeight))
+        if belowHeight > 0 { bottom -= belowHeight + Self.spacing }
+        let top = panel.minY + headingHeight + Self.spacing
+        parts.above.place(
+            at: CGPoint(x: panel.minX, y: top), anchor: .topLeading,
+            proposal: ProposedViewSize(width: panel.width, height: max(0, bottom - top)))
+    }
+
+    private func placeStacked(_ parts: Parts, in bounds: CGRect) {
         let area = CGRect(x: bounds.minX, y: bounds.minY + safe.minY, width: bounds.width, height: safe.height)
         let free = ProposedViewSize(width: area.width, height: nil)
-        let headingHeight = heading.sizeThatFits(free).height
-        let footerHeight = footer.sizeThatFits(free).height
+        let headingHeight = parts.heading.sizeThatFits(free).height
+        let footerHeight = parts.footer.sizeThatFits(free).height
         // Room for the board's files' letters, as when hugging it: both sides, so the board keeps
         // its place whichever side is at its foot, and whether or not they are shown.
         let leastInner = max(Self.gapToBoard, area.width * lettersRoom)
         let leastGaps = 2 * gapOutside + 2 * leastInner
-        let boardSize = board.sizeThatFits(ProposedViewSize(
+        let boardSize = parts.board.sizeThatFits(ProposedViewSize(
             width: area.width, height: max(0, area.height - headingHeight - footerHeight - leastGaps)))
         // Four equal gaps where the outer two can be at least `gapOutside` and the inner two room
         // for the letters; otherwise those are, and the others share what is left.
@@ -219,19 +349,22 @@ nonisolated struct BoardPageLayout: Layout, Equatable {
         let inner = max((spare - 2 * max(spare / 4, gapOutside)) / 2, leastInner)
         let outer = max((spare - 2 * inner) / 2, gapOutside)
 
-        let aboveHeight = above.sizeThatFits(free).height
-        above.place(
+        parts.above.place(
             at: CGPoint(x: area.midX, y: area.minY + outer / 2), anchor: .center,
-            proposal: ProposedViewSize(width: area.width, height: aboveHeight))
+            proposal: ProposedViewSize(width: area.width, height: parts.above.sizeThatFits(free).height))
         var y = area.minY + outer
-        heading.place(
+        parts.heading.place(
             at: CGPoint(x: area.midX, y: y), anchor: .top,
             proposal: ProposedViewSize(width: area.width, height: headingHeight))
         y += headingHeight + inner
-        board.place(at: CGPoint(x: area.midX, y: y), anchor: .top, proposal: ProposedViewSize(boardSize))
+        parts.board.place(at: CGPoint(x: area.midX, y: y), anchor: .top, proposal: ProposedViewSize(boardSize))
         y += boardSize.height + inner
-        footer.place(
+        parts.footer.place(
             at: CGPoint(x: area.midX, y: y), anchor: .top,
             proposal: ProposedViewSize(width: area.width, height: footerHeight))
+        y += footerHeight
+        parts.below.place(
+            at: CGPoint(x: area.midX, y: y + outer / 2), anchor: .center,
+            proposal: ProposedViewSize(width: area.width, height: parts.below.sizeThatFits(free).height))
     }
 }

@@ -145,7 +145,7 @@ public struct GameRowAnswer: View {
     public var body: some View {
         Button(action: action) {
             title
-                .font(.system(.headline, design: .serif))
+                .font(.phone(.headline, design: .serif))
                 .foregroundStyle(words)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
