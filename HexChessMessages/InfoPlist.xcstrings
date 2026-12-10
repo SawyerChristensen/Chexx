@@ -49,7 +49,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajedrez hex"
+            "value" : "Hexajedrez"
           }
         },
         "fi" : {
@@ -97,7 +97,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Catur Heksagonal"
+            "value" : "Catur Heksagon"
           }
         },
         "is" : {
@@ -109,7 +109,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scacchi Esagonali"
+            "value" : "Scacchi esagonali"
           }
         },
         "ja" : {
@@ -259,7 +259,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajedrez hex"
+            "value" : "Hexajedrez"
           }
         },
         "fi" : {
@@ -307,7 +307,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Catur Heksagonal"
+            "value" : "Catur Heksagon"
           }
         },
         "is" : {
@@ -319,7 +319,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scacchi Esagonali"
+            "value" : "Scacchi esagonali"
           }
         },
         "ja" : {

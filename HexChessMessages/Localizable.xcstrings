@@ -2305,13 +2305,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajedrez hex"
+            "value" : "Hexajedrez"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hex-shakki"
+            "value" : "Heksashakki"
           }
         },
         "fr" : {
@@ -2323,7 +2323,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "שחמט הקס"
+            "value" : "שחמט משושה"
           }
         },
         "hi" : {
@@ -2347,25 +2347,25 @@
         "hy" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Հեքս Շախմատ"
+            "value" : "Հեքս շախմատ"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Catur Hex"
+            "value" : "Catur Heksagon"
           }
         },
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sexskák"
+            "value" : "Hexskák"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scacchi Esagonali"
+            "value" : "Scacchi esagonali"
           }
         },
         "ja" : {
@@ -2508,13 +2508,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajedrez hex – Turno de las negras"
+            "value" : "Hexajedrez – Turno de las negras"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hex-shakki – mustan vuoro!"
+            "value" : "Heksashakki – mustan vuoro!"
           }
         },
         "fr" : {
@@ -2526,7 +2526,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "שחמט הקס – תור השחור!"
+            "value" : "שחמט משושה – תור השחור!"
           }
         },
         "hi" : {
@@ -2556,19 +2556,19 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Catur Hex – giliran hitam!"
+            "value" : "Catur Heksagon – giliran hitam!"
           }
         },
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sexskák – leikur svarts!"
+            "value" : "Hexskák – leikur svarts!"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scacchi Esagonali – tocca al nero!"
+            "value" : "Scacchi esagonali – tocca al nero!"
           }
         },
         "ja" : {
@@ -2711,13 +2711,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajedrez hex – Turno de las blancas"
+            "value" : "Hexajedrez – Turno de las blancas"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hex-shakki – valkoisen vuoro!"
+            "value" : "Heksashakki – valkoisen vuoro!"
           }
         },
         "fr" : {
@@ -2729,7 +2729,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "שחמט הקס – תור הלבן!"
+            "value" : "שחמט משושה – תור הלבן!"
           }
         },
         "hi" : {
@@ -2759,19 +2759,19 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Catur Hex – giliran putih!"
+            "value" : "Catur Heksagon – giliran putih!"
           }
         },
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sexskák – leikur hvíts!"
+            "value" : "Hexskák – leikur hvíts!"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scacchi Esagonali – tocca al bianco!"
+            "value" : "Scacchi esagonali – tocca al bianco!"
           }
         },
         "ja" : {
@@ -2914,7 +2914,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡He ganado en Ajedrez hex!"
+            "value" : "¡He ganado en Hexajedrez!"
           }
         },
         "fi" : {
@@ -2932,7 +2932,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ניצחתי בשחמט הקס!"
+            "value" : "ניצחתי בשחמט משושה!"
           }
         },
         "hi" : {
@@ -2962,19 +2962,19 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saya menang di Catur Hex!"
+            "value" : "Saya menang di Catur Heksagon!"
           }
         },
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ég vann í Sexskák!"
+            "value" : "Ég vann í Hexskák!"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ho vinto a Scacchi Esagonali!"
+            "value" : "Ho vinto a Scacchi esagonali!"
           }
         },
         "ja" : {
@@ -3117,13 +3117,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Juguemos Ajedrez hex!"
+            "value" : "¡Juguemos a Hexajedrez!"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pelataan Hex-shakkia!"
+            "value" : "Pelataan Heksashakkia!"
           }
         },
         "fr" : {
@@ -3135,13 +3135,13 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "בואו נשחק שחמט הקס!"
+            "value" : "בואו נשחק שחמט משושה!"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "चलो हेक्स षट्कोणीय शतरंज!"
+            "value" : "चलो षट्कोणीय शतरंज खेलें!"
           }
         },
         "hr" : {
@@ -3165,19 +3165,19 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ayo Bermain Catur Hex!"
+            "value" : "Ayo Bermain Catur Heksagon!"
           }
         },
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Komum og teflum Sexskák!"
+            "value" : "Komum og teflum Hexskák!"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Giochiamo a Scacchi Esagonali!"
+            "value" : "Giochiamo a Scacchi esagonali!"
           }
         },
         "ja" : {

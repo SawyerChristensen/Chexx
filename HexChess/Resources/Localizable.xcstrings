@@ -27442,13 +27442,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajedrez hex"
+            "value" : "Hexajedrez"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hex-shakki"
+            "value" : "Heksashakki"
           }
         },
         "fr" : {
@@ -27460,7 +27460,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "שחמט הקס"
+            "value" : "שחמט משושה"
           }
         },
         "hi" : {
@@ -27484,25 +27484,25 @@
         "hy" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Հեքս Շախմատ"
+            "value" : "Հեքս շախմատ"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Catur Hex"
+            "value" : "Catur Heksagon"
           }
         },
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sexskák"
+            "value" : "Hexskák"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scacchi Esagonali"
+            "value" : "Scacchi esagonali"
           }
         },
         "ja" : {
@@ -43554,13 +43554,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Esa cuenta de Google ya tiene su propia cuenta de Ajedrez hex."
+            "value" : "Esa cuenta de Google ya tiene su propia cuenta de Hexajedrez."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tällä Google-tilillä on jo oma Hex-shakki-tili."
+            "value" : "Tällä Google-tilillä on jo oma Heksashakki-tili."
           }
         },
         "fr" : {
@@ -43572,7 +43572,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "לחשבון Google הזה כבר יש חשבון שחמט הקס משלו."
+            "value" : "לחשבון Google הזה כבר יש חשבון שחמט משושה משלו."
           }
         },
         "hi" : {
@@ -43596,25 +43596,25 @@
         "hy" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Այս Google հաշիվն արդեն ունի իր սեփական Հեքս Շախմատ հաշիվը։"
+            "value" : "Այս Google հաշիվն արդեն ունի իր սեփական Հեքս շախմատ հաշիվը։"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Akun Google itu sudah memiliki akun Catur Hex sendiri."
+            "value" : "Akun Google itu sudah memiliki akun Catur Heksagon sendiri."
           }
         },
         "is" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Þessi Google-reikningur er nú þegar með eigin Sexskák-aðgang."
+            "value" : "Þessi Google-reikningur er nú þegar með eigin Hexskák-aðgang."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quell'account Google ha già un suo account di Scacchi Esagonali."
+            "value" : "Quell'account Google ha già un suo account di Scacchi esagonali."
           }
         },
         "ja" : {
