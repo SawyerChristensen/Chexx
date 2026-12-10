@@ -80,7 +80,8 @@ claim (section 6.2).
 **Not part of this move, but worth a separate small change:** the app links Crashlytics, Analytics,
 Dynamic Links and GoogleSignInSwift but never imports them (`HexChess.xcodeproj/project.pbxproj`).
 Dynamic Links shut down in August 2025. A linked Analytics collects data by itself, which the App
-Privacy answers must declare.
+Privacy answers must declare. (Done: GoogleSignInSwift, the last of them, came out on 10 December
+2026; it also made the Mac build warn.)
 
 ---
 

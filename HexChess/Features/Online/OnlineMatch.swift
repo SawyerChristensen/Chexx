@@ -246,6 +246,11 @@ final class OnlineMatch {
     }
 
     private func loadOpponent(_ id: String) {
+        // Made out here: the Task holds the match strongly while it loads, but the Lock Screen's
+        // activity keeps this for as long as it lasts.
+        let follow: @MainActor @Sendable (String) -> Void = { [weak self] in
+            self?.followLiveActivity(at: $0)
+        }
         Task {
             let seat = game.opponent(of: playerID)
             let profile = (try? await services.server.profile(of: id))
@@ -258,7 +263,7 @@ final class OnlineMatch {
             // A stranger's photo is not shown, here as over the board.
             services.liveActivity.start(
                 gameID: code, showing: liveGame(board), photo: isRandomMatch ? nil : profile.photo,
-                pushToken: { [weak self] in self?.followLiveActivity(at: $0) })
+                pushToken: follow)
         }
     }
 

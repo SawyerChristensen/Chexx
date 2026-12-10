@@ -85,7 +85,7 @@ private actor LiveActivityStore {
         current = request(gameId: gameId, photo: picture, theme: theme, state: state)
             ?? (picture == nil ? nil : request(gameId: gameId, photo: nil, theme: theme, state: state))
         guard let activity = current else { return }
-        tokens = Task { [self] in
+        tokens = Task {
             // In hex, as APNs names a device. A new one comes if the system changes it.
             for await token in activity.pushTokenUpdates {
                 await pushToken(token.map { String(format: "%02x", $0) }.joined())
