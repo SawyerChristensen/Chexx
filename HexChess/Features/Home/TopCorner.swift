@@ -226,8 +226,11 @@ struct TopCornerItem<Content: View>: View {
             } else {
                 GeometryReader { space in
                     let frame = space.frame(in: .global)
-                    // The bar also lays its items out away from the screen, to size them.
-                    if frame.minX >= 0, frame.minY >= 0 {
+                    // The bar also lays its items out away from the screen, to size them, and,
+                    // while the device is busy, at no size at the screen's corner after it has
+                    // placed them: told last, that put the way back at the top left of the
+                    // screen, a sliver of it showing (in Hebrew, December 2026).
+                    if frame.minX >= 0, frame.minY >= 0, !frame.isEmpty {
                         TopCornerReport(corner: corner, tab: tab, icon: icon(at: frame))
                     }
                 }

@@ -57,34 +57,44 @@ struct SharePlayButton: View {
 }
 
 /// A soft band of the theme's accent crossing a button's face and back, a breath at either end.
-/// Not with Reduce Motion or Low Motion.
+/// Not with Reduce Motion, Low Motion or Low Power Mode.
 private struct Glimmer: View {
     @Environment(\.appTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(.lowMotionEnabled) private var lowMotion: Bool
+    @State private var isLowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
 
     /// The band is off the button to the right, rather than off it to the left.
     @State private var isAcross = false
 
     var body: some View {
-        if !reduceMotion && !lowMotion {
-            GeometryReader { button in
-                let band = button.size.width * 0.5
-                LinearGradient(
-                    colors: [.clear, theme.accent.opacity(0.3), .clear], startPoint: .leading,
-                    endPoint: .trailing)
-                    .frame(width: band)
-                    .offset(x: isAcross ? button.size.width : -band)
+        // On a view that is always there, so that Low Power Mode is heard going off as well.
+        Color.clear
+            .overlay {
+                if !reduceMotion && !lowMotion && !isLowPower { band }
             }
-            .clipShape(HexagonEdgeRectangleShape())
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-            .onAppear {
-                withAnimation(.easeInOut(duration: 1.1).delay(0.35).repeatForever(autoreverses: true)) {
-                    isAcross = true
-                }
-            }
-            .onDisappear { isAcross = false }
+            .readsLowPowerMode($isLowPower)
+    }
+
+    private var band: some View {
+        GeometryReader { button in
+            let band = button.size.width * 0.5
+            LinearGradient(
+                colors: [.clear, theme.accent.opacity(0.3), .clear], startPoint: .leading,
+                endPoint: .trailing)
+                .frame(width: band)
+                .offset(x: isAcross ? button.size.width : -band)
         }
+        .clipShape(HexagonEdgeRectangleShape())
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onAppear {
+            withAnimation(.easeInOut(duration: 1.1).delay(0.35).repeatForever(autoreverses: true)) {
+                isAcross = true
+            }
+        }
+        .onDisappear { isAcross = false }
     }
 }

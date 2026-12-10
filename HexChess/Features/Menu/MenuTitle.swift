@@ -11,7 +11,11 @@ import SwiftUI
 ///
 /// The title breathes, slowly growing and shrinking, on every page and through every turn. The
 /// breath is the scale of the stack of names, and a turn is drawn inside each name
-/// (`MenuTitleTurn`), so the two never animate one value and the breath goes on unbroken.
+/// (`MenuTitleTurn`), so the two never animate one value and the breath goes on unbroken. It
+/// holds still, at its own size, with Reduce Motion, Low Motion or Low Power Mode on (Sawyer,
+/// December 2026), and stops while the title is off screen: another tab, or a game in the menu's
+/// place. A breath drawn redraws the window at the screen's rate, about 13% of a core on a Mac,
+/// and one off screen went on doing so for nothing.
 ///
 /// Both names are on screen, and live, for the whole turn, as the pages are, and the old one is
 /// dropped when the turn is done. The stack is as tall as the shown name and as wide as the widest
@@ -31,9 +35,12 @@ struct MenuTitle: View {
     @Environment(\.menuScale) private var scale
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(.lowMotionEnabled) private var lowMotionEnabled: Bool
     // Here, not in the header: the repeatForever animation's implicit transaction then only ever
     // re-renders the title, not all of PlayTab's body.
     @State private var breath: CGFloat = 0.98
+    @State private var isOnScreen = false
+    @State private var isLowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
     /// The code has taken Host's place. A moment after the code comes, so that its name is first
     /// drawn out of sight and then turns in, as a page's name does.
     @State private var showsCode = false
@@ -70,11 +77,54 @@ struct MenuTitle: View {
         }
         .scaleEffect(breath)
         .onAppear {
-            withAnimation(.easeInOut(duration: 2).repeatForever(autoreverses: true)) {
-                breath = 1.02
+            isOnScreen = true
+            if isStill { settle(animated: false) } else { breathe() }
+        }
+        .onDisappear {
+            isOnScreen = false
+            // Stopped, at the foot of a breath, where the next starts.
+            var stop = Transaction(animation: nil)
+            stop.disablesAnimations = true
+            withTransaction(stop) { breath = 0.98 }
+        }
+        .onChange(of: isStill) {
+            if isStill {
+                // At once where motion is unwanted; gently in Low Power Mode.
+                settle(animated: !reduceMotion && !lowMotionEnabled)
+            } else if isOnScreen {
+                breatheAgain()
             }
         }
+        .readsLowPowerMode($isLowPower)
         .task(id: code) { showsCode = code != nil }
+    }
+
+    /// Held still: with Reduce Motion, Low Motion or Low Power Mode on.
+    private var isStill: Bool { reduceMotion || lowMotionEnabled || isLowPower }
+
+    /// In and out for good, from the foot of a breath.
+    private func breathe() {
+        withAnimation(.easeInOut(duration: 2).repeatForever(autoreverses: true)) {
+            breath = 1.02
+        }
+    }
+
+    /// From still, on screen: down to the foot of a breath at the breath's own pace, and from
+    /// there in and out again.
+    private func breatheAgain() {
+        withAnimation(.easeInOut(duration: 1)) {
+            breath = 0.98
+        } completion: {
+            guard isOnScreen, !isStill else { return }
+            breathe()
+        }
+    }
+
+    /// Still, at its own size.
+    private func settle(animated: Bool) {
+        withAnimation(animated ? .easeInOut(duration: 1) : nil) {
+            breath = 1
+        }
     }
 
     /// On screen: each page's name, and Host's code while Host's page is.
