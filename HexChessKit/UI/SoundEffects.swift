@@ -3,6 +3,12 @@ import AVFoundation
 /// The game's short sounds, played from this package's own files, so the app and the iMessage app
 /// play the same ones and neither reaches for `Bundle.main`.
 ///
+/// Every sound's players are made once, when this is, and kept for as long as this is: make one
+/// for the app (`AppComposition`) and one for the iMessage app's window, never one per game. An
+/// `AVAudioPlayer` let go of just as it finishes playing is sent `finishedPlaying:` once it is
+/// gone, and the app crashes. 1.x made a player for each sound and let the one before go: 11 of
+/// its crash reports, 1.1 to 1.4.0, were that (December 2026).
+///
 /// A move and a check each have two voices, played in turn, because the check sound comes right
 /// after the move's and a single voice would cut one of them off.
 ///
@@ -23,14 +29,14 @@ public actor SoundEffects {
             return Bundle.module.url(forResource: rawValue, withExtension: type)
                 ?? Bundle.module.url(forResource: rawValue, withExtension: type, subdirectory: "Sounds")
         }
+
+        /// Players kept for it, played in turn.
+        var voices: Int { self == .move || self == .check ? 2 : 1 }
     }
 
-    private static let voices = 2
     private static let volume: Float = 0.1
     private var preloaded: [Sound: [AVAudioPlayer]] = [:]
     private var nextVoice: [Sound: Int] = [:]
-    /// Keeps a sound that is not preloaded, the end-of-game ones, alive while it plays.
-    private var oneShot: AVAudioPlayer?
     /// The sounds `play` was asked for, in order. One task loads the players and then plays these
     /// as they come; it ends when this object goes.
     private let requests: AsyncStream<Sound>.Continuation
@@ -62,9 +68,9 @@ public actor SoundEffects {
         // would stop theirs.
         try? AVAudioSession.sharedInstance().setCategory(.ambient, options: .mixWithOthers)
         #endif
-        for sound in [Sound.move, .check] {
+        for sound in Sound.allCases {
             guard let url = sound.url else { continue }
-            for _ in 0..<Self.voices {
+            for _ in 0..<sound.voices {
                 guard let player = try? AVAudioPlayer(contentsOf: url) else { break }
                 player.volume = Self.volume
                 player.prepareToPlay()
@@ -73,18 +79,14 @@ public actor SoundEffects {
         }
     }
 
+    /// A sound whose players could not be made plays nothing. One made here would be let go of
+    /// when the next took its place, perhaps just as it finished: the crash above.
     private func start(_ sound: Sound) {
-        if let players = preloaded[sound], !players.isEmpty {
-            let voice = nextVoice[sound, default: 0]
-            nextVoice[sound] = voice + 1
-            let player = players[voice % players.count]
-            player.currentTime = 0
-            player.play()
-            return
-        }
-        guard let url = sound.url, let player = try? AVAudioPlayer(contentsOf: url) else { return }
-        player.volume = Self.volume
+        guard let players = preloaded[sound], !players.isEmpty else { return }
+        let voice = nextVoice[sound, default: 0]
+        nextVoice[sound] = voice + 1
+        let player = players[voice % players.count]
+        player.currentTime = 0
         player.play()
-        oneShot = player
     }
 }

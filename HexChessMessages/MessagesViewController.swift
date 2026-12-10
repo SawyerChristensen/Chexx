@@ -158,6 +158,8 @@ class MessagesViewController: MSMessagesAppViewController {
         let scene = MessagesSceneModel(
             isExpanded: presentationStyle == .expanded,
             wins: wins,
+            // Made here, for the window alone: a bubble's controller plays nothing.
+            sounds: SoundEffects(),
             actions: .init(
                 invite: { [weak self] in self?.stageInvitation() },
                 sendInvitation: { [weak self] in self?.sendStagedInvitation() },

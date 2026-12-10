@@ -25,7 +25,8 @@ final class MessagesGameModel {
     var showsResult = false
 
     @ObservationIgnored private let send: (MessageGame) -> Void
-    @ObservationIgnored private let sounds = SoundEffects()
+    /// The window's, which outlive this game (`MessagesSceneModel`).
+    @ObservationIgnored private let sounds: SoundEffects
     @ObservationIgnored private let wins: WinCount
     /// Where Sound Effects is kept, which the app's settings and this app's both change.
     @ObservationIgnored private let settings: UserDefaults
@@ -33,11 +34,13 @@ final class MessagesGameModel {
     init(
         _ thread: MessageGame,
         wins: WinCount,
+        sounds: SoundEffects,
         settings: UserDefaults = .appGroup,
         send: @escaping (MessageGame) -> Void
     ) {
         self.thread = thread
         self.wins = wins
+        self.sounds = sounds
         self.settings = settings
         self.send = send
         shown = thread.beforeLastMove

@@ -74,7 +74,8 @@ struct PuzzlesTab: View {
 
     /// A new day brings a new puzzle, even with the app left open.
     private func loadToday() {
-        guard let today = PuzzleSession.today(achievements: services.achievements, reviews: services.reviews),
+        guard let today = PuzzleSession.today(
+                achievements: services.achievements, reviews: services.reviews, sounds: services.sounds),
               today.day != session?.day
         else { return }
         session = today

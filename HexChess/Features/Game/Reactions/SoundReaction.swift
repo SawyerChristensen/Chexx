@@ -7,12 +7,16 @@ import HexChessUI
 final class SoundReaction: GameReaction {
     private let players: Players
     private let settings: UserDefaults
-    private let sounds = SoundEffects()
+    private let sounds: SoundEffects?
 
-    /// - Parameter settings: where Settings ▸ Sound Effects is kept: the defaults the app shares
-    ///   with its iMessage app.
-    init(players: Players, settings: UserDefaults = .appGroup) {
+    /// - Parameters:
+    ///   - sounds: the app's, which outlives the game, so that no player is let go of mid-sound
+    ///     when the game is (`SoundEffects`); nil plays nothing.
+    ///   - settings: where Settings ▸ Sound Effects is kept: the defaults the app shares with its
+    ///     iMessage app.
+    init(players: Players, sounds: SoundEffects?, settings: UserDefaults = .appGroup) {
         self.players = players
+        self.sounds = sounds
         self.settings = settings
     }
 
@@ -22,7 +26,7 @@ final class SoundReaction: GameReaction {
 
     /// A piece put back clicks as a piece put down does.
     func tookBack(to game: Game) {
-        if isOn { sounds.play(.move) }
+        if isOn { sounds?.play(.move) }
     }
 
     func handle(_ event: GameEvent, in game: Game) {
@@ -30,13 +34,13 @@ final class SoundReaction: GameReaction {
 
         switch event {
         case .moved:
-            sounds.play(.move)
+            sounds?.play(.move)
         case .check:
-            sounds.play(.check)
+            sounds?.play(.check)
         case .ended(let outcome):
             // A draw sounds like a loss, as it always has.
             let won = game.variant.winner(of: outcome).map { players[$0] == .person } ?? false
-            sounds.play(won ? .win : .loss)
+            sounds?.play(won ? .win : .loss)
         }
     }
 }

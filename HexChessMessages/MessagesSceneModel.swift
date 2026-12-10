@@ -52,12 +52,16 @@ final class MessagesSceneModel {
     let wins: WinCount
 
     @ObservationIgnored private let actions: Actions
+    /// Every game on the table plays on these, which outlive it, so that no player is let go of
+    /// mid-sound when the game is (`SoundEffects`).
+    @ObservationIgnored private let sounds: SoundEffects
     /// The board before the first move, for the menu when no game is on the table.
     @ObservationIgnored private let newGame = Game(MessageGame.variant)
 
-    init(isExpanded: Bool, wins: WinCount, actions: Actions) {
+    init(isExpanded: Bool, wins: WinCount, sounds: SoundEffects, actions: Actions) {
         self.isExpanded = isExpanded
         self.wins = wins
+        self.sounds = sounds
         self.actions = actions
     }
 
@@ -104,7 +108,7 @@ final class MessagesSceneModel {
         if let table {
             table.show(game)
         } else {
-            table = MessagesGameModel(game, wins: wins, send: actions.send)
+            table = MessagesGameModel(game, wins: wins, sounds: sounds, send: actions.send)
         }
     }
 

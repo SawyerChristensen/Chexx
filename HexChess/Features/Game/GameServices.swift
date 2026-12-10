@@ -36,6 +36,8 @@ extension ReviewPrompting {
 struct GameServices {
     var achievements: any AchievementService
     var reviews: any ReviewPrompting
+    /// The app's one `SoundEffects`, which outlives every game; nil plays nothing.
+    var sounds: SoundEffects? = nil
 
     /// Reports to nothing: the environment's value until the app puts the live services there.
     static let disconnected = GameServices(achievements: NoAchievements(), reviews: NoReviewPrompts())

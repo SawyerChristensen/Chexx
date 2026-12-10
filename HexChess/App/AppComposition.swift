@@ -25,10 +25,16 @@ final class AppComposition {
     /// Games with someone on a FaceTime call, over SharePlay.
     let sharePlay: SharePlayLobby
     let gameServices: GameServices
+    /// The game's short sounds, kept for the app's life: games, the puzzle and the menu's buttons
+    /// all play on it, so no player is ever let go of (`SoundEffects`).
+    let sounds: SoundEffects
     /// The knock and tap of the menu's buttons (`MenuButtonPressStyle`).
-    let menuPress = MenuPressFeedback()
+    let menuPress: MenuPressFeedback
 
     init() {
+        let sounds = SoundEffects()
+        self.sounds = sounds
+        menuPress = MenuPressFeedback(sounds: sounds)
         // What 1.x, and 2.0 before it shared them with the iMessage app, kept in the app's own
         // defaults: the theme, and what the board shows and plays. Before anything reads them.
         SharedSetting.bringOver(from: .standard, to: .appGroup)
@@ -121,7 +127,8 @@ final class AppComposition {
         }
         gameServices = GameServices(
             achievements: achievements,
-            reviews: AppEnvironment.isOffline ? NoReviewPrompts() : ReviewRequestManager())
+            reviews: AppEnvironment.isOffline ? NoReviewPrompts() : ReviewRequestManager(),
+            sounds: sounds)
         lobby = OnlineLobby(services: OnlineMatch.Services(
             server: server,
             player: account,

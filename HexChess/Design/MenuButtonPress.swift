@@ -54,16 +54,17 @@ private struct PressedIn: ButtonStyle {
 /// Poker's menu buttons give. No tap on the Mac, where the click is felt already, nor on an iPad,
 /// which has nothing to tap with.
 ///
-/// One for the app, from `AppComposition`, so its sounds are loaded once.
+/// One for the app, from `AppComposition`, playing on the app's `SoundEffects`.
 final class MenuPressFeedback {
-    private let sounds = SoundEffects()
+    private let sounds: SoundEffects
     /// Where Settings ▸ Sound Effects is kept.
     private let settings: UserDefaults
     #if os(iOS)
     private let tap = UIImpactFeedbackGenerator(style: .medium)
     #endif
 
-    init(settings: UserDefaults = .appGroup) {
+    init(sounds: SoundEffects, settings: UserDefaults = .appGroup) {
+        self.sounds = sounds
         self.settings = settings
     }
 

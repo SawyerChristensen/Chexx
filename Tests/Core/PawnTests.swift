@@ -96,6 +96,27 @@ import Testing
         let game = try game(white: "Kl6", black: "Ka6 Pd2", toMove: .black).playing("d2 d1 queen")
         #expect(game.position[glinski.board.cell(named: "d1")!] == Piece(.black, .queen))
     }
+
+    // MARK: - The board's edge
+
+    /// 1.x looked for a pawn to take en passant on the tile before or after the one a pawn landed
+    /// on, and crashed when a pawn took a piece on the first or last tile of an edge file (the
+    /// Organizer's most common crash, 1.1 to 1.3.3). Played here, and on trust, as a move from
+    /// a 1.x opponent comes.
+    @Test func capturesOntoTheEndsOfTheEdgeFiles() throws {
+        let white = game(white: "Kf1 Pb1 Pk1", black: "Kf11 Na1 Nl1")
+        let black = game(white: "Kf1 Na6 Nl6", black: "Kf11 Pb7 Pk7", toMove: .black)
+        let captures = [(white, "b1 a1"), (white, "k1 l1"), (black, "b7 a6"), (black, "k7 l6")]
+        for (start, text) in captures {
+            let move = glinski.move(text)
+            let side = start.position.sideToMove
+            for game in [try start.playing(text), try start.playing(trusting: move).game] {
+                #expect(game.position[move.to] == Piece(side, .pawn), "\(text)")
+                #expect(game.lastMove?.captured == Piece(side.opponent, .knight), "\(text)")
+                #expect(game.lastMove?.isEnPassant == false, "\(text)")
+            }
+        }
+    }
 }
 
 /// Saved 1.x games may contain moves these rules would refuse.

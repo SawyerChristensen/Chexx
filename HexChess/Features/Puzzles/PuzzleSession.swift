@@ -46,7 +46,7 @@ final class PuzzleSession {
     /// A puzzle already solved or shown today opens finished, as it was left.
     init(
         _ puzzle: DailyPuzzle, day: Int = 0, pause: Duration = .milliseconds(600),
-        sounds: SoundEffects? = SoundEffects(), settings: UserDefaults = .appGroup,
+        sounds: SoundEffects? = nil, settings: UserDefaults = .appGroup,
         streakStore: UserDefaults? = nil, achievements: (any AchievementService)? = nil,
         reviews: (any ReviewPrompting)? = nil
     ) {
@@ -73,16 +73,20 @@ final class PuzzleSession {
     ///
     /// They are all Gliński's game: puzzles in more than one variant were confusing. The other
     /// variant's puzzles wait in `docs/`, outside the app.
+    ///
+    /// - Parameter sounds: the app's, which outlives each day's session (`SoundEffects`); nil
+    ///   plays nothing.
     static func today(
         on date: Date = .now, in bundle: Bundle = .main, streakStore: UserDefaults? = .standard,
-        achievements: (any AchievementService)? = nil, reviews: (any ReviewPrompting)? = nil
+        achievements: (any AchievementService)? = nil, reviews: (any ReviewPrompting)? = nil,
+        sounds: SoundEffects? = nil
     ) -> PuzzleSession? {
         let puzzles = shipped(in: bundle)
         guard !puzzles.isEmpty else { return nil }
         let index = DailyPuzzles.index(for: date, count: puzzles.count)
         return PuzzleSession(
-            puzzles[index], day: DailyPuzzles.day(for: date), streakStore: streakStore, achievements: achievements,
-            reviews: reviews)
+            puzzles[index], day: DailyPuzzles.day(for: date), sounds: sounds, streakStore: streakStore,
+            achievements: achievements, reviews: reviews)
     }
 
     /// Midnight on the player's clock, when the next day's puzzle is set.

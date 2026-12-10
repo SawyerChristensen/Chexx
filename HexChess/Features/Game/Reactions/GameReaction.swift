@@ -26,7 +26,7 @@ enum GameReactions {
         saves: SavedGames = .live
     ) -> [any GameReaction] {
         var reactions: [any GameReaction] = [
-            SoundReaction(players: mode.players),
+            SoundReaction(players: mode.players, sounds: services.sounds),
             HapticReaction(players: mode.players),
             AchievementReaction(players: mode.players, achievements: services.achievements),
             ReviewReaction(players: mode.players, reviews: services.reviews),
