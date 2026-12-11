@@ -48,15 +48,18 @@ final class EarnedAchievementsTests: XCTestCase {
     }
 
     func testEveryMoveOf200GamesEarnsWhat1xAwarded() throws {
-        // Unlocked when the piece is chosen, outside the rules 1.x recorded, or new in 2.0.
+        // Unlocked when the piece is chosen, outside the rules 1.x recorded, or new in 2.0. Hexplorer
+        // counts only the mover's own tiles in 2.0, where 1.x counted either side's:
+        // `testHexplorerIsEarnedOnlyWhere1xGaveIt` holds it to 1.x's.
         let notRecorded: Set<AchievementID> = [
-            .hextraPower, .hexcalibur, .hexcuseMe, .hexcommunicated, .hexodus, .hexistentialCrisis,
+            .hextraPower, .hexcalibur, .hexcuseMe, .hexcommunicated, .hexodus, .hexistentialCrisis, .hexplorer,
         ]
+        let ignored = Set(notRecorded.map(\.rawValue))
         var compared = 0
 
         for (number, v1) in try v1Games().enumerated() {
             let moves = try HexPgnV1.moves(from: v1.hexPgn)
-            let expected = Dictionary(uniqueKeysWithValues: v1.earnedDuring.map { ($0.ply, Set($0.earned)) })
+            let expected = Dictionary(uniqueKeysWithValues: v1.earnedDuring.map { ($0.ply, Set($0.earned).subtracting(ignored)) })
             for (index, game) in try positions(of: moves).enumerated() {
                 let earned = EarnedAchievements.afterMove(game.lastMove!, in: game, players: passAndPlay)
                 let ids = Set(earned).subtracting(notRecorded).map(\.rawValue)
@@ -186,6 +189,32 @@ final class EarnedAchievementsTests: XCTestCase {
         var game = Game(glinski, from: Position(glinski, white: "Ka1 Pf5", black: "Kl6 Qf9"))
         for move in glinski.moves("a1 a2, f9 f5") { game = try game.playing(move).game }
         XCTAssertFalse(EarnedAchievements.hasMovedEveryPieceFromHome(.white, in: game))
+    }
+
+    /// Hexplorer counts the tiles the mover's own pieces landed on, never the other side's (Sawyer,
+    /// December 2026).
+    func testOnlyAPlayersOwnPiecesExploreForHexplorer() throws {
+        var game = Game(glinski)
+        for move in glinski.moves("f5 f6, k7 k6, e4 e5, k6 k5") { game = try game.playing(move).game }
+        let tiles = { (names: [String]) in Set(names.map { self.glinski.board.cell(named: $0)! }) }
+        XCTAssertEqual(EarnedAchievements.tilesLanded(by: .white, in: game), tiles(["f6", "e5"]))
+        XCTAssertEqual(EarnedAchievements.tilesLanded(by: .black, in: game), tiles(["k6", "k5"]))
+    }
+
+    /// 1.x gave Hexplorer once either side had landed on every tile. 2.0 gives it only once the
+    /// mover's own pieces have, so never where 1.x did not, and not everywhere it did.
+    func testHexplorerIsEarnedOnlyWhere1xGaveIt() throws {
+        var withheld = 0
+        for (number, v1) in try v1Games().enumerated() {
+            let gaveIt = Set(v1.earnedDuring.filter { $0.earned.contains(AchievementID.hexplorer.rawValue) }.map(\.ply))
+            for (index, game) in try positions(of: HexPgnV1.moves(from: v1.hexPgn)).enumerated() {
+                let ply = index + 1
+                let earns = EarnedAchievements.afterMove(game.lastMove!, in: game, players: passAndPlay).contains(.hexplorer)
+                if earns { XCTAssertTrue(gaveIt.contains(ply), "game \(number), move \(ply)") }
+                if gaveIt.contains(ply) && !earns { withheld += 1 }
+            }
+        }
+        XCTAssertGreaterThan(withheld, 0, "1.x's games never tell the two rules apart")
     }
 
     func testTakingTheLastPieceButTheKingsEarnsHexistentialCrisisWhoeverTookIt() throws {

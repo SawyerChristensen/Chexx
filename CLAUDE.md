@@ -754,8 +754,9 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
 
 ## Project conventions
 
-- `TO DO.md` is the roadmap; `TO DO_agent.md` and `TO DO_human.md` split open tasks by who does
-  them. Auto-dev works top to bottom and never starts anything under 💡 Ideas.
+- `TO DO.md` is the roadmap and the only list (Sawyer, December 2026): each item is tagged 🤖 agent
+  or 👤 human, with its steps and notes under it. Delete an item once it is done. Auto-dev works top
+  to bottom and never starts anything under 💡 Ideas.
 - When Sawyer has to do something (on a phone, in Xcode, in App Store Connect), say it in plain
   words, step by step.
 - End commit messages with:

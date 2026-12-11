@@ -24,8 +24,9 @@ enum EarnedAchievements {
                 if promotion == .knight { earned.append(.hexcalibur) }
             }
             if game.tally.promotions(by: mover) >= 3 { earned.append(.hexceptionalMorale) }
-            // Every tile landed on at least once, by either side.
-            if game.tally.visited.count == game.board.cellCount { earned.append(.hexplorer) }
+            // Every tile landed on at least once by the mover's own pieces (Sawyer, December 2026;
+            // 1.x counted either side's).
+            if tilesLanded(by: mover, in: game).count == game.board.cellCount { earned.append(.hexplorer) }
             // Fifty moves each.
             if game.records.count > 100 { earned.append(.hexhausted) }
             if record.isEnPassant { earned.append(.hexcuseMe) }
@@ -140,6 +141,12 @@ enum EarnedAchievements {
             }
         }
         return home.isEmpty
+    }
+
+    /// Hexplorer: the tiles `side`'s own pieces have landed on this game. A tile one of them began
+    /// on counts only once one lands there; the other side's moves count for nothing.
+    static func tilesLanded(by side: Side, in game: Game) -> Set<Cell> {
+        Set(game.records.lazy.filter { $0.piece.side == side }.map(\.move.to))
     }
 
     /// Where `side`'s pieces stood as the game began, worked back from where they stand now, so

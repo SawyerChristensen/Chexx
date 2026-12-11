@@ -76,11 +76,9 @@
 
 /* Begin PBXFileReference section */
 		1BAD7814AF114864DBE58241 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
-		29F55D15014FB291C4040ECD /* TO DO_agent.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "TO DO_agent.md"; sourceTree = "<group>"; };
 		5CFEADDBCC440480DE9DC570 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		83FD982D63F19C77EB8F3F87 /* ActivityKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ActivityKit.framework; path = System/Library/Frameworks/ActivityKit.framework; sourceTree = SDKROOT; };
 		87A1F346A31BA8F3345F46B2 /* HexChessTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HexChessTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		8DE778F4F4E5437F3565E14C /* TO DO_human.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "TO DO_human.md"; sourceTree = "<group>"; };
 		A920AD77AA666F6C98A3BB3E /* HexChessUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HexChessUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BE76A9AC2C2A2602009113B4 /* HexChess.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HexChess.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BE7D04AF2E5A77D6000920FC /* HexChessMessages.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HexChessMessages.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -245,8 +243,6 @@
 			isa = PBXGroup;
 			children = (
 				BE8B84BC3006D41C00A55F49 /* TO DO.md */,
-				29F55D15014FB291C4040ECD /* TO DO_agent.md */,
-				8DE778F4F4E5437F3565E14C /* TO DO_human.md */,
 				4E4F99FC22DEB03B2BA52EC4 /* HexChess */,
 				BE7D04B32E5A77D6000920FC /* HexChessMessages */,
 				BE7D04B02E5A77D6000920FC /* Frameworks */,
