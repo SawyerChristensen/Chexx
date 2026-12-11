@@ -2,6 +2,7 @@ import Foundation
 import HexChessCore
 import HexChessFormats
 import HexChessUI
+import UserNotifications
 import XCTest
 @testable import HexChess
 
@@ -312,5 +313,27 @@ final class WireTests: XCTestCase {
         }
         XCTAssertNil(GameNotification.game(in: ["aps": [:]]))
         XCTAssertNil(GameNotification.game(in: ["gameId": ""]))
+    }
+
+    /// A move's notification (the opponent moved, or made the move that ended the game) sounds as
+    /// a piece put down, a file the app carries (`AppBundleTests`), and while the app is open comes
+    /// as a banner alone, since the app plays the piece itself. A resignation, the player's win,
+    /// sounds as the game's win, and a draw offered or accepted as the phone does, open or not.
+    func testAMoveSoundsAsAPieceUnlessTheAppIsOpenAndAResignationAsAWin() throws {
+        let pushes = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: example("pushes")) as? [String: [String: [AnyHashable: Any]]])
+        for (news, versions) in pushes {
+            let isMove = news == "turn" || news == "over"
+            let expected = isMove ? NotificationManager.Sound.move.rawValue
+                : news == "resigned" ? NotificationManager.Sound.win.rawValue : "default"
+            for (version, payload) in versions {
+                let sound = (payload["aps"] as? [String: Any])?["sound"] as? String
+                XCTAssertEqual(sound, expected, "\(news), \(version)")
+                XCTAssertEqual(
+                    GameNotification.presentation(of: payload),
+                    isMove ? [.banner, .list] : [.banner, .list, .sound], "\(news), \(version)")
+            }
+        }
+        XCTAssertEqual(GameNotification.presentation(of: ["aps": ["sound": "default"]]), [])
     }
 }

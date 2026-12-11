@@ -10,6 +10,20 @@ import AppKit
 // notification registration. The resulting APNs device token goes to the Hex Chess server
 // (`Account.setDeviceToken`), which sends it the opponent's-move alerts.
 struct NotificationManager {
+    /// The sounds the app's own notifications play, at the top of the app
+    /// (`Resources/NotificationSounds`), where iOS and macOS look for a notification's sound. A
+    /// notification naming a file the app lacks plays the device's own sound, and nothing fails.
+    /// iOS plays uncompressed or IMA4 audio up to 30 seconds, so the win is the game's MP3
+    /// converted (`afconvert -f caff -d ima4 game_win.mp3 notification_win.caf`).
+    nonisolated enum Sound: String, CaseIterable {
+        /// A move online, the piece put down, which the server names in its push
+        /// (`Backend/cloudflare/src/push/push.ts`).
+        case move = "notification_move.caf"
+        /// The opponent resigned, which the server names too, and the day's puzzle is ready
+        /// (`PuzzleReminders`): the game's win.
+        case win = "notification_win.caf"
+    }
+
     /// `completion` runs on the main actor, whichever thread the system answers on. Offline there is
     /// no push: no server would hear of the token.
     static func requestAuthorization(completion: @escaping @MainActor @Sendable (Bool) -> Void) {

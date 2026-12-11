@@ -28,7 +28,7 @@ Change a file only with both sides.
 | `player.json` | `GET /v1/players/<id>` |
 | `live-activity-request.json` | `PUT /v1/games/<code>/live-activity`: the Lock Screen's activity of the game, its push token and the name it shows the opponent by |
 | `live-activity-pushes.json` | what the server pushes to that activity, as APNs delivers it: the game after Alice's `Rxi2+` and after her mate, as Bob (White) sees it. `WireTests` decodes each as ActivityKit does and checks it is the app's own `LiveGame`. Written by the server's `liveGame` and `livePayload` (`src/push/live.ts`), not recorded |
-| `pushes.json` | every notification about a game, as APNs delivers it: the opponent moved, made the move that ended the game, resigned, offered a draw or accepted yours; each with the opponent's name and without. Its `loc-key` is a key in `HexChess/Resources/Localizable.xcstrings`, which `WireTests` checks in every language |
+| `pushes.json` | every notification about a game, as APNs delivers it: the opponent moved, made the move that ended the game, resigned, offered a draw or accepted yours; each with the opponent's name and without. Its `loc-key` is a key in `HexChess/Resources/Localizable.xcstrings`, which `WireTests` checks in every language, and a move's or a resignation's `sound` is a file the app carries (`HexChess/Resources/NotificationSounds`), which it checks too |
 
 The resignation and the draws are two more games, of another alice and bob who both began at
 1000, recorded from the server as its own tests run it: in QMSJQN Bob offers a draw after two

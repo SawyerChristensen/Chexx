@@ -75,12 +75,11 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         }
     }
 
-    // A game's notification while the app is open, on the menu say, shows as a banner too: the
-    // server sends one only when the player has no socket open to that game.
+    // A game's notification while the app is open, on the menu say, shows as a banner too.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        GameNotification.game(in: notification.request.content.userInfo) == nil ? [] : [.banner, .list, .sound]
+        GameNotification.presentation(of: notification.request.content.userInfo)
     }
 
     // handle Google Sign-In callback
@@ -157,12 +156,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         }
     }
 
-    // A game's notification while the app is open, on the menu say, shows as a banner too: the
-    // server sends one only when the player has no socket open to that game.
+    // A game's notification while the app is open, on the menu say, shows as a banner too.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        GameNotification.game(in: notification.request.content.userInfo) == nil ? [] : [.banner, .list, .sound]
+        GameNotification.presentation(of: notification.request.content.userInfo)
     }
 
     // handle Google Sign-In callback
@@ -191,5 +189,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
 enum GameNotification {
     nonisolated static func game(in userInfo: [AnyHashable: Any]) -> String? {
         (userInfo["gameId"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    /// How one is shown while the app is open (`willPresent`): as a banner, since the server sends
+    /// one only when the player has no socket open to that game. A move's sounds as a piece put
+    /// down (`NotificationManager.Sound.move`) when the app is shut or behind another, and comes
+    /// without it while the app is open, which plays the piece itself (Sawyer, December 2026). The
+    /// rest keep their sound: a resignation the win's, a draw the phone's. Anything else, a
+    /// puzzle's reminder, is not shown.
+    nonisolated static func presentation(of userInfo: [AnyHashable: Any]) -> UNNotificationPresentationOptions {
+        guard game(in: userInfo) != nil else { return [] }
+        let sound = (userInfo["aps"] as? [String: Any])?["sound"] as? String
+        return sound == NotificationManager.Sound.move.rawValue ? [.banner, .list] : [.banner, .list, .sound]
     }
 }

@@ -10,7 +10,7 @@
             "alice"
           ]
         },
-        "sound": "default",
+        "sound": "notification_move.caf",
         "thread-id": "game-IIEHEI"
       },
       "gameId": "IIEHEI"
@@ -22,7 +22,7 @@
           "body": "Your opponent made a move. It's your turn!",
           "loc-key": "Your opponent made a move. It's your turn!"
         },
-        "sound": "default",
+        "sound": "notification_move.caf",
         "thread-id": "game-IIEHEI"
       },
       "gameId": "IIEHEI"
@@ -39,7 +39,7 @@
             "alice"
           ]
         },
-        "sound": "default",
+        "sound": "notification_move.caf",
         "thread-id": "game-IIEHEI"
       },
       "gameId": "IIEHEI"
@@ -51,7 +51,7 @@
           "body": "Your opponent made a move. The game is over.",
           "loc-key": "Your opponent made a move. The game is over."
         },
-        "sound": "default",
+        "sound": "notification_move.caf",
         "thread-id": "game-IIEHEI"
       },
       "gameId": "IIEHEI"
@@ -68,7 +68,7 @@
             "alice"
           ]
         },
-        "sound": "default",
+        "sound": "notification_win.caf",
         "thread-id": "game-IIEHEI"
       },
       "gameId": "IIEHEI"
@@ -80,7 +80,7 @@
           "body": "Your opponent resigned. You won!",
           "loc-key": "Your opponent resigned. You won!"
         },
-        "sound": "default",
+        "sound": "notification_win.caf",
         "thread-id": "game-IIEHEI"
       },
       "gameId": "IIEHEI"

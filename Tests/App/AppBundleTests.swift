@@ -1,7 +1,9 @@
+import AVFoundation
 import HexChessCore
 import HexChessUI
 import UIKit
 import XCTest
+@testable import HexChess
 
 /// What the built app carries inside it, checked on the app these tests run in.
 ///
@@ -33,6 +35,20 @@ final class AppBundleTests: XCTestCase {
             for sound in SoundEffects.Sound.allCases {
                 XCTAssert(names.contains(sound.rawValue), "\(host.lastPathComponent) has no \(sound.rawValue)")
             }
+        }
+    }
+
+    /// A notification's own sound must be at the top of the app, as audio iOS plays for one:
+    /// uncompressed, IMA4, µ-law or a-law, under 30 seconds. One it cannot find or play sounds as
+    /// the phone's own, and nothing else notices; the server names a move's and a resignation's
+    /// (`Backend/cloudflare/src/push/push.ts`).
+    func testTheAppCarriesEveryNotificationSoundInAFormItPlays() throws {
+        let playable = [kAudioFormatLinearPCM, kAudioFormatAppleIMA4, kAudioFormatULaw, kAudioFormatALaw]
+        for sound in NotificationManager.Sound.allCases {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: sound.rawValue, withExtension: nil), "no \(sound.rawValue)")
+            let file = try AVAudioFile(forReading: url)
+            XCTAssert(playable.contains(file.fileFormat.streamDescription.pointee.mFormatID), sound.rawValue)
+            XCTAssertLessThan(Double(file.length) / file.fileFormat.sampleRate, 30, sound.rawValue)
         }
     }
 

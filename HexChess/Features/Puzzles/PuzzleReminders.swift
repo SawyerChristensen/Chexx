@@ -84,7 +84,7 @@ extension PuzzleReminders.Reminder {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
-        content.sound = .default
+        content.sound = UNNotificationSound(named: UNNotificationSoundName(NotificationManager.Sound.win.rawValue))
         let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: time)
         return UNNotificationRequest(
             identifier: PuzzleReminders.identifierPrefix + String(day), content: content,

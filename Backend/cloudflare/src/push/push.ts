@@ -10,6 +10,12 @@
 // carries the game's code, and 2.0 opens the game when the notification is tapped. A game's
 // notifications share one collapse id: the newest replaces the last.
 //
+// A move's notification (`turn`, `over`) sounds as a piece put down: `notification_move.caf`, which
+// the app carries (`HexChess/Resources/NotificationSounds`); a build without it plays the phone's
+// own sound. The app shows it without its sound while it is open, since the app plays the piece
+// itself. A resignation, the player's win, sounds as the game's win (`notification_win.caf`). A draw
+// offered or accepted plays the phone's own sound.
+//
 // Each device row says whether it is a build run from Xcode, whose token only the APNs sandbox knows.
 // With no APNs key (a local run), and for Android while FCM is stubbed, what would have been sent is
 // kept in D1's `pushes`, for `GET /v1/dev/pushes`.
@@ -38,12 +44,21 @@ export const newsWords: Record<GameNews, { named: string; unnamed: string }> = {
   drawAccepted: { named: "%@ accepted your draw offer.", unnamed: "Your opponent accepted your draw offer." },
 };
 
+/** The sound each notification plays: a file in the app, or the phone's own. */
+export const newsSounds: Record<GameNews, string> = {
+  turn: "notification_move.caf",
+  over: "notification_move.caf",
+  resigned: "notification_win.caf",
+  drawOffered: "default",
+  drawAccepted: "default",
+};
+
 export function newsPayload(news: GameNews, opponentName: string, code: string) {
   const { named, unnamed } = newsWords[news];
   // A function, so that a name with `$&` in it is put in as it is.
   const words = opponentName ? { body: named.replace("%@", () => opponentName), "loc-key": named, "loc-args": [opponentName] } : { body: unnamed, "loc-key": unnamed };
   return {
-    aps: { alert: { title: "Hex Chess", ...words }, sound: "default", "thread-id": `game-${code}` },
+    aps: { alert: { title: "Hex Chess", ...words }, sound: newsSounds[news], "thread-id": `game-${code}` },
     gameId: code,
   };
 }

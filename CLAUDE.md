@@ -536,6 +536,12 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   (`[from, to]`, the ply counted from 0) and the end it saw, and hears the opponent's over a
   websocket (`GameSocket`, which reconnects and pings), with push for a game not on screen. A
   turn notification's tap opens its game (`AppDelegate`, `QuickActionManager.pendingGame`).
+  A move's notification sounds as a piece put down, but comes silent while the app is open,
+  which plays the piece itself (`GameNotification.presentation`); the opponent's resignation and a
+  puzzle's reminder sound as a win, and a draw offered or accepted as the phone does (Sawyer,
+  December 2026): `NotificationManager.Sound`, files at the top of the app
+  (`Resources/NotificationSounds`), which the server's push names. A name the app lacks plays the
+  phone's own sound and nothing fails; `AppBundleTests` checks they are there and playable.
   The Lock Screen's Live Activity is updated by the app while it runs and by the server while
   it sleeps, as a locked phone's app soon does: the activity's push token goes to the server
   (`OnlineMatch.followLiveActivity`), which pushes the game to it after each of the opponent's
