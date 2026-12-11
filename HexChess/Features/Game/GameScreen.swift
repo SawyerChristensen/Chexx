@@ -41,6 +41,11 @@ struct GameScreen: View {
             }
             if showsResult, let outcome = controller.game.outcome {
                 result(outcome, seats)
+                    // Over the table while it fades out too: a view leaving a `ZStack` by a
+                    // transition is drawn behind the views still in it unless it says otherwise,
+                    // and at View Board the card and its dimming dropped under the board for
+                    // their fade, only their corners showing round it (Sawyer, December 2026).
+                    .zIndex(1)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
