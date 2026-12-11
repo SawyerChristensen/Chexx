@@ -2,8 +2,7 @@ import Foundation
 import HexChessCore
 import SwiftUI
 
-/// Two players on one board and nothing else: for previews, UI tests and trying the board on a
-/// device. Not part of the game.
+/// Two players on one board and nothing else: for previews and UI tests. Not part of the game.
 public struct BoardPlayground: View {
     /// Every game so far, the last being the one on the board.
     @State private var games: [Game]
@@ -94,8 +93,8 @@ public struct BoardPlayground: View {
 
 extension BoardPlayground {
     /// Launching with `-boardTrial game` or `-boardTrial promoting` opens the playground in place of
-    /// the menu. The HexChess Board Trial scheme passes it, and so do the UI tests. An argument in
-    /// that form lands in `UserDefaults`' argument domain, which is never saved.
+    /// the menu, for the UI tests (`BoardTrialUITests`). An argument in that form lands in
+    /// `UserDefaults`' argument domain, which is never saved.
     public static let launchKey = "boardTrial"
 
     /// The playground the launch arguments ask for, or `nil` for a normal launch.

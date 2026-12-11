@@ -9,8 +9,8 @@ struct HexChessApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     #endif
 
-    /// The new SwiftUI board on its own, when launched with `-boardTrial` to try it (phase 5 of the
-    /// 2.0 plan). `nil` for a normal launch.
+    /// The board on its own, when a UI test launches the app with `-boardTrial`. `nil` for a normal
+    /// launch.
     private let boardTrial = BoardPlayground.requested()
 
     var body: some Scene {

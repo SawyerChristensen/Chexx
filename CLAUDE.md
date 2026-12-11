@@ -747,9 +747,9 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   localized. Each board tile is an element, `A11y.Board.tile("f5")`, and the move list's
   accessibility value is every move in notation.
 - UI tests launch with `-uiTesting`: no Firebase, server, Game Center or push, and saved games in
-  their own folder (`AppEnvironment`). `-boardTrial game` (or `promoting`) opens `BoardPlayground` instead of
-  the menu, as does the **HexChess Board Trial** scheme, a Release build for trying the board on an
-  iPhone.
+  their own folder (`AppEnvironment`). `-boardTrial game` (or `promoting`) opens `BoardPlayground`, the
+  board alone, instead of the menu (`BoardTrialUITests`). The scheme that opened it on an iPhone,
+  HexChess Board Trial, was removed (Sawyer, December 2026).
 - `PerftTests` pins move generation: 51, 2,586, 137,858 and 7,282,418 positions at depths 1 to 4
   (51 is Gliński's published figure). If one changes, your change broke move generation; don't
   update the number.

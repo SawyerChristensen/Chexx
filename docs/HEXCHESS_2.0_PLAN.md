@@ -806,7 +806,10 @@ playing online) in section 10.
 
 ### The phase 5 trial (Sawyer)
 
-D4 hangs on this: if the new board feels worse than the SpriteKit one, it is replaced by a thin
+Over: the HexChess Board Trial scheme it used was removed on 11 December 2026, at Sawyer's word.
+What follows is kept as it was run.
+
+D4 hung on this: if the new board feels worse than the SpriteKit one, it is replaced by a thin
 SpriteKit renderer behind the same `BoardView`. About 20 minutes, with the iPhone plugged in.
 
 1. **Feel.** In Xcode pick the **HexChess Board Trial** scheme (the menu just right of the Run
