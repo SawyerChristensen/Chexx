@@ -11,50 +11,8 @@ log, the device pass, *Before 2.0 ships*). The server: `docs/CLOUDFLARE_PLAN.md`
 
 ---
 
-## 🎮 In 2.0: the game screen, as chess.com has it
-Decided 2026-12-05: this ships in 2.0.
-- [x] Game screen: the moves in a bar under the top bar, the move on the board marked — 👤 human
-- [x] Game screen: a player bar over and under the board, as chess.com has — 🤖 agent · 👤 human
-- [x] Game screen: captured pieces and material lead in the player bars — 🤖 agent
-- [x] Game screen: last move's two tiles tinted  (tastefully, our board is beige)— 🤖 agent
-- [x] Game screen: step back and forward through the moves — 🤖 agent
-- [x] Game screen: coordinates round the board's edge, with a setting — 🤖 agent · 👤 human
-- [x] Game screen: dots on the tiles a piece may move to, a star where a pawn is promoted, and a red glow round a piece it may take — 🤖 agent
-- [x] Game screen: Resign and Offer Draw online, Undo against the CPU and in Pass & Play — 🤖 agent · 👤 human
-  - [x] built: beside the step buttons under the board, a flag (Resign, online, nearby and against the CPU) and a ½ (Offer Draw, online), which ask first, and an arrow (Undo) against the CPU and in Pass & Play; the server takes a resignation and a draw offer
-  - [x] the server deployed to staging (2026-12-06), with notifications of a resignation, a draw offered or accepted, and the last move
-  - [x] the checks on two phones — 👤 human
-- [x] Game screen: game-over card with player names, Rematch, New Game, Review and Share — 👤 human
-  - [x] rebuilt: both players, the score, Rematch and View Board (which is the review: step back through the game)
-  - [x] New Game, back to the menu page the game was started from: beside View Board under Rematch, and under View Board online and nearby, where it replaces Main Menu
-  - [x] Share, the arrow at the card's top corner, to the system's share sheet: the game's link, alone, which a message shows as one bubble with a picture of the finished board (Sawyer, 2026-12-08: "why dont we just send a link that has a picture built in like the game invite?")
-  - [x] after View Board, a checkered flag in the row under the board brings the card back
-  - [x] the link opens the game in Hex Chess to step through: the whole game is in the link (nothing is kept on a server), with who played; opened, the players show by the names in the link, or by their name and picture as the server has them now
-  - [x] the Worker that draws a shared game's board is live, and the studio's site names `/hexchess/game` in its association file, so a tap on a link opens the app (both 2026-12-10)
-  - [x] the link's preview in a message is that game's board, with how it ended for its title: a small Worker of its own on the studio's site, `hexchess-share`, plays the link's moves again and draws it, and keeps nothing (`Backend/cloudflare/src/share`). The picture is beige and from White's side, the title in English. The share sheet leaves out Reminders
-  - [x] a look on a phone — 👤 human
-- [x] Add an option for app themes somewhere. default to beige, but allow a green color scheme thats like chess.com's. maybe a third color scheme as well. possibly but this in settings?
-  - [x] Settings ▸ Theme: Honey (the beige of before, the default), Fern and Navy, as a row of swatches. The board, the menu's buttons and pickers, the top bar's icons, a game's bars and game-over card, the Puzzles tab, the Learn tab's boards and the Live Activity follow it
-  - [x] The iMessage app follows it: the app and the iMessage app share the theme and four switches through an App Group (`group.SawyerChristensen.Chexx`), and a change in one is the other's
-- [x] Puzzles tab: a year of checkmates in two and three moves, in place of "win material" — 🤖 agent
-  - [x] every puzzle has one answer (proved by trying every move), the defender holds out as long as it can, and the side to move is never ahead in material; the heading says "Mate in 2"
-  - [x] Show next move, in place of Show solution: each press makes one move of the solution, so a mate in three becomes a mate in two to find
-  - [x] Hint, left of Show next move: the piece to move rises a little and rocks twice where it stands, untinted, and nothing moves
-  - [x] Settings ▸ Show Coordinates puts the letters and numbers round the puzzle's board too
-- [x] Checkmate: the mated king hops a little, turning a quarter of a circle in the air, lands on its side, and its tile fades to red, in games, puzzles and the iMessage app — 🤖 agent
-  - [x] a look on a phone, in a game and in an iMessage bubble — 👤 human
-- [x] The iMessage app, rebuilt for 2.0 — 🤖 agent · 👤 human
-  - [x] built: one live board that glides from the menu to the game, a gear with the theme and the shared switches, bubbles drawn by the app close up on the move just made, and captions that say the move ("Bishop to a4 · Your turn" to whoever receives it, "Waiting for opponent…" to whoever sent it)
-  - [x] in a game: the moves in a bar at the top, step buttons that only look back, and a flag that resigns (asks first; 1.x reads past it)
-  - [x] the checks on two phones — 👤 human
-- [x] New Game Center achievements
-  - [x] built: Hexcuse Me, Hexcommunicated, Hexodus, Hexistential Crisis, Close Hexcounters, Sixth Sense and Hextraordinary, and Hexecutioner renamed Hexterminator in English (📎 Reference) — 🤖 agent
-  - [x] in App Store Connect: the 18 that 2.0 adds, created 8 December 2026 by `scripts/create_achievements.py`, to go to review with 2.0, all in 29 languages with their badges since 9 December 2026 — 🤖 agent
-  - [x] Hexclusion Zone (a smothered mate) taken out of the app, 8 December 2026: far too hard to earn on Gliński's board. Deleted from App Store Connect on 9 December 2026, never having been live: 930 points in all — 🤖 agent
-- [x] Update the Game Center achievement icons: the nine live achievements have the new badges, all 29 languages and Hexterminator's English name in a version 3 of each, made 8 December 2026 by `scripts/create_achievements.py --new-versions`, which goes to review with 2.0. The seven newest were drawn the same day and have been in App Store Connect since 9 December 2026 — 🤖 agent
-- [x] Ask for a rating after every win against the CPU or a person elsewhere (online, nearby), and when the puzzle streak reaches two days; the system shows it at most three times a year
-- [x] SharePlay: play a friend over FaceTime — 👤 human
-  - [x] built: on a FaceTime call the main menu has SharePlay; one press, the other takes FaceTime's Join, and both are at the board. Rematch swaps sides. Unrated, as over Bluetooth
+## 🎮 In 2.0
+- [~] SharePlay: play a friend over FaceTime — 👤 human
   - [ ] the checks on two devices — 👤 human. The simulator has no FaceTime, so only two devices on two Apple Accounts can try it.
     - [ ] Run the app from Xcode on your iPhone. It has a capability, Group Activities, which Xcode should add to your developer account by itself. If it says the provisioning profile doesn't include it: click the project, then the HexChess target, then **Signing & Capabilities**, and press **Try Again**. Run once on **My Mac** too, so the Mac gets it.
     - [ ] Put the same build on a second device signed in to another Apple Account, and FaceTime it from the first.
@@ -63,18 +21,12 @@ Decided 2026-12-05: this ships in 2.0.
     - [ ] Play a few moves. Put one phone on its home screen, move on the other, and come back: the move is there.
     - [ ] Resign on one: both show the card with **Rematch**. Press it on one: a new game opens on both, sides swapped.
     - [ ] Leave the call on one phone: the other's bar says "Your opponent left".
-- [x] Graphics for all listings
-- [x] Updated "Whats New" text: rewritten for 2.0 as it is (2026-12-08), in English and the 28 other store languages, and uploaded to version 2.0 in App Store Connect — 🤖 agent
 
 ## 🚀 Ship 2.0
 Launch is **1 January 2027** (Sawyer, 2026-12-11). iOS 2.0 and Mac 2.0 are both set to release by
 themselves after App Review, no earlier than **31 December at 3 p.m. Pacific** (midnight on
 1 January in Central Europe), in place of a manual release; if Apple approves later, each goes live
 the moment it is approved. Claude never uploads, deploys, merges into `main`, tags or pushes.
-- [x] The 2.0 device pass: the Mac, iMessage, and what only a phone shows — 👤 human
-- [x] Words: What's New for 2.0, and the drafted translations — 👤 human
-- [x] App Store Connect: the 2.0 versions, new screenshots — 👤 human. iOS 2.0 and Mac 2.0 made (the Mac's renumbered from 1.0, 2026-12-11), the 26 achievements in 2.0's draft submission (2026-12-09), and screenshots in every store language for iPhone, iPhone Duo, iPad, the Mac and the iMessage app (2026-12-10 and 11)
-- [x] App Privacy answers and the privacy policy — 👤 human
 - [ ] Upload 2.0, and the TestFlight checks on staging — 👤 human. By about 14 December. The parts are those of the device pass, `docs/HEXCHESS_2.0_PLAN.md` §11.
   - [ ] In Xcode: **Any iOS Device**, Product ▸ Archive, then Distribute App ▸ App Store Connect. The same with **Any Mac**.
   - [ ] TestFlight plays on the staging server. Add yourself as a tester, then:
@@ -86,7 +38,6 @@ the moment it is approved. Claude never uploads, deploys, merges into `main`, ta
 - [ ] A longer TestFlight with friends — 👤 human. A week or two, a few friends, on iPhone and iPad (decision D1). With launch on 1 January there is no room for it before review: either friends test the review build while it waits for review and for launch day, or this is skipped. A serious bug they find then means a new build and a new review, over Christmas. Your call.
 - [ ] Launch day (C6): production, review, the import, the scheduled release — 👤 human · 🤖 agent. The dates work back from 1 January, leaving room for a rejection and a second try before Christmas slows App Review. The server's commands: `Backend/cloudflare/README.md`, *Launch day (phase C6)*.
   - [ ] 👤 **11 December:** submit the featuring nomination, saved as a draft on 2026-12-11 (publish date 1 January): App Store Connect ▸ Hex Chess ▸ **Featuring** ▸ **Nominations** ▸ "Hex Chess 2.0: Chess on Hexagons, Rebuilt for Every Device". Read it, change what you like, press **Submit**. Apple wants three weeks' notice. It is separate from App Review: the app need not be submitted or approved first.
-  - [x] 🤖 Production is set up (2026-12-11, at Sawyer's word): its database and photo bucket in eastern North America (`enam`: most of 1.x's players who chose a flag are in the Americas), the tables made, the server deployed (version `c66f0e8b`), and `https://hexchess.owlorchard.com/v1/health` says `ok`.
   - [ ] 👤 **Now:** production's three secret keys, which only you put in. Until they are in, signing in to production fails. In Terminal, in `~/Documents/Chexx/Backend/cloudflare`:
     1. In Finder, open the Bin, and drag `hexchess-2ca93-6b8b2a5a315e.json` (the Google key you kept) to Downloads. In Google Cloud ▸ IAM & Admin ▸ Service Accounts ▸ `hexchess-worker` ▸ **Keys**, check that a key whose ID starts `6b8b2a5a315e` is listed; if not, that key was deleted, and you make a new one there (Add key ▸ Create new key ▸ JSON) and use it instead.
     2. `openssl rand -base64 48 | npx wrangler secret put SESSION_SECRET`
@@ -119,7 +70,6 @@ the moment it is approved. Claude never uploads, deploys, merges into `main`, ta
   - [ ] 👤 Say whether the package name `com.owlorchard.hexchess` is right, and try the app in Android Studio. None of it holds 2.0 up.
 
 ## ❓ Open questions (not blocking)
-- [x] Achievements: who earns Hexplorer — 👤 human. Only the tiles the player's own pieces land on count (Sawyer, 2026-12-11; 1.x counted either side's)
 - [ ] A sound of its own for a draw — 👤 human. A draw plays the loss sound, as it always has, which may read as "you lost". A neutral one needs a sound file.
 - [ ] Country list: territories too? — 👤 human. The list has every sovereign state and some territories (Puerto Rico, Hong Kong, Taiwan, the Cayman Islands). 36 more codes the system knows are left out, mostly territories such as Gibraltar, Greenland, the Faroe Islands, the Falklands, French Polynesia and the US Virgin Islands; a few aren't places at all (EU, UN), and two have no flag emoji (Bouvet, Heard & McDonald).
 - [ ] The game written out as text: delete it, or give it a Copy Moves button? — 👤 human. `GameTranscript.text` writes a finished game with its moves numbered, and is tested, but nothing has sent it since Share sends the link alone.
