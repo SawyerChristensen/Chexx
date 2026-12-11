@@ -1,11 +1,12 @@
 import HexChessUI
 import SwiftUI
 
-/// The game's moves down the Mac's panel beside the board (`BoardPageArrangement.panel`), one row
-/// per full move, as a desktop chess app lists them: the move's number, White's move and Black's,
-/// under the game's name. A phone has them in a bar across the top instead (`MoveHistoryStrip`),
-/// and this marks them as that does: the move the board shows on a filled accent capsule, and a
-/// click on a move shows the board as it stood after it. The newest move stays in sight, and
+/// The game's moves down the panel beside the board (`BoardPageArrangement.panel`, `narrowPanel`),
+/// one row per full move, as a desktop chess app lists them: the move's number, White's move and
+/// Black's, under the game's name. A phone has them in a bar across the top instead
+/// (`MoveHistoryStrip`), and this marks them as that does: the move the board shows on a filled
+/// accent capsule, and a click or a tap on a move shows the board as it stood after it. In the
+/// narrow panel (an iPhone Duo open) it is a size smaller, as the strip's words are. The newest move stays in sight, and
 /// stepping through the game keeps the move shown in sight. It is only as tall as its moves, down
 /// to as tall as it is given, and then scrolls (Sawyer, December 2026: as tall as the panel from
 /// the first move, it was mostly empty).
@@ -17,14 +18,18 @@ struct MoveList: View {
     let track: Color
     /// The words on the move the board shows, which is filled with the accent.
     let wordsOnAccent: Color
+    /// In the narrow panel: a size smaller.
+    var isNarrow = false
     let show: (Int) -> Void
 
     @Environment(\.appTheme) private var theme
 
-    private static let rowHeight: CGFloat = 34
+    private var rowHeight: CGFloat { isNarrow ? 30 : 34 }
     /// The width of the moves' numbers, enough for three digits and the point.
-    private static let numberWidth: CGFloat = 48
-    private static let margin: CGFloat = 14
+    private var numberWidth: CGFloat { isNarrow ? 34 : 48 }
+    private var margin: CGFloat { isNarrow ? 10 : 14 }
+    /// Round a move, inside the capsule the one the board shows is on.
+    private var capsulePadding: CGFloat { isNarrow ? 6 : 9 }
     private static let end = "end"
 
     private struct Pair {
@@ -47,11 +52,11 @@ struct MoveList: View {
                 .foregroundStyle(Color.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .padding(.horizontal, Self.margin)
+                .padding(.horizontal, margin)
                 .frame(maxWidth: .infinity)
-                .frame(height: Self.rowHeight + 8)
+                .frame(height: rowHeight + 8)
             Divider()
-                .padding(.horizontal, Self.margin)
+                .padding(.horizontal, margin)
             rows
         }
         .background(track, in: .rect(cornerRadius: 12, style: .continuous))
@@ -77,7 +82,7 @@ struct MoveList: View {
                 }
                 .padding(.top, 6)
             }
-            .frame(maxHeight: CGFloat(pairs.count) * Self.rowHeight + 12)
+            .frame(maxHeight: CGFloat(pairs.count) * rowHeight + 12)
             // A new row lengthens the list as it comes, rather than all at once.
             .animation(.smooth(duration: 0.25), value: pairs.count)
             // From the top while they fit, and opened at the newest once they do not: anchored at
@@ -87,14 +92,22 @@ struct MoveList: View {
                 withAnimation { proxy.scrollTo(Self.end, anchor: .bottom) }
             }
             .onChange(of: shownPly) {
-                withAnimation {
-                    if shownPly >= moves.count {
-                        proxy.scrollTo(Self.end, anchor: .bottom)
-                    } else {
-                        proxy.scrollTo(max((shownPly + 1) / 2, 1), anchor: .center)
-                    }
-                }
+                withAnimation { showShownMove(proxy) }
             }
+            // The panel changed height (a window resized, an iPhone Duo folded or unfolded): the
+            // list kept its old place, and the newest move stood half out of sight under its foot.
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { _ in
+                showShownMove(proxy)
+            }
+        }
+    }
+
+    /// The move the board shows in sight: the newest at the foot, an earlier one in the middle.
+    private func showShownMove(_ proxy: ScrollViewProxy) {
+        if shownPly >= moves.count {
+            proxy.scrollTo(Self.end, anchor: .bottom)
+        } else {
+            proxy.scrollTo(max((shownPly + 1) / 2, 1), anchor: .center)
         }
     }
 
@@ -102,7 +115,7 @@ struct MoveList: View {
         HStack(spacing: 4) {
             Text(verbatim: "\(pair.number).")
                 .foregroundStyle(Color.secondary)
-                .frame(width: Self.numberWidth, alignment: .leading)
+                .frame(width: numberWidth, alignment: .leading)
             move(pair.white, ply: pair.number * 2 - 1)
             Group {
                 if let black = pair.black {
@@ -112,9 +125,9 @@ struct MoveList: View {
                 }
             }
         }
-        .font(.phone(.body, design: .serif).monospacedDigit())
-        .padding(.horizontal, Self.margin)
-        .frame(height: Self.rowHeight)
+        .font(.phone(isNarrow ? .subheadline : .body, design: .serif).monospacedDigit())
+        .padding(.horizontal, margin)
+        .frame(height: rowHeight)
     }
 
     /// A move, which a click shows on the board, in a half of the row; the one the board shows on
@@ -124,7 +137,7 @@ struct MoveList: View {
         return Text(verbatim: notation)
             .fontWeight(isShown ? .semibold : .regular)
             .foregroundStyle(isShown ? wordsOnAccent : Color.primary)
-            .padding(.horizontal, 9)
+            .padding(.horizontal, capsulePadding)
             .padding(.vertical, 3)
             .background {
                 if isShown {

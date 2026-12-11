@@ -13,7 +13,7 @@ final class PlayerNoteTests: XCTestCase {
     private let drawAgreed = PlayerNote.Kind.score("½", won: false, how: .drawAgreed)
     /// What a bar may come to say online, besides its turn and check.
     private var online: [PlayerNote.Kind] { [resigned, .drawOffered, drawAgreed] }
-    private let arrangements: [BoardPageArrangement] = [.stacked, .column, .panel]
+    private let arrangements: [BoardPageArrangement] = [.stacked, .column, .panel, .narrowPanel]
 
     /// How wide `view` is, as `arrangement` draws it, when it may be as wide as it likes: what the
     /// bar is laid out by, and the Mac's panel too.
@@ -61,7 +61,7 @@ final class PlayerNoteTests: XCTestCase {
     /// Kept elsewhere, the room would cut most names short in many languages: there a wider note
     /// takes what the name leaves, and says less where that is too little.
     func testElsewhereTheRoomIsKeptOnlyForTheTurnAndCheck() {
-        for arrangement in [BoardPageArrangement.stacked, .column] {
+        for arrangement in [BoardPageArrangement.stacked, .column, .narrowPanel] {
             XCTAssertEqual(
                 idealWidth(PlayerNote(kind: .yourTurn, turn: .yourTurn, later: online), in: arrangement),
                 idealWidth(PlayerNote(kind: .yourTurn, turn: .yourTurn), in: arrangement), accuracy: 0.5,

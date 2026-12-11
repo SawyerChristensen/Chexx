@@ -17,7 +17,8 @@ import SwiftUI
 /// bar glided between them).
 ///
 /// Where the system's bars run down the side of the screen (an iPhone Duo), nothing is drawn along
-/// its top and bottom: the board may go to within a tile's radius of those edges.
+/// its top and bottom: the board may go to within a tile's radius of those edges, and what stands
+/// over and under it keeps a margin from them (`gapOutside`).
 struct BoardPage<Board: View, Above: View, Heading: View, Footer: View, Below: View>: View {
     private let shape: BoardShape
     private let board: Board
@@ -39,8 +40,7 @@ struct BoardPage<Board: View, Above: View, Heading: View, Footer: View, Below: V
     ///   - shape: The board's shape, which says how large it can be drawn.
     ///   - above: Over the heading, half way between it and the top bar, in a band of its own
     ///     height that is left empty under the footer too, so the board stays centred; at the top
-    ///     of the column where it is wide, and under the heading in the Mac's panel (a game's
-    ///     moves).
+    ///     of the column where it is wide, and under the heading in a game's panel (its moves).
     ///   - hugsBoard: The board is in the middle of the screen, the heading and the footer are
     ///     against it, as a game's player bars are, `above` is a bar across the space, half way
     ///     between the top bar and the heading, and `below` half way between the footer and the
@@ -48,7 +48,7 @@ struct BoardPage<Board: View, Above: View, Heading: View, Footer: View, Below: V
     ///   - heading: Over the board, or at the top of the column.
     ///   - footer: Under the board, or under the heading in the column.
     ///   - below: The mirror of `above`: under the footer, at the foot of the column, and over the
-    ///     footer in the Mac's panel (a game's step buttons).
+    ///     footer in a game's panel (its step buttons).
     init(
         shape: BoardShape,
         aboveHeight: CGFloat = 0,
@@ -74,7 +74,16 @@ struct BoardPage<Board: View, Above: View, Heading: View, Footer: View, Below: V
     private let hugsBoard: Bool
 
     /// The least gap over the heading and under the footer: room for `above` and a margin round it.
-    private var gapOutside: CGFloat { aboveHeight > 0 ? aboveHeight + 16 : 8 }
+    /// Under a top bar and over a tab bar a little is enough. Where the bars run down the side (an
+    /// iPhone Duo closed), the space runs to the screen's edges, and the margin is from them: at 8
+    /// points the Puzzles tab's streak all but touched the top edge (Sawyer, December 2026).
+    private var gapOutside: CGFloat {
+        if aboveHeight > 0 { return aboveHeight + 16 }
+        return hasVerticalBar ? Self.screenEdgeMargin : 8
+    }
+
+    /// From the screen's top and bottom edges, where nothing else is drawn there.
+    private static var screenEdgeMargin: CGFloat { 28 }
 
     var body: some View {
         GeometryReader { space in
@@ -149,21 +158,31 @@ extension BoardPage where Above == EmptyView, Below == EmptyView {
     }
 }
 
-/// Where a `BoardPage`'s footer is: in the column beside the board, under it, or at the foot of
-/// the Mac's panel. Not nested in `BoardPage`, whose footer's type would then depend on itself.
-enum BoardPageArrangement {
+/// Where a `BoardPage`'s footer is: in the column beside the board, under it, or at the foot of a
+/// game's panel. Not nested in `BoardPage`, whose footer's type would then depend on itself.
+nonisolated enum BoardPageArrangement: Equatable {
     case column, stacked
-    /// A game on the Mac, in a wide window: a panel beside the board, as tall as it, as a desktop
-    /// chess app has: the heading at its top and the footer at its foot, `above` under the one (the
-    /// moves) and `below` over the other (the step buttons), all at the Mac's own sizes
-    /// (`BoardPageLayout`).
+    /// A game beside its board, where the room beside it is wide (a Mac window, an iPad on its
+    /// side): a panel as tall as the board, as a desktop chess app has: the heading at its top and
+    /// the footer at its foot, `above` under the one (the moves) and `below` over the other (the
+    /// step buttons), all a size larger than a phone's (`BoardPageLayout`).
     /// A phone's column there stood small and squeezed in the middle of the room (Sawyer, December
     /// 2026).
     case panel
+    /// The same panel where the room beside the board is narrow (an iPhone Duo open, flat or like
+    /// a book), at the column's sizes: in a column, the two players' bars stood together in the
+    /// middle of the screen, and the moves were a strip over them (Sawyer, December 2026).
+    case narrowPanel
+
+    /// A game's panel, of either size, with its moves listed down it (`MoveList`).
+    var isPanel: Bool { self == .panel || self == .narrowPanel }
+
+    /// Beside the board, where the room is narrow: the column's sizes.
+    var isNarrow: Bool { self == .column || self == .narrowPanel }
 }
 
 extension EnvironmentValues {
     /// Where the parts of the `BoardPage` a view is in are: under the board's own width, in the
-    /// narrower column beside it, which has margins of its own, or in the Mac's panel.
+    /// narrower column beside it, which has margins of its own, or in a game's panel.
     @Entry var boardPageArrangement = BoardPageArrangement.stacked
 }

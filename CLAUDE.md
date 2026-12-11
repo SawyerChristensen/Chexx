@@ -412,28 +412,34 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   the board, at the right: just under the opponent's name, beside the rating (under the bar if
   that line is too long), and over the player's bar, taking no room and moving nothing, and the
   name has the bar's whole width; each bar decides for itself
-  (`PlayerBarLayout`; Sawyer, December 2026: the note cut long names short). The column beside a
-  board has no such corner. The picture and the name are large, a size smaller in the column,
-  which is narrow. The name is never shrunk: `PlayerNote` keeps room for the side's turn and check
+  (`PlayerBarLayout`; Sawyer, December 2026: the note cut long names short). The column and the panel
+  beside a board have no such corner. The picture and the name are large, a size smaller in the
+  column and the narrow panel. The name is never shrunk: `PlayerNote` keeps room for the side's turn and check
   whether they show or not, so the name, and where the note is, stay the same at every move, and a
   name too long even for the whole bar is cut short (it shrank for "Your turn" and grew back after
   it, at every move). The bar is laid out by that room alone: a wider note, a draw offered or how
   the game ended, takes only what the name leaves beside it, and says less where that is too
-  little (the score alone, the offer over two lines); the Mac's panel, which is as wide as its
+  little (the score alone, the offer over two lines); the large panel, which is as wide as its
   bars, keeps room from the start for every note its game may show (`GameTable.laterNotes`).
   Sawyer, December 2026: at a resignation the Mac's board moved left, a phone's note jumped to
   the corner and the column's name was cut shorter. A king
   there is raised until its weight, not its picture, is level with the name: its cross is thin
   over a heavy crown, and it looked low (`SeatPortrait.isBesideWords`).
-  Where the space is wide or folded, all but the board are a column beside it; on a Mac whose
-  window is wide, a panel as tall as the board, at the Mac's own sizes, as a desktop chess app has
-  (`BoardPageArrangement.panel`; Sawyer, December 2026): the opponent's bar level with the top of
-  the board, the moves listed down the middle (`MoveList`), and at its foot the step buttons over
-  the player's bar, level with the foot of the board. The room to spare is shared equally before the
-  board, between it and the panel and after the panel, as it is round the Puzzles tab's board and
-  column there (Sawyer, December 2026). The panel is never narrower than its two bars at their
-  whole width: as the window narrows the board shrinks, and a name is not cut short (Sawyer,
-  December 2026). Looking back is
+  Where the space is wide, or folded with its halves side by side, all but the board are a panel
+  beside it as tall as it, as a desktop chess app has (`BoardPageArrangement.panel`; Sawyer,
+  December 2026): the opponent's bar level with the top of the board, the moves listed down the
+  middle (`MoveList`), and at its foot the step buttons over the player's bar, level with the foot
+  of the board. Where the room allows (a Mac window, an iPad on its side) the panel is a size
+  larger than a phone's, at the Mac's own sizes there, and the room to spare is shared equally
+  before the board, between it and the panel and after the panel, as it is round the Puzzles tab's
+  board and column on the Mac (Sawyer, December 2026). That panel is never narrower than its two
+  bars at their whole width: as the window narrows the board shrinks, and a name is not cut short
+  (Sawyer, December 2026). Where it does not (an iPhone Duo open, flat or like a book) the panel
+  is narrow (`narrowPanel`), at the column's sizes, the moves a size smaller, where the column
+  was, and the board as large as beside the column: the Duo's open screen is about 566 by 450
+  points beside its tab rail, and the large panel would have halved the board (Sawyer, December
+  2026: in the column the two bars stood together in its middle). Folded like a laptop, they are
+  a column under the board. Looking back is
   the controller's (`GameController.show(ply:)`, `shownGame`): the board shows the game as it was
   and takes no moves until it is back at the newest, and a move that arrives brings it back.
   Before the step buttons, in the same row, stands what the game's mode lets its players do to

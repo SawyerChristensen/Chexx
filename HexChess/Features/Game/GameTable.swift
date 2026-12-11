@@ -7,11 +7,13 @@ import SwiftUI
 /// and the player's against its foot (`PlayerBar`), and under that the buttons that step back and
 /// forward through the game (`GameControls`). The board is in the middle of the screen, the moves
 /// half way between the top bar's buttons and the opponent's bar, and the step buttons half way
-/// between the player's bar and the tab bar (`BoardPageLayout`). Where the space is wide or
-/// folded, all but the board are a column beside it (`BoardPage`). On a Mac whose window is wide
-/// they are a panel as tall as the board, as a desktop chess app has: the opponent's bar at its
-/// top, the moves listed down the middle (`MoveList`), and at its foot the step buttons over the
-/// player's bar (`BoardPageArrangement.panel`).
+/// between the player's bar and the tab bar (`BoardPageLayout`). Where the space is wide, or
+/// folded with its halves side by side, all but the board are a panel beside it as tall as it, as
+/// a desktop chess app has: the opponent's bar at its top, the moves listed down the middle
+/// (`MoveList`), and at its foot the step buttons over the player's bar: a size larger than a
+/// phone's where there is room (a Mac window, an iPad on its side), at the column's sizes where
+/// there is not (an iPhone Duo open; `BoardPageArrangement.panel`, `narrowPanel`). Folded like a
+/// laptop, they are a column under the board (`BoardPage`).
 ///
 /// The two sides are alike: the moves and the opponent's bar are the page's `above` and heading,
 /// the player's bar and the step buttons its footer and `below`, each the same view wherever the
@@ -96,7 +98,7 @@ struct GameTable: View {
         return turnNote(for: side)
     }
 
-    /// What else `side`'s bar may come to say in this game, which the Mac's panel keeps room for
+    /// What else `side`'s bar may come to say in this game, which the large panel keeps room for
     /// from the first move (`PlayerNote.later`): that they resigned, where the mode lets them and
     /// they are not the CPU, which never does; a draw offered and agreed, online; a partner gone,
     /// nearby; and once the game is over, what it says then.
@@ -127,8 +129,8 @@ struct GameTable: View {
 }
 
 /// The game's moves (`MoveHistoryStrip`, which the iMessage app's games have too), in the menu's
-/// colours: across the screen from edge to edge, and a panel in the column beside a board; on the
-/// Mac, listed down its panel (`MoveList`).
+/// colours: across the screen from edge to edge, and a panel in the column beside a board; listed
+/// down a game's panel beside it (`MoveList`).
 private struct Moves: View {
     let moves: [String]
     let shownPly: Int
@@ -150,10 +152,10 @@ private struct Moves: View {
     }
 
     var body: some View {
-        if arrangement == .panel {
+        if arrangement.isPanel {
             MoveList(
                 title: title, moves: moves, shownPly: shownPly, track: track, wordsOnAccent: wordsOnAccent,
-                show: show)
+                isNarrow: arrangement == .narrowPanel, show: show)
         } else {
             MoveHistoryStrip(
                 title: title, moves: moves, shownPly: shownPly, track: track, wordsOnAccent: wordsOnAccent,

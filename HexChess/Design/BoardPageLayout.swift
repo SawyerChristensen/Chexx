@@ -17,15 +17,20 @@ import SwiftUI
 /// middle of the half after it: down the other page held like a book, under the board held like a
 /// laptop. Nothing is on the fold.
 ///
-/// On the Mac, a page that hugs its board (a game) is wide another way, as a desktop chess app is:
-/// the board and a panel beside it as tall as it, the room to spare shared equally before the
-/// board, between the two and after the panel (Sawyer, December 2026: centred together, they
-/// looked glued in the middle of the window). The
-/// heading is at the top of the panel, level with the top of the board, the footer at its foot,
-/// level with the board's, `below` over the footer, and `above` under the heading fills the room
-/// between (`placeInPanel`).
-/// A page that does not hug its board (a puzzle) keeps the column, its room shared so too: its
-/// board, at the window's side, looked glued to it (`spread`).
+/// A page that hugs its board (a game) is beside it another way, as a desktop chess app is: a
+/// panel beside the board as tall as it. The heading is at the top of the panel, level with the top
+/// of the board, the footer at its foot, level with the board's, `below` over the footer, and
+/// `above` under the heading fills the room between (`placeInPanel`). Where the room allows a panel
+/// a size larger than a phone's (a Mac window, an iPad on its side), the room to spare is shared
+/// equally before the board, between the two and after the panel (Sawyer, December 2026: centred
+/// together, they looked glued in the middle of the window). Where it does not (an iPhone Duo
+/// open, flat or like a book), the board is as large as it was beside the column, and the panel,
+/// at the column's sizes, is where the column was, as tall as the board is when the screen is flat
+/// (`narrowPanel`; Sawyer, December 2026: in the column, the players' bars stood together in its
+/// middle). Partly folded like a laptop, with the
+/// column under the board, a game keeps the column.
+/// On the Mac, a page that does not hug its board (a puzzle) keeps the column, its room shared so
+/// too: its board, at the window's side, looked glued to it (`spread`).
 ///
 /// Upright and flat, the heading is over the board and the footer under it, the board as large as
 /// fits between them, with equal gaps between them and the edges of `safe`. `above` and `below`
@@ -101,8 +106,9 @@ nonisolated struct BoardPageLayout: Layout, Equatable {
     nonisolated struct Beside: Equatable {
         let board: CGRect
         let column: CGRect
-        /// The column is the Mac's panel, as tall as the board (`BoardPageArrangement.panel`).
-        var isPanel = false
+        /// The column, or a game's panel, as tall as the board (`BoardPageArrangement.panel`,
+        /// `narrowPanel`).
+        var arrangement = BoardPageArrangement.column
     }
 
     /// Between the parts in the column, and the least room between the column and the board or
@@ -112,8 +118,8 @@ nonisolated struct BoardPageLayout: Layout, Equatable {
     private static let columnWidth: CGFloat = 260
     /// Upright, the least gap between the board and the heading or the footer.
     private static let gapToBoard: CGFloat = 8
-    /// On the Mac, the narrowest and the widest the panel beside a game's board gets, and the least
-    /// room before the board, between the board's frame and the column, and after the column.
+    /// The narrowest and the widest a game's panel a size larger than a phone's gets, and the least
+    /// room before the board, between the board's frame and the panel, and after the panel.
     private static let narrowestPanel: CGFloat = 300
     private static let widestPanel: CGFloat = 340
     private static let panelGap: CGFloat = 24
@@ -132,8 +138,7 @@ nonisolated struct BoardPageLayout: Layout, Equatable {
         hugsBoard: Bool = false, bars: EdgeInsets = EdgeInsets()
     ) {
         boardFit = BoardFit(shape)
-        self.beside = Self.beside(
-            size: size, safe: safe, fold: band, board: shape, fit: boardFit, hugsBoard: hugsBoard)
+        self.beside = Self.beside(size: size, safe: safe, fold: band, fit: boardFit, hugsBoard: hugsBoard)
         self.safe = safe
         self.gapOutside = gapOutside
         self.hugsBoard = hugsBoard
@@ -141,15 +146,11 @@ nonisolated struct BoardPageLayout: Layout, Equatable {
         lettersRoom = BoardView.roomForCoordinates(beside: shape, width: 1000) / 1000
     }
 
-    /// The footer is in the column, under the board, or at the foot of the Mac's panel.
-    var arrangement: BoardPageArrangement {
-        guard let beside else { return .stacked }
-        return beside.isPanel ? .panel : .column
-    }
+    /// The footer is in the column, under the board, or at the foot of a game's panel.
+    var arrangement: BoardPageArrangement { beside?.arrangement ?? .stacked }
 
-    @MainActor private static func beside(
-        size: CGSize, safe: CGRect, fold band: CGRect?, board shape: BoardShape, fit: BoardFit,
-        hugsBoard: Bool
+    private static func beside(
+        size: CGSize, safe: CGRect, fold band: CGRect?, fit: BoardFit, hugsBoard: Bool
     ) -> Beside? {
         let board: CGRect, rest: CGRect
         if let band, let fold = MenuFold(band: band, in: size) {
@@ -161,17 +162,27 @@ nonisolated struct BoardPageLayout: Layout, Equatable {
                 before = CGRect(x: 0, y: 0, width: size.width, height: band.minY)
                 after = CGRect(x: 0, y: band.maxY, width: size.width, height: size.height - band.maxY)
             }
-            board = centered(BoardView.size(of: shape, clearOfEdgesIn: before.size), in: before)
+            board = centered(fit.size(in: before.size), in: before)
             rest = after.intersection(safe)
+            // Side by side, a game's panel; under a board held like a laptop, the column.
+            if hugsBoard, fold.isVertical { return narrowPanel(beside: board, in: rest, size: size, fit: fit) }
         } else if size.width > size.height * 1.2 {
             #if os(macOS)
             return spread(size: size, safe: safe, fit: fit, isPanel: hugsBoard)
             #else
+            // A game's panel a size larger than a phone's where the board, as large as the
+            // space's height lets it be, leaves room for it and the gaps round it (an iPad on its
+            // side); else the narrow one.
+            let tallest = fit.size(in: CGSize(width: .greatestFiniteMagnitude, height: size.height))
+            if hugsBoard, size.width - tallest.width - 3 * panelGap >= narrowestPanel {
+                return spread(size: size, safe: safe, fit: fit, isPanel: true)
+            }
             let room = CGSize(width: size.width - columnWidth - 2 * spacing, height: size.height)
-            let boardSize = BoardView.size(of: shape, clearOfEdgesIn: room)
+            let boardSize = fit.size(in: room)
             board = CGRect(origin: CGPoint(x: 0, y: (size.height - boardSize.height) / 2), size: boardSize)
             rest = CGRect(x: board.maxX, y: 0, width: size.width - board.maxX, height: size.height)
                 .intersection(safe)
+            if hugsBoard { return narrowPanel(beside: board, in: rest, size: size, fit: fit) }
             #endif
         } else {
             return nil
@@ -181,9 +192,24 @@ nonisolated struct BoardPageLayout: Layout, Equatable {
         return Beside(board: board, column: column)
     }
 
-    /// On the Mac, the board as large as fits with the narrowest column beside it, and the column:
-    /// a game's panel, as tall as the board's frame (from the top of its top tile to the foot of its
-    /// bottom one) and as wide as the room left allows, or the puzzle's column, the window's height.
+    /// A game's panel where the room beside the board is narrow: in the middle of the room beside
+    /// it, as wide as that leaves, and as tall as the board is when the screen is flat, level with
+    /// its top and foot then. Folded like a book, the board has the half before the fold and is
+    /// smaller, and the panel keeps its height and only grows wider, into the half after it
+    /// (Sawyer, December 2026: level with the board, it shrank as the screen folded).
+    private static func narrowPanel(beside board: CGRect, in rest: CGRect, size: CGSize, fit: BoardFit) -> Beside {
+        let flat = fit.size(in: CGSize(width: .greatestFiniteMagnitude, height: size.height))
+        let width = max(0, min(widestPanel, rest.width - 2 * spacing))
+        let top = max((size.height - flat.height) / 2, rest.minY)
+        let bottom = min((size.height + flat.height) / 2, rest.maxY)
+        let panel = CGRect(x: rest.midX - width / 2, y: top, width: width, height: max(0, bottom - top))
+        return Beside(board: board, column: panel, arrangement: .narrowPanel)
+    }
+
+    /// The board as large as fits with the narrowest column beside it, and the column: a game's
+    /// panel, as tall as the board's frame (from the top of its top tile to the foot of its bottom
+    /// one) and as wide as the room left allows, or, on the Mac, the puzzle's column, the window's
+    /// height.
     /// What room is left over is shared equally before the board, between the two and after the
     /// column, so that neither is against the window's side.
     ///
@@ -208,7 +234,7 @@ nonisolated struct BoardPageLayout: Layout, Equatable {
         let column = isPanel
             ? CGRect(x: board.maxX + gap, y: board.minY, width: width, height: board.height)
             : CGRect(x: board.maxX + gap, y: 0, width: width, height: size.height)
-        return Beside(board: board, column: column.intersection(safe), isPanel: isPanel)
+        return Beside(board: board, column: column.intersection(safe), arrangement: isPanel ? .panel : .column)
     }
 
     private static func centered(_ size: CGSize, in rect: CGRect) -> CGRect {
@@ -227,7 +253,7 @@ nonisolated struct BoardPageLayout: Layout, Equatable {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         guard let parts = Parts(subviews) else { return }
         if var beside {
-            if beside.isPanel {
+            if beside.arrangement == .panel {
                 // As wide as what is in it needs, which only it can say.
                 let need = [parts.heading, parts.footer, parts.below]
                     .map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
@@ -238,7 +264,7 @@ nonisolated struct BoardPageLayout: Layout, Equatable {
             let frame = beside.board.offsetBy(dx: bounds.minX, dy: bounds.minY)
             parts.board.place(at: frame.origin, proposal: ProposedViewSize(frame.size))
             let column = beside.column.offsetBy(dx: bounds.minX, dy: bounds.minY)
-            if beside.isPanel {
+            if beside.arrangement.isPanel {
                 placeInPanel(parts, column)
             } else {
                 placeInColumn([parts.above, parts.heading, parts.footer, parts.below], column)
@@ -307,7 +333,7 @@ nonisolated struct BoardPageLayout: Layout, Equatable {
         }
     }
 
-    /// The heading at the top of the Mac's panel and the footer at its foot, `below` over the
+    /// The heading at the top of a game's panel and the footer at its foot, `below` over the
     /// footer, and `above` in the room between, `spacing` from each, from the top: as tall as the
     /// room, or as it needs (the moves, which take more of it as they come).
     private func placeInPanel(_ parts: Parts, _ panel: CGRect) {

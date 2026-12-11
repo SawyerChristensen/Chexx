@@ -7,11 +7,11 @@ import SwiftUI
 /// (`PlayerBarLayout`).
 ///
 /// Its room, which the bar lays out by, is kept for the notes that come and go with the moves, and
-/// in the Mac's panel for every note the game may come to show (`room`). A note wider than its room
+/// in the large panel for every note the game may come to show (`room`). A note wider than its room
 /// takes what more the bar leaves it beside the name, and where that is too little says less: the
 /// score without how the game ended, which the game-over card says, and a draw offered over two
 /// lines. So nothing on the bar moves when a draw is offered or the game ends, and the board beside
-/// the Mac's panel does not either (Sawyer, December 2026: the board moved left at a resignation).
+/// the large panel does not either (Sawyer, December 2026: the board moved left at a resignation).
 struct PlayerNote: View {
     enum Kind: Hashable {
         case none
@@ -54,7 +54,7 @@ struct PlayerNote: View {
     /// `.thinking` for the CPU, `.waiting` for someone elsewhere. Room is kept for it, and for
     /// check.
     let turn: Kind
-    /// What else it may come to say in this game, which the Mac's panel keeps room for too: a
+    /// What else it may come to say in this game, which the large panel keeps room for too: a
     /// resignation, a draw offered or agreed, a partner gone.
     var later: [Kind] = []
 
@@ -62,7 +62,7 @@ struct PlayerNote: View {
     @Environment(\.appTheme) private var theme
     @Environment(\.boardPageArrangement) private var arrangement
 
-    /// In the Mac's panel, where the bar is larger.
+    /// In the large panel, where the bar is larger.
     private var isLarge: Bool { arrangement == .panel }
 
     var body: some View {
@@ -125,7 +125,7 @@ struct PlayerNote: View {
     private var height: CGFloat { isLarge ? 36 : 30 }
 
     /// As wide as the widest note this player's bar keeps room for, and drawn nowhere: their turn
-    /// and check, which come and go with the moves, and in the Mac's panel whatever else the game
+    /// and check, which come and go with the moves, and in the large panel whatever else the game
     /// may come to say (`later`). The panel is as wide as its bars (`BoardPageLayout`), so a note
     /// wider than its room widened it and moved the board. Elsewhere a draw offer, which is rare,
     /// and the score at the end take what room the name leaves them: kept for them there, in many

@@ -8,8 +8,8 @@ import SwiftUI
 /// where chess.com has the clock, what the game says of them (`PlayerNote`): that it is their
 /// turn, that they are thinking or awaited, that they are in check, and at the end their score.
 /// The picture and the name are large: who you are playing matters (Sawyer, December 2026). In the
-/// column beside a board, which is narrow, they are a size smaller; in the Mac's panel, a size
-/// larger.
+/// column or the narrow panel beside a board, they are a size smaller; in the panel where there is
+/// room (a Mac, an iPad on its side), a size larger.
 ///
 /// Under the board, a name too long to fit whole beside the note has the bar's whole width, and
 /// the note goes toward the corner of the board's frame next to the bar, which the hexagon leaves
@@ -30,14 +30,14 @@ struct PlayerBar: View {
     let note: PlayerNote.Kind
     /// What the note says at each of this side's turns: `.yourTurn`, `.thinking` or `.waiting`.
     let turnNote: PlayerNote.Kind
-    /// What else the note may come to say in this game, which the Mac's panel keeps room for.
+    /// What else the note may come to say in this game, which the large panel keeps room for.
     var laterNotes: [PlayerNote.Kind] = []
     /// Which side of the bar the board is on: under the opponent's, over the player's.
     let boardEdge: VerticalEdge
 
     @Environment(\.boardPageArrangement) private var arrangement
 
-    /// The bar's height: in the Mac's panel, for its larger picture and name.
+    /// The bar's height: in the large panel, for its larger picture and name.
     private var height: CGFloat { arrangement == .panel ? 64 : 52 }
 
     /// Between the picture and the words.
@@ -49,7 +49,7 @@ struct PlayerBar: View {
     /// (`GameControls`), so that the picture stands right over the first of them.
     static func portraitWidth(in arrangement: BoardPageArrangement) -> CGFloat {
         switch arrangement {
-        case .column: 48
+        case .column, .narrowPanel: 48
         case .stacked: 56
         case .panel: 64
         }
@@ -61,13 +61,13 @@ struct PlayerBar: View {
     /// There is something to show under the name: the rating, or what has been taken.
     private var hasSecondLine: Bool { seat.rating != nil || hasTaken }
 
-    /// In the column beside a board.
-    private var isNarrow: Bool { arrangement == .column }
+    /// In the column or the narrow panel beside a board.
+    private var isNarrow: Bool { arrangement.isNarrow }
 
     /// The name's.
     private var nameFont: Font {
         switch arrangement {
-        case .column: .phone(.headline, design: .serif)
+        case .column, .narrowPanel: .phone(.headline, design: .serif)
         case .stacked: .phone(.title3, design: .serif, weight: .semibold)
         case .panel: .phone(.title2, design: .serif, weight: .semibold)
         }
@@ -76,6 +76,7 @@ struct PlayerBar: View {
     var body: some View {
         PlayerBarLayout(
             boardEdge: boardEdge, noteMayMove: arrangement == .stacked,
+            growsForNote: arrangement == .narrowPanel, rowHeight: height,
             beforeName: Self.portraitWidth(in: arrangement) + Self.spacing, lineSpacing: Self.lineSpacing
         ) {
             HStack(spacing: Self.spacing) {
@@ -107,11 +108,13 @@ struct PlayerBar: View {
             PlayerNote(kind: note, turn: turnNote, later: laterNotes)
                 .allowsHitTesting(false)
         }
-        .frame(height: height)
+        // In the narrow panel, a line taller where the name does not fit beside the note
+        // (`PlayerBarLayout.growsForNote`).
+        .frame(height: arrangement == .narrowPanel ? nil : height)
         // The note in the corner rises and falls with the line under the name.
         .animation(.easeInOut(duration: 0.25), value: hasSecondLine)
         // In from the edges as far as the board's widest row; the column beside a board and the
-        // Mac's panel have their own margins.
+        // panels have their own margins.
         .padding(.horizontal, arrangement == .stacked ? 16 : 0)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: seat.name))
@@ -145,7 +148,7 @@ struct PlayerBar: View {
     /// The CPU's chip's, a little smaller than the name.
     private var chipFont: Font {
         switch arrangement {
-        case .column: .phone(.subheadline, weight: .semibold)
+        case .column, .narrowPanel: .phone(.subheadline, weight: .semibold)
         case .stacked: .phone(.headline)
         case .panel: .phone(.title3, weight: .semibold)
         }

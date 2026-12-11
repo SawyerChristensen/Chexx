@@ -17,6 +17,11 @@ import SwiftUI
 /// takes only what more the words beside it leave, so the name keeps its room (Sawyer, December
 /// 2026: at a resignation the note jumped to the corner, or cut the name shorter).
 ///
+/// In the narrow panel beside a board (an iPhone Duo open) there is no such corner, but there is
+/// room over and under the bars: where the name does not fit beside the note, the bar is a line
+/// taller and the note is in it at the right, under the opponent's name and over the player's
+/// (`growsForNote`; Sawyer, December 2026: the CPU's name was cut short at "Medi...").
+///
 /// Its subviews are the row; the name alone and the line under it alone, drawn nowhere, which say
 /// how long and how tall they are; and the note. The row is the picture and, in the middle of the
 /// bar up and down, the name over that line, `lineSpacing` apart.
@@ -26,6 +31,12 @@ nonisolated struct PlayerBarLayout: Layout {
     /// The note may go to the board's corner: not in the column beside a board, which has none
     /// under its bars.
     let noteMayMove: Bool
+    /// Where the name does not fit beside the note, the bar is taller by the note's height, and the
+    /// note is in that room: under the row for the opponent, over it for the player. The bar is
+    /// then as tall as it needs, not as it is offered.
+    var growsForNote = false
+    /// The bar's height with its note beside the name: the row's room.
+    var rowHeight: CGFloat = 0
     /// How far into the row the name begins: the picture and the gap after it.
     let beforeName: CGFloat
     /// Between the name and the line under it.
@@ -48,9 +59,13 @@ nonisolated struct PlayerBarLayout: Layout {
         guard subviews.count == 4 else { return .zero }
         let row = subviews[0].sizeThatFits(.unspecified)
         let note = subviews[3].sizeThatFits(.unspecified)
-        return CGSize(
-            width: proposal.width ?? row.width + Self.gap + note.width,
-            height: proposal.height ?? max(row.height, note.height))
+        let width = proposal.width ?? row.width + Self.gap + note.width
+        if growsForNote {
+            let name = subviews[1].sizeThatFits(.unspecified)
+            let grows = !fits(name.width, note.width, inWidth: width)
+            return CGSize(width: width, height: rowHeight + (grows ? note.height : 0))
+        }
+        return CGSize(width: width, height: proposal.height ?? max(row.height, note.height))
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
@@ -63,6 +78,10 @@ nonisolated struct PlayerBarLayout: Layout {
         name.place(at: bounds.origin, proposal: .unspecified)
         underName.place(at: bounds.origin, proposal: .unspecified)
         let fitsBeside = fits(nameSize.width, noteSize.width, in: bounds)
+        if growsForNote, !fitsBeside {
+            placeInOwnLine(row: row, note: note, noteSize: noteSize, in: bounds)
+            return
+        }
         if fitsBeside || !noteMayMove {
             row.place(
                 at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading,
@@ -102,9 +121,29 @@ nonisolated struct PlayerBarLayout: Layout {
             at: CGPoint(x: bounds.maxX, y: top), anchor: .topTrailing, proposal: ProposedViewSize(fitted))
     }
 
+    /// The row in its own room and the note in the line the bar grew by, at the right: under the
+    /// row for the opponent, over it for the player. A note taller than its room (a draw offered,
+    /// over two lines) reaches out of the bar, away from the row.
+    private func placeInOwnLine(row: LayoutSubview, note: LayoutSubview, noteSize: CGSize, in bounds: CGRect) {
+        let noteOver = boardEdge == .top
+        let rowMiddle = noteOver ? bounds.maxY - rowHeight / 2 : bounds.minY + rowHeight / 2
+        row.place(
+            at: CGPoint(x: bounds.minX, y: rowMiddle), anchor: .leading,
+            proposal: ProposedViewSize(width: bounds.width, height: rowHeight))
+        let fitted = note.sizeThatFits(ProposedViewSize(
+            width: max(noteSize.width, bounds.width - beforeName), height: nil))
+        note.place(
+            at: CGPoint(x: bounds.maxX, y: noteOver ? bounds.minY + noteSize.height : bounds.minY + rowHeight),
+            anchor: noteOver ? .bottomTrailing : .topTrailing, proposal: ProposedViewSize(fitted))
+    }
+
     /// Words `width` wide fit beside a note `noteWidth` wide, after the picture. Half a point spare
     /// for the words' fractional widths.
     private func fits(_ width: CGFloat, _ noteWidth: CGFloat, in bounds: CGRect) -> Bool {
-        beforeName + width + Self.gap + noteWidth <= bounds.width + 0.5
+        fits(width, noteWidth, inWidth: bounds.width)
+    }
+
+    private func fits(_ width: CGFloat, _ noteWidth: CGFloat, inWidth barWidth: CGFloat) -> Bool {
+        beforeName + width + Self.gap + noteWidth <= barWidth + 0.5
     }
 }

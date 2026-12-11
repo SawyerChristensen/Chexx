@@ -160,17 +160,23 @@ struct PuzzlesTab: View {
     /// Under the board, as much room is left under the button as the status takes over it, so the
     /// button sits halfway between the board and the tab bar, and neither moves when the status or
     /// the button changes. Once the puzzle is done, the note in the button's place may use that
-    /// room too.
+    /// room too. Where the bars run down the side (an iPhone Duo closed) there is no tab bar under
+    /// it: the room goes, and the page's margins from the screen's edges are even instead
+    /// (`BoardPage`), the note reaching a little into them (Sawyer, December 2026: the streak all
+    /// but touched the top of the screen, with room to spare under the buttons).
     private func footer(_ session: PuzzleSession, in arrangement: BoardPageArrangement) -> some View {
         let isUnderBoard = arrangement == .stacked
+        let keepsRoomUnder = isUnderBoard && !hasVerticalBar
         return VStack(spacing: isUnderBoard ? Self.statusGap : BoardPageLayout.spacing) {
             status(session)
                 .frame(minHeight: isUnderBoard ? nil : 44)
                 .frame(height: isUnderBoard ? Self.statusHeight : nil)
             actions(session, in: arrangement)
                 .frame(
-                    height: isUnderBoard ? MenuButtonLabel.height + Self.statusHeight + Self.statusGap : nil,
-                    alignment: .top)
+                    height: isUnderBoard
+                        ? MenuButtonLabel.height + (keepsRoomUnder ? Self.statusHeight + Self.statusGap : 0)
+                        : nil,
+                    alignment: keepsRoomUnder ? .top : .center)
         }
     }
 
