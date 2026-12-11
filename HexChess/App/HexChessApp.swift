@@ -26,6 +26,9 @@ struct HexChessApp: App {
                     .customLabelButtonStyle()
                     #if os(macOS)
                     .modifier(MacWindowMinimum())
+                    #else
+                    // The launch screen played out into the menu. The Mac has no launch screen.
+                    .launchCurtain()
                     #endif
             }
         }

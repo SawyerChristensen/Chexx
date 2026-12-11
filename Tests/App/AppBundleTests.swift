@@ -71,6 +71,24 @@ final class AppBundleTests: XCTestCase {
         XCTAssert(strays.isEmpty, "\(strays.count) Game Center files in the app, such as \(strays.prefix(3))")
     }
 
+    /// The launch screen is the launch grid (`UILaunchScreen` in `Info.plist`), which the launch
+    /// animation starts from (`LaunchCurtain`). From September to December 2026 the setting that
+    /// named 1.x's launch storyboard was gone, and no build had a launch screen; nothing noticed.
+    @MainActor
+    func testTheLaunchScreenIsTheLaunchGridCoveringTheScreen() throws {
+        let info = try XCTUnwrap(Bundle.main.infoDictionary)
+        XCTAssertNil(info["UILaunchStoryboardName"], "a launch storyboard is named, and would win")
+        let launch = try XCTUnwrap(info["UILaunchScreen"] as? [String: Any], "no launch screen")
+        XCTAssertEqual(launch["UIImageName"] as? String, "LaunchGrid")
+
+        let picture = try XCTUnwrap(UIImage(named: "LaunchGrid"), "no launch picture")
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let screen = scene.screen.bounds.size
+        // iOS shows the picture at its own size, centred, and never scales it.
+        XCTAssertGreaterThanOrEqual(picture.size.width, screen.width)
+        XCTAssertGreaterThanOrEqual(picture.size.height, screen.height)
+    }
+
     /// The pieces are drawn from HexChessUI's bundle too. Until phase 9 the app and the iMessage
     /// app also carried a copy of the same pictures for the 1.x boards, which nothing read.
     func testTheAppAndTheIMessageAppCarryEveryPiecePicture() throws {

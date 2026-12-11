@@ -14,6 +14,7 @@ struct MenuHeader: View {
     let goesDeeper: Bool
 
     @Environment(\.menuScale) private var scale
+    @Environment(LaunchHandoff.self) private var launch: LaunchHandoff?
 
     var body: some View {
         let isFull = shown.logoIsFull(in: arrangement)
@@ -25,6 +26,12 @@ struct MenuHeader: View {
                 .resizable()
                 .scaledToFit()
                 .frame(height: (isFull ? 136 : 72) * scale)
+                // As the app opens, the launch screen's king flies here and becomes the logo
+                // (`LaunchCurtain`): until it lands, the logo is its to take the place of.
+                .opacity(launch?.hidesLogo == true ? 0 : 1)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                    if let launch, launch.isCovering { launch.logoFrame = frame }
+                }
             MenuTitle(pages: pages, shown: shown, code: code, arrangement: arrangement, goesDeeper: goesDeeper)
         }
     }

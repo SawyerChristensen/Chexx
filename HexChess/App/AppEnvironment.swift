@@ -50,6 +50,9 @@ enum AppEnvironment {
         /// `-invite https://owlorchard.com/hexchess/game?g=glinski&m=…`. The simulator cannot be
         /// handed one until the site's association file is live.
         case invite = "-invite"
+        /// Under UI test, play the launch animation (`LaunchCurtain`), which UI tests otherwise
+        /// skip, since it takes the first touches.
+        case launchAnimation = "-launchAnimation"
     }
 
     /// Whether this process was launched by the UI tests.

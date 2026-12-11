@@ -31,10 +31,16 @@ struct HomeView: View {
     @State private var game: PlayingGame?
     @State private var puzzle: PuzzleSession?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(LaunchHandoff.self) private var launch: LaunchHandoff?
 
     var body: some View {
         followingSharePlay(stacked)
             .environment(\.topCorner, corner)
+            // The launch screen's king flies to the menu's logo only if the menu is on screen: a
+            // launch into a game or another tab has none to fly to (`LaunchCurtain`).
+            .onChange(of: tab == .play && game == nil, initial: true) { _, isMenu in
+                launch?.menuIsShown = isMenu
+            }
             // Over the tabs, the icon at the top left, which turns from one tab's into the next's.
             .overlay { TopCornerOverlay(corner: corner) }
             // A tab changed from here (a quick action, a notification) as well as by the tab bar.

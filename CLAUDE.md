@@ -214,17 +214,41 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   (a mask, a shadow, glass) is drawn at the small size and stretched, and Sawyer saw it blur. Give
   the Mac a layout and sizes of its own instead, as a game's panel has (`BoardPageArrangement.panel`).
 - **Always build for the Mac.** A synchronized folder builds everything in it for every platform
-  the target supports. The two storyboards are iOS-only and are kept out of the Mac build by
-  `EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*] = *.storyboard`; without it the Mac build fails while
-  every iOS build and test passes.
+  the target supports, so a file only iOS can build (a storyboard) fails the Mac build while every
+  iOS build and test passes. There are no storyboards (Sawyer, December 2026). The launch screen
+  is `UILaunchScreen` in the app's `Info.plist`: the `LaunchGrid` picture, 1.x's hex grid in the
+  beige theme with the white king logo in the middle, centred and never scaled, so each picture
+  covers the largest screen of its kind; `swift scripts/launch-grid.swift` draws it. 1.x showed
+  it from a storyboard, which no build named from September 2026 until December. iOS caches a
+  launch screen: in a simulator a changed one may show only once the app is deleted and installed
+  again. Messages makes the iMessage app's controller by its class name
+  (`NSExtensionPrincipalClass`).
+- **The launch screen plays out into the menu** (Sawyer, December 2026; `Features/Launch`). On
+  iPhone and iPad, `launchCurtain()` on the window draws the launch picture again over it
+  (`LaunchGrid`, which must match the picture: the sides, shades and king's size are the script's
+  too), then the king glides to the tile nearest the menu's logo (straight up his column where
+  the logo is more above him than beside him) and grows into it as the tiles fade ring by ring
+  from that tile (`LaunchChoreography`), the logo's place coming from `MenuHeader` and `HomeView`
+  (`LaunchHandoff`). Elsewhere than the menu he fades where he stands;
+  under Low Motion or Reduce Motion the board fades as one. UI tests and the unit tests' host skip
+  it, since it takes the first touches, unless launched with `-launchAnimation`. iOS keeps the
+  launch screen over the window until the window, once active, draws something new, and only then
+  fades it out: the curtain changes its opacity unseen at once (`nudged`) and begins when that
+  fade is over, or the king sets off under the fading picture. iOS shows the launch snapshot's
+  numbers as the screen's own colours, whatever the picture's profile and ignoring a Display P3
+  rendition: in the simulator, on a P3 screen, the launch screen was a little more saturated than
+  the board, which draws the theme's colours. Sawyer will look on a phone before anything is done
+  about it (December 2026). A screen recording of the simulator shows the animation catch once,
+  about half a second in, as iOS finishes the launch, whatever the animation is doing; the app's
+  own frames come on time (a phone is the test).
 - **`GameCenterResources.gamekit` never ships.** `HexChess/Resources/GameCenterResources.gamekit`
   is Xcode's Game Center document: all 26 achievements in the 29 store languages, with their
   badges, to see them in Xcode. No build carries it, Debug
   included (Sawyer, December 2026): the HexChess target leaves it out (a membership exception
   on its synchronized folder), and Release a second time with
-  `EXCLUDED_SOURCE_FILE_NAMES = GameCenterResources.gamekit`. On the Mac the `[sdk=macosx*]`
-  setting replaces the plain one, so Release's names it beside `*.storyboard`: a pattern added to
-  one must go in the other. Both hold only while the `HexChess` synchronized folder lists the
+  `EXCLUDED_SOURCE_FILE_NAMES = GameCenterResources.gamekit`, on every platform. A setting for one
+  SDK (`EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*]`) would replace the plain one there, so one added
+  must name the document too. Both hold only while the `HexChess` synchronized folder lists the
   document under `explicitFolders`, which makes it one item; without that its 755 files, 80 MB,
   land loose in the app and the exclusions find nothing. Xcode drops that line when it saves the
   project (seen December 2026), so after Xcode saves it, look that it is still there;

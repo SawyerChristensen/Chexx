@@ -21,6 +21,14 @@ class MessagesViewController: MSMessagesAppViewController {
     private let settling = PresentationSettling()
     private let wins = WinCount(defaults: .standard)
 
+    /// Messages makes this controller by its class name (`NSExtensionPrincipalClass`), with a
+    /// clear view; the window and the bubbles stand on the conversation's white, or black in dark
+    /// mode.
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+    }
+
     /// Only asked of a bubble's controller.
     override func contentSizeThatFits(_ size: CGSize) -> CGSize {
         CGSize(width: size.width, height: MessagesBubbleView.height)

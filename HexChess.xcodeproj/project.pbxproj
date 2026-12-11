@@ -837,7 +837,6 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 3;
 				DEAD_CODE_STRIPPING = YES;
-				"EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*]" = "*.storyboard";
 				GENERATE_INFOPLIST_FILE = YES;
 				HEXCHESS_SERVER_URL = "https://hexchess-staging.owlorchard.com/v1";
 				INFOPLIST_FILE = HexChess/Resources/Info.plist;
@@ -847,9 +846,6 @@
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Bluetooth finds a friend near you who pressed Bluetooth too, so you can play without an internet connection.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				"INFOPLIST_KEY_UILaunchStoryboardName[sdk=macosx*]" = "";
-				INFOPLIST_KEY_UIMainStoryboardFile = "";
-				"INFOPLIST_KEY_UIMainStoryboardFile[sdk=macosx*]" = "";
 				INFOPLIST_KEY_UIStatusBarHidden = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
@@ -887,10 +883,6 @@
 				CURRENT_PROJECT_VERSION = 3;
 				DEAD_CODE_STRIPPING = YES;
 				EXCLUDED_SOURCE_FILE_NAMES = GameCenterResources.gamekit;
-				"EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*]" = (
-					"*.storyboard",
-					GameCenterResources.gamekit,
-				);
 				GENERATE_INFOPLIST_FILE = YES;
 				HEXCHESS_SERVER_URL = "https://hexchess-staging.owlorchard.com/v1";
 				INFOPLIST_FILE = HexChess/Resources/Info.plist;
@@ -900,9 +892,6 @@
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Bluetooth finds a friend near you who pressed Bluetooth too, so you can play without an internet connection.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				"INFOPLIST_KEY_UILaunchStoryboardName[sdk=macosx*]" = "";
-				INFOPLIST_KEY_UIMainStoryboardFile = "";
-				"INFOPLIST_KEY_UIMainStoryboardFile[sdk=macosx*]" = "";
 				INFOPLIST_KEY_UIStatusBarHidden = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";

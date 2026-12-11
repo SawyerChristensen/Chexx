@@ -90,7 +90,7 @@ In the order of *Before 2.0 ships*. Claude never uploads, deploys, merges into `
 - [ ] Favorite opening in profile
 - [ ] Variants: the picker back on (McCooey's is built), then Mathewson's, McQuay's and Christensen's (decision D5: their rules)
 - [ ] The moves in the iMessage app too
-- [ ] Delete the storyboards
+- [x] Delete the storyboards: the launch screen is `UILaunchScreen` in `Info.plist`, 1.x's hex grid redrawn with the white king logo (`scripts/launch-grid.swift`), which no build had shown since September 2026; Messages makes the iMessage app's controller by its class name
 - [ ] Timed games, with a clock in each player bar (online)
 - [ ] Premoves in online games
 - [ ] Quick chat or emotes in online games
