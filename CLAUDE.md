@@ -443,7 +443,9 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   is a `GameSeat`: the side's king, bare, or the player's photo in a hexagon (`SeatPortrait`),
   the name, which ends in a space and the flag (`Country.name`: one string, so the flag is the
   name's size, and goes where the name goes, a game nearby's hello and a game's link too; Sawyer,
-  December 2026), under them the rating, the pieces taken and the lead (`GameMaterial`), and at
+  December 2026; only the game-over card takes it apart, `Country.split`: its headline names the
+  winner without it, and under each picture the name is alone, a headline's size, shrunk and then
+  cut short, with the flag on the picture's lower corner), under them the rating, the pieces taken and the lead (`GameMaterial`), and at
   the right what the game says of them (`PlayerNote`: your turn, check, the score, "Thinking..."
   for the CPU and "Waiting..." for someone on another device). Where the name would not fit whole
   beside it, the note goes instead toward the corner the hexagon leaves empty between the bar and

@@ -108,19 +108,22 @@ struct GameOverCard: View {
         }
     }
 
-    /// The players' names under their pictures. On the Mac a size larger, beside the larger bars
-    /// of its panel, and over two lines where one is too short rather than shrunk (Sawyer,
-    /// December 2026: at a phone's size, and a long one shrunk to fit, they were minuscule there).
-    #if os(macOS)
+    /// The players' names under their pictures, a headline's size (Sawyer, December 2026: at a
+    /// footnote's, after their flags, they were minuscule). On a phone one line, shrunk before it
+    /// is cut short; on the Mac over two lines where one is too short, rather than shrunk.
     private static let nameFont = Font.phone(.headline, design: .serif, weight: .semibold)
+    #if os(macOS)
     private static let nameLines = 2
     #else
-    private static let nameFont = Font.phone(.footnote, design: .serif, weight: .semibold)
     private static let nameLines = 1
     #endif
 
+    /// The name alone under the picture, and the flag that ends it (`Country.name`) on the
+    /// picture's lower corner, as a badge, rather than taking the name's room (Sawyer, December
+    /// 2026).
     private func player(_ seat: GameSeat) -> some View {
-        VStack(spacing: 6) {
+        let (name, flag) = Country.split(seat.name)
+        return VStack(spacing: 6) {
             SeatPortrait(seat: seat, variant: variant, width: 56)
                 .overlay(alignment: .top) {
                     if seat.side == winner {
@@ -131,12 +134,34 @@ struct GameOverCard: View {
                             .accessibilityHidden(true)
                     }
                 }
-            Text(verbatim: seat.name)
+                .overlay(alignment: .bottomTrailing) {
+                    if let flag {
+                        // Off the hexagon's corner, over its slanted edge, on a photo; further in
+                        // on a king, whose foot fills the corner, so that it overlaps the king
+                        // a little more than it hangs off him (Sawyer, December 2026). Low on the
+                        // corner, toward the name, but moved, not laid out: the name stays put.
+                        Text(verbatim: flag)
+                            .font(.system(size: 20))
+                            .offset(x: seat.photo == nil ? 2 : 8, y: seat.photo == nil ? 6 : 8)
+                            .accessibilityHidden(true)
+                    }
+                }
+            Text(verbatim: name)
                 .font(Self.nameFont)
                 .foregroundStyle(seat.side == winner ? Color.primary : Color.secondary)
                 .lineLimit(Self.nameLines)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.7)
+                // Shrunk only for its width: the card over a short board is offered little more
+                // than its own height, and the name took the shortfall, every name at its
+                // smallest, a short one too.
+                .fixedSize(horizontal: false, vertical: true)
+                // A little wider than its column, under the score, which has nothing under it,
+                // and toward the card's edge: room the column does not count, so the two names
+                // never push the score or the pictures about.
+                .padding(.horizontal, -12)
+                // VoiceOver hears the flag with the name, as the bars say it.
+                .accessibilityLabel(Text(verbatim: seat.name))
         }
         .frame(maxWidth: .infinity)
     }
@@ -202,7 +227,8 @@ struct GameOverCard: View {
 
 extension Outcome {
     /// For example "White wins by Checkmate!", by the scoring of `variant`; with `seats`, the
-    /// winner by name, "Sam wins by Checkmate!".
+    /// winner by name without their flag, "Sam wins by Checkmate!", since the card under it
+    /// shows the flag on their picture (Sawyer, December 2026).
     func resultText(in variant: Variant, naming seats: GameSeats? = nil) -> String {
         let method = NSLocalizedString(methodName, comment: "Winning method (Checkmate, etc.)")
         guard let winner = variant.winner(of: self) else {
@@ -212,6 +238,6 @@ extension Outcome {
         }
         return String(
             format: NSLocalizedString("%@ wins by %@!", comment: "Game over message: {Winner Color} wins by {Method}!"),
-            seats?[winner].name ?? GameSeats.name(of: winner), method)
+            seats.map { Country.split($0[winner].name).name } ?? GameSeats.name(of: winner), method)
     }
 }

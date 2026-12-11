@@ -50,6 +50,18 @@ struct Country: Hashable {
         return name + " " + flag
     }
 
+    /// `name(_:withFlagOf:)` taken apart again: "Sam 🇳🇿" is "Sam" and "🇳🇿", and a name that does
+    /// not end in a space and a flag is itself, with none. For the game-over card, which names the
+    /// winner without the flag and puts it on the player's picture, not after the name (Sawyer,
+    /// December 2026: the flag was there three times over, and the names minuscule).
+    static func split(_ name: String) -> (name: String, flag: String?) {
+        guard let last = name.last, last.unicodeScalars.count == 2,
+              last.unicodeScalars.allSatisfy({ (0x1F1E6...0x1F1FF).contains($0.value) }),
+              name.dropLast().hasSuffix(" "), name.count > 2
+        else { return (name, nil) }
+        return (String(name.dropLast(2)), String(last))
+    }
+
     /// An ISO region code's flag (e.g. "US"), without needing the whole list. Nil where there is none
     /// to draw: no code, or `noFlag`'s.
     static func flagEmoji(forCode code: String) -> String? {

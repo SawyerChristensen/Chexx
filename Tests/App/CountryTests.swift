@@ -30,6 +30,18 @@ final class CountryTests: XCTestCase {
         XCTAssertEqual(Country.name("Sam", withFlagOf: Country.noFlag.code), "Sam")
     }
 
+    /// The game-over card takes the flag off again: the name, and the flag on its own.
+    func testANameSplitsFromItsFlag() {
+        XCTAssertEqual(Country.split("Sam 🇳🇿").name, "Sam")
+        XCTAssertEqual(Country.split("Sam 🇳🇿").flag, "🇳🇿")
+        XCTAssertEqual(Country.split("Sawyolo The Great 🇺🇸").name, "Sawyolo The Great")
+        XCTAssertEqual(Country.split("Sam").name, "Sam")
+        XCTAssertNil(Country.split("Sam").flag)
+        XCTAssertNil(Country.split("Sam🇳🇿").flag, "no space, so the flag is part of the name")
+        XCTAssertNil(Country.split(" 🇳🇿").flag, "a flag alone is all there is to the name")
+        XCTAssertNil(Country.split("Sam 😀").flag)
+    }
+
     func testTheDevicesRegionNamesItsCountry() {
         XCTAssertEqual(Country.ofDevice(Locale(identifier: "en_NZ"))?.code, "NZ")
         // The language says nothing of the country: only the region does.
