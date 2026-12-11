@@ -54,6 +54,11 @@ final class TopCorner {
     private(set) var center: CGPoint?
     /// The last SF Symbol drawn, which goes as Game Center's bubbles come and comes back after them.
     private(set) var lastSymbol = LeaderboardView.symbol
+    /// The icon over the tabs has been drawn. Until then the shown tab's item draws itself in its
+    /// bar (`TopCornerItem`), as the gear does: the corner hears where it is only once the bar has
+    /// laid it out, after the first frame, and at launch the trophy came after everything else,
+    /// fading in (Sawyer, December 2026). It takes the item's place at once, in the same update.
+    private(set) var isDrawn = false
 
     @ObservationIgnored private var selected = HomeTab.play
     @ObservationIgnored private var icons: [HomeTab: Icon] = [:]
@@ -126,6 +131,17 @@ final class TopCorner {
     private func update() {
         let next = empty.contains(selected) ? nil : icons[selected] ?? held
         guard next != icon else { return }
+        guard let next, !isDrawn else { return draw(next) }
+        // The first, in the bar's item's place, which goes clear as it comes: at once, not faded in.
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            isDrawn = true
+            draw(next)
+        }
+    }
+
+    private func draw(_ next: Icon?) {
         icon = next
         guard let next else { return }
         center = next.center
@@ -157,7 +173,6 @@ struct TopCornerIcon: View {
     let tab: HomeTab
     let systemName: String
 
-    @Environment(\.topBarIsInGlass) private var isInGlass
     @Environment(\.appTheme) private var theme
 
     /// Every icon of a button at the top left, on any tab. One added there goes here too.
@@ -171,21 +186,22 @@ struct TopCornerIcon: View {
         }
     }
 
-    /// Clear where the icon over the tabs stands in its place. In glass on an iPhone Duo, the
-    /// accent; elsewhere the colour around it: the accent along the top, and in the Mac window's
-    /// toolbar the toolbar's own.
+    /// Clear where the icon over the tabs stands in its place. On iPhone and iPad otherwise the
+    /// accent, as that icon is: in glass on an iPhone Duo, and along the top until that icon is
+    /// first drawn (`TopCorner.isDrawn`), where `.foreground` was black. In the Mac window's
+    /// toolbar, the toolbar's own colour.
     private func style(isClear: Bool) -> AnyShapeStyle {
         if isClear { return AnyShapeStyle(Color.clear) }
         #if os(macOS)
         return AnyShapeStyle(.foreground)
         #else
-        return isInGlass ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.foreground)
+        return AnyShapeStyle(theme.accent)
         #endif
     }
 }
 
 /// Whatever a tab has in its bar at the top left (`TopCornerIcon`, the puzzle streak's
-/// `TopCornerStreak`): along the top, `content` is drawn clear and says where it is, and the icon
+/// `TopCornerStreak`): along the top, `content` says where it is, and is drawn clear once the icon
 /// over the tabs is drawn there in its place (`TopCorner`); in glass, it is drawn as it is.
 ///
 /// The item tells the corner its icon each time the bar lays it out with another, from the layout
@@ -214,7 +230,17 @@ struct TopCornerItem<Content: View>: View {
 
     var body: some View {
         content(isDrawnOver)
+            .offset(x: offsetUntilDrawnOver)
             .background { report }
+    }
+
+    /// Along the top, until the icon over the tabs is first drawn, a button's label is drawn where
+    /// that icon will stand (`drawnCenter`), so nothing moves as it takes over: the bar draws it as
+    /// laid out, half `edgePadding` further in (iPhone and iPad simulators, December 2026, and once
+    /// a phone, `TopCornerIcon`). Towards the leading side, which `offset` turns with the language.
+    private var offsetUntilDrawnOver: CGFloat {
+        guard let corner, !isInGlass, !corner.isDrawn, isButtonLabel else { return 0 }
+        return -edgePadding / 2
     }
 
     @ViewBuilder
@@ -238,8 +264,11 @@ struct TopCornerItem<Content: View>: View {
         }
     }
 
+    /// Clear once the icon over the tabs is drawn; until then, the first frames at launch, the item
+    /// draws itself (`TopCorner.isDrawn`), where that icon will stand (`offsetUntilDrawnOver`).
     private var isDrawnOver: Bool {
-        corner != nil && !isInGlass
+        guard let corner, !isInGlass else { return false }
+        return corner.isDrawn
     }
 
     private func icon(at frame: CGRect) -> TopCorner.Icon {
