@@ -233,8 +233,22 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   under Low Motion or Reduce Motion the board fades as one. UI tests and the unit tests' host skip
   it, since it takes the first touches, unless launched with `-launchAnimation`. iOS keeps the
   launch screen over the window until the window, once active, draws something new, and only then
-  fades it out: the curtain changes its opacity unseen at once (`nudged`) and begins when that
-  fade is over, or the king sets off under the fading picture. iOS shows the launch snapshot's
+  fades it out: the curtain changes its opacity unseen in the frame the app becomes active
+  (`nudged`, in an `onChange`: a task's is a frame later) and begins when that fade is over, or
+  the king sets off under the fading picture. iOS sends the app nothing when its fade ends, so
+  the king waits a time measured frame by frame (`launchScreenFade`, 230 ms, with no tolerance,
+  or iOS wakes the wait up to a tenth late): his first change is drawn in the frame the picture
+  is gone, never one before (Sawyer, December 2026: no ghosting, and not a frame later). A
+  change to the wait is measured again, not judged by eye. The board stands beside the window in
+  a `ZStack`: as an overlay on it, it was made again when the window was built under it, and
+  its wait started over. iOS makes the app active only once its first frame
+  is drawn, so the first frame is the board alone and the window's own views are built under it
+  as the fade begins (`LaunchHandoff.showsWindow`); the king waits for the menu's logo to be
+  placed, a second at most (Sawyer, December 2026: the handover as quick as it can be; in the
+  simulator the fade began half a second sooner). So a link that opens the app reaches no view
+  of the home screen at first: the window takes it (`QuickActionManager.pendingLink`). Game
+  Center signs in once the board is gone, its welcome banner over the menu, not the animation
+  (on an iPhone 17 it took the main thread for 90 ms just as the king set off). iOS shows the launch snapshot's
   numbers as the screen's own colours, whatever the picture's profile and ignoring a Display P3
   rendition: in the simulator, on a P3 screen, the launch screen was a little more saturated than
   the board, which draws the theme's colours. Sawyer will look on a phone before anything is done
@@ -528,7 +542,7 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   Its `link.ts` reads a link as `SharedGame` does: change one only with the other (two links are
   written out in both `SharedGameTests` and `share.test.ts`). A link, not an iMessage bubble, so
   that it opens on any platform, Android when it comes (Sawyer, December 2026).
-  `HomeView` takes it where it takes an invite (`onOpenURL`, and
+  `HomeView` takes it where it takes an invite (`onOpenURL` on the window, `pendingLink`, and
   `-invite <link>` at launch) and shows it in the Play tab as a `GameReplay` (`GameSetup.replay`,
   `ReplayMode`): a game that is over, which nobody here plays and nothing reacts to, so nothing
   is saved, earned, counted or played aloud. The board is not covered: the card, which has no

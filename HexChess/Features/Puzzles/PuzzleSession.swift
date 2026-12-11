@@ -95,8 +95,9 @@ final class PuzzleSession {
             ?? date.addingTimeInterval(24 * 60 * 60)
     }
 
-    /// The puzzles the app ships, a year of them; none if the file is missing or unreadable.
-    static func shipped(in bundle: Bundle = .main) -> [DailyPuzzle] {
+    /// The puzzles the app ships, a year of them; none if the file is missing or unreadable. Read
+    /// on any thread: the puzzle reminders read them off the main one (`PuzzleReminders`).
+    nonisolated static func shipped(in bundle: Bundle = .main) -> [DailyPuzzle] {
         guard let url = bundle.url(forResource: "DailyPuzzles", withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return [] }
         return (try? DailyPuzzles.puzzles(from: data)) ?? []

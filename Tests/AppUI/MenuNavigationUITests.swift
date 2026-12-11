@@ -18,6 +18,23 @@ final class MenuNavigationUITests: HexChessUITestCase {
         XCTAssertTrue(app.buttons[A11y.Menu.online].exists, "expected an Online button")
     }
 
+    /// The launch animation, which UI tests otherwise skip (`LaunchCurtain`): its first frame is the
+    /// board alone, the menu is built under it once the app is active, and the board then gives
+    /// way to the menu, whose buttons take a touch. A board that never set off, or a menu never
+    /// built, would leave the menu covered or missing.
+    @MainActor
+    func testTheLaunchAnimationGivesWayToTheMenu() {
+        let app = launchApp(extraArguments: ["-launchAnimation"])
+
+        require(app.buttons[A11y.Menu.singlePlayer], "the Single Player button")
+        // The board takes every touch until it is gone, a little over a second.
+        for _ in 0..<10 where !app.buttons[A11y.Menu.newGame].exists {
+            if app.buttons[A11y.Menu.singlePlayer].exists { app.buttons[A11y.Menu.singlePlayer].tap() }
+            _ = app.buttons[A11y.Menu.newGame].waitForExistence(timeout: 0.5)
+        }
+        XCTAssertTrue(app.buttons[A11y.Menu.newGame].exists, "the board never gave way to the menu")
+    }
+
     @MainActor
     func testTheHomeScreenShowsItsTabsAndIcons() {
         let app = launchApp()

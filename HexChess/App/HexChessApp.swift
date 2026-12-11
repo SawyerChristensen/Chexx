@@ -30,6 +30,8 @@ struct HexChessApp: App {
                     // The launch screen played out into the menu. The Mac has no launch screen.
                     .launchCurtain()
                     #endif
+                    // Taken here, on the window from its first frame, and handed to the home screen.
+                    .onOpenURL { app.quickActions.pendingLink = $0 }
             }
         }
         #if os(macOS)

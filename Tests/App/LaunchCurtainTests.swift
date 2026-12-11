@@ -175,6 +175,37 @@ final class LaunchCurtainTests: XCTestCase {
         XCTAssertEqual(dance.king(at: dance.duration).opacity, 0)
     }
 
+    // MARK: - The window under the board
+
+    /// Where the animation does not play (the Mac, UI tests), the window is built at once.
+    func testWithoutTheBoardTheWindowIsBuiltAtOnce() {
+        XCTAssertTrue(LaunchHandoff(isCovering: false).showsWindow)
+    }
+
+    /// Under the board the first frame is the board alone, which has iOS make the app active
+    /// sooner; the window is built once it is.
+    func testUnderTheBoardTheWindowWaitsToBeBuilt() {
+        let handoff = LaunchHandoff(isCovering: true)
+        XCTAssertFalse(handoff.showsWindow)
+        XCTAssertFalse(handoff.windowIsReady)
+        handoff.showWindow()
+        XCTAssertTrue(handoff.showsWindow)
+        XCTAssertFalse(handoff.windowIsReady, "not until it has appeared")
+    }
+
+    /// The king sets off once he knows where the logo is, where the menu is shown; over a game or
+    /// another tab there is nothing to wait for.
+    func testTheKingWaitsForTheLogoOnlyWhereTheMenuIsShown() {
+        let handoff = LaunchHandoff(isCovering: true)
+        handoff.showWindow()
+        handoff.windowHasAppeared = true
+        XCTAssertTrue(handoff.windowIsReady, "no menu: the king fades where he stands")
+        handoff.menuIsShown = true
+        XCTAssertFalse(handoff.windowIsReady, "the logo is not placed yet")
+        handoff.logoFrame = CGRect(x: 133, y: 150, width: 136, height: 136)
+        XCTAssertTrue(handoff.windowIsReady)
+    }
+
     private func choreography(logo: CGRect?) -> LaunchChoreography {
         LaunchChoreography(grid: grid, size: phone, logo: logo, isStill: false)
     }

@@ -57,10 +57,19 @@ enum PuzzleReminders {
         center.removePendingNotificationRequests(
             withIdentifiers: pending.map(\.identifier).filter { $0.hasPrefix(identifierPrefix) })
         guard defaults.bool(for: .dailyPuzzleReminderEnabled) else { return }
-        let reminders = plan(from: .now, puzzles: PuzzleSession.shipped(in: bundle), streak: defaults.puzzleStreak)
+        let puzzles = await shippedPuzzles(in: bundle)
+        let reminders = plan(from: .now, puzzles: puzzles, streak: defaults.puzzleStreak)
         for reminder in reminders {
             try? await center.add(reminder.request)
         }
+    }
+
+    /// The shipped puzzles, read off the main thread: a year of them took 16 ms of it in a launch
+    /// trace on an iPhone 17 (December 2026), each time the app came to the front, and at launch
+    /// as the launch animation was about to begin.
+    @concurrent
+    private static func shippedPuzzles(in bundle: Bundle) async -> [DailyPuzzle] {
+        PuzzleSession.shipped(in: bundle)
     }
 }
 

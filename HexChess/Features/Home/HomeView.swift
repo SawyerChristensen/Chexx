@@ -30,7 +30,6 @@ struct HomeView: View {
     @State private var playPage = PlayTab.Page.main
     @State private var game: PlayingGame?
     @State private var puzzle: PuzzleSession?
-    @Environment(\.scenePhase) private var scenePhase
     @Environment(LaunchHandoff.self) private var launch: LaunchHandoff?
 
     var body: some View {
@@ -46,21 +45,26 @@ struct HomeView: View {
             // A tab changed from here (a quick action, a notification) as well as by the tab bar.
             .onChange(of: tab) { corner.show(tab) }
             .onAppear {
-                authenticateGameCenter()
+                if launch?.isCovering != true { authenticateGameCenter() }
                 if backgroundMusicEnabled {
                     audioManager.playBackgroundMusic(fileName: "carmen-habanera", fileType: "mp3")
                 }
                 handlePendingQuickAction() // covers a cold launch from a Home Screen quick action
                 takeInviteFromLaunch()
             }
-            .onChange(of: scenePhase, initial: true) {
-                // Each time the app comes to the front: the week's puzzle reminders, planned again,
-                // and a game on a FaceTime call caught up.
-                if scenePhase == .active {
-                    sharePlay.appBecameActive()
-                    Task { await PuzzleReminders.refresh() }
-                }
+            // Game Center signs in once the launch animation is over (December 2026: in a launch
+            // trace on an iPhone 17 its welcome banner took the main thread for 90 ms just as the
+            // king set off, and it came down over the animation). Its sheet, for a player not
+            // signed in, comes over the menu, not under the board.
+            .onChange(of: launch?.isCovering == true) { _, isCovering in
+                if !isCovering { authenticateGameCenter() }
             }
+            // Each time the app comes to the front: the week's puzzle reminders, planned again,
+            // and a game on a FaceTime call caught up.
+            .modifier(WhenActive {
+                sharePlay.appBecameActive()
+                Task { await PuzzleReminders.refresh() }
+            })
             .onChange(of: backgroundMusicEnabled) {
                 if backgroundMusicEnabled {
                     audioManager.playBackgroundMusic(fileName: "carmen-habanera", fileType: "mp3")
@@ -73,7 +77,7 @@ struct HomeView: View {
             }
             .onChange(of: quickActionManager.pendingGame, initial: true, openNotifiedGame)
             // A link to Hex Chess's part of the studio's site, tapped in Messages, Mail or a web page.
-            .onOpenURL(perform: open)
+            .onChange(of: quickActionManager.pendingLink, initial: true, openLink)
             .onChange(of: quickActionManager.pendingInvite, initial: true, openInvite)
     }
 
@@ -251,6 +255,13 @@ struct HomeView: View {
         open(url)
     }
 
+    /// A link opened, which the window took (`QuickActionManager.pendingLink`).
+    private func openLink() {
+        guard let url = quickActionManager.pendingLink else { return }
+        quickActionManager.pendingLink = nil
+        open(url)
+    }
+
     /// A link opened: a game's invite (`GameLink`), which Join takes, or a finished game's
     /// (`SharedGame`), which is shown. Any other is left alone.
     private func open(_ url: URL) {
@@ -305,6 +316,19 @@ struct HomeView: View {
             gameCenter.authenticateLocalPlayer(presentingViewController: root)
         }
         #endif
+    }
+}
+
+/// What is done each time the app comes to the front. A view of its own, which reads the scene's
+/// phase: read in `HomeView`, each change of phase had it make the whole tab view again.
+private struct WhenActive: ViewModifier {
+    let action: () -> Void
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content.onChange(of: scenePhase, initial: true) {
+            if scenePhase == .active { action() }
+        }
     }
 }
 

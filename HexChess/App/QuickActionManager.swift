@@ -28,4 +28,8 @@ final class QuickActionManager: ObservableObject {
     @Published var pendingGame: String?
     /// The code of the game an invite link was opened for (`GameLink`), until Join joins it.
     @Published var pendingInvite: String?
+    /// A link opened, an invite's or a finished game's, until the home screen opens it. The window
+    /// takes it (`HexChessApp`), since the home screen is built a few frames after a launch's first
+    /// (`LaunchHandoff.showsWindow`), and a link a launch is for arrives before then.
+    @Published var pendingLink: URL?
 }

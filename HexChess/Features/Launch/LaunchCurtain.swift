@@ -15,13 +15,27 @@ private struct LaunchCurtainModifier: ViewModifier {
     @State private var handoff = LaunchHandoff(isCovering: LaunchCurtain.plays)
 
     func body(content: Content) -> some View {
-        content
-            .environment(handoff)
-            .overlay {
-                if handoff.isCovering {
-                    LaunchCurtain(handoff: handoff)
-                }
+        // Beside the window, not an overlay on it: an overlay's board was made again when the
+        // window under it was built, its wait for iOS's fade starting over (on an iPhone 17 the
+        // king set off 46 ms late, in the simulator 120), and two boards drawn for a moment.
+        ZStack {
+            window(content)
+            if handoff.isCovering {
+                LaunchCurtain(handoff: handoff)
             }
+        }
+    }
+
+    /// The window's own views, once the board has been drawn alone (`LaunchHandoff.showsWindow`).
+    @ViewBuilder
+    private func window(_ content: Content) -> some View {
+        if handoff.showsWindow {
+            content
+                .environment(handoff)
+                .onAppear { handoff.windowHasAppeared = true }
+        } else {
+            Color.clear
+        }
     }
 }
 
@@ -30,10 +44,13 @@ private struct LaunchCurtainModifier: ViewModifier {
 /// one outwards, ring by ring, and the menu shows through (`LaunchChoreography`). Its first frame
 /// is the launch picture, so the moment iOS takes the picture away is never seen. iOS keeps the
 /// launch screen over the window until the window, once active, shows something new, and then
-/// fades it out: so the board shows it something new at once, a change no eye sees (`nudged`),
-/// and begins as that fade ends. Begun any sooner, the king set off under the fading picture. It
-/// takes every touch until it is gone, a little over a second later. Each window plays its own,
-/// as iOS shows each the launch screen.
+/// fades it out: so the board shows it something new in the very frame the app becomes active, a
+/// change no eye sees (`nudged`), and begins as that fade ends. Begun any sooner, the king set off
+/// under the fading picture. iOS makes the app active only once its first frame is drawn, so that
+/// frame is the board alone, and the window's own views are built under it as the fade begins
+/// (`LaunchHandoff.showsWindow`); the king sets off once the menu's logo is placed. It takes every
+/// touch until it is gone, a little over a second later. Each window plays its own, as iOS shows
+/// each the launch screen.
 struct LaunchCurtain: View {
     /// UI tests and the unit tests' host skip it, since it takes the first touches, unless the
     /// launch asks for it (`-launchAnimation`).
@@ -41,8 +58,14 @@ struct LaunchCurtain: View {
         !AppEnvironment.isOffline || AppEnvironment.contains(.launchAnimation)
     }
 
-    /// How long iOS takes to fade the launch screen out (a quarter of a second in the simulator).
-    private static let launchScreenFade = Duration.milliseconds(300)
+    /// How long after the nudge the king sets off: so that his first change is drawn in the very
+    /// frame iOS's fade takes the last of the launch picture away, never one before it, or he
+    /// moves under the fading picture, and not a frame after (Sawyer, December 2026). Measured
+    /// frame by frame in the simulator, where the picture is a little more saturated than the
+    /// board: the fade takes about 235 ms from its first frame, 7% of the picture is left in its
+    /// last but one. Waiting 230 ms, the king's first change came in the frame the picture was
+    /// gone in four launches of six and the frame after in two; waiting 300, five to seven after.
+    private static let launchScreenFade = Duration.milliseconds(230)
 
     let handoff: LaunchHandoff
 
@@ -69,12 +92,32 @@ struct LaunchCurtain: View {
         .contentShape(Rectangle())
         .accessibilityHidden(true)
         .onAppear { handoff.isStill = reduceMotion || lowMotionEnabled }
+        // Here, not in the task below, which starts only after this frame is drawn: a frame later,
+        // and iOS's fade began a frame later.
+        .onChange(of: scenePhase, initial: true) {
+            if scenePhase == .active { nudged = true }
+        }
         .task(id: scenePhase) {
             guard scenePhase == .active, begun == nil else { return }
-            nudged = true
-            try? await Task.sleep(for: Self.launchScreenFade)
+            // The frame with the nudge is drawn, and iOS's fade begins.
+            let fadeIsOver = ContinuousClock.now + Self.launchScreenFade
+            handoff.showWindow()
+            // To the moment: left a tolerance, the system may wake a sleep up to a tenth of its
+            // length late (on a Mac, 18 to 20 ms of 300; December 2026).
+            try? await Task.sleep(until: fadeIsOver, tolerance: .zero)
+            await windowIsReady()
             guard !Task.isCancelled else { return }
             begun = .now
+        }
+    }
+
+    /// Waits, a frame at a time, for the window under the board to be laid out, the menu's logo
+    /// placed (`LaunchHandoff.windowIsReady`), as a slower device may not have it by the time the
+    /// fade is over. Not for more than a second: if it never is, the king fades where he stands.
+    private func windowIsReady() async {
+        let giveUp = ContinuousClock.now + .seconds(1)
+        while !handoff.windowIsReady, ContinuousClock.now < giveUp, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(8))
         }
     }
 
