@@ -142,7 +142,7 @@ struct GameOverCard: View {
                         // corner, toward the name, but moved, not laid out: the name stays put.
                         Text(verbatim: flag)
                             .font(.system(size: 20))
-                            .offset(x: seat.photo == nil ? 2 : 8, y: seat.photo == nil ? 6 : 8)
+                            .offset(x: seat.photo == nil ? -1 : 5, y: seat.photo == nil ? 6 : 8)
                             .accessibilityHidden(true)
                     }
                 }
