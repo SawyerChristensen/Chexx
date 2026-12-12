@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- "Your move" notifications (Settings ▸ Online Turn Notification), asked for on Android 13 and later. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- The daily puzzle's reminders are alarms, which Android forgets when the phone restarts: they
+         are set again then (Platform/PuzzleReminderAlarms.kt). Nothing else starts at a restart. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Join ▸ Bluetooth (Features/Nearby/BluetoothLink.kt), asked for when it's tapped: Nearby devices
+         from Android 12, which never finds where the phone is; location before it, which Android
+         10 and 11 ask of anything that scans for Bluetooth phones. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
+    <!-- Bluetooth play is one way in among several: a phone without it installs, and Join says so. -->
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+
+    <application
+        android:name=".HexChessApplication"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:windowSoftInputMode="adjustResize"
+        android:theme="@style/Theme.HexChess">
+        <!-- Play Games Services' project (res/values/strings.xml says where the id comes from). -->
+        <meta-data
+            android:name="com.google.android.gms.games.APP_ID"
+            android:value="@string/play_games_app_id" />
+        <!-- The app's one window (Platform/MainActivity.kt). It turns and resizes freely: a phone,
+             a foldable closed, open or half open, and a tablet each get a layout of their own
+             (Design/WindowShape.kt), so it handles those changes itself and is never made again
+             for one. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:resizeableActivity="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|keyboard|keyboardHidden|navigation|touchscreen|fontScale|fontWeightAdjustment|colorMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- A hosted game's invite (GameLink: owlorchard.com/hexchess/join/CODE) and a finished
+                 game's link (SharedGame: owlorchard.com/hexchess/game?…), as the iPhone's associated
+                 domains. Verified once the site's /.well-known/assetlinks.json names this app and
+                 its signing key; until then Android asks, or opens the browser. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="owlorchard.com" />
+                <data android:pathPrefix="/hexchess/join/" />
+                <data android:pathPrefix="/hexchess/game" />
+            </intent-filter>
+        </activity>
+
+        <!-- Posts a daily puzzle reminder when its alarm comes round, and plans the week's again
+             when the phone has forgotten the alarms or their time has moved: restarted, the app
+             updated, the time zone changed (Platform/PuzzleReminderAlarms.kt). Not exported: only
+             the app's own alarms and the system reach it. -->
+        <receiver
+            android:name=".PuzzleReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+    </application>
+
+</manifest>

@@ -879,11 +879,15 @@ not by the claim.
 
 ## 8. Android
 
-Hex Chess for Android is not started (`TO DO.md`: "Android version"). Pocket Poker's Android app
-is the model: guest sign-in with the secret in a backed-up preferences file (its
-`GuestCredential.kt`), no Play Games yet, FCM not set up yet (its `android/WHATS-MISSING.md`).
+Hex Chess for Android was started on 2026-12-11, in `android/`: a native Kotlin and Compose port
+of 2.0, file for file (`android/PORTING.md` says how, `android/WHATS-MISSING.md` what is left and
+what Sawyer must set up). The 2024 attempt (`~/Documents/HexChess_old`) was an empty React Native
+template and nothing of it is used. Pocket Poker's Android app is the model: guest sign-in with
+the secret in a backed-up preferences file, the iOS project's art, sounds and strings read at
+build time, the rules and the server's client in a plain-JVM module tested on the Mac against the
+same fixtures as the Swift.
 
-What its first version needs from this server, all of which the plan above already has:
+What it needs from this server, all of which the plan above already has:
 
 1. **Guest sign-in** with a device secret, as Pocket Poker's.
 2. **Play Games sign-in** (section 3.1), so a player is somebody with no sign-in page, as Game
@@ -897,8 +901,9 @@ What its first version needs from this server, all of which the plan above alrea
    serves a small page for it.
 
 Nothing on the server is Android-only beyond the Play Games proof and FCM sending. The package name
-is permanent once published, so it is decided when Android starts (Pocket Poker's is
-`app.pocketpoker`).
+is permanent once published: the port uses `com.owlorchard.hexchess` (Pocket Poker's is
+`app.pocketpoker`), which Sawyer confirms or changes before the first upload to Play
+(`android/WHATS-MISSING.md`).
 
 ---
 
@@ -1180,7 +1185,7 @@ So is the Delete Account question of 3.5: no button for a Game Center account.
 | **C11** | A staging server for 2.0's TestFlight builds and builds run from Xcode? | **Yes.** It costs nothing, and the real leaderboard stays clean. |
 | **C12** | Photos in R2 or in a Durable Object (Pocket Poker's way)? | **R2,** with Pocket Poker's checks copied. |
 | **C13** | Players keep their Firebase uid as their id? | **Yes.** Nothing that remembers an id has to change. |
-| **C14** | The Android package name, and Play Games | **Decided when Android starts.** The server is ready for both. |
+| **C14** | The Android package name, and Play Games | **`com.owlorchard.hexchess`, used by the port begun 2026-12-11; Sawyer confirms it before the first upload to Play.** Play Games stands where Game Center does. The server is ready for both. |
 | **C15** | Linking a Google account that already has a Hex Chess account: merge the two by 3.4's rules, or refuse, as the Firebase code does (`AccountError.googleAccountInUse`)? | **Decided (2026-12-04): merge.** It is how a Game Center player on a new device gets their 1.x Google account back, and it is the same rule Game Center follows. |
 
 C9, a notice in 2.0 that online play was moving, is gone with the notice.

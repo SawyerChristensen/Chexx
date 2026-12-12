@@ -770,6 +770,58 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
 - `HexChessCore` and `HexChessEngine` import nothing, not even Foundation. Anything in
   `HexChessKit/UI` that the app uses must be `public`.
 
+## Android
+
+`android/` is the Android app, begun 11 December 2026: a native Kotlin and Compose port of 2.0,
+file for file, in one package, `com.owlorchard.hexchess`. **The Swift is the specification.**
+`android/PORTING.md` says how a Swift file becomes a Kotlin one and where it goes;
+`android/WHATS-MISSING.md` says where the port stands and what Sawyer must set up (Play Console,
+Play Games, Google's push service, App Links); `android/TO DO.md` is the list of what is left,
+in order, apart from the iPhone's `TO DO.md`.
+
+- `:core` (`android/core`) is the rules, the CPU, the formats and the server's client, plain
+  Kotlin on the JVM. Its tests read this repository's own fixtures in place (`Tests/Support`,
+  `Backend/cloudflare/test/fixtures`) and pin what the Swift's pin: perft, the 200 1.x games,
+  every legal move of 200 games from `hexchess legal`, the CPU's node counts from `hexchess bench`,
+  every recorded request and answer, the two links of `SharedGameTests`. A change to the Swift's
+  rules, CPU, formats or wire is made in the Kotlin too, or an Android phone and an iPhone stop
+  playing each other.
+- `:app` (`android/app`) is the app. The board is drawn as the iPhone draws it; the chrome is
+  Material 3 in the app's three themes (Sawyer, December 2026: Android's own look, simple, where
+  the iPhone has Liquid Glass). Play Games stands where Game Center does; a player without it is
+  a guest.
+- **No Android icon is Apple's, or drawn to look like one of Apple's SF Symbols** (Sawyer,
+  December 2026). Apple licenses its symbols for apps on its own devices alone, and forbids
+  pictures much like them in icons and logos (Xcode and Apple SDKs Agreement, §2.10). Every icon
+  is one of Google's Material icons, drawn large: a view asks by the name the Swift gives and
+  `android/app/src/main/kotlin/Platform/Symbols.kt` says which stands for it. Add a name there;
+  never draw one, and never measure one off an iPhone screenshot, as the first restyle did. A
+  `.symbolset` in the iPhone's catalogs stays out of the Android build unless
+  `import_apple_resources.py` names it in `OWN_SYMBOLS`. The app's own shapes (the hexagon-ended
+  buttons, the king, the pieces) are Sawyer's and are the iPhone's on Android too.
+- `android/TO DO.md` opens with the last iPhone commit Android matches ("Which iPhone this
+  matches"; Sawyer, December 2026, to see what the iPhone has that Android lacks). Move it only
+  when Android has been brought up to a newer commit, and say there how to see what is new since.
+- The art, sounds and strings are read from the iOS project when the app is built
+  (`android/tools/import_apple_resources.py`): never copy one into `android/`.
+- `cd android && tools/check.sh --test` compiles both and runs `:core`'s tests; it needs no
+  emulator. Build in a copy (`tools/workspace.sh`) when another session may be building too.
+- **On an emulator, start the app with `android/tools/run-offline.sh`, never a bare `adb shell
+  am start`.** The launch arguments are extras on the intent (`--ez uiTesting true`), and without
+  them a Debug build signs in on staging, a real server. On 11 December 2026 Android restarted
+  the app's window by itself after `adb install -r` of an app that was on screen, with no
+  extras, a moment before `am start` delivered them: that run was on staging for nine minutes
+  (a guest signed in, the leaderboard read) and nothing said so until real players' names showed.
+  The script puts the emulator in airplane mode, sends the app home and stops it, starts it
+  offline and checks the line the app logs (`HexChess: launch: offline`), stopping the app if it
+  says anything else; extra arguments go after it (`--ez uiTestingSeedLeaderboard true`). The
+  app starts itself over when launch arguments reach a process that has already chosen without
+  them (`LaunchArguments`). Send the app home (`adb shell input keyevent KEYCODE_HOME`) before
+  installing over it. For `npm run dev` on this Mac: `adb reverse tcp:8787 tcp:8787`, then the
+  script with `--es serverURL http://127.0.0.1:8787/v1 --es devPlayer alice` (airplane mode does
+  not cut that; from the app `10.0.2.2` timed out). A Release build reads no launch arguments:
+  try one only with the emulator in airplane mode.
+
 ## Test conventions
 
 - UI tests find controls by accessibility identifier (`A11y`, in

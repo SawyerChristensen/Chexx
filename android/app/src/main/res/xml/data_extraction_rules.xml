@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   What leaves the phone with the app's data, on Android 12 and later (android:dataExtractionRules):
+   to the player's Google account by Auto Backup, and straight to a new phone set up from this one.
+
+   First, either way, the guest's secret (Services/DeviceSecret.kt), which is the player's account on the
+   server and so their rating and achievements (docs/CLOUDFLARE_PLAN.md §3). It has to outlive the phone and a reinstall, as
+   it does in iCloud Keychain on iOS. With it, the player's own record, which only
+   this phone holds (see the note below). Naming what's included leaves out everything that isn't
+   named — the caches — so nothing else the app comes to keep can crowd the secret out of a backup,
+   which is turned away whole once it's over 25 MB.
+   backup_rules.xml says the same to Android 11 and earlier.
+
+   The cloud backup isn't held back for phones with no screen lock (disableIfNoEncryptionCapabilities):
+   Google keeps theirs without the end-to-end encryption a lock gives, and a player with no lock would
+   otherwise lose their account with their phone.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="HexChess.device.xml" />
+        <!-- The player's own record, which nothing but this phone holds: their hands and totals
+             (PlayerStatsStore), and what the app remembers of them (UserDefaults, the app group's
+             among them: hands won, the league and deck chosen, what's been shown once). iOS carries
+             these to a new phone in the phone's own backup, and the stats through iCloud as well;
+             here the backup is the only way they travel. All of it is small. -->
+        <include domain="sharedpref" path="UserDefaults.xml" />
+        <include domain="file" path="Saves/" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="HexChess.device.xml" />
+        <!-- The player's own record, which nothing but this phone holds: their hands and totals
+             (PlayerStatsStore), and what the app remembers of them (UserDefaults, the app group's
+             among them: hands won, the league and deck chosen, what's been shown once). iOS carries
+             these to a new phone in the phone's own backup, and the stats through iCloud as well;
+             here the backup is the only way they travel. All of it is small. -->
+        <include domain="sharedpref" path="UserDefaults.xml" />
+        <include domain="file" path="Saves/" />
+    </device-transfer>
+</data-extraction-rules>

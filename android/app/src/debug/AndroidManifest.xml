@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Debug builds only: plain http, so the app can be pointed at the game's server running on this Mac
+   with the PocketPokerServer launch argument (OnlineConfig.kt has the command; docs/online-play.md
+   §11 has the server's). From the emulator the Mac is http://10.0.2.2:<port>. A release build keeps
+   Android's default, and talks https or not at all.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application android:usesCleartextTraffic="true" />
+
+</manifest>

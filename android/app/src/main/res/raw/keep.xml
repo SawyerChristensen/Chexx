@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Resources the app finds by name alone (`Resources.getIdentifier`), which the release build's
+   resource shrinker would otherwise take for unused: the notification sounds
+   (NotificationManager.kt) and the Play Games ids and achievements (PlayGamesManager.kt).
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/notification_*,@string/play_games_*,@string/achievement_*,@string/leaderboard_*" />

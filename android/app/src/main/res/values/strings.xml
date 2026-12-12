@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Hex Chess</string>
+    <!-- Play Games Services' project id, from Play Console ▸ Play Games Services ▸ Configuration.
+         Until Sawyer creates the project there this is a placeholder, with which Play Games sign-in
+         fails quietly and the player is a guest (Services/PlayGames.kt, android/WHATS-MISSING.md). -->
+    <string name="play_games_app_id" translatable="false">0</string>
+</resources>
