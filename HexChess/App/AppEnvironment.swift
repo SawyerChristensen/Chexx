@@ -159,7 +159,7 @@ enum AppEnvironment {
         return OfflineAccountBackend(player: ServerPlayer(
             id: "profile", name: name, country: "CA", elo: 1243,
             providers: isGameCenter ? [.gameCenter] : [.google],
-            achievements: ["hexceptional_win": true, "hex_machina": true, "hexplorer": true, "hexathon": true]))
+            achievements: ["hexceptional_win": true, "hex_machina": true, "hexcalibur": true, "hexathon": true]))
     }
 
     /// A game against the CPU at the opening position, so a test can resume one without playing

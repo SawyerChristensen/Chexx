@@ -2962,180 +2962,6 @@
           "url" : "zh-Hant\/AchievementImage-Hexperimenter-zh-Hant.png"
         }
       ],
-      "Hexplorer-ar-SA" : [
-        {
-          "localID" : "Hexplorer-ar-SA",
-          "url" : "ar-SA\/AchievementImage-Hexplorer-ar-SA.png"
-        }
-      ],
-      "Hexplorer-cs" : [
-        {
-          "localID" : "Hexplorer-cs",
-          "url" : "cs\/AchievementImage-Hexplorer-cs.png"
-        }
-      ],
-      "Hexplorer-da" : [
-        {
-          "localID" : "Hexplorer-da",
-          "url" : "da\/AchievementImage-Hexplorer-da.png"
-        }
-      ],
-      "Hexplorer-de-DE" : [
-        {
-          "localID" : "Hexplorer-de-DE",
-          "url" : "de-DE\/AchievementImage-Hexplorer-de-DE.png"
-        }
-      ],
-      "Hexplorer-en-US" : [
-        {
-          "localID" : "Hexplorer-en-US",
-          "url" : "en-US\/AchievementImage-Hexplorer-en-US.png"
-        }
-      ],
-      "Hexplorer-es-ES" : [
-        {
-          "localID" : "Hexplorer-es-ES",
-          "url" : "es-ES\/AchievementImage-Hexplorer-es-ES.png"
-        }
-      ],
-      "Hexplorer-es-MX" : [
-        {
-          "localID" : "Hexplorer-es-MX",
-          "url" : "es-MX\/AchievementImage-Hexplorer-es-MX.png"
-        }
-      ],
-      "Hexplorer-fi" : [
-        {
-          "localID" : "Hexplorer-fi",
-          "url" : "fi\/AchievementImage-Hexplorer-fi.png"
-        }
-      ],
-      "Hexplorer-fr-CA" : [
-        {
-          "localID" : "Hexplorer-fr-CA",
-          "url" : "fr-CA\/AchievementImage-Hexplorer-fr-CA.png"
-        }
-      ],
-      "Hexplorer-fr-FR" : [
-        {
-          "localID" : "Hexplorer-fr-FR",
-          "url" : "fr-FR\/AchievementImage-Hexplorer-fr-FR.png"
-        }
-      ],
-      "Hexplorer-he" : [
-        {
-          "localID" : "Hexplorer-he",
-          "url" : "he\/AchievementImage-Hexplorer-he.png"
-        }
-      ],
-      "Hexplorer-hi" : [
-        {
-          "localID" : "Hexplorer-hi",
-          "url" : "hi\/AchievementImage-Hexplorer-hi.png"
-        }
-      ],
-      "Hexplorer-id" : [
-        {
-          "localID" : "Hexplorer-id",
-          "url" : "id\/AchievementImage-Hexplorer-id.png"
-        }
-      ],
-      "Hexplorer-it" : [
-        {
-          "localID" : "Hexplorer-it",
-          "url" : "it\/AchievementImage-Hexplorer-it.png"
-        }
-      ],
-      "Hexplorer-ja" : [
-        {
-          "localID" : "Hexplorer-ja",
-          "url" : "ja\/AchievementImage-Hexplorer-ja.png"
-        }
-      ],
-      "Hexplorer-ko" : [
-        {
-          "localID" : "Hexplorer-ko",
-          "url" : "ko\/AchievementImage-Hexplorer-ko.png"
-        }
-      ],
-      "Hexplorer-nl-NL" : [
-        {
-          "localID" : "Hexplorer-nl-NL",
-          "url" : "nl-NL\/AchievementImage-Hexplorer-nl-NL.png"
-        }
-      ],
-      "Hexplorer-no" : [
-        {
-          "localID" : "Hexplorer-no",
-          "url" : "no\/AchievementImage-Hexplorer-no.png"
-        }
-      ],
-      "Hexplorer-pl" : [
-        {
-          "localID" : "Hexplorer-pl",
-          "url" : "pl\/AchievementImage-Hexplorer-pl.png"
-        }
-      ],
-      "Hexplorer-pt-BR" : [
-        {
-          "localID" : "Hexplorer-pt-BR",
-          "url" : "pt-BR\/AchievementImage-Hexplorer-pt-BR.png"
-        }
-      ],
-      "Hexplorer-pt-PT" : [
-        {
-          "localID" : "Hexplorer-pt-PT",
-          "url" : "pt-PT\/AchievementImage-Hexplorer-pt-PT.png"
-        }
-      ],
-      "Hexplorer-ru" : [
-        {
-          "localID" : "Hexplorer-ru",
-          "url" : "ru\/AchievementImage-Hexplorer-ru.png"
-        }
-      ],
-      "Hexplorer-sv" : [
-        {
-          "localID" : "Hexplorer-sv",
-          "url" : "sv\/AchievementImage-Hexplorer-sv.png"
-        }
-      ],
-      "Hexplorer-th" : [
-        {
-          "localID" : "Hexplorer-th",
-          "url" : "th\/AchievementImage-Hexplorer-th.png"
-        }
-      ],
-      "Hexplorer-tr" : [
-        {
-          "localID" : "Hexplorer-tr",
-          "url" : "tr\/AchievementImage-Hexplorer-tr.png"
-        }
-      ],
-      "Hexplorer-uk" : [
-        {
-          "localID" : "Hexplorer-uk",
-          "url" : "uk\/AchievementImage-Hexplorer-uk.png"
-        }
-      ],
-      "Hexplorer-vi" : [
-        {
-          "localID" : "Hexplorer-vi",
-          "url" : "vi\/AchievementImage-Hexplorer-vi.png"
-        }
-      ],
-      "Hexplorer-zh-Hans" : [
-        {
-          "localID" : "Hexplorer-zh-Hans",
-          "url" : "zh-Hans\/AchievementImage-Hexplorer-zh-Hans.png"
-        }
-      ],
-      "Hexplorer-zh-Hant" : [
-        {
-          "localID" : "Hexplorer-zh-Hant",
-          "url" : "zh-Hant\/AchievementImage-Hexplorer-zh-Hant.png"
-        }
-      ],
       "HextraPower-ar-SA" : [
         {
           "localID" : "HextraPower-ar-SA",
@@ -8015,211 +7841,6 @@
           "name" : "開局大師"
         }
       ],
-      "Hexplorer" : [
-        {
-          "afterEarnedDescription" : "لقد زرت كل خانة على الرقعة!",
-          "beforeEarnedDescription" : "زر كل خانة على الرقعة في مباراة واحدة.",
-          "localID" : "Hexplorer-ar-SA",
-          "locale" : "ar-SA",
-          "name" : "المستكشف السداسي"
-        },
-        {
-          "afterEarnedDescription" : "Navštívili jste každé pole šachovnice!",
-          "beforeEarnedDescription" : "V jedné partii navštivte každé pole šachovnice.",
-          "localID" : "Hexplorer-cs",
-          "locale" : "cs",
-          "name" : "Hexplorátor"
-        },
-        {
-          "afterEarnedDescription" : "Du besøgte hvert felt på brættet!",
-          "beforeEarnedDescription" : "Besøg hvert felt på brættet i ét spil.",
-          "localID" : "Hexplorer-da",
-          "locale" : "da",
-          "name" : "Opdageren"
-        },
-        {
-          "afterEarnedDescription" : "Du hast jedes Feld des Bretts besucht!",
-          "beforeEarnedDescription" : "Besuche in einem einzigen Spiel jedes Feld des Bretts.",
-          "localID" : "Hexplorer-de-DE",
-          "locale" : "de-DE",
-          "name" : "Der Entdecker"
-        },
-        {
-          "afterEarnedDescription" : "You visited every tile on the board!",
-          "beforeEarnedDescription" : "Visit every tile on the board in a single game.",
-          "localID" : "Hexplorer-en-US",
-          "locale" : "en-US",
-          "name" : "Hexplorer"
-        },
-        {
-          "afterEarnedDescription" : "¡Visitaste todas las casillas del tablero!",
-          "beforeEarnedDescription" : "Visita todas las casillas del tablero en una sola partida.",
-          "localID" : "Hexplorer-es-ES",
-          "locale" : "es-ES",
-          "name" : "Hexplorador"
-        },
-        {
-          "afterEarnedDescription" : "¡Pasaste por todas las casillas del tablero!",
-          "beforeEarnedDescription" : "Pasa por todas las casillas del tablero en una sola partida.",
-          "localID" : "Hexplorer-es-MX",
-          "locale" : "es-MX",
-          "name" : "Hexplorador"
-        },
-        {
-          "afterEarnedDescription" : "Kävit jokaisessa laudan ruudussa!",
-          "beforeEarnedDescription" : "Käy jokaisessa laudan ruudussa yhden pelin aikana.",
-          "localID" : "Hexplorer-fi",
-          "locale" : "fi",
-          "name" : "Tutkimusmatkailija"
-        },
-        {
-          "afterEarnedDescription" : "Tu as visité chaque case de l’échiquier!",
-          "beforeEarnedDescription" : "Visite chaque case de l’échiquier dans une même partie.",
-          "localID" : "Hexplorer-fr-CA",
-          "locale" : "fr-CA",
-          "name" : "Hexplorateur"
-        },
-        {
-          "afterEarnedDescription" : "Tu as visité chaque case du plateau !",
-          "beforeEarnedDescription" : "Visite chaque case du plateau en une seule partie.",
-          "localID" : "Hexplorer-fr-FR",
-          "locale" : "fr-FR",
-          "name" : "Hexplorateur"
-        },
-        {
-          "afterEarnedDescription" : "ביקרת בכל משבצת על הלוח!",
-          "beforeEarnedDescription" : "בקר בכל משבצת על הלוח במשחק אחד.",
-          "localID" : "Hexplorer-he",
-          "locale" : "he",
-          "name" : "הסייר"
-        },
-        {
-          "afterEarnedDescription" : "आपने बोर्ड के हर खाने का दौरा किया!",
-          "beforeEarnedDescription" : "एक ही खेल में बोर्ड के हर खाने पर जाएँ।",
-          "localID" : "Hexplorer-hi",
-          "locale" : "hi",
-          "name" : "अन्वेषक"
-        },
-        {
-          "afterEarnedDescription" : "Kamu mengunjungi setiap petak di papan!",
-          "beforeEarnedDescription" : "Kunjungi setiap petak di papan dalam satu permainan.",
-          "localID" : "Hexplorer-id",
-          "locale" : "id",
-          "name" : "Sang Penjelajah"
-        },
-        {
-          "afterEarnedDescription" : "Hai visitato ogni casella della scacchiera!",
-          "beforeEarnedDescription" : "Visita ogni casella della scacchiera in una sola partita.",
-          "localID" : "Hexplorer-it",
-          "locale" : "it",
-          "name" : "Esploratore"
-        },
-        {
-          "afterEarnedDescription" : "盤上の全マスを訪れました！",
-          "beforeEarnedDescription" : "1回のゲームで盤上の全マスを訪れる",
-          "localID" : "Hexplorer-ja",
-          "locale" : "ja",
-          "name" : "ヘクスプローラー"
-        },
-        {
-          "afterEarnedDescription" : "보드의 모든 칸을 방문했습니다!",
-          "beforeEarnedDescription" : "한 게임에서 보드의 모든 칸 방문",
-          "localID" : "Hexplorer-ko",
-          "locale" : "ko",
-          "name" : "헥스 탐험가"
-        },
-        {
-          "afterEarnedDescription" : "Je hebt elk veld van het bord bezocht!",
-          "beforeEarnedDescription" : "Bezoek elk veld van het bord in één spel.",
-          "localID" : "Hexplorer-nl-NL",
-          "locale" : "nl-NL",
-          "name" : "Verkenner"
-        },
-        {
-          "afterEarnedDescription" : "Du besøkte hver rute på brettet!",
-          "beforeEarnedDescription" : "Besøk hver rute på brettet i ett spill",
-          "localID" : "Hexplorer-no",
-          "locale" : "no",
-          "name" : "Oppdageren"
-        },
-        {
-          "afterEarnedDescription" : "Udało ci się odwiedzić każde pole planszy!",
-          "beforeEarnedDescription" : "Odwiedź każde pole planszy w jednej partii",
-          "localID" : "Hexplorer-pl",
-          "locale" : "pl",
-          "name" : "Heksplorator"
-        },
-        {
-          "afterEarnedDescription" : "Você visitou todas as casas do tabuleiro!",
-          "beforeEarnedDescription" : "Visite todas as casas do tabuleiro em uma única partida",
-          "localID" : "Hexplorer-pt-BR",
-          "locale" : "pt-BR",
-          "name" : "Hexplorador"
-        },
-        {
-          "afterEarnedDescription" : "Visitaste todas as casas do tabuleiro!",
-          "beforeEarnedDescription" : "Visita todas as casas do tabuleiro numa só partida.",
-          "localID" : "Hexplorer-pt-PT",
-          "locale" : "pt-PT",
-          "name" : "Hexplorador"
-        },
-        {
-          "afterEarnedDescription" : "Вы побывали на каждом поле доски!",
-          "beforeEarnedDescription" : "Побывайте на каждом поле доски за одну партию.",
-          "localID" : "Hexplorer-ru",
-          "locale" : "ru",
-          "name" : "Исследователь"
-        },
-        {
-          "afterEarnedDescription" : "Du besökte varje ruta på brädet!",
-          "beforeEarnedDescription" : "Besök varje ruta på brädet i ett och samma parti.",
-          "localID" : "Hexplorer-sv",
-          "locale" : "sv",
-          "name" : "Upptäckaren"
-        },
-        {
-          "afterEarnedDescription" : "คุณเดินไปครบทุกช่องบนกระดานแล้ว!",
-          "beforeEarnedDescription" : "เดินให้ครบทุกช่องบนกระดานในเกมเดียว",
-          "localID" : "Hexplorer-th",
-          "locale" : "th",
-          "name" : "นักสำรวจ"
-        },
-        {
-          "afterEarnedDescription" : "Tahtadaki her kareye uğradın!",
-          "beforeEarnedDescription" : "Tek bir oyunda tahtadaki her kareye uğra.",
-          "localID" : "Hexplorer-tr",
-          "locale" : "tr",
-          "name" : "Kâşif"
-        },
-        {
-          "afterEarnedDescription" : "Ви побували на кожному полі дошки!",
-          "beforeEarnedDescription" : "Побувайте на кожному полі дошки за одну партію.",
-          "localID" : "Hexplorer-uk",
-          "locale" : "uk",
-          "name" : "Гекскурсовод"
-        },
-        {
-          "afterEarnedDescription" : "Bạn đã đi qua mọi ô trên bàn cờ!",
-          "beforeEarnedDescription" : "Đi qua mọi ô trên bàn cờ trong một ván.",
-          "localID" : "Hexplorer-vi",
-          "locale" : "vi",
-          "name" : "Nhà thám hiểm"
-        },
-        {
-          "afterEarnedDescription" : "你走遍了棋盘上的每一格！",
-          "beforeEarnedDescription" : "在一局中走遍棋盘上的每一格。",
-          "localID" : "Hexplorer-zh-Hans",
-          "locale" : "zh-Hans",
-          "name" : "踏遍全盘"
-        },
-        {
-          "afterEarnedDescription" : "你走遍了棋盤上的每一格！",
-          "beforeEarnedDescription" : "在一局中走遍棋盤上的每一格。",
-          "localID" : "Hexplorer-zh-Hant",
-          "locale" : "zh-Hant",
-          "name" : "踏遍全盤"
-        }
-      ],
       "HextraPower" : [
         {
           "afterEarnedDescription" : "لقد رقّيت جنديًا لأول مرة!",
@@ -9452,204 +9073,204 @@
       ],
       "TheGreatHexcape" : [
         {
-          "afterEarnedDescription" : "لقد فزت بعد أن تعرضت للكش ثلاث مرات!",
-          "beforeEarnedDescription" : "فز بمباراة بعد أن تتعرض للكش ثلاث مرات.",
+          "afterEarnedDescription" : "لقد نفذت كش ملك بعد أن تعرضت للكش ثلاث مرات!",
+          "beforeEarnedDescription" : "كش ملك بعد أن تتعرض للكش ثلاث مرات.",
           "localID" : "TheGreatHexcape-ar-SA",
           "locale" : "ar-SA",
           "name" : "الهروب السداسي الكبير"
         },
         {
-          "afterEarnedDescription" : "Vyhráli jste, přestože váš král dostal tři šachy!",
-          "beforeEarnedDescription" : "Vyhrajte partii poté, co váš král dostal tři šachy.",
+          "afterEarnedDescription" : "Dali jste mat, přestože váš král dostal tři šachy!",
+          "beforeEarnedDescription" : "Dejte mat poté, co váš král dostal tři šachy.",
           "localID" : "TheGreatHexcape-cs",
           "locale" : "cs",
           "name" : "Velký hexútěk"
         },
         {
-          "afterEarnedDescription" : "Du vandt efter at være blevet sat i skak tre gange!",
-          "beforeEarnedDescription" : "Vind et spil efter at være blevet sat i skak tre gange.",
+          "afterEarnedDescription" : "Du satte skakmat efter at være blevet sat i skak tre gange!",
+          "beforeEarnedDescription" : "Sæt skakmat efter at være blevet sat i skak tre gange.",
           "localID" : "TheGreatHexcape-da",
           "locale" : "da",
           "name" : "Den Store Flugt"
         },
         {
-          "afterEarnedDescription" : "Du hast gewonnen, nachdem du dreimal im Schach standest!",
-          "beforeEarnedDescription" : "Gewinne ein Spiel, nachdem du dreimal im Schach standest.",
+          "afterEarnedDescription" : "Du hast schachmatt gesetzt, nachdem du dreimal im Schach standest!",
+          "beforeEarnedDescription" : "Setze schachmatt, nachdem du dreimal im Schach standest.",
           "localID" : "TheGreatHexcape-de-DE",
           "locale" : "de-DE",
           "name" : "Die große Flucht"
         },
         {
-          "afterEarnedDescription" : "You won after being put in check three times!",
-          "beforeEarnedDescription" : "Win a game after being put in check three times.",
+          "afterEarnedDescription" : "You delivered checkmate after being put in check three times!",
+          "beforeEarnedDescription" : "Checkmate after being put in check three times.",
           "localID" : "TheGreatHexcape-en-US",
           "locale" : "en-US",
           "name" : "The Great Hexcape"
         },
         {
-          "afterEarnedDescription" : "¡Ganaste tras recibir jaque tres veces!",
-          "beforeEarnedDescription" : "Gana una partida tras recibir jaque tres veces.",
+          "afterEarnedDescription" : "¡Diste jaque mate tras recibir jaque tres veces!",
+          "beforeEarnedDescription" : "Da jaque mate tras recibir jaque tres veces.",
           "localID" : "TheGreatHexcape-es-ES",
           "locale" : "es-ES",
           "name" : "La gran hexcapada"
         },
         {
-          "afterEarnedDescription" : "¡Ganaste después de recibir jaque tres veces!",
-          "beforeEarnedDescription" : "Gana una partida después de recibir jaque tres veces.",
+          "afterEarnedDescription" : "¡Diste jaque mate después de recibir jaque tres veces!",
+          "beforeEarnedDescription" : "Da jaque mate después de recibir jaque tres veces.",
           "localID" : "TheGreatHexcape-es-MX",
           "locale" : "es-MX",
           "name" : "La gran hexcapada"
         },
         {
-          "afterEarnedDescription" : "Voitit oltuasi shakissa kolme kertaa!",
-          "beforeEarnedDescription" : "Voita peli oltuasi shakissa kolme kertaa.",
+          "afterEarnedDescription" : "Annoit shakkimatin oltuasi shakissa kolme kertaa!",
+          "beforeEarnedDescription" : "Anna shakkimatti oltuasi shakissa kolme kertaa.",
           "localID" : "TheGreatHexcape-fi",
           "locale" : "fi",
           "name" : "Suuri Pakoretki"
         },
         {
-          "afterEarnedDescription" : "Tu as gagné malgré trois échecs à ton roi!",
-          "beforeEarnedDescription" : "Gagne une partie après trois échecs à ton roi.",
+          "afterEarnedDescription" : "Tu as fait échec et mat malgré trois échecs à ton roi!",
+          "beforeEarnedDescription" : "Fais échec et mat après trois échecs à ton roi.",
           "localID" : "TheGreatHexcape-fr-CA",
           "locale" : "fr-CA",
           "name" : "La grande hexvasion"
         },
         {
-          "afterEarnedDescription" : "Tu as gagné après avoir été mis en échec trois fois !",
-          "beforeEarnedDescription" : "Gagne une partie après avoir été mis en échec trois fois.",
+          "afterEarnedDescription" : "Tu as fait échec et mat après avoir été mis en échec trois fois !",
+          "beforeEarnedDescription" : "Fais échec et mat après avoir été mis en échec trois fois.",
           "localID" : "TheGreatHexcape-fr-FR",
           "locale" : "fr-FR",
           "name" : "La grande hexvasion"
         },
         {
-          "afterEarnedDescription" : "ניצחת אחרי שהיית בשח שלוש פעמים!",
-          "beforeEarnedDescription" : "נצח במשחק אחרי שהיית בשח שלוש פעמים.",
+          "afterEarnedDescription" : "שמת מט אחרי שהיית בשח שלוש פעמים!",
+          "beforeEarnedDescription" : "שים מט אחרי שהיית בשח שלוש פעמים.",
           "localID" : "TheGreatHexcape-he",
           "locale" : "he",
           "name" : "הבריחה הגדולה"
         },
         {
-          "afterEarnedDescription" : "आपने तीन बार शह मिलने के बाद जीत हासिल की!",
-          "beforeEarnedDescription" : "तीन बार शह मिलने के बाद एक खेल जीतें।",
+          "afterEarnedDescription" : "आपने तीन बार शह मिलने के बाद शह-मात दे दी!",
+          "beforeEarnedDescription" : "तीन बार शह मिलने के बाद शह-मात दें।",
           "localID" : "TheGreatHexcape-hi",
           "locale" : "hi",
           "name" : "महान पलायन"
         },
         {
-          "afterEarnedDescription" : "Kamu menang setelah terkena skak tiga kali!",
-          "beforeEarnedDescription" : "Menangkan permainan setelah terkena skak tiga kali.",
+          "afterEarnedDescription" : "Kamu berhasil skakmat setelah terkena skak tiga kali!",
+          "beforeEarnedDescription" : "Skakmat setelah terkena skak tiga kali.",
           "localID" : "TheGreatHexcape-id",
           "locale" : "id",
           "name" : "Pelarian Akbar"
         },
         {
-          "afterEarnedDescription" : "Hai vinto dopo aver subito scacco tre volte!",
-          "beforeEarnedDescription" : "Vinci una partita dopo aver subito scacco tre volte.",
+          "afterEarnedDescription" : "Hai dato scacco matto dopo aver subito scacco tre volte!",
+          "beforeEarnedDescription" : "Dai scacco matto dopo aver subito scacco tre volte.",
           "localID" : "TheGreatHexcape-it",
           "locale" : "it",
           "name" : "La Grande Fuga"
         },
         {
-          "afterEarnedDescription" : "3回チェックされた後に勝ちました！",
-          "beforeEarnedDescription" : "3回チェックされた後にゲームに勝つ",
+          "afterEarnedDescription" : "3回チェックされた後にチェックメイトしました！",
+          "beforeEarnedDescription" : "3回チェックされた後にチェックメイトする",
           "localID" : "TheGreatHexcape-ja",
           "locale" : "ja",
           "name" : "ザ・グレート・ヘクスケープ"
         },
         {
-          "afterEarnedDescription" : "체크를 3번 당한 후 승리했습니다!",
-          "beforeEarnedDescription" : "체크를 3번 당한 후 승리",
+          "afterEarnedDescription" : "체크를 3번 당한 후 체크메이트했습니다!",
+          "beforeEarnedDescription" : "체크를 3번 당한 후 체크메이트",
           "localID" : "TheGreatHexcape-ko",
           "locale" : "ko",
           "name" : "헥스 대탈출"
         },
         {
-          "afterEarnedDescription" : "Je hebt gewonnen nadat je drie keer schaak stond!",
-          "beforeEarnedDescription" : "Win een spel nadat je drie keer schaak hebt gestaan.",
+          "afterEarnedDescription" : "Je hebt schaakmat gezet nadat je drie keer schaak stond!",
+          "beforeEarnedDescription" : "Zet schaakmat nadat je drie keer schaak hebt gestaan.",
           "localID" : "TheGreatHexcape-nl-NL",
           "locale" : "nl-NL",
           "name" : "De grote ontsnapping"
         },
         {
-          "afterEarnedDescription" : "Du vant etter å ha blitt satt i sjakk tre ganger!",
-          "beforeEarnedDescription" : "Vinn et spill etter å ha blitt satt i sjakk tre ganger",
+          "afterEarnedDescription" : "Du satte sjakkmatt etter å ha blitt satt i sjakk tre ganger!",
+          "beforeEarnedDescription" : "Sett sjakkmatt etter å ha blitt satt i sjakk tre ganger",
           "localID" : "TheGreatHexcape-no",
           "locale" : "no",
           "name" : "Den Store Flukten"
         },
         {
-          "afterEarnedDescription" : "Udało ci się wygrać po otrzymaniu trzech szachów!",
-          "beforeEarnedDescription" : "Wygraj partię po otrzymaniu trzech szachów",
+          "afterEarnedDescription" : "Udało ci się dać mata po otrzymaniu trzech szachów!",
+          "beforeEarnedDescription" : "Daj mata po otrzymaniu trzech szachów",
           "localID" : "TheGreatHexcape-pl",
           "locale" : "pl",
           "name" : "Wielka Ucieczka"
         },
         {
-          "afterEarnedDescription" : "Você venceu depois de levar xeque três vezes!",
-          "beforeEarnedDescription" : "Vença uma partida depois de levar xeque três vezes",
+          "afterEarnedDescription" : "Você deu xeque-mate depois de levar xeque três vezes!",
+          "beforeEarnedDescription" : "Dê xeque-mate depois de levar xeque três vezes",
           "localID" : "TheGreatHexcape-pt-BR",
           "locale" : "pt-BR",
           "name" : "A Grande Hexcapada"
         },
         {
-          "afterEarnedDescription" : "Venceste depois de sofreres xeque três vezes!",
-          "beforeEarnedDescription" : "Vence uma partida depois de sofreres xeque três vezes.",
+          "afterEarnedDescription" : "Deste xeque-mate depois de sofreres xeque três vezes!",
+          "beforeEarnedDescription" : "Dá xeque-mate depois de sofreres xeque três vezes.",
           "localID" : "TheGreatHexcape-pt-PT",
           "locale" : "pt-PT",
           "name" : "A Grande Hexvasão"
         },
         {
-          "afterEarnedDescription" : "Вы победили после трёх шахов своему королю!",
-          "beforeEarnedDescription" : "Выиграйте партию после трёх шахов своему королю.",
+          "afterEarnedDescription" : "Вы поставили мат после трёх шахов своему королю!",
+          "beforeEarnedDescription" : "Поставьте мат после трёх шахов своему королю.",
           "localID" : "TheGreatHexcape-ru",
           "locale" : "ru",
           "name" : "Большой побег"
         },
         {
-          "afterEarnedDescription" : "Du vann efter att ha stått i schack tre gånger!",
-          "beforeEarnedDescription" : "Vinn ett parti efter att ha stått i schack tre gånger.",
+          "afterEarnedDescription" : "Du satte matt efter att ha stått i schack tre gånger!",
+          "beforeEarnedDescription" : "Sätt matt efter att ha stått i schack tre gånger.",
           "localID" : "TheGreatHexcape-sv",
           "locale" : "sv",
           "name" : "Den Stora Flykten"
         },
         {
-          "afterEarnedDescription" : "คุณชนะหลังจากถูกรุกสามครั้ง!",
-          "beforeEarnedDescription" : "ชนะเกมหลังจากถูกรุกสามครั้ง",
+          "afterEarnedDescription" : "คุณรุกจนหลังจากถูกรุกสามครั้ง!",
+          "beforeEarnedDescription" : "รุกจนหลังจากถูกรุกสามครั้ง",
           "localID" : "TheGreatHexcape-th",
           "locale" : "th",
           "name" : "หนีรอดครั้งยิ่งใหญ่"
         },
         {
-          "afterEarnedDescription" : "Üç kez şah yedikten sonra kazandın!",
-          "beforeEarnedDescription" : "Üç kez şah yedikten sonra bir oyun kazan.",
+          "afterEarnedDescription" : "Üç kez şah yedikten sonra mat ettin!",
+          "beforeEarnedDescription" : "Üç kez şah yedikten sonra mat et.",
           "localID" : "TheGreatHexcape-tr",
           "locale" : "tr",
           "name" : "Büyük Kaçış"
         },
         {
-          "afterEarnedDescription" : "Ви перемогли після трьох шахів своєму королю!",
-          "beforeEarnedDescription" : "Виграйте партію після трьох шахів своєму королю.",
+          "afterEarnedDescription" : "Ви поставили мат після трьох шахів своєму королю!",
+          "beforeEarnedDescription" : "Поставте мат після трьох шахів своєму королю.",
           "localID" : "TheGreatHexcape-uk",
           "locale" : "uk",
           "name" : "Велика втеча"
         },
         {
-          "afterEarnedDescription" : "Bạn đã thắng sau khi bị chiếu 3 lần!",
-          "beforeEarnedDescription" : "Thắng một ván sau khi bị chiếu 3 lần.",
+          "afterEarnedDescription" : "Bạn đã chiếu hết sau khi bị chiếu 3 lần!",
+          "beforeEarnedDescription" : "Chiếu hết sau khi bị chiếu 3 lần.",
           "localID" : "TheGreatHexcape-vi",
           "locale" : "vi",
           "name" : "Cuộc đào thoát vĩ đại"
         },
         {
-          "afterEarnedDescription" : "你在被将军三次后获胜！",
-          "beforeEarnedDescription" : "在被将军三次后赢得一局。",
+          "afterEarnedDescription" : "你在被将军三次后将死了对方！",
+          "beforeEarnedDescription" : "在被将军三次后将死对方。",
           "localID" : "TheGreatHexcape-zh-Hans",
           "locale" : "zh-Hans",
           "name" : "绝地反击"
         },
         {
-          "afterEarnedDescription" : "你在被將軍三次後獲勝！",
-          "beforeEarnedDescription" : "在被將軍三次後贏得一局。",
+          "afterEarnedDescription" : "你在被將軍三次後將死了對方！",
+          "beforeEarnedDescription" : "在被將軍三次後將死對方。",
           "localID" : "TheGreatHexcape-zh-Hant",
           "locale" : "zh-Hant",
           "name" : "絕地反擊"
@@ -10010,17 +9631,6 @@
 
         },
         "archived" : false,
-        "points" : 50,
-        "referenceName" : "Hexplorer",
-        "repeatable" : false,
-        "showBeforeEarned" : true,
-        "vendorIdentifier" : "Hexplorer"
-      },
-      {
-        "activityProperties" : {
-
-        },
-        "archived" : false,
         "points" : 10,
         "referenceName" : "Hexpect the Unexpected",
         "repeatable" : false,
@@ -10131,7 +9741,7 @@
 
         },
         "archived" : false,
-        "points" : 60,
+        "points" : 80,
         "referenceName" : "Hextraordinary",
         "repeatable" : false,
         "showBeforeEarned" : true,
@@ -10142,7 +9752,7 @@
 
         },
         "archived" : false,
-        "points" : 70,
+        "points" : 100,
         "referenceName" : "Seasoned Hexpert",
         "repeatable" : false,
         "showBeforeEarned" : false,

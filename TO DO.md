@@ -46,7 +46,7 @@ the moment it is approved. Claude never uploads, deploys, merges into `main`, ta
     5. Keep the key file in Downloads if you run the import now, and delete it from Downloads and the Bin after.
     Then tell Claude.
   - [ ] 🤖 Check the three secrets are there (by name; nobody can read a secret back). Once the TestFlight checks on staging are done, switch the Release build's server address to production (`HEXCHESS_SERVER_URL`, `https://hexchess.owlorchard.com/v1`). Not before: a TestFlight build made after that plays on production.
-  - [ ] 👤 **By about 17 December:** archive and upload the review build (iOS and Mac) from that change and attach each to its 2.0 version. Write a line of your own in the Mac version's review notes, which still say 1.x's "Added some localizations and fixed some bugs". **Add for Review** on each (iOS joins the draft that holds the 26 achievements), then **Submit for Review**. Not sooner: submitted without 2.0, the 17 new achievements would be reviewed against 1.4, which can't earn them.
+  - [ ] 👤 **By about 17 December:** archive and upload the review build (iOS and Mac) from that change and attach each to its 2.0 version. Write a line of your own in the Mac version's review notes, which still say 1.x's "Added some localizations and fixed some bugs". **Add for Review** on each (iOS joins the draft that holds the 25 achievements), then **Submit for Review**. Not sooner: submitted without 2.0, the 16 new achievements would be reviewed against 1.4, which can't earn them.
   - [ ] 👤 **Before 31 December at 3 p.m. Pacific:** run the import that brings 1.x players over and check its counts (README steps 1 to 4 and 6; skip step 5: Apple releases 2.0 by itself). It must come first: a 1.x player who opens 2.0 before the import has a rating over 1200 brought in at 1000 and held (`docs/CLOUDFLARE_PLAN.md` §6.2, step 3), and the leaderboard lacks 1.x players who haven't updated. A day or two earlier is safe too: the nightly sync, and each player's claim when they update, bring along whatever changes on 1.x after it.
   - [ ] 👤 **1 January:** check the first night's sync ran (README step 7).
 
@@ -90,7 +90,8 @@ the moment it is approved. Claude never uploads, deploys, merges into `main`, ta
 ## 📎 Reference
 
 ### Achievements
-26 in the app. Game Center allows 1,000 points in all: these come to 930. *Secret* ones stay hidden
+25 in the app. Game Center allows 1,000 points in all: these come to 930. Hexplorer (50) is in
+App Store Connect too, but out of 2.0 (Ideas, below). *Secret* ones stay hidden
 in Game Center until earned. Hexecutioner is called Hexterminator in English since December 2026;
 its Game Center id is still `Hexecutioner`.
 
@@ -127,23 +128,24 @@ day: it is under Ideas now.
 | Hexceptional Morale | Promote 3 pawns in a single game | 40 |
 | The Great Hexcape | Checkmate after being put in check 3 times | 40 |
 | Hexhausted · *secret* | Have a game last over 100 turns | 30 |
-| Hexplorer | Visit every tile in a single game | 50 |
 | Hexathon | Win 26 games | 50 |
 | Hexperimenter | Win with 10 different openings | 50 |
-| Seasoned Hexpert · *secret* | Complete all other achievements | 70 |
+| Seasoned Hexpert · *secret* | Complete all other achievements | 100 |
 | Hexcuse Me | Capture a pawn en passant | 10 |
 | Hexcommunicated | Capture all three of your opponent's bishops | 25 |
 | Hexodus | Move every one of your pieces off its starting tile in a single game | 30 |
 | Hexistential Crisis · *secret* | Play a game down to the two kings alone | 10 |
 | Close Hexcounters | Win a game over Bluetooth | 15 |
 | Sixth Sense | Solve the daily puzzle six days in a row | 25 |
-| Hextraordinary | Win 100 games | 60 |
+| Hextraordinary | Win 100 games | 80 |
 
-Hexplorer counts only the tiles the player's own pieces land on (Sawyer, 11 December 2026);
-1.x counted either side's. A tile a piece began on counts once one of the player's pieces lands there.
+The Great Hexcape's Game Center text said "Win a game after being put in check three times" until
+11 December 2026, when it became "Checkmate after being put in check three times", which is what
+the app has always counted (Sawyer).
 
 #### Ideas
-Not built. 70 points are left of Game Center's 1,000, so adding one means lowering others' proposals.
+Not built. 20 points are left of Game Center's 1,000 while Hexplorer stays in App Store Connect
+(70 without it), so adding one means lowering others' proposals.
 Seasoned Hexpert asks for every other achievement, so the list should be settled before 2.0 ships.
 
 | Achievement | Earn it by |
@@ -164,6 +166,7 @@ Seasoned Hexpert asks for every other achievement, so the list should be settled
 | Hexcelerate · *secret* | Pushing a pawn two tiles after it captured onto another pawn's starting tile, as only Gliński's rules allow |
 | Six of One | Agreeing a draw ("…half a dozen of the other") |
 | Hexit Stage Left | Your opponent resigning |
+| Hexplorer | Your own pieces landing on all 91 tiles in one game (50 points). In 2.0 until 11 December 2026, then taken out before review (Sawyer): only Pass & Play could realistically earn it. Still in App Store Connect with its 29 languages and badge, out of 2.0's review draft; its code and texts are in git before that day's commit. 1.x counted either side's pieces; 2.0 counted only the player's own, a tile a piece began on once one of theirs landed there |
 | Six Appeal | Winning six games in a row |
 | Hexcelsior | Reaching a rating of 1800 |
 | Six Degrees | Playing opponents from six countries (the flags in the player bars) |

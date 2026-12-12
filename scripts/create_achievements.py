@@ -47,16 +47,17 @@ REPO = um.SCRIPT_DIR.parent
 BADGES = Path("~/HexChessCollection/Achievement Icons/PNG").expanduser()
 GAME_CENTER_LIMIT = 1000
 
-# The 17 achievements 2.0 adds: (points, secret). The points are TO DO.md's proposals of
-# 8 December 2026, 930 of Game Center's 1,000 with the nine already live (Hexclusion Zone, 50,
-# was made too, and deleted on 9 December 2026, the app no longer having it). Once an achievement is
+# The 16 achievements 2.0 adds: (points, secret). The points are TO DO.md's proposals of
+# 8 December 2026, with Seasoned Hexpert and Hextraordinary raised on 11 December: 930 of Game
+# Center's 1,000 with the nine already live (Hexclusion Zone, 50, was made too, and deleted on
+# 9 December 2026, the app no longer having it; Hexplorer, 50, is in App Store Connect but out
+# of 2.0, kept for a later version). Once an achievement is
 # in App Store Connect, App Store Connect holds its points, and this is not read for it again.
 NEW: dict[str, tuple[int, bool]] = {
     "TacticalHexcellence": (40, False),
     "UnHexcitingFinish": (30, True),
     "HexceptionalMorale": (40, False),
     "TheGreatHexcape": (40, False),
-    "Hexplorer": (50, False),
     "HexpectTheUnexpected": (10, True),
     "Hexhausted": (30, True),
     "Hexathon": (50, False),
@@ -67,8 +68,8 @@ NEW: dict[str, tuple[int, bool]] = {
     "HexistentialCrisis": (10, True),
     "CloseHexcounters": (15, False),
     "SixthSense": (25, False),
-    "Hextraordinary": (60, False),
-    "SeasonedHexpert": (70, True),
+    "Hextraordinary": (80, False),
+    "SeasonedHexpert": (100, True),
 }
 
 # A version in one of these states takes new localizations and badges.
