@@ -141,7 +141,7 @@ final class OnlineMatch {
     /// move, and answers with the ratings. An end the players made, a resignation or an agreed
     /// draw, came from the server, which needs no telling.
     func finish(_ outcome: Outcome, in game: Game) {
-        services.lastGame.code = nil
+        forget()
         guard outcome.isOnTheBoard else { return }
         let ply = game.moves.count
         enqueue { try await $0.report(outcome, ply: ply, to: $1) }
@@ -208,9 +208,15 @@ final class OnlineMatch {
         listeners = [:]
         services.liveActivity.end()
         guard opponentID == nil else { return }
-        services.lastGame.code = nil
+        forget()
         let server = services.server
         Task { [code] in try? await server.leave(code) }
+    }
+
+    /// No longer the game to resume, if it was: one made here that nobody joined never was, and
+    /// another game may be (`OnlineLobby.hasGameToResume`).
+    private func forget() {
+        if services.lastGame.code == code { services.lastGame.code = nil }
     }
 
     // MARK: - What the server says
@@ -220,7 +226,9 @@ final class OnlineMatch {
         if opponentID == nil, let opponent = newer.opponent(of: playerID) {
             opponentID = opponent.id
             opponentRating = opponent.rating
-            // Someone joined while this device waited.
+            // Someone joined while this device waited: now a game to come back to
+            // (`OnlineLobby.hasGameToResume`).
+            services.lastGame.code = code
             services.achievements.unlock(.friendlyHexchange)
             loadOpponent(opponent.id)
         }

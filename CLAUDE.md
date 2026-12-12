@@ -586,7 +586,10 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   launch stands in for the tap. Or Host sends the game into Messages from the app (`MessagesInvite`, iPhone and iPad only), as an
   invitation the iMessage app plays (`MessageGame.inviter`). Join (`JoinMenu`) takes a code, or
   looks for someone nearby over Bluetooth. `OnlineLobby` makes, joins, resumes and matchmakes; an
-  `OnlineMatch` is one game; `OnlineMode` and `OnlineReaction` plug it into the controller. The
+  `OnlineMatch` is one game; the Online page's Resume is only for a game with an opponent: a game
+  made on Host's page becomes the one to resume (`LastOnlineGame`) only when the device sees someone
+  join it, so a code walked away from never offers it (Sawyer, December 2026: it flashed on leaving
+  Host's page); `OnlineMode` and `OnlineReaction` plug it into the controller. The
   server is an `OnlineServer`: `WorkerServer` live, `InMemoryServer` in tests and UI tests, which
   keeps the real server's rules (it referees every move and works out both ratings; a game
   against a guest counts for neither). The server is the referee: the app sends its own moves

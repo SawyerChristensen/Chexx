@@ -237,7 +237,7 @@ struct HomeView: View {
     private func openInvite() {
         guard let code = quickActionManager.pendingInvite else { return }
         tab = .play
-        let isOwnGameOnHost = game == nil && playPage == .host && lobby.lastGameCode == code
+        let isOwnGameOnHost = game == nil && playPage == .host && lobby.hostedCode == code
         if game?.setup.match?.code == code || isOwnGameOnHost {
             quickActionManager.pendingInvite = nil
             return

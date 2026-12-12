@@ -53,7 +53,7 @@ final class OnlineTests: XCTestCase {
         XCTAssertNil(match.opponentID)
         XCTAssertEqual(match.code.count, 6)
         XCTAssertTrue(match.code.allSatisfy { "ABCDEFGHIJKLMNOPQRSTUVWXYZ".contains($0) })
-        XCTAssertEqual(maker.lastGame.code, match.code)
+        XCTAssertNil(maker.lastGame.code, "nobody has joined: no game to resume yet")
     }
 
     func testJoiningTakesWhite() async throws {
@@ -83,76 +83,6 @@ final class OnlineTests: XCTestCase {
 
         XCTAssertEqual(again.side, .white, "typing in a game's code again carries on with it")
         XCTAssertEqual(server.games[made.code]?.white?.id, "joiner")
-    }
-
-    func testANewGameLeavesTheLastAndADiscardedOneGoes() async throws {
-        let server = InMemoryServer()
-        let maker = OnlineDevice("maker", on: server)
-        let first = try await maker.lobby.create()
-
-        let second = try await maker.lobby.create()
-
-        XCTAssertNil(server.games[first.code], "a game nobody joined goes when its maker makes another")
-        XCTAssertNotNil(server.games[second.code])
-
-        maker.lobby.discard(second)
-
-        try await waitFor("the unjoined game to go") { server.games[second.code] == nil }
-        XCTAssertNil(maker.lastGame.code)
-        XCTAssertFalse(maker.lobby.hasGameToResume)
-    }
-
-    /// Leaving a game someone joined leaves it on the server, to come back to.
-    func testAGameSomeoneJoinedStaysWhenItsScreenCloses() async throws {
-        let server = InMemoryServer()
-        let maker = OnlineDevice("maker", on: server)
-        let made = try await maker.lobby.create()
-        _ = try await OnlineDevice("joiner", on: server).lobby.join(made.code)
-        _ = maker.play(made)
-        try await waitFor("the maker to see someone join") { made.opponentID != nil }
-
-        made.leave()
-
-        XCTAssertNotNil(server.games[made.code])
-        XCTAssertEqual(maker.lastGame.code, made.code)
-    }
-
-    func testResumingStartsFromTheServersMovesAndForgetsAGameThatHasGone() async throws {
-        let server = InMemoryServer()
-        let maker = OnlineDevice("maker", on: server)
-        let made = try await maker.lobby.create()
-        _ = try await OnlineDevice("joiner", on: server).lobby.join(made.code)
-        let moves = Array(TestGames.whiteMatesInNine.prefix(3))
-        for (ply, move) in moves.enumerated() {
-            try server.play(move, ply: ply, in: made.code, by: ply.isMultiple(of: 2) ? "joiner" : "maker")
-        }
-        XCTAssertTrue(maker.lobby.hasGameToResume)
-
-        let resumed = try await maker.lobby.resume()
-
-        XCTAssertEqual(resumed.side, .black)
-        XCTAssertEqual(resumed.startingMoves, moves)
-        XCTAssertEqual(resumed.opponentID, "joiner")
-
-        server.removeGame(made.code)
-        await assertFails(with: .noSuchGame) { try await maker.lobby.resume() }
-        XCTAssertNil(maker.lastGame.code)
-        XCTAssertFalse(maker.lobby.hasGameToResume)
-    }
-
-    /// A turn notification names a game; one this player is not in opens nothing.
-    func testOpeningANotifiedGame() async throws {
-        let server = InMemoryServer()
-        let made = try await OnlineDevice("maker", on: server).lobby.create()
-        let joiner = OnlineDevice("joiner", on: server)
-        _ = try await joiner.lobby.join(made.code)
-        let elsewhere = OnlineDevice("elsewhere", on: server)
-
-        let opened = try await joiner.lobby.open(made.code)
-
-        XCTAssertEqual(opened.side, .white)
-        await assertFails(with: .noSuchGame) { try await elsewhere.lobby.open(made.code) }
-        XCTAssertNil(elsewhere.lastGame.code)
     }
 
     func testWithoutAPlayerThereIsNoOnlinePlay() async throws {

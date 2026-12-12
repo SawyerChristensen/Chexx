@@ -7,11 +7,15 @@ import Observation
 @MainActor
 @Observable
 final class OnlineLobby {
-    /// Whether there is a game to offer to resume. It changes as games are made, left and ended.
+    /// Whether there is a game to offer to resume: one with an opponent, whom this device has seen
+    /// join, or who was there when it was joined, found or opened. A game made here is not one
+    /// until someone joins it (`OnlineMatch`), so a code made and walked away from never offers
+    /// Resume, and one a friend joined stays offered (Sawyer, December 2026: Resume showed for a
+    /// moment on leaving Host's page with a code). It changes as games are joined and ended.
     var hasGameToResume: Bool { services.lastGame.code != nil }
 
-    /// The code of the game this device was last in, as one made on Host's page.
-    var lastGameCode: String? { services.lastGame.code }
+    /// The code of the game Host's page made and holds, until it is thrown away (`discard`).
+    var hostedCode: String? { lastCode }
 
     @ObservationIgnored private let services: OnlineMatch.Services
     /// The last game this device made since launch. A new one leaves it on the server, as 1.x
@@ -60,7 +64,8 @@ final class OnlineLobby {
         }
         let game = try await server.create()
         lastCode = game.code
-        return try started(game, me)
+        // No game to resume yet: it becomes one when someone joins (`OnlineMatch`).
+        return try started(game, me, isNewHere: true, remembers: false)
     }
 
     /// Takes the other seat of the game with this code, as White. The code of a game the player
@@ -100,6 +105,7 @@ final class OnlineLobby {
     /// A game made with `create()` that is not going to be played after all.
     func discard(_ match: OnlineMatch) {
         match.leave()
+        if lastCode == match.code { lastCode = nil }
     }
 
     /// Opens the game a notification was about.
@@ -111,15 +117,19 @@ final class OnlineLobby {
 
     // MARK: - Helpers
 
-    /// - Parameter isNewHere: the game is not the one this device was last in; nil to see for
-    ///   itself. The game a device was last in is forgotten when it ends on that device's screen,
-    ///   so one still remembered has an end its player has not been shown.
-    private func started(_ game: OnlineGame, _ me: String, isNewHere: Bool? = nil) throws -> OnlineMatch {
+    /// - Parameters:
+    ///   - isNewHere: the game is not the one this device was last in; nil to see for itself. The
+    ///     game a device was last in is forgotten when it ends on that device's screen, so one
+    ///     still remembered has an end its player has not been shown.
+    ///   - remembers: it is now the game this device was last in, to resume.
+    private func started(
+        _ game: OnlineGame, _ me: String, isNewHere: Bool? = nil, remembers: Bool = true
+    ) throws -> OnlineMatch {
         let isNewHere = isNewHere ?? (services.lastGame.code != game.code)
         guard let match = OnlineMatch(game: game, playerID: me, services: services, isNewHere: isNewHere) else {
             throw Failure.noSuchGame
         }
-        services.lastGame.code = game.code
+        if remembers { services.lastGame.code = game.code }
         return match
     }
 
