@@ -1,8 +1,9 @@
 import Foundation
 
 /// Ratings, worked out as 1.x works them out, since a 1.x player and a 2.0 player each write their
-/// own after a game they played together.
-enum Elo {
+/// own after a game they played together. Plain arithmetic, so on no actor: a test's default
+/// argument may name `start`.
+nonisolated enum Elo {
     /// A new player's rating, and the one assumed when a rating cannot be read.
     static let start = 1000
     /// How far one game can move a rating.

@@ -117,7 +117,7 @@ final class GameReplayTests: XCTestCase {
         server.putPlayer("sam1", name: "Samantha", country: "NZ", photo: photo)
         let device = OnlineDevice("reader", on: server)
         let shared = try shared(white: .init(name: "Sam", id: "sam1"), black: .init(name: "Ada", id: "nobody"))
-        let replay = try XCTUnwrap(GameReplay(shared, profile: device.lobby.profile(of:)))
+        let replay = try XCTUnwrap(GameReplay(shared) { await device.lobby.profile(of: $0) })
         XCTAssertEqual(GameSeats(replay: replay).white.name, "Sam", "until the server answers")
 
         _ = GameSetup.replay(replay).makeController(services: .disconnected)

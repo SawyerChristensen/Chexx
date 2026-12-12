@@ -1,3 +1,9 @@
+#if os(iOS)
+// The sheet's link preview (`activityViewControllerLinkMetadata`, which `SharedLink` leaves to
+// the system) is an `LPLinkMetadata`. Without this import the app knows it only as UIKit's forward
+// declaration, and a test that imports LinkPresentation finds it moved.
+import LinkPresentation
+#endif
 import SwiftUI
 
 /// What the game-over card's Share sends: the game's link, alone (`SharedGame`). In a message the
