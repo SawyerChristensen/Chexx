@@ -72,6 +72,11 @@ final class AppComposition {
             #endif
         }
 
+        // The country of the App Store, which decides the flags hidden here (`HiddenFlags`).
+        if !AppEnvironment.isOffline {
+            Task { await AppStoreRegion.update() }
+        }
+
         let images = ImageCache()
         self.images = images
         let isOnline = api != nil && !AppEnvironment.isOffline

@@ -283,6 +283,18 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   share its data: only Sawyer runs one there. To check the sandbox yourself, re-sign a copy with
   another bundle id ad hoc and launch that.
 - **Each binary has a privacy manifest.** `PrivacyInfo.xcprivacy` in `HexChess/Resources`,
+- **Some flags are hidden where the place is claimed or the state not recognized** (Sawyer,
+  December 2026: so that no country's App Store takes the app down). `HiddenFlags`
+  (`Features/Profile`) lists them: Taiwan's in mainland China, Hong Kong and Macau, Western
+  Sahara's in Morocco, North Korea's in South Korea, South Georgia's in Argentina, Mayotte's in
+  the Comoros, and Israel's in the 25 countries that do not recognize it. "In" is the App Store's
+  country (StoreKit's `Storefront`, read at each launch and kept, `AppStoreRegion`) or the
+  device's Region setting. A hidden flag is not in the picker, shows as none on the profile, and
+  is left off every name, the player's and an opponent's; everyone elsewhere still sees it. A flag
+  shown anywhere goes through `Country.name`, or `HiddenFlags.shown` for a name that arrived with
+  its flag on (nearby, a game's link): one drawn from `flagEmoji` or `Country.emoji` directly shows
+  Taiwan's flag in China, and every test passes. Launched with `-storefront CHN`, the app is as a
+  player in China sees it.
   `HexChessMessages/` and `HexChessWidgets/` declares the "required reason" APIs that binary calls
   (UserDefaults alone, December 2026: the app's and the iMessage app's own and the App Group's, the
   widget's own), and the app's lists what it sends the server (name, ids, photo, games), for the

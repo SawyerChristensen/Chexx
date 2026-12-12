@@ -52,8 +52,10 @@ struct GameSeats: Equatable {
                 return GameSeat(side: side, name: level.localizedName, isCPU: true)
             case .remote:
                 if let match { return Self.opponent(in: match, side: side) }
+                // Their device put their flag on the name; one hidden here is taken off (`HiddenFlags`).
                 return GameSeat(
-                    side: side, name: nearby?.opponentName.flatMap { $0.isEmpty ? nil : $0 } ?? Self.unknown,
+                    side: side,
+                    name: nearby?.opponentName.flatMap { $0.isEmpty ? nil : HiddenFlags.here.shown($0) } ?? Self.unknown,
                     photo: nearby?.opponentPhoto.map { .jpeg($0) }, isOpponentElsewhere: true)
             case .person:
                 // Two people sharing the device are known by their colours.
@@ -99,8 +101,10 @@ struct GameSeats: Equatable {
         func seat(_ side: Side) -> GameSeat {
             let player = replay.shared[side]
             let profile = replay.profiles[side]
-            // The link's name ends in the flag it had when the game was shared (`transcriptName`).
-            let name = profile?.name.map { Country.name($0, withFlagOf: profile?.country ?? "") } ?? player.name
+            // The link's name ends in the flag it had when the game was shared (`transcriptName`),
+            // taken off where it is hidden here (`HiddenFlags`).
+            let name = profile?.name.map { Country.name($0, withFlagOf: profile?.country ?? "") }
+                ?? player.name.map(HiddenFlags.here.shown)
             return GameSeat(
                 side: side, name: name ?? Self.name(of: side), photo: profile?.photo,
                 playerID: player.id, isNameless: name == nil)

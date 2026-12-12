@@ -71,6 +71,12 @@ enum SettingsKey: String, CaseIterable, Sendable {
     /// device keeps for production (`ServerLegacySession`).
     case legacyClaimedServer
 
+    // MARK: - The device
+
+    /// 2.0's: the country of this device's App Store, by three letters ("CHN"), as StoreKit last
+    /// said it (`AppStoreRegion`), which decides the flags hidden here (`HiddenFlags`).
+    case storefront
+
     /// Spelled out for `@AppStorage`, which takes a `String`.
     var name: String { rawValue }
 }

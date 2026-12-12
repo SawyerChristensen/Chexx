@@ -45,15 +45,18 @@ struct ProfileStats: View {
         .fixedSize(horizontal: false, vertical: true)
         .profileCard()
         .sheet(isPresented: $showsCountryPicker) {
-            CountryPickerSheet(countries: Country.sortedByName, selection: selection)
+            CountryPickerSheet(countries: Country.offered(), selection: selection)
         }
     }
 
     /// The account's flag, which may arrive while the page is up: the server's, or the device's
-    /// for a player who has chosen none.
+    /// for a player who has chosen none. One hidden here (`HiddenFlags`) shows as none.
     private var selection: Binding<Country?> {
         Binding(
-            get: { account.country == Country.noFlag.code ? .noFlag : Country.withCode(account.country) },
+            get: {
+                let code = account.country
+                return code == Country.noFlag.code || HiddenFlags.here.hides(code) ? .noFlag : Country.withCode(code)
+            },
             set: { if let code = $0?.code { account.setCountry(code) } })
     }
 
