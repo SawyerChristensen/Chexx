@@ -1036,7 +1036,9 @@ production.
 2. The privacy policy names Cloudflare as where online data is kept, instead of Google Firebase.
    Claude drafts the new wording.
 3. When you submit 2.0 for review: on the version's page, under **App Store Version Release**,
-   choose **Manually release this version**. The reviewers play on production, which is live but
+   choose **Manually release this version** (Sawyer chose otherwise on 2026-12-11: released
+   automatically, no earlier than 31 December 2026, 3 p.m. Pacific, so the import runs that morning,
+   before it). The reviewers play on production, which is live but
    empty of 1.x players until the import.
 
 **Launch day** (phase C6), once Apple has approved 2.0. The exact commands are in

@@ -1,6 +1,6 @@
 # The Hex Chess online server: docs/CLOUDFLARE_PLAN.md. `npm run dev` runs it on the Mac, with D1, R2
-# and the Durable Objects kept in .wrangler/. Staging is live (2026-12-05); production is not created
-# yet, and its database id below is a placeholder until Sawyer runs `wrangler d1 create` (plan §9.4).
+# and the Durable Objects kept in .wrangler/. Staging is live (2026-12-05); production's database and
+# bucket were made on 2026-12-11, both in eastern North America (enam), nearest most of 1.x's players.
 name = "hexchess-online"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
@@ -14,7 +14,7 @@ head_sampling_rate = 1
 [[d1_databases]]
 binding = "DB"
 database_name = "hexchess"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "d0518d01-37c3-416d-a0b3-09799a05a397"
 migrations_dir = "migrations"
 
 [[r2_buckets]]

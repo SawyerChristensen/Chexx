@@ -37,7 +37,6 @@ the moment it is approved. Claude never uploads, deploys, merges into `main`, ta
   - [ ] With both phones on 2.0: Random Match on both at once (they find each other). During that game, leave Hex Chess on one phone while the other moves: a "your move" notification arrives, and tapping it opens the game.
 - [ ] A longer TestFlight with friends — 👤 human. A week or two, a few friends, on iPhone and iPad (decision D1). With launch on 1 January there is no room for it before review: either friends test the review build while it waits for review and for launch day, or this is skipped. A serious bug they find then means a new build and a new review, over Christmas. Your call.
 - [ ] Launch day (C6): production, review, the import, the scheduled release — 👤 human · 🤖 agent. The dates work back from 1 January, leaving room for a rejection and a second try before Christmas slows App Review. The server's commands: `Backend/cloudflare/README.md`, *Launch day (phase C6)*.
-  - [ ] 👤 **11 December:** submit the featuring nomination, saved as a draft on 2026-12-11 (publish date 1 January): App Store Connect ▸ Hex Chess ▸ **Featuring** ▸ **Nominations** ▸ "Hex Chess 2.0: Chess on Hexagons, Rebuilt for Every Device". Read it, change what you like, press **Submit**. Apple wants three weeks' notice. It is separate from App Review: the app need not be submitted or approved first.
   - [ ] 👤 **Now:** production's three secret keys, which only you put in. Until they are in, signing in to production fails. In Terminal, in `~/Documents/Chexx/Backend/cloudflare`:
     1. In Finder, open the Bin, and drag `hexchess-2ca93-6b8b2a5a315e.json` (the Google key you kept) to Downloads. In Google Cloud ▸ IAM & Admin ▸ Service Accounts ▸ `hexchess-worker` ▸ **Keys**, check that a key whose ID starts `6b8b2a5a315e` is listed; if not, that key was deleted, and you make a new one there (Add key ▸ Create new key ▸ JSON) and use it instead.
     2. `openssl rand -base64 48 | npx wrangler secret put SESSION_SECRET`
@@ -167,6 +166,7 @@ Seasoned Hexpert asks for every other achievement, so the list should be settled
 | Hexposed | Giving a discovered check |
 | Hexcentric | Underpromoting to a rook or a bishop (Hexcalibur is the knight) |
 | Hexsurrection | Promoting to a queen after losing yours |
+| Hexplorer | Your own pieces landing on all 91 tiles in one game (50 points). In 2.0 until 11 December 2026, then taken out before review (Sawyer): only Pass & Play could realistically earn it. Still in App Store Connect with its 29 languages and badge, out of 2.0's review draft; its code and texts are in git before that day's commit. 1.x counted either side's pieces; 2.0 counted only the player's own, a tile a piece began on once one of theirs landed there |
 | Hexclusion Zone | A smothered mate: a knight mates a king boxed in by its own pieces. In the app until 8 December 2026, taken out as far too hard to earn on Gliński's board, and deleted from App Store Connect on 9 December 2026; its badge is drawn |
 | Queen of Hexes | Having two queens on the board at once |
 | Hexplosive | Checkmating with a pawn |
@@ -175,7 +175,6 @@ Seasoned Hexpert asks for every other achievement, so the list should be settled
 | Hexcelerate · *secret* | Pushing a pawn two tiles after it captured onto another pawn's starting tile, as only Gliński's rules allow |
 | Six of One | Agreeing a draw ("…half a dozen of the other") |
 | Hexit Stage Left | Your opponent resigning |
-| Hexplorer | Your own pieces landing on all 91 tiles in one game (50 points). In 2.0 until 11 December 2026, then taken out before review (Sawyer): only Pass & Play could realistically earn it. Still in App Store Connect with its 29 languages and badge, out of 2.0's review draft; its code and texts are in git before that day's commit. 1.x counted either side's pieces; 2.0 counted only the player's own, a tile a piece began on once one of theirs landed there |
 | Six Appeal | Winning six games in a row |
 | Hexcelsior | Reaching a rating of 1800 |
 | Six Degrees | Playing opponents from six countries (the flags in the player bars) |

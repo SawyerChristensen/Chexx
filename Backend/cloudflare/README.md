@@ -307,7 +307,9 @@ are applied (plan §9.4). In Terminal, in `~/Documents/Chexx/Backend/cloudflare`
    ```
    Every line should end ✓. Compare the top ten with 1.x's leaderboard. If anything says
    `✗ DIFFERENT`, stop and tell Claude what it printed; the import is safe to run again once fixed.
-5. App Store Connect ▸ Hex Chess ▸ the 2.0 version ▸ **Release This Version**.
+5. App Store Connect ▸ Hex Chess ▸ the 2.0 version ▸ **Release This Version**. (2.0 is set to go
+   out by itself on 31 December 2026 at 3 p.m. Pacific, so this step is skipped and the import runs
+   before then.)
 6. Back in Google Cloud ▸ `hexchess-worker` ▸ Keys: delete the key you made in step 1 (the bin icon),
    and delete its file from Downloads and the Bin. Keep `import/` as the import's archive (plan
    §6.6), somewhere private, or delete it.
