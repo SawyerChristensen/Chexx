@@ -24,6 +24,8 @@ struct PuzzlesTab: View {
     /// The tab bar's buttons, where they float along the bottom of an iPhone Duo held upright with
     /// room beside them (`readsTabBarSides(_:)`).
     @State private var tabBarPill: CGRect?
+    /// Counts the moves taken back, for the tap each gives.
+    @State private var undos = 0
     @Environment(\.topCorner) private var topCorner
     @Environment(\.gameServices) private var services
 
@@ -208,38 +210,100 @@ struct PuzzlesTab: View {
         "Checkmate!", "Brilliant!"
     )
 
-    /// Hint and Show next move while there is a move to find; once the last is out, when the next
-    /// puzzle comes.
+    /// Hint and Next move while there is a move to find, and once one is on the board the arrow
+    /// that takes it back; once the last is out, when the next puzzle comes.
     ///
-    /// Hint points to the piece to move: it wiggles where it stands, and nothing moves (Sawyer,
-    /// December 2026). Show next move makes one of the solver's moves, and the reply follows: a
-    /// mate in three becomes a mate in two to find, and three presses play it all (in place of a
-    /// Show Solution that played the whole line at once). Side by side under the board, Hint first,
-    /// the lesser help, and narrower; one over the other in the column beside it, which is narrow.
-    /// The menu's outlined buttons: asking is not the thing to do here, so neither is filled, and
-    /// they are four fifths of the menu's size, as the game-over card's buttons are. They keep a
-    /// full button's room, so nothing else moves.
+    /// The arrow is the game's (`GameControls`): it takes back the solver's last move, made by the
+    /// player or by Next move, and the reply to it, so the player can look at the position again
+    /// and see why that move was the one (Sawyer, December 2026). Until there is a move to take
+    /// back it is not there, rather than off, and Hint and Next move have the row; it grows out of
+    /// the row's leading edge as they make room, and goes back into it the same way when the last
+    /// move is taken back (Sawyer, December 2026). Hint points to the piece to move: it wiggles
+    /// where it stands, and nothing moves. Next move makes one of the solver's moves, and the reply
+    /// follows: a mate in three becomes a mate in two to find, and three presses play it all (in
+    /// place of a Show Solution that played the whole line at once). It was Show next move,
+    /// shortened to leave the arrow room. In that order, the least help to the most: in one row
+    /// under the board, and in the column beside it, which is narrow, the arrow and Hint over Next
+    /// move. The menu's outlined buttons: asking is not the thing to do here, so none is filled,
+    /// and they are four fifths of the menu's size, as the game-over card's buttons are. They keep
+    /// a full button's room, so nothing else moves.
     @ViewBuilder
     private func actions(_ session: PuzzleSession, in arrangement: BoardPageArrangement) -> some View {
+        let showsUndo = session.hasMoveToTakeBack
         if session.isOver {
             PuzzleFinishedNote(isSolved: session.isSolved, streak: session.streak.count(on: session.day))
+        } else if arrangement == .stacked {
+            // The row is as wide with the arrow as without it: Hint and Next move give up its room.
+            HStack(spacing: Self.buttonGap) {
+                if showsUndo { undoButton(session) }
+                hintButton(session, width: showsUndo ? 110 : 140)
+                nextMoveButton(session, width: showsUndo ? 170 : 220)
+            }
+            .padding(.horizontal, BoardPageLayout.spacing)
+            .disabled(!session.canMove)
+            .animation(undoAnimation, value: showsUndo)
         } else {
-            let isUnderBoard = arrangement == .stacked
-            let layout = isUnderBoard
-                ? AnyLayout(HStackLayout(spacing: Self.buttonGap)) : AnyLayout(VStackLayout(spacing: Self.buttonGap))
-            layout {
-                helpButton("Hint", width: isUnderBoard ? 120 : 200, id: A11y.Puzzle.hint) {
-                    session.showHint()
+            VStack(spacing: Self.buttonGap) {
+                HStack(spacing: Self.buttonGap) {
+                    if showsUndo { undoButton(session) }
+                    hintButton(session, width: .infinity)
                 }
-                helpButton("Show next move", width: 200, id: A11y.Puzzle.showNextMove) {
-                    Task { await session.showNextMove() }
-                }
+                .frame(maxWidth: Self.columnButtonWidth)
+                nextMoveButton(session, width: Self.columnButtonWidth)
             }
             .disabled(!session.canMove)
+            .animation(undoAnimation, value: showsUndo)
         }
     }
 
+    /// The arrow coming in or going, and Hint and Next move making room or taking it back: at
+    /// once under Low Motion.
+    private var undoAnimation: Animation? {
+        lowMotionEnabled ? nil : .smooth(duration: 0.3)
+    }
+
     private static let buttonGap: CGFloat = 12
+    private static let columnButtonWidth: CGFloat = 200
+    /// The arrow's hexagon: a little wider than tall, as the game's is.
+    private static let undoWidth: CGFloat = 68
+    /// The help buttons' size, against the menu's.
+    private static let helpScale: CGFloat = 0.8
+
+    private func undoButton(_ session: PuzzleSession) -> some View {
+        Button {
+            session.undo()
+            undos += 1
+        } label: {
+            // The words' size, and never dimmed: off only while a reply is on its way, as Hint and
+            // Next move are, and none of them looks it (`PuzzleButtonPress`).
+            Image(systemName: "arrow.uturn.backward")
+                .font(.system(size: MenuButtonLabel.Size.regular.fontSize * Self.helpScale, weight: .bold))
+                .menuButtonFace(.outlined)
+                .frame(width: Self.undoWidth)
+                .environment(\.menuScale, Self.helpScale)
+        }
+        .buttonStyle(PuzzleButtonPress())
+        .crossPlatformHoverEffect()
+        .disabled(!session.canUndo)
+        .sensoryFeedback(.impact(weight: .light), trigger: undos)
+        .accessibilityLabel(Text("Undo"))
+        .accessibilityIdentifier(A11y.Puzzle.undo)
+        .frame(height: MenuButtonLabel.height)
+        // Out of the row's leading edge, and back into it.
+        .transition(.scale(scale: 0.4, anchor: .leading).combined(with: .opacity))
+    }
+
+    private func hintButton(_ session: PuzzleSession, width: CGFloat) -> some View {
+        helpButton("Hint", width: width, id: A11y.Puzzle.hint) {
+            session.showHint()
+        }
+    }
+
+    private func nextMoveButton(_ session: PuzzleSession, width: CGFloat) -> some View {
+        helpButton("Next move", width: width, id: A11y.Puzzle.nextMove) {
+            Task { await session.showNextMove() }
+        }
+    }
 
     private func helpButton(
         _ title: LocalizedStringKey, width: CGFloat, id: String, action: @escaping () -> Void
@@ -247,11 +311,23 @@ struct PuzzlesTab: View {
         Button(action: action) {
             MenuButtonLabel(title, size: .regular, style: .outlined)
                 .frame(maxWidth: width)
-                .environment(\.menuScale, 0.8)
+                .environment(\.menuScale, Self.helpScale)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PuzzleButtonPress())
         .crossPlatformHoverEffect()
         .accessibilityIdentifier(id)
         .frame(height: MenuButtonLabel.height)
+    }
+}
+
+/// The puzzle's buttons: pressed in a little, as the menu's are, and the same whether on or off.
+/// Not the plain style, which fades a button that is off: the row is off while a reply is on its
+/// way, and faded out and back in at every move (Sawyer, December 2026). Like the plain style, it
+/// draws no bezel round them on the Mac.
+private struct PuzzleButtonPress: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.snappy(duration: 0.15), value: configuration.isPressed)
     }
 }

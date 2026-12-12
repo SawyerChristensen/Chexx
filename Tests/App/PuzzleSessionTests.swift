@@ -220,6 +220,78 @@ final class PuzzleSessionTests: XCTestCase {
         XCTAssertTrue(session.isSolved)
     }
 
+    // MARK: - Taking a move back
+
+    /// The arrow takes back the solver's last move and the reply to it: the board is as it was
+    /// before that move, and the mate is as long to find as it was.
+    func testUndoTakesBackAShownMoveAndItsReply() async throws {
+        let session = try mateInThree()
+        XCTAssertFalse(session.canUndo, "nothing has been played")
+        XCTAssertFalse(session.hasMoveToTakeBack, "the arrow is not there yet")
+
+        await session.showNextMove()
+        XCTAssertTrue(session.canUndo)
+        XCTAssertTrue(session.hasMoveToTakeBack)
+        session.undo()
+        XCTAssertEqual(session.game.position, session.puzzle.start.position)
+        XCTAssertEqual(session.played, 0)
+        XCTAssertEqual(session.movesLeft, 3)
+        XCTAssertTrue(session.canMove, "the move is the player's to make again")
+        XCTAssertFalse(session.canUndo)
+        XCTAssertFalse(session.hasMoveToTakeBack, "the arrow goes again")
+
+        await session.play(move("g5 g9"))
+        XCTAssertEqual(session.game.moves, [move("g5 g9"), move("f9 g9")], "the reply follows again")
+    }
+
+    /// One press, one of the solver's moves: two in, the arrow goes back one, then the other.
+    func testUndoGoesBackAMoveAPress() async throws {
+        let session = try mateInThree()
+        await session.showNextMove()
+        await session.play(move("g3 g9"))
+        XCTAssertEqual(session.game.moves.count, 4)
+        XCTAssertEqual(session.feedback, .right)
+        session.showHint()
+        XCTAssertNotNil(session.hint)
+
+        session.undo()
+        XCTAssertEqual(session.game.moves, [move("g5 g9"), move("f9 g9")])
+        XCTAssertEqual(session.movesLeft, 2)
+        XCTAssertNil(session.feedback, "the last move is no longer on the board to praise")
+        XCTAssertNil(session.hint, "a hint is for the board it was given on")
+
+        session.undo()
+        XCTAssertTrue(session.game.moves.isEmpty)
+        session.undo()
+        XCTAssertTrue(session.game.moves.isEmpty, "nothing is left to take back")
+    }
+
+    /// A move taken back settles nothing: the player who then makes the last one has solved it.
+    func testAPuzzleSolvedAfterAnUndoKeepsTheStreak() async throws {
+        let session = try mateInThree(day: 10, streakStore: store)
+        await session.showNextMove()
+        await session.showNextMove()
+        session.undo()
+        XCTAssertNil(store.puzzleStreak.result(on: 10))
+
+        await session.play(move("g3 g9"))
+        await session.play(move("g9 h7"))
+        XCTAssertTrue(session.isSolved)
+        XCTAssertEqual(store.puzzleStreak.result(on: 10), .solved)
+    }
+
+    /// A puzzle that is over stays over: its day is settled.
+    func testAFinishedPuzzleTakesNothingBack() async throws {
+        let session = try rookTakesQueen()
+        await session.play(move("f3 f9"))
+        await session.play(move("f9 f8"))
+        XCTAssertFalse(session.canUndo)
+        XCTAssertFalse(session.hasMoveToTakeBack, "the arrow goes with the other buttons")
+        session.undo()
+        XCTAssertEqual(session.game.moves.count, 3)
+        XCTAssertTrue(session.isSolved)
+    }
+
     /// Every puzzle in the file can be set: a bad one would be left out and move every later day.
     /// All are Gliński's game, since puzzles in more than one variant were confusing.
     func testTheAppShipsAYearOfGlinskiPuzzlesItCanSet() throws {

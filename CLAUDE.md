@@ -710,11 +710,17 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   "win a piece" every day was dull). `PuzzleSession` plays it: the player makes the solver's
   moves, the defender's reply follows each, and a wrong move is shown and taken back. The heading
   says "Mate in 2", as a chess problem does, so a slower mate is rightly wrong; three moves is
-  the limit, and the heading counts the moves still to make. Show next move makes one of the
+  the limit, and the heading counts the moves still to make. Next move makes one of the
   solver's moves for the player, with its reply, so a mate in three becomes a mate in two to
   find, and three presses play it all (Sawyer, December 2026, in place of a Show Solution that
-  played the whole line at once). Hint, left of it, points to the piece to move and moves
-  nothing: the piece rises a little and rocks on its base twice, and is not tinted (Sawyer,
+  played the whole line at once; it was Show next move, shortened to make room for the arrow).
+  The game's undo arrow takes back the solver's last move, made by the player or for them, and
+  its reply, so the player can see why that move was the one (`PuzzleSession.undo`; Sawyer,
+  December 2026); it settles nothing. It is not there, rather than off, until there is a move to
+  take back: Hint and Next move have the whole row until then, and it grows out of the row's
+  leading edge as they make room, and goes back the same way when the last is taken back
+  (Sawyer, December 2026), and with the rest once the puzzle is over. Hint, between them, points
+  to the piece to move and moves nothing: the piece rises a little and rocks on its base twice, and is not tinted (Sawyer,
   December 2026; `PuzzleSession.hint`, a `BoardHint`, which `BoardView` wiggles again at each
   press and VoiceOver reads out). Settings ▸ Show Coordinates puts the letters and numbers round
   the puzzle's board too, with room kept for them as in a game. The day counts for the streak when the player makes the last

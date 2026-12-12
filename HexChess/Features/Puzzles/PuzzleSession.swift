@@ -9,7 +9,8 @@ import Observation
 /// The player makes the solver's moves. A right one stays and the defender's reply follows a
 /// moment later; a wrong one is shown, then taken back. Stuck, they may be pointed to the piece
 /// to move (`showHint()`), or shown the move itself (`showNextMove()`), one at a time, and find
-/// the rest themselves.
+/// the rest themselves. Either way they may take the move back (`undo()`), to see the position it
+/// was played from and why it was the one.
 @Observable
 final class PuzzleSession {
     enum Feedback { case right, wrong }
@@ -61,9 +62,7 @@ final class PuzzleSession {
         streak = streakStore?.puzzleStreak ?? PuzzleStreak()
         game = puzzle.start
         if let result = streak.result(on: day) {
-            for move in puzzle.solution {
-                if let next = try? game.playing(move).game { game = next }
-            }
+            game = puzzle.game(after: puzzle.solution.count)
             played = puzzle.solution.count
             isRevealed = result == .revealed
         }
@@ -108,6 +107,10 @@ final class PuzzleSession {
     /// The player made the last move themselves, whatever they were shown before it.
     var isSolved: Bool { isOver && !isRevealed }
     var canMove: Bool { !isOver && !isBusy }
+    /// A move of the solver's is on the board to take back, though a reply may be on its way.
+    var hasMoveToTakeBack: Bool { !isOver && played > 0 }
+    /// A move of the solver's is on the board to take back, and nothing is on its way.
+    var canUndo: Bool { canMove && played > 0 }
     /// The solver's moves still to make: a mate in three is a mate in two once its first move is
     /// made, by the player or for them.
     var movesLeft: Int { (puzzle.solution.count - played + 1) / 2 }
@@ -163,6 +166,20 @@ final class PuzzleSession {
         }
     }
 
+    /// Takes back the solver's last move, made by the player or for them, and the reply to it: the
+    /// board is as it was before that move, the solver's to play again. It settles nothing, so the
+    /// day is still the player's to win by making the last move themselves.
+    func undo() {
+        guard canUndo else { return }
+        // The solver's moves are the solution's even ones: back to the last of them.
+        played = (played - 1) / 2 * 2
+        game = puzzle.game(after: played)
+        feedback = nil
+        hint = nil
+        // A piece put back clicks as a piece put down does, as in a game (`SoundReaction`).
+        playSound(.move)
+    }
+
     private func record(_ change: (inout PuzzleStreak) -> Void) {
         change(&streak)
         streakStore?.puzzleStreak = streak
@@ -191,5 +208,16 @@ final class PuzzleSession {
     private func playSound(_ sound: SoundEffects.Sound) {
         guard settings.isOn(.soundEffectsEnabled) else { return }
         sounds?.play(sound)
+    }
+}
+
+private extension DailyPuzzle {
+    /// The puzzle's board once the first `count` moves of its solution are played.
+    func game(after count: Int) -> Game {
+        var game = start
+        for move in solution.prefix(count) {
+            if let next = try? game.playing(move).game { game = next }
+        }
+        return game
     }
 }

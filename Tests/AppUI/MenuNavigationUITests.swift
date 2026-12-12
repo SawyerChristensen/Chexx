@@ -48,8 +48,9 @@ final class MenuNavigationUITests: HexChessUITestCase {
         XCTAssertTrue(app.buttons[A11y.Tab.profile].exists, "expected a Profile tab")
     }
 
-    /// The day's puzzle is on the board, Hint beside Show Next Move, which plays it out a move at a
-    /// time: each press leaves a shorter mate to find, and the heading says how short.
+    /// The day's puzzle is on the board, Hint beside Next Move, which plays it out a move at a
+    /// time: each press leaves a shorter mate to find, and the heading says how short. Once a move
+    /// is on the board an arrow comes in before Hint to take it back, and goes again with it.
     @MainActor
     func testThePuzzlesTabSetsTheDaysPuzzle() {
         let app = launchApp()
@@ -57,18 +58,21 @@ final class MenuNavigationUITests: HexChessUITestCase {
         require(app.buttons[A11y.Tab.puzzles], "the Puzzles tab")
         app.buttons[A11y.Tab.puzzles].tap()
         require(element(A11y.Puzzle.board, in: app), "the puzzle's board")
-        let next = app.buttons[A11y.Puzzle.showNextMove]
-        require(next, "the Show Next Move button")
+        let next = app.buttons[A11y.Puzzle.nextMove]
+        require(next, "the Next Move button")
         XCTAssertTrue(app.buttons[A11y.Menu.settings].exists, "expected the settings icon on every tab")
 
         let goal = element(A11y.Puzzle.goal, in: app)
         require(goal, "the puzzle's heading")
         let whole = goal.label
 
-        // Hint, left of Show Next Move, wiggles the piece to move and moves nothing.
+        // Hint, left of Next Move, wiggles the piece to move and moves nothing; the arrow is not
+        // there until there is a move to take back.
         let hint = app.buttons[A11y.Puzzle.hint]
         require(hint, "the Hint button")
-        XCTAssertLessThan(hint.frame.maxX, next.frame.minX, "Hint should be left of Show Next Move")
+        XCTAssertLessThan(hint.frame.maxX, next.frame.minX, "Hint should be left of Next Move")
+        let undo = app.buttons[A11y.Puzzle.undo]
+        XCTAssertFalse(undo.exists, "nothing has been played to take back")
         hint.tap()
         XCTAssertEqual(goal.label, whole, "a hint moves nothing")
 
@@ -77,6 +81,26 @@ final class MenuNavigationUITests: HexChessUITestCase {
         XCTAssertEqual(
             XCTWaiter.wait(for: [shorter], timeout: HexChessUITestCase.timeout), .completed,
             "the heading should count the moves left once one has been shown")
+
+        // Back to the start, the mate as long as it was, the arrow gone, and the move shown again.
+        let undoable = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == true AND isEnabled == true"), object: undo)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [undoable], timeout: HexChessUITestCase.timeout), .completed,
+            "the arrow should take the move back once its reply is in")
+        XCTAssertLessThan(undo.frame.maxX, hint.frame.minX, "the arrow should be left of Hint")
+        undo.tap()
+        let wholeAgain = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", whole), object: goal)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [wholeAgain], timeout: HexChessUITestCase.timeout), .completed,
+            "the heading should count the whole mate again once the move is taken back")
+        XCTAssertTrue(
+            undo.waitForNonExistence(timeout: HexChessUITestCase.timeout),
+            "the arrow should go once there is nothing left to take back")
+        next.tap()
+        let shorterAgain = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label != %@", whole), object: goal)
+        XCTAssertEqual(XCTWaiter.wait(for: [shorterAgain], timeout: HexChessUITestCase.timeout), .completed)
 
         // The year's puzzles are mates in two and three, so two more presses at most play the
         // rest. The button is off while a reply is on its way, and goes with the last move.
