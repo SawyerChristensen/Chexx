@@ -174,7 +174,7 @@ enum AppEnvironment {
 
     /// Sixty made-up players, and this device's guest in 45th place: enough to scroll, with the
     /// player's own row out of sight below the first screenful on any device. Two in three have a
-    /// Game Center photo; the rest have not moved to Game Center, and show the empty hexagon.
+    /// Game Center photo; the rest have not moved to Game Center, and show their initial.
     static func seedLeaderboard(into server: InMemoryServer, you playerID: String?) {
         let names = [
             "Magda", "hexmaster", "Tomás Ribeiro", "Yuki", "Anneke de Vries", "bishop_of_bree",

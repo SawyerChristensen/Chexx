@@ -1,8 +1,8 @@
 import HexChessUI
 import SwiftUI
 
-/// Everyone below the podium, in one card with a hairline between rows. The player's own row is
-/// tinted with the accent.
+/// Everyone below the podium, in one card with a hairline between rows, and three after every fifth
+/// place. The player's own row is tinted with the accent.
 struct LeaderboardList: View {
     /// The whole board, best first; the list starts at fourth.
     let entries: [LeaderboardEntry]
@@ -17,7 +17,15 @@ struct LeaderboardList: View {
             ForEach(Array(entries.enumerated().dropFirst(3)), id: \.element.id) { index, entry in
                 let isYou = entry.id == playerID
                 if index > 3 {
-                    Divider().padding(.horizontal, 16)
+                    // Three times as thick after every fifth place, so places can be counted in
+                    // fives (Sawyer, December 2026: twice was barely seen): the system's hairline,
+                    // three under one another.
+                    VStack(spacing: 0) {
+                        ForEach(0..<(index.isMultiple(of: 5) ? 3 : 1), id: \.self) { _ in
+                            Divider()
+                        }
+                    }
+                    .padding(.horizontal, 16)
                 }
                 LeaderboardRow(rank: index + 1, entry: entry, isYou: isYou)
                     .background(isYou ? MenuBackground.track(colorScheme, theme) : .clear)
@@ -54,16 +62,9 @@ struct LeaderboardRow: View {
                 .foregroundStyle(.secondary)
                 .frame(width: rankWidth, alignment: .leading)
 
-            PlayerAvatar(photo: entry.photo, width: avatarWidth)
+            PlayerAvatar(photo: entry.photo, name: entry.name, width: avatarWidth)
 
-            HStack(spacing: 8) {
-                Text(verbatim: Country.name(entry.name, withFlagOf: entry.country))
-                    .font(.phone(.body, design: .serif, weight: isYou ? .semibold : .regular))
-                    .lineLimit(1)
-                if isYou {
-                    YouTag()
-                }
-            }
+            nameLine
 
             Spacer(minLength: 8)
 
@@ -76,14 +77,46 @@ struct LeaderboardRow: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
+
+    /// The name, the flag and, on the player's own row, "You", as much as fits without cutting the
+    /// name short: "You" goes first, then the flag, and only a name too long alone is cut short
+    /// (Sawyer, December 2026: the player knows their own row, and their name matters more).
+    /// VoiceOver still reads all three.
+    private var nameLine: some View {
+        let withFlag = Country.name(entry.name, withFlagOf: entry.country)
+        let you = isYou ? Text("You") : Text(verbatim: "")
+        return ViewThatFits(in: .horizontal) {
+            if isYou {
+                HStack(spacing: 8) {
+                    name(withFlag).fixedSize()
+                    YouTag()
+                }
+            }
+            name(withFlag).fixedSize()
+                .accessibilityValue(you)
+            name(entry.name)
+                .accessibilityLabel(Text(verbatim: withFlag))
+                .accessibilityValue(you)
+        }
+    }
+
+    private func name(_ words: String) -> some View {
+        Text(verbatim: words)
+            .font(.phone(.body, design: .serif, weight: isYou ? .semibold : .regular))
+            .lineLimit(1)
+    }
 }
 
 /// A player's Game Center or Play Games photo, in a hexagon like the board's tiles; for a player
-/// who has not moved to either, a small faint hexagon, as the board drew for a player with no flag
-/// before photos came.
+/// who has not moved to either, their initial in the hexagon, filled (Sawyer, December 2026: the
+/// small faint hexagon that stood there looked empty).
 struct PlayerAvatar: View {
     let photo: PlayerPhoto?
+    let name: String
     let width: CGFloat
+
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.appTheme) private var theme
 
     var body: some View {
         let height = width * CGFloat(3).squareRoot() / 2
@@ -99,13 +132,45 @@ struct PlayerAvatar: View {
                 .frame(width: width, height: height)
                 .clipShape(FlatHexagon())
             } else {
-                FlatHexagon()
-                    .stroke(.tertiary, lineWidth: 1.5)
-                    .frame(width: width * 0.47, height: width * 0.47 * CGFloat(3).squareRoot() / 2)
+                ZStack {
+                    // The board's darkest tile, and in dark mode the accent (Sawyer, December 2026:
+                    // the darker brown the words are in looked too brown).
+                    FlatHexagon().fill(colorScheme == .dark ? theme.accent : theme.tiles[1])
+                    PlayerInitial(
+                        name: name, width: width,
+                        color: colorScheme == .dark ? MenuBackground.color(colorScheme) : .white)
+                }
             }
         }
         .frame(width: width, height: height)
         .accessibilityHidden(true)
+    }
+}
+
+/// The letter a hexagon this wide shows for a player with no picture: the first letter of their
+/// name, a capital in a script that has them and as it is in one that has not (李, ع), passing over
+/// anything before it that is no letter or digit ("_ada" is A). Nothing for an empty name.
+struct PlayerInitial: View {
+    let name: String
+    let width: CGFloat
+    let color: Color
+
+    var body: some View {
+        if let initial = Self.initial(of: name) {
+            Text(verbatim: initial)
+                .font(.system(size: width * 0.38, weight: .semibold, design: .serif))
+                .foregroundStyle(color)
+                .accessibilityHidden(true)
+        }
+    }
+
+    static func initial(of name: String) -> String? {
+        guard let first = name.first(where: { $0.isLetter || $0.isNumber })
+            ?? name.first(where: { !$0.isWhitespace })
+        else { return nil }
+        // A few letters have no one-letter capital ("ß" is "SS"): those stay as they are.
+        let capital = String(first).uppercased()
+        return capital.count == 1 ? capital : String(first)
     }
 }
 
@@ -130,8 +195,12 @@ struct PlayerPhotoView<Content: View, Placeholder: View>: View {
     }
 }
 
-/// "You", beside the player's own name.
+/// "You", beside the player's own name, or over their picture on the podium.
 struct YouTag: View {
+    /// On the podium, the place's medal, with the dark words its number has (Sawyer, December
+    /// 2026); nil in the list.
+    var medal: Color? = nil
+
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.appTheme) private var theme
 
@@ -140,11 +209,16 @@ struct YouTag: View {
             .font(.phone(.caption, design: .serif, weight: .bold))
             .lineLimit(1)
             .fixedSize()
-            .foregroundStyle(colorScheme == .dark ? MenuBackground.color(colorScheme) : .white)
+            .foregroundStyle(words)
             .padding(.horizontal, 7)
             .padding(.vertical, 2)
             // The darker accent the outlined buttons' words are in: white on the accent itself is
             // too faint at this size.
-            .background(theme.words(in: colorScheme), in: Capsule())
+            .background(medal ?? theme.words(in: colorScheme), in: Capsule())
+    }
+
+    private var words: Color {
+        if medal != nil { return Medal.words }
+        return colorScheme == .dark ? MenuBackground.color(colorScheme) : .white
     }
 }

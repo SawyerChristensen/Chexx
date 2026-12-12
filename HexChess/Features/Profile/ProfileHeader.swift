@@ -176,8 +176,8 @@ struct ProfileAvatar: View {
 
     @ViewBuilder
     private var initial: some View {
-        if let letter = name.first {
-            Text(verbatim: String(letter).uppercased())
+        if let letter = PlayerInitial.initial(of: name) {
+            Text(verbatim: letter)
                 .font(.system(size: width * 0.38, weight: .semibold, design: .serif))
                 .foregroundStyle(theme.words(in: colorScheme))
         } else {
