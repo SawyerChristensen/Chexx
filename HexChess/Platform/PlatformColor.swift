@@ -75,14 +75,14 @@ extension View {
 
     /// `.fullScreenCover(isPresented:content:)` is unavailable on native macOS
     /// (there's no modal concept that covers the whole screen there) — falls
-    /// back to `.sheet(isPresented:content:)`, AppKit's equivalent modal
-    /// presentation.
+    /// back to a sheet, AppKit's equivalent modal presentation, which a click
+    /// in the window around it closes (`macSheet`).
     @ViewBuilder
     func crossPlatformFullScreenCover<Content: View>(isPresented: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> some View {
         #if canImport(UIKit)
         self.fullScreenCover(isPresented: isPresented, content: content)
         #else
-        self.sheet(isPresented: isPresented, content: content)
+        self.macSheet(isPresented: isPresented, content: content)
         #endif
     }
 }
@@ -117,14 +117,17 @@ private struct NativeMacHoverEffect: ViewModifier {
     @State private var showsItsOwnHover = false
     /// In the window's toolbar, which highlights its buttons its own way (`HomeTopBar`).
     @Environment(\.topBarIsInGlass) private var isInToolbar
+    /// Under a sheet, which takes the clicks but not the pointer (`macSheet`).
+    @Environment(\.isUnderSheet) private var isUnderSheet
 
     func body(content: Content) -> some View {
         if isInToolbar {
             content
         } else {
-            let darkens = isHovering && !showsItsOwnHover
+            let isOver = isHovering && !isUnderSheet
+            let darkens = isOver && !showsItsOwnHover
             content
-                .environment(\.pointerIsOver, isHovering)
+                .environment(\.pointerIsOver, isOver)
                 // Only the darkening is eased: a face's sweep keeps its own pace, and its beige
                 // comes at once.
                 .animation(.easeOut(duration: 0.12)) {
