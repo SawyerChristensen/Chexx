@@ -719,7 +719,13 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   December 2026); it settles nothing. It is not there, rather than off, until there is a move to
   take back: Hint and Next move have the whole row until then, and it grows out of the row's
   leading edge as they make room, and goes back the same way when the last is taken back
-  (Sawyer, December 2026), and with the rest once the puzzle is over. Hint, between them, points
+  (Sawyer, December 2026). It stays once the puzzle is over, to play it again: under the board
+  the finished note takes Hint and Next move's place beside it, and the status turns ("Best
+  move!" into "Checkmate!", which a mate shown by Next move says too) as it moves over the note;
+  in the column beside the board (the Mac) they go, the arrow widens over Hint's place and the
+  note is under it (`PuzzleControls`). The
+  day is settled by the first time the puzzle ends: played again it records nothing, and it
+  opens finished next time (`PuzzleSession.dayResult`). Hint, between them, points
   to the piece to move and moves nothing: the piece rises a little and rocks on its base twice, and is not tinted (Sawyer,
   December 2026; `PuzzleSession.hint`, a `BoardHint`, which `BoardView` wiggles again at each
   press and VoiceOver reads out). Settings ▸ Show Coordinates puts the letters and numbers round

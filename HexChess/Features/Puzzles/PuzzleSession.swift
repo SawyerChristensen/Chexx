@@ -10,7 +10,9 @@ import Observation
 /// moment later; a wrong one is shown, then taken back. Stuck, they may be pointed to the piece
 /// to move (`showHint()`), or shown the move itself (`showNextMove()`), one at a time, and find
 /// the rest themselves. Either way they may take the move back (`undo()`), to see the position it
-/// was played from and why it was the one.
+/// was played from and why it was the one, and once it is over too, to play it again. The day is
+/// settled by the first time it ends, and playing it again changes nothing: it opens finished, as
+/// that first ending left it.
 @Observable
 final class PuzzleSession {
     enum Feedback { case right, wrong }
@@ -25,7 +27,8 @@ final class PuzzleSession {
     private(set) var feedback: Feedback?
     /// A reply, or a wrong move being taken back, is on its way.
     private(set) var isBusy = false
-    /// The player was shown the solution's last move: seen, not solved.
+    /// The player was shown the solution's last move, the last time it was played out: seen, not
+    /// solved. How the day went is the streak's (`dayResult`).
     private(set) var isRevealed = false
     /// The piece the player was pointed to, which wiggles on the board; gone once a move is made.
     private(set) var hint: BoardHint?
@@ -107,10 +110,13 @@ final class PuzzleSession {
     /// The player made the last move themselves, whatever they were shown before it.
     var isSolved: Bool { isOver && !isRevealed }
     var canMove: Bool { !isOver && !isBusy }
-    /// A move of the solver's is on the board to take back, though a reply may be on its way.
-    var hasMoveToTakeBack: Bool { !isOver && played > 0 }
+    /// A move of the solver's is on the board to take back, though a reply may be on its way: once
+    /// the puzzle is over too, to play it again.
+    var hasMoveToTakeBack: Bool { played > 0 }
     /// A move of the solver's is on the board to take back, and nothing is on its way.
-    var canUndo: Bool { canMove && played > 0 }
+    var canUndo: Bool { !isBusy && played > 0 }
+    /// How today's puzzle went the first time it was over, or nil until it has been.
+    var dayResult: PuzzleStreak.Result? { streak.result(on: day) }
     /// The solver's moves still to make: a mate in three is a mate in two once its first move is
     /// made, by the player or for them.
     var movesLeft: Int { (puzzle.solution.count - played + 1) / 2 }
@@ -132,11 +138,15 @@ final class PuzzleSession {
         feedback = .right
         played = mates ? puzzle.solution.count : played + 1
         if isOver {
-            record { $0.solve(on: day) }
-            for achievement in EarnedAchievements.forPuzzleStreak(streak.count(on: day)) {
-                achievements?.unlock(achievement)
+            isRevealed = false
+            // Played again after it was over, it counts for nothing more.
+            if dayResult == nil {
+                record { $0.solve(on: day) }
+                for achievement in EarnedAchievements.forPuzzleStreak(streak.count(on: day)) {
+                    achievements?.unlock(achievement)
+                }
+                if streak.count(on: day) == 2 { reviews?.requestReview(showing: game.outcome) }
             }
-            if streak.count(on: day) == 2 { reviews?.requestReview(showing: game.outcome) }
             playSound(.win)
         } else {
             await playReply()
@@ -153,14 +163,14 @@ final class PuzzleSession {
     /// Makes the solver's next move for the player, and the defender's reply follows as it does
     /// a move of their own: a mate in three becomes a mate in two, still theirs to find. Asked
     /// again and again it plays the whole solution; shown its last move, the puzzle is seen and
-    /// not solved, and only then is the day lost.
+    /// not solved, and only then is the day lost, unless it was solved before it was played again.
     func showNextMove() async {
         guard canMove else { return }
         feedback = nil
         playNext()
         if isOver {
             isRevealed = true
-            record { $0.reveal(on: day) }
+            record { $0.reveal(on: day) }  // nothing, if the day is already settled
         } else {
             await playReply()
         }
@@ -168,7 +178,9 @@ final class PuzzleSession {
 
     /// Takes back the solver's last move, made by the player or for them, and the reply to it: the
     /// board is as it was before that move, the solver's to play again. It settles nothing, so the
-    /// day is still the player's to win by making the last move themselves.
+    /// day is still the player's to win by making the last move themselves; and it unsettles
+    /// nothing, so a puzzle that was over, taken back, is played again for nothing and opens
+    /// finished next time, as it was first left.
     func undo() {
         guard canUndo else { return }
         // The solver's moves are the solution's even ones: back to the last of them.
@@ -176,6 +188,7 @@ final class PuzzleSession {
         game = puzzle.game(after: played)
         feedback = nil
         hint = nil
+        isRevealed = false
         // A piece put back clicks as a piece put down does, as in a game (`SoundReaction`).
         playSound(.move)
     }

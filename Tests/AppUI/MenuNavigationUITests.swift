@@ -50,7 +50,8 @@ final class MenuNavigationUITests: HexChessUITestCase {
 
     /// The day's puzzle is on the board, Hint beside Next Move, which plays it out a move at a
     /// time: each press leaves a shorter mate to find, and the heading says how short. Once a move
-    /// is on the board an arrow comes in before Hint to take it back, and goes again with it.
+    /// is on the board an arrow comes in before Hint to take it back, and goes again with it; it
+    /// stays once the puzzle is over, to play it again.
     @MainActor
     func testThePuzzlesTabSetsTheDaysPuzzle() {
         let app = launchApp()
@@ -115,6 +116,13 @@ final class MenuNavigationUITests: HexChessUITestCase {
             next.waitForNonExistence(timeout: HexChessUITestCase.timeout),
             "the button should go once the last move has been shown")
         XCTAssertEqual(goal.label, whole, "a finished puzzle is named by its whole length again")
+
+        // The arrow stays, to play the last move again, and brings Next Move back.
+        XCTAssertTrue(undo.exists, "the arrow should stay once the puzzle is over")
+        undo.tap()
+        XCTAssertTrue(
+            next.waitForExistence(timeout: HexChessUITestCase.timeout),
+            "Next Move should come back once the last move is taken back")
     }
 
     /// The trophy at the top left of the main menu opens the leaderboard, and Close goes back.

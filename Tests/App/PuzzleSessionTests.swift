@@ -280,16 +280,83 @@ final class PuzzleSessionTests: XCTestCase {
         XCTAssertEqual(store.puzzleStreak.result(on: 10), .solved)
     }
 
-    /// A puzzle that is over stays over: its day is settled.
-    func testAFinishedPuzzleTakesNothingBack() async throws {
-        let session = try rookTakesQueen()
+    /// Over, the arrow takes the last move back to play it again, and playing it again counts for
+    /// nothing more: no second day on the streak, nothing earned twice.
+    func testAFinishedPuzzleCanBeTakenBackAndPlayedAgain() async throws {
+        var streak = PuzzleStreak()
+        for day in 5...9 { streak.solve(on: day) }
+        store.puzzleStreak = streak
+        let achievements = SpyAchievementService()
+        let start = Game(glinski, from: Position(glinski, white: "Ka1 Rf3", black: "Kl6 Qf9"))
+        let puzzle = try XCTUnwrap(DailyPuzzle(
+            start: start, solution: [move("f3 f9"), move("l6 l5"), move("f9 f8")], goal: .material))
+        let session = PuzzleSession(
+            puzzle, day: 10, pause: .zero, sounds: nil, streakStore: store, achievements: achievements)
         await session.play(move("f3 f9"))
         await session.play(move("f9 f8"))
-        XCTAssertFalse(session.canUndo)
-        XCTAssertFalse(session.hasMoveToTakeBack, "the arrow goes with the other buttons")
-        session.undo()
-        XCTAssertEqual(session.game.moves.count, 3)
         XCTAssertTrue(session.isSolved)
+        XCTAssertTrue(session.hasMoveToTakeBack, "the arrow stays once it is over")
+        XCTAssertTrue(session.canUndo)
+
+        session.undo()
+        XCTAssertEqual(session.game.moves, [move("f3 f9"), move("l6 l5")])
+        XCTAssertFalse(session.isOver)
+        XCTAssertTrue(session.canMove, "the last move is the player's to make again")
+        XCTAssertEqual(session.dayResult, .solved, "the day stays as it went")
+
+        await session.play(move("f9 f8"))
+        XCTAssertTrue(session.isSolved)
+        XCTAssertEqual(session.streak.count(on: 10), 6)
+        XCTAssertEqual(store.puzzleStreak.count(on: 10), 6)
+        XCTAssertEqual(achievements.unlocked, [.sixthSense], "earned once")
+    }
+
+    /// Taken back after it was over and left so, the puzzle opens finished next time, as the day
+    /// went.
+    func testAPuzzleTakenBackOpensFinishedNextTime() async throws {
+        let first = try rookTakesQueen(day: 10, streakStore: store)
+        await first.play(move("f3 f9"))
+        await first.play(move("f9 f8"))
+        first.undo()
+        first.undo()
+        XCTAssertTrue(first.game.moves.isEmpty)
+
+        let again = try rookTakesQueen(day: 10, streakStore: store)
+        XCTAssertTrue(again.isOver)
+        XCTAssertTrue(again.isSolved)
+        XCTAssertEqual(again.game.moves, again.puzzle.solution)
+    }
+
+    /// Solved, then taken back and shown the mate: seen this time, but the day stays solved.
+    func testBeingShownTheMateOfASolvedPuzzleKeepsTheDay() async throws {
+        let session = try mateInTwo(day: 10, streakStore: store)
+        await session.play(move("d5 f9"))
+        await session.play(move("e1 e10"))
+        session.undo()
+
+        await session.showNextMove()
+        XCTAssertTrue(session.isOver)
+        XCTAssertTrue(session.isRevealed, "shown, this time")
+        XCTAssertFalse(session.isSolved)
+        XCTAssertEqual(session.dayResult, .solved)
+        XCTAssertEqual(store.puzzleStreak.result(on: 10), .solved)
+        XCTAssertEqual(store.puzzleStreak.count(on: 10), 1)
+    }
+
+    /// Shown the mate, then taken back to make it: a mate of the player's own, but the day was lost
+    /// when it was shown.
+    func testMakingTheMateAfterBeingShownItKeepsTheDayLost() async throws {
+        let session = try mateInTwo(day: 10, streakStore: store)
+        await session.showNextMove()
+        await session.showNextMove()
+        XCTAssertEqual(session.dayResult, .revealed)
+        session.undo()
+        XCTAssertFalse(session.isRevealed)
+
+        await session.play(move("e1 e10"))
+        XCTAssertTrue(session.isSolved, "this time, the player's own")
+        XCTAssertEqual(session.dayResult, .revealed)
+        XCTAssertEqual(store.puzzleStreak.count(on: 10), 0)
     }
 
     /// Every puzzle in the file can be set: a bad one would be left out and move every later day.
