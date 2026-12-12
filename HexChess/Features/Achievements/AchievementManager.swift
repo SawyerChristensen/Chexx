@@ -86,6 +86,10 @@ final class AchievementManager: ObservableObject {
             let merged = winningOpenings.union(remoteOpenings)
             UserDefaults.standard.set(Array(merged), forKey: winningOpeningsKey)
         }
+
+        // The last of the others may have come from the server, earned on another device: then
+        // nothing unlocked here would ever ask.
+        unlockSeasonedHexpertIfEarned()
     }
 
     /// Unlocks an achievement locally and reports it to Game Center.
