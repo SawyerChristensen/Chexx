@@ -411,8 +411,12 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   button), and opening a page turns each button over into the one in the same place, `MenuSlot`
   `featured`, `leading` or `trailing` (`MenuMorph`), as Pocket Poker's bars do: Single Player into
   New Game, Online into Resume, and Pass & Play into a page's own Back where it has one; from
-  Online, Random Match, Host and Join into Host's Game Code and iMessage, or Join's Enter Code and
-  Bluetooth (Host into Back, on a Duo). A button alone in its row stands in the middle. The turn is
+  Online, Random Match, Host and Join into Host's Get Game Code and iMessage Game, or Join's Enter
+  Code and Bluetooth (Host into Back, on a Duo). A button alone in its row stands in the middle,
+  half the row wide, or as wide as its words at full size where they need more, and a button
+  turning into it glides out to that width (Sawyer, December 2026: iMessage Game shrank to fit
+  half a phone). A page with nothing for a row leaves the row out, so the rest stand in the
+  middle: on the Mac, Host's page is Get Game Code alone until Start comes in under it. The turn is
   one 0.3 s animation: a button's shape glides with its words, the old words blurring out as the
   new ones blur in, so it is never blank; whatever has no counterpart fades out first and in last.
   Both pages are on screen and live for the whole turn (`PlayTab`'s `leavingPage`), because a view
@@ -574,8 +578,8 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   (`MenuCornerButton`'s `leavesGame`, `A11y.Game.back`) and the gear untouched. On the Mac the
   chevron is in the window's toolbar.
 - **Online.** The Online page is Random Match over Host and Join, as in Pocket Poker. Host
-  (`HostMenu`) makes a game, a spinner on Game Code's own shape at once; its code then takes the
-  title's place, in Host's, and Game Code turns into Share Code (Sawyer, December 2026), which
+  (`HostMenu`) makes a game, a spinner on Get Game Code's own shape at once; its code then takes
+  the title's place, in Host's, and Get Game Code turns into Share Code (Sawyer, December 2026), which
   shares the code in words and as a link, `https://owlorchard.com/hexchess/join/ABCDEF`
   (`GameLink`), as Pocket Poker's invites go out on pocketpoker.app. Where the app is installed
   the link opens it (`applinks:owlorchard.com` in both entitlements files, and the association

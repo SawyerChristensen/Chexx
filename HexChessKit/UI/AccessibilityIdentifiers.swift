@@ -47,7 +47,7 @@ public enum A11y {
         public static let gameCode = "online.gameCode"
         /// The code of the game Host made, in the page's title.
         public static let code = "online.code"
-        /// Host's featured button once it has made a game, in Game Code's place: shares the code.
+        /// Host's featured button once it has made a game, in Get Game Code's place: shares the code.
         public static let shareCode = "online.shareCode"
         /// Host's iMessage button.
         public static let messages = "online.messages"

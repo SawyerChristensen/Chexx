@@ -19,9 +19,12 @@ struct MenuButtonStack<Content: View>: View {
 }
 
 /// Two buttons side by side, each half the width, as Pass & Play and Online are on the main menu.
-/// One alone, as Resume is on a page without a Back of its own, keeps that width, in the middle.
-/// A row a page empties for a while, as Join's does looking nearby, keeps its height, so nothing
-/// else moves; a page with nothing at all for a row leaves it out.
+/// One alone, as Resume is on a page without a Back of its own, keeps that width, in the middle,
+/// unless its words need more: then it is as wide as they are at full size, up to the whole row
+/// (Sawyer, December 2026: iMessage Game shrank to fit half a phone). Turning into it, a button
+/// glides out to that width (`MenuMorph`). A row a page empties for a while, as Join's does
+/// looking nearby, keeps its height, so nothing else moves; a page with nothing at all for a row
+/// leaves it out.
 struct MenuPair<Content: View>: View {
     @ViewBuilder let content: Content
 
@@ -50,7 +53,12 @@ private struct PairLayout: Layout {
         let half = halfWidth(of: bounds.width)
         let proposal = ProposedViewSize(width: half, height: bounds.height)
         if subviews.count == 1, let only = subviews.first {
-            only.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: proposal)
+            // A button's words at full size, with its ends: its width offered nothing.
+            let words = only.sizeThatFits(ProposedViewSize(width: nil, height: bounds.height)).width
+            let width = min(bounds.width, max(half, words.rounded(.up)))
+            only.place(
+                at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center,
+                proposal: ProposedViewSize(width: width, height: bounds.height))
             return
         }
         for (index, subview) in subviews.prefix(2).enumerated() {

@@ -2,7 +2,8 @@ import HexChessUI
 import SwiftUI
 
 /// The words on one of the menu's hexagon-ended buttons, with a symbol before them if it has one
-/// (Back's chevron).
+/// (Back's chevron, Share Code's arrow), or after them (Start's arrow, which points the way on to
+/// the board; Sawyer, December 2026).
 ///
 /// One filled button per page is the thing to press; the rest are outlined. Every button is the
 /// same height; `large` is the main button's lettering, `regular` that of the ones beside or under
@@ -12,6 +13,10 @@ struct MenuButtonLabel: View {
         case large, regular
 
         var fontSize: CGFloat { self == .large ? 30 : 24 }
+
+        /// Between a symbol and the words: Share Code's, at the large size, stood too close to
+        /// them at Back's gap (Sawyer, December 2026).
+        var symbolGap: CGFloat { self == .large ? 12 : 6 }
     }
 
     static let height: CGFloat = 66
@@ -27,6 +32,8 @@ struct MenuButtonLabel: View {
 
     let title: LocalizedStringKey
     let systemImage: String?
+    /// After the words: a forward arrow, which a right-to-left language turns round.
+    let trailingImage: String?
     let size: Size
     let style: Style
     /// The button waits on something: a spinner in the words' place, on the button's own shape.
@@ -36,23 +43,28 @@ struct MenuButtonLabel: View {
     @Environment(\.menuScale) private var scale
 
     init(
-        _ title: LocalizedStringKey, systemImage: String? = nil, size: Size = .large, style: Style = .filled,
-        isWaiting: Bool = false
+        _ title: LocalizedStringKey, systemImage: String? = nil, trailingImage: String? = nil, size: Size = .large,
+        style: Style = .filled, isWaiting: Bool = false
     ) {
         self.title = title
         self.systemImage = systemImage
+        self.trailingImage = trailingImage
         self.size = size
         self.style = style
         self.isWaiting = isWaiting
     }
 
     var body: some View {
-        HStack(spacing: 6 * scale) {
+        HStack(spacing: size.symbolGap * scale) {
             if let systemImage {
-                Image(systemName: systemImage)
-                    .font(.system(size: size.fontSize * 0.75 * scale, weight: .semibold))
+                symbol(systemImage)
             }
             Text(title)
+            if let trailingImage {
+                // Only where the words lead: VoiceOver reads the button by them.
+                symbol(trailingImage)
+                    .accessibilityHidden(true)
+            }
         }
         .font(.system(size: size.fontSize * scale, weight: .semibold, design: .serif))
         .lineLimit(1)
@@ -63,6 +75,11 @@ struct MenuButtonLabel: View {
         .overlay {
             if isWaiting { MenuButtonSpinner() }
         }
+    }
+
+    private func symbol(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.system(size: size.fontSize * 0.75 * scale, weight: .semibold))
     }
 }
 

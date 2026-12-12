@@ -20,21 +20,21 @@ final class OnlineUITests: HexChessUITestCase {
         require(app.buttons[A11y.Menu.singlePlayer], "the main menu again")
     }
 
-    /// Game Code makes the game: its code takes the title's place, under the king, and the button
+    /// Get Game Code makes the game: its code takes the title's place, under the king, and the button
     /// turns into Share Code. Start opens the board to wait there.
     @MainActor
     func testAGameHostedShowsItsCodeAndOpensTheBoard() {
         let app = openOnline()
         app.buttons[A11y.Online.host].tap()
-        require(app.buttons[A11y.Online.gameCode], "the Game Code button")
+        require(app.buttons[A11y.Online.gameCode], "the Get Game Code button")
 
         app.buttons[A11y.Online.gameCode].tap()
         let code = app.staticTexts[A11y.Online.code]
         require(code, "the new game's code, in the title")
         XCTAssertTrue(code.label.range(of: "^[A-Z]{6}$", options: .regularExpression) != nil,
                       "expected six capital letters, got \(code.label)")
-        XCTAssertTrue(app.buttons[A11y.Online.shareCode].exists, "expected Share Code in Game Code's place")
-        XCTAssertFalse(app.buttons[A11y.Online.gameCode].exists, "expected Game Code gone")
+        XCTAssertTrue(app.buttons[A11y.Online.shareCode].exists, "expected Share Code in Get Game Code's place")
+        XCTAssertFalse(app.buttons[A11y.Online.gameCode].exists, "expected Get Game Code gone")
         XCTAssertFalse(app.staticTexts[A11y.Menu.title].exists, "expected the code in Host's place, not beside it")
         app.buttons[A11y.Online.start].tap()
 
@@ -48,7 +48,7 @@ final class OnlineUITests: HexChessUITestCase {
     func testLeavingAGameNobodyJoinedLeavesNothingToResume() {
         let app = openOnline()
         app.buttons[A11y.Online.host].tap()
-        require(app.buttons[A11y.Online.gameCode], "the Game Code button")
+        require(app.buttons[A11y.Online.gameCode], "the Get Game Code button")
         app.buttons[A11y.Online.gameCode].tap()
         require(element(A11y.Online.code, in: app), "the new game's code")
         app.buttons[A11y.Online.start].tap()
@@ -56,7 +56,7 @@ final class OnlineUITests: HexChessUITestCase {
 
         app.buttons[A11y.Game.back].tap()
 
-        require(app.buttons[A11y.Online.gameCode], "Game Code again, for a new game")
+        require(app.buttons[A11y.Online.gameCode], "Get Game Code again, for a new game")
         app.buttons[A11y.Menu.back].tap()
         require(app.buttons[A11y.Online.host], "the Online page again")
         XCTAssertFalse(app.buttons[A11y.Online.resume].exists, "the unjoined game was deleted")
@@ -170,7 +170,7 @@ final class OnlineUITests: HexChessUITestCase {
     func testADrawOfferedAndAcceptedEndsTheGame() {
         let app = openOnline(extraArguments: ["-uiTestingOnlineOpponent"])
         app.buttons[A11y.Online.host].tap()
-        require(app.buttons[A11y.Online.gameCode], "the Game Code button")
+        require(app.buttons[A11y.Online.gameCode], "the Get Game Code button")
         app.buttons[A11y.Online.gameCode].tap()
         // Ada joins the moment the game is made, and the board opens by itself (`HostMenu`).
         require(element(A11y.Game.board, in: app), "the board")

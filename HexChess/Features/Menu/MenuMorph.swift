@@ -5,7 +5,7 @@ import SwiftUI
 /// buttons that stand in the same place turn into one another, as Pocket Poker's bars do: the
 /// button stays, and only its words change. Single Player becomes a page's New Game and Online its
 /// Resume; on the Online page they are Random Match, Host and Join, and Host and Join turn them
-/// over again (Game Code and iMessage; Enter Code and Bluetooth). Pass & Play becomes a page's
+/// over again (Get Game Code and iMessage Game; Enter Code and Bluetooth). Pass & Play becomes a page's
 /// Back where it has one, on an iPhone Duo (`MenuBackButton`), and elsewhere fades. The logo
 /// shrinks and grows on its own, being the same view on every page, and its title turns into the
 /// next page's name on its own too (`MenuTitle`).
@@ -25,11 +25,12 @@ import SwiftUI
 
 /// Where a button stands on a Play page, each named for the main menu's button there.
 enum MenuSlot: Hashable {
-    /// The big filled button on top: Single Player; New Game, Random Match, Game Code, Enter Code.
+    /// The big filled button on top: Single Player; New Game, Random Match, Get Game Code, Enter
+    /// Code.
     case featured
     /// The left of the pair under it: Pass & Play; Host on the Online page, or a page's own Back.
     case leading
-    /// The right of the pair: Online; Resume, Join, iMessage, Bluetooth.
+    /// The right of the pair: Online; Resume, Join, iMessage Game, Bluetooth.
     case trailing
 }
 
