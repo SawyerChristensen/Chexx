@@ -5,7 +5,9 @@ import SwiftUI
 /// (`HomeTopBar`'s `middle`): between the trophy and the settings on an iPhone, at the head of the
 /// page on an iPhone Duo; never on an iPad or a Mac. Not for a guest, who has no rating. On the
 /// other pages it fades as the page turns, as whatever has no counterpart does
-/// (`fadesAsPageLeaves()`). Elo is a name (Arpad Elo's), not an acronym.
+/// (`fadesAsPageLeaves()`). Elo is a name (Arpad Elo's), not an acronym. It is the theme's accent,
+/// as the trophy and the gear either side of it are (Sawyer, December 2026), not the accent's
+/// darker words.
 struct MenuRating: View {
     /// The page shows the rating (`isShown(on:)`).
     let isShown: Bool
@@ -20,7 +22,6 @@ struct MenuRating: View {
     }
 
     @EnvironmentObject private var account: Account
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.appTheme) private var theme
 
     var body: some View {
@@ -28,7 +29,7 @@ struct MenuRating: View {
             // The number verbatim, as the leaderboard and the profile write it.
             Text("Elo: \(Text(verbatim: "\(account.elo)"))")
                 .font(.system(size: 21, weight: .semibold, design: .serif))
-                .foregroundStyle(theme.words(in: colorScheme))
+                .foregroundStyle(theme.accent)
                 .lineLimit(1)
                 .animation(isShown ? .menuFadeIn : .menuFadeOut) { $0.opacity(isShown ? 1 : 0) }
                 .accessibilityHidden(!isShown)
