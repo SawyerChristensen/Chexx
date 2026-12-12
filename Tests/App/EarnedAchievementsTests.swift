@@ -150,13 +150,16 @@ final class EarnedAchievementsTests: XCTestCase {
         XCTAssertEqual(try afterMove("f10 f11=2", from: promoting, Players(white: .cpu, black: .person)), [])
     }
 
-    func testAKingReachingTheOtherKingsStartEarnsHexpeditionForAnyoneButTheCPU() throws {
+    func testAKingReachingTheOtherKingsStartEarnsHexpeditionForSomeoneHereOnly() throws {
         // A pawn moves first each time, so the king's step is not also its side's opening, and
         // another stays home, so that it is not Hexodus either.
         let marching = Position(glinski, white: "Kg9 Pb1 Pc2", black: "Ka6 Pk7")
         XCTAssertEqual(try afterMove("b1 b2, k7 k6, g9 g10", from: marching, passAndPlay), [.hexpedition])
         XCTAssertEqual(
             try afterMove("b1 b2, k7 k6, g9 g10", from: marching, Players(white: .cpu, black: .person)), [])
+        // An opponent on another device marching to your king's tile earns you nothing.
+        XCTAssertEqual(
+            try afterMove("b1 b2, k7 k6, g9 g10", from: marching, Players(white: .remote, black: .person)), [])
 
         let black = Position(glinski, white: "Ka1 Pk1", black: "Kg2 Pb7 Pc7", sideToMove: .black)
         XCTAssertEqual(try afterMove("b7 b6, k1 k2, g2 g1", from: black, passAndPlay), [.hexpedition])

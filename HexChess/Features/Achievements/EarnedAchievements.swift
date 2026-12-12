@@ -40,9 +40,10 @@ enum EarnedAchievements {
             earned.append(.hexistentialCrisis)
         }
 
-        // The king all the way to where the other king started. Anyone's but the CPU's, so either
-        // player of a pass-and-play game can earn it.
-        if players[mover] != .cpu, isRoyal,
+        // The king all the way to where the other king started, by someone playing here: either
+        // player of a pass-and-play game, never the CPU or someone on another device, whose king
+        // reaching your king's tile earned it for you until December 2026.
+        if players[mover] == .person, isRoyal,
            record.move.to == Position(game.variant).royalCell(of: mover.opponent) {
             earned.append(.hexpedition)
         }
