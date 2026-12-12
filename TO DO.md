@@ -65,6 +65,12 @@ the moment it is approved. Claude never uploads, deploys, merges into `main`, ta
   - [ ] 👤 12 months after 2.0: delete the Firebase sign-ins and `users` (`docs/CLOUDFLARE_PLAN.md` §6.6).
 - [ ] Mac App Store listing without the "Designed for iPad" badge — 👤 human. Once Mac 2.0 is live, check the listing no longer says "Designed for iPad. Not verified for macOS".
 
+## 🔜 2.1
+- [ ] Games in the iMessage app earn achievements — 🤖 agent · 👤 human (Sawyer, 11 December 2026). Today the iMessage app (`HexChessMessages/`) earns nothing, as 1.x's never did: its wins don't count toward Hexathon or Hextraordinary, and nothing played there earns anything else.
+  - [ ] 🤖 A game won in the iMessage app counts toward Hexathon (26 wins) and Hextraordinary (100 wins), as a game won in the app does (Sawyer, 11 December 2026). Once per game, however many times its bubbles are opened: the iMessage app already counts its wins so, for its menu's Total Wins (`WinCount`, in its own defaults on this device), and those are the wins to hand over.
+  - [ ] 👤 Decide which of the board's achievements count there too (a promotion, en passant, a mate…).
+  - [ ] 🤖 Find out whether the extension may report to Game Center itself. If not, it hands what it earned to the app through the App Group, as the five shared settings go, and the app unlocks and reports it the next time it opens. "Hexpress Delivery" (Ideas) could come with it.
+
 ## 🤖 Android
 - [~] The Android app (`android/`, begun 11 December 2026: a native port of 2.0, which plays the iPhone online). It has a list of its own, `android/TO DO.md` — 🤖 agent · 👤 human
   - [ ] 👤 Say whether the package name `com.owlorchard.hexchess` is right, and try the app in Android Studio. None of it holds 2.0 up.
