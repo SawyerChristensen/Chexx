@@ -21,7 +21,7 @@ enum HomeTab: CaseIterable, Identifiable {
         switch self {
         case .play: "crown"
         case .puzzles: "puzzlepiece"
-        case .learn: "book.closed"
+        case .learn: "text.book.closed"
         case .profile: "person.crop.circle"
         }
     }
