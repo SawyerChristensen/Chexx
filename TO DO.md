@@ -70,6 +70,9 @@ the moment it is approved. Claude never uploads, deploys, merges into `main`, ta
   - [ ] 🤖 A game won in the iMessage app counts toward Hexathon (26 wins) and Hextraordinary (100 wins), as a game won in the app does (Sawyer, 11 December 2026). Once per game, however many times its bubbles are opened: the iMessage app already counts its wins so, for its menu's Total Wins (`WinCount`, in its own defaults on this device), and those are the wins to hand over.
   - [ ] 👤 Decide which of the board's achievements count there too (a promotion, en passant, a mate…).
   - [ ] 🤖 Find out whether the extension may report to Game Center itself. If not, it hands what it earned to the app through the App Group, as the five shared settings go, and the app unlocks and reports it the next time it opens. "Hexpress Delivery" (Ideas) could come with it.
+- [ ] Better brackets of five places in the leaderboard — 🤖 agent · 👤 human (Sawyer, 12 December 2026). The list under the podium should make places easy to count in fives. The first try, a line three hairlines thick after every fifth place (twice as thick was barely seen), is commented out in `LeaderboardList` (`HexChess/Features/Online/LeaderboardRow.swift`), on every platform: today every row has the same single hairline.
+  - [ ] 🤖 Try a better way on iPhone, iPad and the Mac, and show Sawyer screenshots of each.
+  - [ ] 👤 Pick one, or none.
 
 ## 🤖 Android
 - [~] The Android app (`android/`, begun 11 December 2026: a native port of 2.0, which plays the iPhone online). It has a list of its own, `android/TO DO.md` — 🤖 agent · 👤 human

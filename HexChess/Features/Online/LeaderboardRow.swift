@@ -1,8 +1,8 @@
 import HexChessUI
 import SwiftUI
 
-/// Everyone below the podium, in one card with a hairline between rows, and three after every fifth
-/// place. The player's own row is tinted with the accent.
+/// Everyone below the podium, in one card with a hairline between rows. The player's own row is
+/// tinted with the accent.
 struct LeaderboardList: View {
     /// The whole board, best first; the list starts at fourth.
     let entries: [LeaderboardEntry]
@@ -17,15 +17,17 @@ struct LeaderboardList: View {
             ForEach(Array(entries.enumerated().dropFirst(3)), id: \.element.id) { index, entry in
                 let isYou = entry.id == playerID
                 if index > 3 {
-                    // Three times as thick after every fifth place, so places can be counted in
-                    // fives (Sawyer, December 2026: twice was barely seen): the system's hairline,
-                    // three under one another.
-                    VStack(spacing: 0) {
-                        ForEach(0..<(index.isMultiple(of: 5) ? 3 : 1), id: \.self) { _ in
-                            Divider()
-                        }
-                    }
-                    .padding(.horizontal, 16)
+                    Divider()
+                        .padding(.horizontal, 16)
+                    // Off for now on every platform (Sawyer, December 2026): a thicker line after
+                    // every fifth place, three of the system's hairlines under one another. `TO DO.md`
+                    // has the item to find a better way to group places in fives.
+                    // VStack(spacing: 0) {
+                    //     ForEach(0..<Self.hairlines(before: index), id: \.self) { _ in
+                    //         Divider()
+                    //     }
+                    // }
+                    // .padding(.horizontal, 16)
                 }
                 LeaderboardRow(rank: index + 1, entry: entry, isYou: isYou)
                     .background(isYou ? MenuBackground.track(colorScheme, theme) : .clear)
@@ -37,6 +39,14 @@ struct LeaderboardList: View {
         .background(Self.card(colorScheme))
         .clipShape(.rect(cornerRadius: 18, style: .continuous))
     }
+
+    // Off for now, with the lines above that read it.
+    // /// How many of the system's hairlines, one under another, go over the row at `index`: three
+    // /// after every fifth place, so places can be counted in fives (Sawyer, December 2026: twice was
+    // /// barely seen).
+    // private static func hairlines(before index: Int) -> Int {
+    //     index.isMultiple(of: 5) ? 3 : 1
+    // }
 
     /// A step off the menu's white, or its dark background: on iPhone and iPad the grey iOS sets a
     /// grouped list's rows in on black (#1C1C1E), as the Settings app does (Sawyer, December 2026: a
