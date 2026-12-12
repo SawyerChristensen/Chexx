@@ -52,14 +52,14 @@ final class AppBundleTests: XCTestCase {
         }
     }
 
-    /// `HexChess/Resources/GameCenterResources.gamekit` is Xcode's Game Center document: a badge
-    /// for every achievement in every language and their list, 82 MB, for Xcode's eyes only. The
-    /// HexChess target leaves it out, and that holds only while the project lists the folder under
-    /// `explicitFolders`, which makes it one item. Xcode dropped that line when it saved the
-    /// project (December 2026): the files then joined the app one by one, loose at its top, the
-    /// exclusion named a folder that was no longer an item, and a Release build for the iPhone grew
-    /// from 38 MB to 121. The App Store thins pictures in an asset catalogue for each device, but
-    /// not loose files. Nothing else noticed.
+    /// `docs/GameCenterResources.gamekit` is Xcode's Game Center document: a badge for every
+    /// achievement in every language and their list, 80 MB, for Xcode's eyes only. It was once in
+    /// the app's synchronized folder, kept out of the app by an exception that held only while the
+    /// project listed it under `explicitFolders`. Xcode dropped that line when it saved the project,
+    /// and the xcodeproj gem later did too (December 2026): the files then joined the app one by
+    /// one, loose at its top, and a Release build for the iPhone grew from 38 MB to 121. The App
+    /// Store thins pictures in an asset catalogue for each device, but not loose files. It now
+    /// lives outside every target's folder; nothing else would notice it coming back.
     func testTheAppCarriesNoGameCenterDocument() throws {
         let app = Bundle.main.bundleURL
         let walker = try XCTUnwrap(FileManager.default.enumerator(atPath: app.path))

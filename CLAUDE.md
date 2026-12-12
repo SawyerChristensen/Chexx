@@ -255,25 +255,24 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   about it (December 2026). A screen recording of the simulator shows the animation catch once,
   about half a second in, as iOS finishes the launch, whatever the animation is doing; the app's
   own frames come on time (a phone is the test).
-- **`GameCenterResources.gamekit` never ships.** `HexChess/Resources/GameCenterResources.gamekit`
-  is Xcode's Game Center document: all 26 achievements in the 29 store languages, with their
-  badges, to see them in Xcode. No build carries it, Debug
-  included (Sawyer, December 2026): the HexChess target leaves it out (a membership exception
-  on its synchronized folder), and Release a second time with
-  `EXCLUDED_SOURCE_FILE_NAMES = GameCenterResources.gamekit`, on every platform. A setting for one
-  SDK (`EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*]`) would replace the plain one there, so one added
-  must name the document too. Both hold only while the `HexChess` synchronized folder lists the
-  document under `explicitFolders`, which makes it one item; without that its 755 files, 80 MB,
-  land loose in the app and the exclusions find nothing. Xcode drops that line when it saves the
-  project (seen December 2026), so after Xcode saves it, look that it is still there;
-  `AppBundleTests.testTheAppCarriesNoGameCenterDocument` fails if it is gone. App Store Connect has
-  all 26 since 8 December 2026 and holds their points
-  (`TO DO.md` lists them), which the document repeats. `scripts/create_achievements.py` (v2 API) makes an achievement App Store Connect
-  lacks, with its languages and badge, and brings one not yet in review in line with
-  `scripts/metadata.json` and the drawn badges; with `--new-versions` it makes a live one's next
-  version to do so (the nine live ones have a version 3 since 8 December 2026, for review with
-  2.0). `upload_metadata.py` reaches achievements through v1, deprecated, which cannot make a version. The badges' PSDs and the
-  script that writes the document are in `~/HexChessCollection/Achievement Icons`.
+- **`GameCenterResources.gamekit` never ships, so it lives in `docs/`.** It is Xcode's Game Center
+  document: 2.0's 25 achievements in the 29 store languages, with their badges, to see them in
+  Xcode. No build carries it, Debug included (Sawyer, December 2026). It is in no folder of a
+  target: the project names it only by a plain reference at the top of the navigator, beside
+  `TO DO.md`, in no target, as Decked Out names its own. Never move it back under `HexChess/`.
+  There, in the app's synchronized folder, it was kept out of the app only by an exception and the
+  folder's `explicitFolders` line; Xcode dropped that line when it saved the project, and later the
+  xcodeproj gem did, and each time its 755 files, 80 MB, landed loose in the app (December 2026).
+  `AppBundleTests.testTheAppCarriesNoGameCenterDocument` fails if any of it reaches the app. App
+  Store Connect has them since 8 December 2026 and holds their points, and Hexplorer's too, which
+  left 2.0 before review (Sawyer, 11 December 2026) and waits there, out of the review draft, for a
+  later version (`TO DO.md` lists them), which the document repeats.
+  `scripts/create_achievements.py` (v2 API) makes an achievement App Store Connect lacks, with its
+  languages and badge, and brings one not yet in review in line with `scripts/metadata.json` and the
+  drawn badges; with `--new-versions` it makes a live one's next version to do so (the nine live
+  ones have a version 3 since 8 December 2026, for review with 2.0). `upload_metadata.py` reaches
+  achievements through v1, deprecated, which cannot make a version. The badges' PSDs and the script
+  that writes the document are in `~/HexChessCollection/Achievement Icons`.
 - **The Mac app is sandboxed, with entitlements of its own.** The Mac App Store refuses a Mac app
   without the App Sandbox. `CODE_SIGN_ENTITLEMENTS[sdk=macosx*]` points the Mac build at
   `HexChess/Resources/HexChessMac.entitlements`: the sandbox, the internet, Sign in with Apple, Game
