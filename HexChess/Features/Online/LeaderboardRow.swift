@@ -38,9 +38,16 @@ struct LeaderboardList: View {
         .clipShape(.rect(cornerRadius: 18, style: .continuous))
     }
 
-    /// A step off the menu's white, or its dark grey.
+    /// A step off the menu's white, or its dark background: on iPhone and iPad the grey iOS sets a
+    /// grouped list's rows in on black (#1C1C1E), as the Settings app does (Sawyer, December 2026: a
+    /// step lighter, it was chosen for the dark grey page that was). A Mac's stand-in for that grey
+    /// is its dark page's own colour, so there a step lighter.
     static func card(_ colorScheme: ColorScheme) -> Color {
+        #if os(macOS)
         colorScheme == .dark ? .platformSystemGray5 : .platformSystemGray6
+        #else
+        .platformSystemGray6
+        #endif
     }
 }
 

@@ -60,8 +60,18 @@ struct MenuPicker<Value: Hashable>: View {
     /// The pale accent, or a plain grey, a step off the page in light and dark mode alike.
     private var trackColor: Color {
         greyTrack
-            ? Color(white: colorScheme == .dark ? 0.24 : 0.9)
+            ? (colorScheme == .dark ? Self.darkGrey : Color(white: 0.9))
             : MenuBackground.track(colorScheme, theme)
+    }
+
+    /// The grey track in dark mode: on iPhone and iPad a step off the page's black (#2C2C2E), and on
+    /// a Mac off its window's dark grey, as it was (Sawyer, December 2026).
+    private static var darkGrey: Color {
+        #if os(macOS)
+        Color(white: 0.24)
+        #else
+        .platformSystemGray5
+        #endif
     }
 
     /// Under the chosen option, framed like an outlined menu button, or in the option's own look.

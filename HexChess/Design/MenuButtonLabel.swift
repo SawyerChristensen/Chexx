@@ -145,10 +145,11 @@ private struct MenuButtonFace: ViewModifier {
     @Environment(\.menuFacesHandedOver) private var faceHandedOver
     @Environment(\.pointerIsOver) private var pointerIsOver
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.menuIsRaised) private var isRaised
 
     func body(content: Content) -> some View {
         words(content)
-            .foregroundStyle(style == .filled ? filledWords : theme.words(in: colorScheme))
+            .foregroundStyle(style == .filled ? filledWords : outlinedWords)
             .overlay {
                 #if os(macOS)
                 if style == .outlined {
@@ -190,7 +191,7 @@ private struct MenuButtonFace: ViewModifier {
             HexagonEdgeRectangleShape().fill(isLit ? theme.lightTile : theme.accent)
         case .outlined:
             HexagonEdgeRectangleShape()
-                .fill(MenuBackground.color(colorScheme))
+                .fill(MenuBackground.color(colorScheme, raised: isRaised))
                 .overlay {
                     swipe
                         .fill(theme.accent)
@@ -213,8 +214,17 @@ private struct MenuButtonFace: ViewModifier {
         pointerIsOver && isEnabled
     }
 
+    /// White, or in dark mode the colour the button stands on, cut out of the accent: white on the
+    /// beige read too faintly there (Sawyer, December 2026).
     private var filledText: Color {
-        colorScheme == .dark ? MenuBackground.color(colorScheme) : .white
+        colorScheme == .dark ? MenuBackground.color(colorScheme, raised: isRaised) : .white
+    }
+
+    /// An outlined button's words: the darkened accent, or in dark mode white inside the accent's
+    /// outline, which reads better on black than the accent did (Sawyer, December 2026). The
+    /// iMessage app's are the same (`MessagesButtonLabel`).
+    private var outlinedWords: Color {
+        colorScheme == .dark ? .white : theme.words(in: colorScheme)
     }
 
     /// A filled button's words: on the lightest tile's colour under the pointer, the darkened

@@ -1,11 +1,22 @@
 import HexChessUI
 import SwiftUI
 
-/// What the iMessage app's window sits on: white, or the system's dark grey in dark mode, whatever
-/// the theme. The app's own pages are the same.
+/// What the iMessage app's window sits on: white, or in dark mode the system's own background, as
+/// the conversation behind it has, whatever the theme. The app's own pages are the same.
 enum MessagesPage {
     static func color(_ colorScheme: ColorScheme) -> Color {
+        colorScheme == .dark ? Color(.systemBackground) : .white
+    }
+
+    /// What stands raised off the page, the game-over card: white, or in dark mode the dark grey
+    /// iOS raises a sheet in (#1C1C1E), off the page's black, as the app's card has it.
+    static func raised(_ colorScheme: ColorScheme) -> Color {
         colorScheme == .dark ? Color(.systemGray6) : .white
+    }
+
+    /// What a button stands on: the page, or the raised card (`messagesIsRaised`).
+    static func color(_ colorScheme: ColorScheme, raised: Bool) -> Color {
+        raised ? Self.raised(colorScheme) : color(colorScheme)
     }
 
     /// The pale accent under what is neither filled nor outlined: a waiting player's note.
@@ -14,9 +25,14 @@ enum MessagesPage {
     }
 
     /// The words on something filled with the accent: white, or in dark mode the page's own dark.
-    static func wordsOnAccent(_ colorScheme: ColorScheme) -> Color {
-        colorScheme == .dark ? color(colorScheme) : .white
+    static func wordsOnAccent(_ colorScheme: ColorScheme, raised: Bool = false) -> Color {
+        colorScheme == .dark ? color(colorScheme, raised: raised) : .white
     }
+}
+
+extension EnvironmentValues {
+    /// The buttons in here stand on the raised card (`MessagesPage.raised`), not the page.
+    @Entry var messagesIsRaised = false
 }
 
 /// The words on one of the iMessage app's hexagon-ended buttons, as the app's menu has them: one
@@ -73,6 +89,7 @@ struct MessagesButtonLabel: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.appTheme) private var theme
+    @Environment(\.messagesIsRaised) private var isRaised
 
     init(_ title: LocalizedStringKey, style: Style = .filled, size: Size = .regular, wordsID: String? = nil) {
         self.title = title
@@ -90,13 +107,20 @@ struct MessagesButtonLabel: View {
                 .id(wordsID)
                 .transition(.messagesWordsReplace)
         }
-        .foregroundStyle(style == .filled ? MessagesPage.wordsOnAccent(colorScheme) : theme.words(in: colorScheme))
+        .foregroundStyle(
+            style == .filled ? MessagesPage.wordsOnAccent(colorScheme, raised: isRaised) : outlinedWords)
         // Clear of the pointed ends, which take a quarter of the height on each side.
         .padding(.horizontal, size.height / 4)
         .frame(maxWidth: size.fillsWidth ? .infinity : nil)
         .frame(height: size.height)
         .background { face }
         .contentShape(HexagonEdgeRectangleShape())
+    }
+
+    /// An outlined button's words: the darkened accent, or in dark mode white inside the accent's
+    /// outline, as the app's menu buttons have them (Sawyer, December 2026).
+    private var outlinedWords: Color {
+        colorScheme == .dark ? .white : theme.words(in: colorScheme)
     }
 
     @ViewBuilder
@@ -106,7 +130,7 @@ struct MessagesButtonLabel: View {
             HexagonEdgeRectangleShape().fill(theme.accent)
         case .outlined:
             HexagonEdgeRectangleShape()
-                .fill(MessagesPage.color(colorScheme))
+                .fill(MessagesPage.color(colorScheme, raised: isRaised))
                 .overlay(HexagonEdgeRectangleShape().stroke(theme.accent, lineWidth: 2).padding(1))
         }
     }

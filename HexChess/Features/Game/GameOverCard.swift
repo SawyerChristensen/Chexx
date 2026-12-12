@@ -72,7 +72,7 @@ struct GameOverCard: View {
         .padding(.top, 24)
         .padding(.bottom, 20)
         .frame(maxWidth: 360)
-        .background(MenuBackground.color(colorScheme), in: .rect(cornerRadius: 26, style: .continuous))
+        .background(MenuBackground.raised(colorScheme), in: .rect(cornerRadius: 26, style: .continuous))
         .overlay(alignment: .topTrailing) {
             if let share { shareButton(share) }
         }
@@ -205,8 +205,9 @@ struct GameOverCard: View {
                 button("New Game", .outlined, A11y.GameOver.newGame, action: newGame)
             }
         }
-        // The menu's buttons, a little smaller than on a page of their own.
+        // The menu's buttons, a little smaller than on a page of their own, and on the card's grey.
         .environment(\.menuScale, 0.8)
+        .environment(\.menuIsRaised, true)
         .padding(.top, 4)
     }
 

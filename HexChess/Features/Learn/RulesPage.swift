@@ -178,8 +178,13 @@ private struct Paragraph: View {
         self.ending = ending
     }
 
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         paragraph
+            // In dark mode a little softer than the headings' white, as a book read at night is:
+            // pure white on black glares in a long read (Sawyer, December 2026).
+            .foregroundStyle(colorScheme == .dark ? Color(white: 0.86) : Color.primary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
     }
