@@ -18,7 +18,8 @@ struct StreakBadge: View {
 
     static let symbol = "flame.fill"
     static let flameColor = Color.orange
-    static let font = Font.system(size: 20, weight: .bold, design: .serif)
+    static let fontSize: CGFloat = 20
+    static let font = Font.system(size: fontSize, weight: .bold, design: .serif)
     static let spacing: CGFloat = 7
     /// Room either side of the flame and the number, so the capsule does not hug them.
     static let sidePadding: CGFloat = 20

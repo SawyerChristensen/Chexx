@@ -4,8 +4,8 @@ import SwiftUI
 
 /// What stands at the top left of the tabs, which changing tabs turns from one into the next where
 /// it stands: the leaderboard's trophy (or a submenu's way back), the puzzle streak, the table of
-/// contents and a Game Center player's Game Center bubbles. One symbol replaces the other (Magic
-/// Replace, where the two share a part); into the streak, the trophy or the contents turns into its
+/// contents and a Game Center player's Game Center bubbles. One symbol shrinks away and the next
+/// grows in its place (`TopCornerSymbol`); into the streak, the trophy or the contents turns into its
 /// flame, and the badge grows around the flame with the count beside it, and back out of it they
 /// shrink into the button's icon. Into Game Center's bubbles, which are no symbol, the icon shrinks
 /// away into a blur as the bubbles come in from the back (`GameCenterBubbles`), and back out of them
@@ -44,8 +44,9 @@ final class TopCorner {
         var isLit: Bool
     }
 
-    /// How one symbol at the top left turns into the next: Replace, a little quicker than the
-    /// system's own, as is everything else there (Sawyer, December 2026).
+    /// How one symbol at the top left turns into the next where the system draws it, in glass:
+    /// Replace, a little quicker than the system's own, as is everything else there (Sawyer,
+    /// December 2026).
     static let replace = ContentTransition.symbolEffect(.replace, options: .speed(1.25))
 
     /// The icon to draw: the shown tab's, nil for none.
@@ -328,70 +329,5 @@ struct TopCornerOverlay: View {
         .animation(.smooth(duration: 0.28), value: corner.icon)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-    }
-}
-
-/// A top-left icon as the bar draws it: a button's bare icon (`TopBarItem`, `TopBarIcon`), its
-/// size, in the accent colour; the streak's badge (`StreakBadge`), the flame in the icon's place; or
-/// Game Center's bubbles. One view for all, so that the one turns into the other: the symbol is
-/// replaced, the badge's capsule and count grow out of the icon or back into it, and the symbol goes
-/// for the bubbles and comes back after them.
-private struct TopCornerSymbol: View {
-    let icon: TopCorner.Icon
-    /// The last SF Symbol shown, which goes as Game Center's bubbles come (`TopCorner.lastSymbol`).
-    let lastSymbol: String
-
-    @AppStorage(.lowMotionEnabled) private var lowMotionEnabled: Bool
-    @Environment(\.appTheme) private var theme
-    /// Counts the days the streak has grown while it was shown, for its flame to bounce.
-    @State private var bounces = 0
-
-    var body: some View {
-        ZStack {
-            symbolOrStreak
-                // Away as the bubbles come in, as a replaced symbol goes; back once they have gone.
-                .scaleEffect(isBubbles && !lowMotionEnabled ? 0.4 : 1)
-                .blur(radius: isBubbles && !lowMotionEnabled ? 6 : 0)
-                .opacity(isBubbles ? 0 : 1)
-                .animation(
-                    isBubbles ? .easeIn(duration: 0.12) : .spring(duration: 0.32, bounce: 0.3).delay(0.16),
-                    value: isBubbles)
-            GameCenterBubbles(pointSize: icon.size ?? TopBarIcon.size, isShown: isBubbles)
-        }
-    }
-
-    private var symbolOrStreak: some View {
-        HStack(spacing: streak == nil ? 0 : StreakBadge.spacing) {
-            Image(systemName: isBubbles ? lastSymbol : icon.symbol)
-                .font(streak == nil ? .system(size: icon.size ?? TopBarIcon.size) : StreakBadge.font)
-                // As a toolbar draws its items' symbols, the streak's flame too.
-                .imageScale(.large)
-                .foregroundStyle(streak == nil ? theme.accent : StreakBadge.flameColor)
-                .contentTransition(TopCorner.replace)
-                .symbolEffect(.bounce, value: bounces)
-            if let streak {
-                StreakBadge.number(streak.count)
-                    .foregroundStyle(Color.primary)
-                    // Out quickly, before the badge has shrunk onto it, as the icon coming in is
-                    // wider than the flame.
-                    .transition(.asymmetric(
-                        insertion: .opacity, removal: .opacity.animation(.easeOut(duration: 0.08))))
-            }
-        }
-        .padding(.horizontal, streak == nil ? 0 : StreakBadge.sidePadding)
-        .frame(height: streak == nil ? nil : StreakBadge.height)
-        .background(streak.map { StreakBadge.tint(isLit: $0.isLit) } ?? .clear, in: Capsule())
-        .onChange(of: streak) { old, new in
-            // A day more, on the Puzzles tab; not the streak coming in from another tab's icon.
-            if let old, let new, new.count != old.count, !lowMotionEnabled { bounces += 1 }
-        }
-    }
-
-    private var streak: TopCorner.Streak? {
-        icon.streak
-    }
-
-    private var isBubbles: Bool {
-        icon.symbol == GameCenterBubbles.symbol
     }
 }
