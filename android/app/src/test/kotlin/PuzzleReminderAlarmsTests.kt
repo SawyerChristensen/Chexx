@@ -11,9 +11,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/// What `PuzzleReminders.refresh` asks of whatever keeps the reminders (on a phone, alarms): the
-/// week planned when they are on, planned again with nothing left over or twice, a day done taken
-/// back, and all of them taken back when they are turned off.
+/// What `PuzzleReminders.refresh` asks of whatever keeps the reminders (on a phone, alarms): those
+/// planned when they are on, planned again with nothing left over or twice, a day done taken back,
+/// one alone without a streak, and all of them taken back when they are turned off.
 class PuzzleReminderAlarmsTests {
   /// Keeps what it is handed, as `UNUserNotificationCenter` does on the iPhone.
   private class Center : PuzzleReminders.Poster {
@@ -37,6 +37,7 @@ class PuzzleReminderAlarmsTests {
   private val center = Center()
   private var isEnabled = true
   private var streak = PuzzleStreak()
+  private var lastPlanned: Int? = null
 
   @Before
   fun setUp() {
@@ -55,44 +56,60 @@ class PuzzleReminderAlarmsTests {
 
   private fun refresh(at: Double) = runBlocking {
     PuzzleReminders.refresh(
-      center = center, isEnabled = { isEnabled }, puzzles = { puzzles }, streak = { streak }, now = at, calendar = calendar,
+      center = center, isEnabled = { isEnabled }, puzzles = { puzzles }, streak = { streak },
+      lastPlanned = { lastPlanned }, setLastPlanned = { lastPlanned = it }, now = at, calendar = calendar,
     )
   }
 
   @Test
-  fun testTurnedOnTheWeekIsPlanned() {
+  fun testWithAStreakTheNextTwoArePlanned() {
     val now = time(11, 8)
+    streak = streak.solve(on = day(of = now) - 1)
     refresh(at = now)
-    assertEquals(7, center.added.size)
-    assertEquals("this morning's first, still to come", time(11, 9), center.added.first().time, 0.0)
-    assertEquals((0..6).map { "dailyPuzzle.${day(of = now) + it}" }, center.pending)
+    assertEquals("this morning's first, still to come", listOf(time(11, 9), time(12, 9)), center.added.map { it.time })
+    assertEquals((0..1).map { "dailyPuzzle.${day(of = now) + it}" }, center.pending)
   }
 
   @Test
   fun testPlannedAgainNothingIsLeftOverOrTwice() {
-    refresh(at = time(11, 8))
-    val first = center.pending.toList()
-    assertEquals(7, first.size)
+    val now = time(11, 8)
+    streak = streak.solve(on = day(of = now) - 1)
+    refresh(at = now)
+    refresh(at = time(11, 8, 30))
+    assertEquals((0..1).map { "dailyPuzzle.${day(of = now) + it}" }, center.pending)
 
-    // The next day, its morning's gone by: the six mornings to come in the week from then.
-    val later = time(12, 10)
-    refresh(at = later)
-    assertEquals((1..6).map { "dailyPuzzle.${day(of = later) + it}" }, center.pending)
-    assertEquals("no identifier twice", center.pending.size, center.pending.toSet().size)
-    assertFalse("a morning that has passed is not left waiting", center.pending.contains(first[0]))
-    assertFalse(center.pending.contains(first[1]))
+    // The next day, its morning's gone by, and with it the last there is to say.
+    refresh(at = time(12, 10))
+    assertTrue(center.pending.isEmpty())
   }
 
   @Test
   fun testADayDoneIsTakenBack() {
     val now = time(11, 7)
+    streak = streak.solve(on = day(of = now) - 1)
     refresh(at = now)
     assertTrue(center.pending.contains("dailyPuzzle.${day(of = now)}"))
 
     streak = streak.solve(on = day(of = now))
     refresh(at = time(11, 7, 30))
-    assertFalse("today's puzzle is done", center.pending.contains("dailyPuzzle.${day(of = now)}"))
-    assertEquals(6, center.pending.size)
+    assertEquals("today's puzzle is done", (1..2).map { "dailyPuzzle.${day(of = now) + it}" }, center.pending)
+  }
+
+  /// Without a streak one alone, however often the app is opened; turned off and on, one more.
+  @Test
+  fun testWithoutAStreakOneAloneUntilTurnedOnAgain() {
+    val now = time(11, 8)
+    refresh(at = now)
+    refresh(at = time(12, 8))
+    assertEquals(listOf("dailyPuzzle.${day(of = now) + 1}"), center.pending)
+    for (day in 12..16) refresh(at = time(day, 10))
+    assertTrue("reminded once, and never again", center.pending.isEmpty())
+
+    isEnabled = false
+    refresh(at = time(17, 10))
+    isEnabled = true
+    refresh(at = time(17, 11))
+    assertEquals(listOf("dailyPuzzle.${day(of = now) + 7}"), center.pending)
   }
 
   @Test
@@ -110,7 +127,8 @@ class PuzzleReminderAlarmsTests {
   @Test
   fun testNoPuzzlesNoReminders() = runBlocking {
     PuzzleReminders.refresh(
-      center = center, isEnabled = { true }, puzzles = { emptyList() }, streak = { PuzzleStreak() }, now = time(11, 8),
+      center = center, isEnabled = { true }, puzzles = { emptyList() }, streak = { PuzzleStreak() },
+      lastPlanned = { null }, setLastPlanned = {}, now = time(11, 8),
       calendar = calendar,
     )
     assertTrue(center.pending.isEmpty())
@@ -123,7 +141,7 @@ class PuzzleReminderAlarmsTests {
     val reminder = center.added.first()
     val alarm = calendar.clone() as Calendar
     alarm.timeInMillis = PuzzleReminderAlarms.milliseconds(time = reminder.time)
-    assertEquals(11, alarm.get(Calendar.DAY_OF_MONTH))
+    assertEquals(12, alarm.get(Calendar.DAY_OF_MONTH))
     assertEquals(PuzzleReminders.hour, alarm.get(Calendar.HOUR_OF_DAY))
     assertEquals(0, alarm.get(Calendar.MINUTE))
     assertEquals(0, alarm.get(Calendar.MILLISECOND))

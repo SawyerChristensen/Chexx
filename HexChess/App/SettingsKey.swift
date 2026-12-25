@@ -26,6 +26,8 @@ enum SettingsKey: String, CaseIterable, Sendable {
     case playerTurnNotifEnabled
     /// 2.0's: a notification each morning that the day's puzzle is ready (`PuzzleReminders`).
     case dailyPuzzleReminderEnabled
+    /// 2.0's: the last day a reminder was planned for since they were turned on (`PuzzleReminders`).
+    case dailyPuzzleReminderLastDay
 
     // MARK: - Remembered game choices
 

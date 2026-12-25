@@ -11,14 +11,14 @@ import kotlinx.coroutines.launch
 
 /// The daily puzzle's reminders as an Android phone keeps them (`PuzzleReminders.Poster`).
 ///
-/// The iPhone hands its week of notifications to `UNUserNotificationCenter`, which shows each at
+/// The iPhone hands its notifications to `UNUserNotificationCenter`, which shows each at
 /// its time. Android has nothing of the kind: each is an alarm (`AlarmManager`), which wakes
 /// `PuzzleReminderReceiver` at its time to post the notification, with the words it was planned
 /// with, in the language the app was in then, as on the iPhone.
 ///
 /// The alarms are inexact, which needs no permission: the system may hold one a few minutes to
 /// save the battery, and lets it through while the phone dozes. Android forgets an app's alarms
-/// when the phone restarts and when the app is updated, so the week is planned again then, and
+/// when the phone restarts and when the app is updated, so they are planned again then, and
 /// when the phone's time zone changes, nine o'clock having moved (`PuzzleReminderReceiver`).
 /// What is waiting is the app's to remember (`pendingKey`): the system keeps no list to ask for.
 object PuzzleReminderAlarms : PuzzleReminders.Poster {
@@ -96,7 +96,7 @@ object PuzzleReminderAlarms : PuzzleReminders.Poster {
 }
 
 /// Woken by a reminder's alarm, to post it; and by the phone when it has forgotten the alarms or
-/// their time has moved, to plan the week again: restarted, the app updated, the time zone
+/// their time has moved, to plan them again: restarted, the app updated, the time zone
 /// changed. The manifest names those three, and asks for RECEIVE_BOOT_COMPLETED for the first.
 class PuzzleReminderReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {

@@ -11,7 +11,7 @@ struct PuzzleStreak: Codable, Equatable {
 
     /// The streak as it stood on `lastSolvedDay`.
     private var length = 0
-    private var lastSolvedDay: Int?
+    private(set) var lastSolvedDay: Int?
     private var lastRevealedDay: Int?
 
     /// The streak on `day`: still going if the last puzzle solved was that day's or the day

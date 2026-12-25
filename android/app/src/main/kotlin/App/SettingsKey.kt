@@ -21,6 +21,8 @@ enum class SettingsKey {
   playerTurnNotifEnabled,
   /// 2.0's: a notification each morning that the day's puzzle is ready (`PuzzleReminders`).
   dailyPuzzleReminderEnabled,
+  /// 2.0's: the last day a reminder was planned for since they were turned on (`PuzzleReminders`).
+  dailyPuzzleReminderLastDay,
 
   // MARK: - Remembered game choices
 

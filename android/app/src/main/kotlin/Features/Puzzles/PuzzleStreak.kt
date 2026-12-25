@@ -16,7 +16,7 @@ import kotlinx.serialization.json.Json
 data class PuzzleStreak(
   /// The streak as it stood on `lastSolvedDay`.
   private val length: Int = 0,
-  private val lastSolvedDay: Int? = null,
+  val lastSolvedDay: Int? = null,
   private val lastRevealedDay: Int? = null,
 ) {
   enum class Result { solved, revealed }

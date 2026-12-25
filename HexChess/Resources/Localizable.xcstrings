@@ -29014,19 +29014,19 @@
         }
       }
     },
-    "Keep your %lld-day streak going" : {
+    "Keep your %lld-day streak going!" : {
       "comment" : "A notification's title in the morning: the player has solved the daily puzzle this many days in a row, always 2 or more.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "واصل سلسلتك: %lld أيام متتالية"
+            "value" : "واصل سلسلتك: %lld أيام متتالية!"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "টানা %lld দিনের ধারা বজায় রাখুন"
+            "value" : "টানা %lld দিনের ধারা বজায় রাখুন!"
           }
         },
         "cs" : {
@@ -29038,49 +29038,49 @@
         "da" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hold din stime på %lld dage i gang"
+            "value" : "Hold din stime på %lld dage i gang!"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Halte deine Serie: %lld Tage in Folge"
+            "value" : "Halte deine Serie: %lld Tage in Folge!"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Συνεχίστε το σερί %lld ημερών"
+            "value" : "Συνεχίστε το σερί %lld ημερών!"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mantén tu racha de %lld días"
+            "value" : "¡Mantén tu racha de %lld días!"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Jatka %lld päivän putkeasi"
+            "value" : "Jatka %lld päivän putkeasi!"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Prolonge ta série de %lld jours"
+            "value" : "Prolonge ta série de %lld jours !"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "שמור על הרצף שלך: %lld ימים"
+            "value" : "שמור על הרצף שלך: %lld ימים!"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "अपना %lld दिन का सिलसिला जारी रखें"
+            "value" : "अपना %lld दिन का सिलसिला जारी रखें!"
           }
         },
         "hr" : {
@@ -29098,61 +29098,61 @@
         "hy" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Շարունակեք ձեր %lld օրվա շարքը"
+            "value" : "Շարունակեք ձեր %lld օրվա շարքը!"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lanjutkan rentetan %lld harimu"
+            "value" : "Lanjutkan rentetan %lld harimu!"
           }
         },
         "is" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Haltu rununni gangandi: %lld dagar í röð"
+            "value" : "Haltu rununni gangandi: %lld dagar í röð!"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Continua la tua serie di %lld giorni"
+            "value" : "Continua la tua serie di %lld giorni!"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld日連続の記録を伸ばそう"
+            "value" : "%lld日連続の記録を伸ばそう！"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld일 연속 기록을 이어가세요"
+            "value" : "%lld일 연속 기록을 이어가세요!"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hold rekken på %lld dager i gang"
+            "value" : "Hold rekken på %lld dager i gang!"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Houd je reeks van %lld dagen vol"
+            "value" : "Houd je reeks van %lld dagen vol!"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Podtrzymaj serię: %lld dni z rzędu"
+            "value" : "Podtrzymaj serię: %lld dni z rzędu!"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mantenha sua sequência de %lld dias"
+            "value" : "Mantenha sua sequência de %lld dias!"
           }
         },
         "ro" : {
@@ -29164,7 +29164,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Не прерывай серию: %lld дн. подряд"
+            "value" : "Не прерывай серию: %lld дн. подряд!"
           }
         },
         "sk" : {
@@ -29176,43 +29176,43 @@
         "sv" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Håll liv i din svit på %lld dagar"
+            "value" : "Håll liv i din svit på %lld dagar!"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "รักษาสถิติ %lld วันติดต่อกันไว้"
+            "value" : "รักษาสถิติ %lld วันติดต่อกันไว้!"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld günlük serini sürdür"
+            "value" : "%lld günlük serini sürdür!"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Продовжте серію: %lld дн. поспіль"
+            "value" : "Продовжте серію: %lld дн. поспіль!"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Giữ vững chuỗi %lld ngày của bạn"
+            "value" : "Giữ vững chuỗi %lld ngày của bạn!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "继续你的 %lld 天连续记录"
+            "value" : "继续你的 %lld 天连续记录！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "延續你的 %lld 天連續紀錄"
+            "value" : "延續你的 %lld 天連續紀錄！"
           }
         }
       }
@@ -42547,6 +42547,209 @@
         }
       }
     },
+    "Solve it to start another streak." : {
+      "comment" : "A notification's text in the morning, under \"Your daily puzzle is ready!\": the player missed a day, which ended their streak of days in a row. \"It\" is the puzzle.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "حُلّه لتبدأ سلسلة جديدة."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "সমাধান করে নতুন ধারা শুরু করুন।"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vyřešte ji a začněte novou sérii."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Løs den, og start en ny stime."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Löse es und starte eine neue Serie."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Λύστε τον και ξεκινήστε νέο σερί."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Resuélvelo y empieza otra racha."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ratkaise se ja aloita uusi putki."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Résous-le et commence une nouvelle série."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "פתור אותה והתחל רצף חדש."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इसे हल करें और नया सिलसिला शुरू करें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Riješite je i započnite novi niz."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Oldd meg, és kezdj új sorozatot!"
+          }
+        },
+        "hy" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Լուծեք այն և սկսեք նոր շարք։"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pecahkan dan mulai rentetan baru."
+          }
+        },
+        "is" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Leystu hana og byrjaðu nýja runu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Risolvilo e inizia una nuova serie."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "解いて、新しい連続記録を始めよう。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "퍼즐을 풀고 새로운 연속 기록을 시작하세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Løs den og start en ny rekke."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los hem op en begin een nieuwe reeks."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rozwiąż je i zacznij nową serię."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Resolva-o e comece uma nova sequência."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rezolvați-o și începeți o nouă serie."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Реши её и начни новую серию."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vyriešte ju a začnite novú sériu."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lös det och börja en ny svit."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ไขปริศนาแล้วเริ่มสถิติใหม่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çöz ve yeni bir seri başlat."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Розв’яжіть її та почніть нову серію."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Giải ngay để bắt đầu chuỗi mới."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "解开它，开始新的连续记录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "解開它，開始新的連續紀錄。"
+          }
+        }
+      }
+    },
     "Someone has already joined that game." : {
       "comment" : "Error message when a user tries to join a game that is already full.",
       "isCommentAutoGenerated" : true,
@@ -49643,49 +49846,49 @@
         }
       }
     },
-    "Your daily puzzle is ready" : {
+    "Your daily puzzle is ready!" : {
       "comment" : "A notification's title in the morning, when the player has no streak to keep.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "لغز اليوم جاهز"
+            "value" : "لغز اليوم جاهز!"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "আজকের ধাঁধা তৈরি"
+            "value" : "আজকের ধাঁধা তৈরি!"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vaše úloha dne je připravená"
+            "value" : "Vaše úloha dne je připravená!"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dagens opgave er klar"
+            "value" : "Dagens opgave er klar!"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dein Tagesrätsel ist da"
+            "value" : "Dein Tagesrätsel ist da!"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ο γρίφος της ημέρας σας περιμένει"
+            "value" : "Ο γρίφος της ημέρας σας περιμένει!"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tu problema del día está listo"
+            "value" : "¡Tu problema del día está listo!"
           }
         },
         "fi" : {
@@ -49697,139 +49900,139 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ton problème du jour est prêt"
+            "value" : "Ton problème du jour est prêt !"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "החידה היומית שלך מחכה"
+            "value" : "החידה היומית שלך מחכה!"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "आज की पहेली तैयार है"
+            "value" : "आज की पहेली तैयार है!"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Zagonetka dana je spremna"
+            "value" : "Zagonetka dana je spremna!"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Itt a napi feladványod"
+            "value" : "Itt a napi feladványod!"
           }
         },
         "hy" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Օրվա խնդիրը պատրաստ է"
+            "value" : "Օրվա խնդիրը պատրաստ է!"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Teka-teki harianmu sudah siap"
+            "value" : "Teka-teki harianmu sudah siap!"
           }
         },
         "is" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Þraut dagsins er tilbúin"
+            "value" : "Þraut dagsins er tilbúin!"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Il problema del giorno è pronto"
+            "value" : "Il problema del giorno è pronto!"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "今日のパズルが届きました"
+            "value" : "今日のパズルが届きました！"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "오늘의 퍼즐이 준비됐어요"
+            "value" : "오늘의 퍼즐이 준비됐어요!"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dagens oppgave er klar"
+            "value" : "Dagens oppgave er klar!"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Je dagelijkse puzzel staat klaar"
+            "value" : "Je dagelijkse puzzel staat klaar!"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Zadanie dnia czeka"
+            "value" : "Zadanie dnia czeka!"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seu problema do dia está pronto"
+            "value" : "Seu problema do dia está pronto!"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Problema zilei este gata"
+            "value" : "Problema zilei este gata!"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Задача дня уже ждёт"
+            "value" : "Задача дня уже ждёт!"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vaša úloha dňa je pripravená"
+            "value" : "Vaša úloha dňa je pripravená!"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dagens problem väntar"
+            "value" : "Dagens problem väntar!"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ปริศนาประจำวันของคุณพร้อมแล้ว"
+            "value" : "ปริศนาประจำวันของคุณพร้อมแล้ว!"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Günün bulmacası hazır"
+            "value" : "Günün bulmacası hazır!"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ваша задача дня готова"
+            "value" : "Ваша задача дня готова!"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Câu đố hôm nay của bạn đã sẵn sàng"
+            "value" : "Câu đố hôm nay của bạn đã sẵn sàng!"
           }
         },
         "zh-Hans" : {

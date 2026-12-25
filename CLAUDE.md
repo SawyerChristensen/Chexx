@@ -737,6 +737,9 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   press and VoiceOver reads out). Settings ▸ Show Coordinates puts the letters and numbers round
   the puzzle's board too, with room kept for them as in a game. The day counts for the streak when the player makes the last
   move themselves, whatever they were shown before it; shown the last move, the streak ends.
+  Reminders (`PuzzleReminders`, off until asked for) come every morning of a streak, once more the
+  day after it ends, to start another, and once alone to a player without one, never again until
+  they solve a puzzle (Sawyer, December 2026: not to annoy them).
   `hexchess puzzles` writes the file (`swift run -c release hexchess puzzles --games 4000 --out
   HexChess/Features/Puzzles/DailyPuzzles.json`, over an hour on eight cores; one game in six
   holds a puzzle worth setting, so fewer games fall short of a year). It plays the two strongest
