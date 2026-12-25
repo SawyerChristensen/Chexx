@@ -7,10 +7,13 @@ import SwiftUI
 /// other pages it fades as the page turns, as whatever has no counterpart does
 /// (`fadesAsPageLeaves()`). Elo is a name (Arpad Elo's), not an acronym. It is the theme's accent,
 /// as the trophy and the gear either side of it are (Sawyer, December 2026), not the accent's
-/// darker words.
+/// darker words. A tap on it opens the leaderboard, as the trophy does: an extra, not a button
+/// (Sawyer, December 2026), so nothing marks it as one or says so, not to VoiceOver or Voice
+/// Control either: the trophy is there for that.
 struct MenuRating: View {
     /// The page shows the rating (`isShown(on:)`).
     let isShown: Bool
+    let showLeaderboard: () -> Void
 
     /// The main menu and the Online pages (Online, Host and Join); not Single Player's or Pass &
     /// Play's.
@@ -31,6 +34,13 @@ struct MenuRating: View {
                 .font(.system(size: 21, weight: .semibold, design: .serif))
                 .foregroundStyle(theme.accent)
                 .lineLimit(1)
+                // As tall to press as a button is.
+                .padding(.vertical, 9)
+                .contentShape(.rect)
+                .onTapGesture(perform: showLeaderboard)
+                .allowsHitTesting(isShown)
+                .accessibilityRespondsToUserInteraction(false)
+                .accessibilityIdentifier(A11y.Menu.rating)
                 .animation(isShown ? .menuFadeIn : .menuFadeOut) { $0.opacity(isShown ? 1 : 0) }
                 .accessibilityHidden(!isShown)
         }

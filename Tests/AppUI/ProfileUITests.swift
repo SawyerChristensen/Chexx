@@ -25,6 +25,24 @@ final class ProfileUITests: HexChessUITestCase {
         XCTAssertFalse(element(A11y.Profile.achievement("hexodus"), in: app).label.contains("???"))
     }
 
+    /// A tap on the rating opens the leaderboard, as the main menu's trophy does, and Close goes back.
+    @MainActor
+    func testTheRatingOpensTheLeaderboard() {
+        let app = openProfile(as: "-uiTestingSeedGameCenterProfile")
+
+        let rating = element(A11y.Profile.rating, in: app)
+        require(rating, "the rating")
+        XCTAssertFalse(app.buttons[A11y.Profile.rating].exists, "an extra, not marked as a button")
+        rating.tap()
+        require(app.buttons[A11y.Leaderboard.close], "the leaderboard's Close button")
+
+        app.buttons[A11y.Leaderboard.close].tap()
+        XCTAssertTrue(
+            app.buttons[A11y.Leaderboard.close].waitForNonExistence(timeout: HexChessUITestCase.timeout),
+            "the leaderboard never closed")
+        XCTAssertTrue(rating.isHittable, "expected the profile again")
+    }
+
     @MainActor
     func testA1xPlayerCanRenameSignOutAndDelete() {
         let app = openProfile(as: "-uiTestingSeedLegacyProfile")

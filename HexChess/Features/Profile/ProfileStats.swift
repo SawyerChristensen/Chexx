@@ -3,10 +3,14 @@ import SwiftUI
 
 /// The player's rating and the country they represent, in one slim card: two cells either side of
 /// a hairline, each a small heading over a single line. The country's cell opens the list of
-/// countries.
+/// countries. A tap on the rating's opens the leaderboard, as the main menu's trophy does: an extra,
+/// not a button (Sawyer, December 2026), so nothing marks it as one or says so, not to VoiceOver or
+/// Voice Control either.
 struct ProfileStats: View {
     @EnvironmentObject private var account: Account
+    @Environment(OnlineLobby.self) private var lobby
 
+    @State private var showsLeaderboard = false
     @State private var showsCountryPicker = false
 
     var body: some View {
@@ -18,6 +22,8 @@ struct ProfileStats: View {
                     .font(.phone(.title3, design: .serif, weight: .bold))
                     .monospacedDigit()
             }
+            .onTapGesture { showsLeaderboard = true }
+            .accessibilityRespondsToUserInteraction(false)
             .accessibilityIdentifier(A11y.Profile.rating)
 
             Divider()
@@ -44,6 +50,11 @@ struct ProfileStats: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .profileCard()
+        .crossPlatformFullScreenCover(isPresented: $showsLeaderboard) {
+            // Handed on explicitly: a full-screen cover is its own presentation.
+            LeaderboardView()
+                .environment(lobby)
+        }
         .sheet(isPresented: $showsCountryPicker) {
             CountryPickerSheet(countries: Country.offered(), selection: selection)
         }

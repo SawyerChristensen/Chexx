@@ -102,8 +102,9 @@ struct HomeTopBar<Leading: View, LeadingButtons: View, TrailingButtons: View, Mi
             // Over the page under the bar, which runs on down under the tab bar, so that the
             // buttons hung down beside the tab bar are the ones a press there reaches. Only then:
             // the toolbar takes its items in this order too, and Learn's contents would go under
-            // the arrows the page puts in the column beside the tab rail.
-            .zIndex(tabBarPill != nil ? 1 : 0)
+            // the arrows the page puts in the column beside the tab rail. And where the middle is
+            // over the page, so that a tap on it reaches it; Learn has no middle.
+            .zIndex(tabBarPill != nil || (hasVerticalBar && Middle.self != EmptyView.self) ? 1 : 0)
             // Here, not on the gear: the system builds a toolbar's buttons anew as it moves them
             // between the top and the side of an iPhone Duo, which would close the settings.
             .fullScreenCover(isPresented: $isShowingSettings) {
@@ -178,7 +179,6 @@ struct HomeTopBar<Leading: View, LeadingButtons: View, TrailingButtons: View, Mi
                     .animation(.smooth, value: x)
             }
             .frame(height: 44)
-            .allowsHitTesting(false)
         }
     }
 

@@ -198,7 +198,7 @@ struct PlayTab: View {
     // MARK: - Top bar
 
     /// On the main menu the way to the leaderboard, and the player's rating in the bar's middle
-    /// (`MenuRating`, on the Online pages too); on a submenu, in the trophy's place, the way back, a
+    /// (`MenuRating`, on the Online pages too), a tap on which opens it as well; on a submenu, in the trophy's place, the way back, a
     /// chevron alone, which an iPhone Duo moves to the side with the settings (`HomeTopBar`). One
     /// top bar for every page, so that its buttons change rather than go. No title: the page says
     /// what it is, and a title beside the way back named where it leaves, not where it goes. On the
@@ -214,7 +214,12 @@ struct PlayTab: View {
         #else
         HomeTopBar(
             leadingButtonsMoved: $isCornerMoved, leadingButtons: { cornerButton },
-            middle: { MenuRating(isShown: game == nil && MenuRating.isShown(on: laidOutPage)) })
+            middle: {
+                MenuRating(isShown: game == nil && MenuRating.isShown(on: laidOutPage)) {
+                    // Not while a page turns, as the trophy does not.
+                    if leavingPage == nil { isShowingLeaderboard = true }
+                }
+            })
         #endif
     }
 

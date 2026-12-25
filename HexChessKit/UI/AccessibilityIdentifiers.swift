@@ -15,8 +15,11 @@ public enum A11y {
         public static let sharePlay = "menu.sharePlay"
         /// The gear at the right of every tab's top bar.
         public static let settings = "menu.settings"
-        /// The trophy and rating at the top left of the main menu, which open the leaderboard.
+        /// The trophy at the top left of the main menu, which opens the leaderboard.
         public static let leaderboard = "menu.leaderboard"
+        /// The player's rating in the middle of the top bar, a tap on which opens the leaderboard,
+        /// though it is not a button.
+        public static let rating = "menu.rating"
         public static let playAsPicker = "menu.playAsPicker"
         public static let newGame = "menu.newGame"
         public static let resumeGame = "menu.resumeGame"
@@ -172,6 +175,7 @@ public enum A11y {
         public static let name = "profile.name"
         /// The pencil beside the name, which only a player without Game Center has.
         public static let editName = "profile.editName"
+        /// The player's rating, a tap on which opens the leaderboard, though it is not a button.
         public static let rating = "profile.rating"
         public static let country = "profile.country"
         /// Signing out and deleting the account, which only a player without Game Center has.

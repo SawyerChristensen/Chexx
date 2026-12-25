@@ -205,7 +205,13 @@ fun PlayTab(
           isBack = page.value != PlayTab.Page.main, isOnlyBack = true, leavesGame = game.value != null, action = ::pressCorner,
         )
       },
-      middle = { MenuRating(isShown = game.value == null && MenuRating.isShown(on = page.value)) },
+      middle = {
+        MenuRating(
+          isShown = game.value == null && MenuRating.isShown(on = page.value),
+          // Not while a page turns, as the trophy does not.
+          showLeaderboard = { if (!turn.isTurning) isShowingLeaderboard = true },
+        )
+      },
     )
     // The game fades in over the menu, or out of it.
     AnimatedContent(

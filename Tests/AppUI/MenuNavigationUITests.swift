@@ -141,6 +141,18 @@ final class MenuNavigationUITests: HexChessUITestCase {
         XCTAssertTrue(app.buttons[A11y.Menu.singlePlayer].isHittable, "expected the main menu again")
     }
 
+    /// So does a tap on the rating beside it, which is not marked as a button.
+    @MainActor
+    func testTheRatingOpensTheLeaderboard() {
+        let app = launchApp(extraArguments: ["-uiTestingSeedGameCenterProfile"])
+
+        let rating = element(A11y.Menu.rating, in: app)
+        require(rating, "the rating")
+        XCTAssertFalse(app.buttons[A11y.Menu.rating].exists, "an extra, not marked as a button")
+        rating.tap()
+        require(app.buttons[A11y.Leaderboard.close], "the leaderboard's Close button")
+    }
+
     /// With the player 45th of sixty, their place is pinned along the bottom of the leaderboard;
     /// tapping it scrolls their row into sight, and the pinned copy goes.
     @MainActor

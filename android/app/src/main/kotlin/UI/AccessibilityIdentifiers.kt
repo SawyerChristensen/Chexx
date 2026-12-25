@@ -16,8 +16,11 @@ object A11y {
     const val sharePlay = "menu.sharePlay"
     /// The gear at the right of every tab's top bar.
     const val settings = "menu.settings"
-    /// The trophy and rating at the top left of the main menu, which open the leaderboard.
+    /// The trophy at the top left of the main menu, which opens the leaderboard.
     const val leaderboard = "menu.leaderboard"
+    /// The player's rating in the middle of the top bar, a tap on which opens the leaderboard,
+    /// though it is not a button.
+    const val rating = "menu.rating"
     const val playAsPicker = "menu.playAsPicker"
     const val newGame = "menu.newGame"
     const val resumeGame = "menu.resumeGame"

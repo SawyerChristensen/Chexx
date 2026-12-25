@@ -1,6 +1,7 @@
 package com.owlorchard.hexchess
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -26,11 +28,14 @@ import androidx.compose.ui.unit.dp
 
 /// The player's rating and the country they represent, in one slim card: two cells either side of
 /// a hairline, each a small heading over a single line. The country's cell opens the list of
-/// countries.
+/// countries. A tap on the rating's opens the leaderboard, as the main menu's trophy does: an extra,
+/// not a button (Sawyer, December 2026), so nothing marks it as one or says so, not to TalkBack
+/// either.
 @Composable
 fun ProfileStats(modifier: Modifier = Modifier) {
   val account = LocalAccount.current
   val dark = isSystemInDarkTheme()
+  var showsLeaderboard by remember { mutableStateOf(false) }
   var showsCountryPicker by remember { mutableStateOf(false) }
 
   /// The account's flag, which may arrive while the page is up: the server's, or the device's
@@ -40,7 +45,11 @@ fun ProfileStats(modifier: Modifier = Modifier) {
   Row(modifier.fillMaxWidth().profileCard().height(IntrinsicSize.Min)) {
     // account.elo is kept fresh without a server round trip on every appearance: Account
     // syncs it once per launch, and an online game updates it the moment it ends.
-    StatCell(title = L("Elo Rating"), modifier = Modifier.testTag(A11y.Profile.rating)) {
+    StatCell(
+      title = L("Elo Rating"),
+      modifier = Modifier.pointerInput(Unit) { detectTapGestures { showsLeaderboard = true } }
+        .testTag(A11y.Profile.rating),
+    ) {
       ProfileText(
         account.elo.toString(), Font.title3, design = Font.Design.serif, weight = Font.Weight.bold,
         lineLimit = 1, monospacedDigit = true,
@@ -63,6 +72,9 @@ fun ProfileStats(modifier: Modifier = Modifier) {
     }
   }
 
+  if (showsLeaderboard) {
+    LeaderboardView(dismiss = { showsLeaderboard = false })
+  }
   if (showsCountryPicker) {
     CountryPickerSheet(
       countries = Country.sortedByName,
