@@ -96,7 +96,8 @@ struct AchievementHeading: View {
     }
 }
 
-/// One achievement: its badge, its name and what it takes, and a seal once it is earned.
+/// One achievement: its badge, its name and what it takes, and a seal once it is earned. A secret
+/// one says "???" for both until then, as Game Center hides it (Sawyer, December 2026).
 private struct AchievementRow: View {
     let achievement: Achievement
     /// Game Center's artwork, for one earned; nil without Game Center, or until it loads.
@@ -111,9 +112,9 @@ private struct AchievementRow: View {
                 .clipShape(Circle())
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(achievement.title)
+                Text(verbatim: achievement.isHidden ? "???" : achievement.title)
                     .font(.phone(.body, design: .serif, weight: .semibold))
-                Text(achievement.description)
+                Text(verbatim: achievement.isHidden ? "???" : achievement.description)
                     .font(.phone(.footnote))
                     .foregroundStyle(.secondary)
             }

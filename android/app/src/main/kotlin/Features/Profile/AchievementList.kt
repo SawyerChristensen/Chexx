@@ -111,7 +111,8 @@ fun AchievementHeading(modifier: Modifier = Modifier) {
   }
 }
 
-/// One achievement: its badge, its name and what it takes, and a seal once it is earned.
+/// One achievement: its badge, its name and what it takes, and a seal once it is earned. A secret
+/// one says "???" for both until then, as Play Games hides it (Sawyer, December 2026).
 @Composable
 private fun AchievementRow(
   achievement: Achievement,
@@ -133,8 +134,8 @@ private fun AchievementRow(
     Spacer(Modifier.width(14.dp))
 
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-      ProfileText(achievement.title, Font.body, design = Font.Design.serif, weight = Font.Weight.semibold)
-      ProfileText(achievement.description, Font.footnote, color = SystemColors.secondaryLabel(dark))
+      ProfileText(if (achievement.isHidden) "???" else achievement.title, Font.body, design = Font.Design.serif, weight = Font.Weight.semibold)
+      ProfileText(if (achievement.isHidden) "???" else achievement.description, Font.footnote, color = SystemColors.secondaryLabel(dark))
     }
 
     if (achievement.isUnlocked) {

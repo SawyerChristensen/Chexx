@@ -282,4 +282,16 @@ class EarnedAchievementsTests {
     assertEquals(emptyList<AchievementID>(),
                  EarnedAchievements.forWinning(Outcome.checkmate(winner = Side.white), glinski, players = madeAsBlack))
   }
+
+  // MARK: - Secret ones
+
+  /// The profile hides the ones Play Games does, and only until they are earned.
+  @Test fun testSecretAchievementsAreHiddenUntilEarned() {
+    val locked = AchievementID.entries.map { Achievement(id = it.rawValue, isUnlocked = false) }
+    assertEquals(
+      setOf("un_hexciting_finish", "hexpect_the_unexpected", "hexhausted", "hexistential_crisis", "seasoned_hexpert"),
+      locked.filter { it.isHidden }.map { it.id }.toSet())
+    val earned = AchievementID.entries.map { Achievement(id = it.rawValue, isUnlocked = true) }
+    assertFalse(earned.any { it.isHidden })
+  }
 }

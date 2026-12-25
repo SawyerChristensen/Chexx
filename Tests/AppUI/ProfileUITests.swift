@@ -19,6 +19,10 @@ final class ProfileUITests: HexChessUITestCase {
         XCTAssertFalse(element(A11y.Profile.gameCenterSignIn, in: app).exists, "they are signed in to Game Center")
         XCTAssertTrue(element(A11y.Profile.rating, in: app).exists, "expected the rating")
         XCTAssertTrue(element(A11y.Profile.achievement("hex_machina"), in: app).exists, "expected the achievements")
+
+        // A secret one not yet earned says neither its name nor what it takes; any other says both.
+        XCTAssertEqual(element(A11y.Profile.achievement("un_hexciting_finish"), in: app).label, "???, ???")
+        XCTAssertFalse(element(A11y.Profile.achievement("hexodus"), in: app).label.contains("???"))
     }
 
     @MainActor

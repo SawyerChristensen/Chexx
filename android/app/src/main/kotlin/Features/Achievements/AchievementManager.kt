@@ -21,6 +21,9 @@ data class Achievement(
 ) {
   val title: String get() = L("ach_${id}_title") // "Hex Machina"
   val description: String get() = L("ach_${id}_description") // "Checkmate the CPU"
+
+  /// A secret one not yet earned: the profile shows neither its name nor what it takes.
+  val isHidden: Boolean get() = !isUnlocked && AchievementID.fromRaw(id)?.isSecret == true
 }
 
 /// What this player has earned, kept on the device, reported to Play Games (as to Game Center on

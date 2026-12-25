@@ -16,6 +16,8 @@ struct Achievement: Identifiable, Codable {
         NSLocalizedString("ach_\(id)_description", comment: "")
     }
     var isUnlocked: Bool    // false by default; set to true when unlocked
+    /// A secret one not yet earned: the profile shows neither its name nor what it takes.
+    var isHidden: Bool { !isUnlocked && AchievementID(rawValue: id)?.isSecret == true }
 }
 
 import SwiftUI

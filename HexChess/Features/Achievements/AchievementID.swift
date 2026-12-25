@@ -51,6 +51,15 @@ enum AchievementID: String, CaseIterable, Sendable {
     case hextraordinary         = "hextraordinary"
     case seasonedHexpert        = "seasoned_hexpert"
 
+    /// Whether Game Center keeps it hidden until it is earned, as App Store Connect has it
+    /// (`NEW` in `scripts/create_achievements.py`): the profile then keeps it hidden too.
+    var isSecret: Bool {
+        switch self {
+        case .unHexcitingFinish, .hexpectTheUnexpected, .hexhausted, .hexistentialCrisis, .seasonedHexpert: true
+        default: false
+        }
+    }
+
     /// Game Center's identifier for the same achievement, as configured in App Store Connect.
     var gameCenterIdentifier: String {
         switch self {

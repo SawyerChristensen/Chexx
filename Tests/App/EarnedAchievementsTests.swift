@@ -258,4 +258,16 @@ final class EarnedAchievementsTests: XCTestCase {
                        [.hexceptionalWin, .friendlyHexchange])
         XCTAssertEqual(EarnedAchievements.forWinning(.checkmate(winner: .white), in: .glinski, players: madeAsBlack), [])
     }
+
+    // MARK: - Secret ones
+
+    /// The profile hides the ones Game Center does, and only until they are earned.
+    func testSecretAchievementsAreHiddenUntilEarned() {
+        let locked = AchievementID.allCases.map { Achievement(id: $0.rawValue, isUnlocked: false) }
+        XCTAssertEqual(
+            Set(locked.filter(\.isHidden).map(\.id)),
+            ["un_hexciting_finish", "hexpect_the_unexpected", "hexhausted", "hexistential_crisis", "seasoned_hexpert"])
+        let earned = AchievementID.allCases.map { Achievement(id: $0.rawValue, isUnlocked: true) }
+        XCTAssertFalse(earned.contains(where: \.isHidden))
+    }
 }

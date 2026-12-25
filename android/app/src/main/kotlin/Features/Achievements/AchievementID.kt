@@ -49,6 +49,14 @@ enum class AchievementID(val rawValue: String) {
   hextraordinary("hextraordinary"),
   seasonedHexpert("seasoned_hexpert");
 
+  /// Whether Play Games keeps it hidden until it is earned, as Game Center does (the table in
+  /// `android/tools/play_games_achievements.md`): the profile then keeps it hidden too.
+  val isSecret: Boolean
+    get() = when (this) {
+      unHexcitingFinish, hexpectTheUnexpected, hexhausted, hexistentialCrisis, seasonedHexpert -> true
+      else -> false
+    }
+
   /// The names of the string resources that may hold Play Games' id for the same achievement
   /// (`PlayAchievementIds`), likeliest first.
   val playGamesResourceNames: List<String> get() = PlayAchievementIds.resourceNames(of = this)
