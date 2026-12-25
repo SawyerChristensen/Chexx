@@ -39,14 +39,13 @@ struct SignInForm: View {
     }
 }
 
-/// As tall as Apple's button and the same shape, the logo beside the words as Apple's is; white
-/// with a grey edge (dark in dark mode), as Google asks. Signing in, and linking Google to a Game
+/// As tall as Apple's button and the same shape, the logo beside the words as Apple's is; glass, as
+/// the profile's other buttons are (`GoogleButtonShape`). Signing in, and linking Google to a Game
 /// Center account.
 struct GoogleButton: View {
     private let title: LocalizedStringKey
     private let action: () -> Void
 
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.menuScale) private var scale
 
     init(_ title: LocalizedStringKey, action: @escaping () -> Void) {
@@ -63,13 +62,30 @@ struct GoogleButton: View {
                 Text(title)
                     .font(.system(size: 19 * scale, weight: .medium))
             }
-            .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
+            .foregroundStyle(.primary)
             .frame(maxWidth: .infinity)
             .frame(height: 50 * scale)
-            .background(Capsule().fill(colorScheme == .dark ? Color.black : Color.white))
-            .overlay(Capsule().strokeBorder(Color.secondary.opacity(0.5), lineWidth: 1))
             .contentShape(Capsule())
+            .modifier(GoogleButtonShape())
         }
+        // The glass is on the label, so that it is exactly as tall as Apple's button: the system's
+        // glass button style adds a margin of its own.
+        .buttonStyle(.plain)
         .crossPlatformHoverEffect()
+    }
+}
+
+/// Glass from iOS 26 and macOS 26; before, white with a grey edge (black in dark mode).
+private struct GoogleButtonShape: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26, macOS 26, *) {
+            content.glassEffect(.regular.interactive(), in: .capsule)
+        } else {
+            content
+                .background(Capsule().fill(colorScheme == .dark ? Color.black : Color.white))
+                .overlay(Capsule().strokeBorder(Color.secondary.opacity(0.5), lineWidth: 1))
+        }
     }
 }

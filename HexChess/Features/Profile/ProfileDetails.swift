@@ -31,16 +31,12 @@ struct ProfileAccountButtons: View {
     }
 }
 
-/// Google on a Game Center account, so that the player can sign in to the same account on Android,
-/// under word of how they are signed in.
+/// Google on a Game Center account, so that the player can sign in to the same account on Android.
 private struct GoogleLink: View {
     @EnvironmentObject private var account: Account
 
     var body: some View {
         VStack(spacing: 10) {
-            Label("Signed in with Game Center", systemImage: "gamecontroller.fill")
-                .font(.phone(.footnote))
-                .foregroundStyle(.secondary)
             if account.hasGoogle {
                 Label("Google Account Linked", systemImage: "checkmark.circle.fill")
                     .font(.phone(.footnote))

@@ -73,7 +73,7 @@ fun ProfileAccountButtons(modifier: Modifier = Modifier) {
   }
 }
 
-/// Word of how a Play Games player is signed in, and of a Google account linked to the account.
+/// Word of a Google account linked to a Play Games player's account.
 ///
 // ANDROID: the iPhone's "Link Google Account" stands here, so that a Game Center player reaches
 // the same account on Android. Linking a Google account for players coming from an iPhone is
@@ -83,7 +83,6 @@ fun ProfileAccountButtons(modifier: Modifier = Modifier) {
 private fun PlayGamesNote(modifier: Modifier = Modifier) {
   val account = LocalAccount.current
   Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-    ProfileLabel(LPlayGames("Signed in with Game Center"), systemImage = "gamecontroller.fill")
     if (account.hasGoogle) ProfileLabel(L("Google Account Linked"), systemImage = "checkmark.circle.fill")
     ProfileError()
   }

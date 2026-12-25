@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.dp
 // Apple and Google, for a 1.x account) is left out: 1.x was never on Android.
 @Composable
 fun GuestProfile(modifier: Modifier = Modifier) {
-  val playGames = LocalPlayGamesManager.current
   Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
       ProfileAvatar(image = null, url = null, name = "", width = ProfileAvatar.width, modifier = Modifier.clearAndSetSemantics {})
@@ -40,6 +39,13 @@ fun GuestProfile(modifier: Modifier = Modifier) {
     }
     PlayGamesCard()
   }
+}
+
+/// Where to sign in to Play Games, where its own sign-in cannot be shown: over the profile, for
+/// either sign-in button, a guest's card's and the one under the achievements.
+@Composable
+fun PlayGamesSignInHelp() {
+  val playGames = LocalPlayGamesManager.current
   if (playGames.showsSignInHelp) {
     Alert(
       title = LPlayGames("Sign In to Game Center"),

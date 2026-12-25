@@ -59,6 +59,8 @@ fun ProfileView(arrangement: MenuArrangement, size: CGSize, beyond: Pair<Double,
     playGames.loadPlayGamesProfileImage { playGamesImage = it }
   }
 
+  PlayGamesSignInHelp()
+
   /// The top of the profile, a guest's or a signed-in player's: what stays in place.
   val profile: @Composable () -> Unit = {
     if (account.isLoggedIn) ProfileDetails(playGamesImage = playGamesImage) else GuestProfile()
@@ -134,7 +136,7 @@ private fun Achievements(modifier: Modifier = Modifier) {
     ProfileColumn(Modifier.padding(bottom = ProfileLayout.underBar.dp)) { AchievementHeading() }
     Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
       ProfileColumn(Modifier.padding(top = ProfileLayout.listInset.dp, bottom = 16.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(achievementButtonSpacing)) {
           AchievementList()
           if (account.isLoggedIn) ProfileAccountButtons()
         }

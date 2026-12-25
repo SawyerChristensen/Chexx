@@ -45,6 +45,16 @@ struct ProfileView: View {
             }
         }
         .wideScreenTextBump()
+        // For either sign-in button: a guest's card, and the one under the achievements.
+        .alert("Sign In to Game Center", isPresented: $gameCenter.showsSignInHelp) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            #if os(macOS)
+            Text("Open System Settings, click Game Center, and sign in with your Apple Account.")
+            #else
+            Text("Open Settings, tap Game Center, and sign in with your Apple Account.")
+            #endif
+        }
     }
 
     /// Where the page parts in two, if it does: the band to keep clear between the halves, in the
@@ -124,7 +134,7 @@ struct ProfileView: View {
             column(AchievementHeading())
                 .padding(.bottom, Self.underBar)
             ScrollView {
-                column(VStack(spacing: 24) {
+                column(VStack(spacing: account.isLoggedIn ? AchievementList.buttonSpacing : 24) {
                     AchievementList()
                     if account.isLoggedIn {
                         ProfileAccountButtons()

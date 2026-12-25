@@ -5,8 +5,7 @@ import SwiftUI
 /// their name under it.
 ///
 /// A Game Center player's name is their Game Center name (the server names them at sign-in), with
-/// nothing to edit; that they signed in with Game Center is said under the achievements
-/// (`ProfileAccountButtons`). Their picture opens their profile in Game Center, as a tap on a
+/// nothing to edit. Their picture opens their profile in Game Center, as a tap on a
 /// player's picture does in Pocket Poker. A 1.x player without Game Center names themself, with
 /// the pencil beside it.
 struct ProfileHeader: View {

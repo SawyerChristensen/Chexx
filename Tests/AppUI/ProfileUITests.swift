@@ -16,6 +16,7 @@ final class ProfileUITests: HexChessUITestCase {
         XCTAssertFalse(element(A11y.Profile.editName, in: app).exists, "a Game Center name is not edited here")
         XCTAssertFalse(element(A11y.Profile.signOut, in: app).exists, "Game Center signs out in Settings")
         XCTAssertFalse(element(A11y.Profile.deleteAccount, in: app).exists, "the account is Game Center's")
+        XCTAssertFalse(element(A11y.Profile.gameCenterSignIn, in: app).exists, "they are signed in to Game Center")
         XCTAssertTrue(element(A11y.Profile.rating, in: app).exists, "expected the rating")
         XCTAssertTrue(element(A11y.Profile.achievement("hex_machina"), in: app).exists, "expected the achievements")
     }
@@ -32,6 +33,13 @@ final class ProfileUITests: HexChessUITestCase {
         if !signOut.isHittable { app.swipeUp() }
         XCTAssertTrue(signOut.exists, "expected Sign Out")
         XCTAssertTrue(element(A11y.Profile.deleteAccount, in: app).exists, "expected Delete Account")
+
+        // In the place of View in Game Center. Offline, it says where to sign in.
+        let signIn = element(A11y.Profile.gameCenterSignIn, in: app)
+        require(signIn, "Sign In to Game Center")
+        signIn.tap()
+        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: HexChessUITestCase.timeout),
+                      "expected word of where to sign in to Game Center")
     }
 
     /// A guest is asked to sign in to Game Center, and nothing else; offline, as under test, Game

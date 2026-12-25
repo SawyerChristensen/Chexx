@@ -25,15 +25,6 @@ struct GuestProfile: View {
             }
             gameCenterCard
         }
-        .alert("Sign In to Game Center", isPresented: $gameCenter.showsSignInHelp) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            #if os(macOS)
-            Text("Open System Settings, click Game Center, and sign in with your Apple Account.")
-            #else
-            Text("Open Settings, tap Game Center, and sign in with your Apple Account.")
-            #endif
-        }
     }
 
     private var gameCenterCard: some View {

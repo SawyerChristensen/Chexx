@@ -3,11 +3,16 @@ import SwiftUI
 
 /// The achievements on the profile page, under their heading (`AchievementHeading`), which stays
 /// in place as they scroll (`ProfileView`): each in one card, earned first, with Game Center's
-/// artwork beside the ones earned. A Game Center player can open them in Game Center too.
+/// artwork beside the ones earned. Under them, a Game Center player can open them in Game Center;
+/// a player with an account but signed out of Game Center can sign in to it instead. A guest is
+/// asked to at the top of the page, which stays in place (`GuestProfile`), so not here again.
 struct AchievementList: View {
     @EnvironmentObject private var achievementManager: AchievementManager
     @EnvironmentObject private var gameCenter: GameCenterManager
     @EnvironmentObject private var account: Account
+
+    /// The space above the Game Center button, and below it to the account's buttons (`ProfileView`).
+    static let buttonSpacing: CGFloat = 16
 
     /// Earned first, each half in `AchievementID`'s order.
     private var ordered: [Achievement] {
@@ -17,7 +22,7 @@ struct AchievementList: View {
     private var earned: Int { achievementManager.achievements.filter(\.isUnlocked).count }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Self.buttonSpacing) {
             VStack(spacing: 0) {
                 ForEach(Array(ordered.enumerated()), id: \.element.id) { index, achievement in
                     if index > 0 {
@@ -28,17 +33,10 @@ struct AchievementList: View {
                 }
             }
             .profileCard()
-            if account.isGameCenterAccount {
-                Button {
-                    gameCenter.showAchievements()
-                } label: {
-                    // On the words themselves: a Mac's button sets its own over one given to it.
-                    Label("View in Game Center", systemImage: "gamecontroller.fill")
-                        .font(.phone(.body, weight: .medium))
-                }
-                .profileButtonStyle()
-                .frame(maxWidth: .infinity)
-                .padding(.top, 4)
+            if account.isLoggedIn {
+                gameCenterButton
+                    .profileButtonStyle()
+                    .frame(maxWidth: .infinity)
             }
         }
         .onAppear {
@@ -47,6 +45,23 @@ struct AchievementList: View {
         .task(id: earned) {
             await gameCenter.loadAchievementBadges(for: achievementManager.achievements.filter(\.isUnlocked)
                 .compactMap { AchievementID(rawValue: $0.id)?.gameCenterIdentifier })
+        }
+    }
+
+    @ViewBuilder
+    private var gameCenterButton: some View {
+        // The words' font is on the words themselves: a Mac's button sets its own over one given to it.
+        if account.isGameCenterAccount, !gameCenter.isSignedOut {
+            Button(action: gameCenter.showAchievements) {
+                Label("View in Game Center", systemImage: "gamecontroller.fill")
+                    .font(.phone(.body, weight: .medium))
+            }
+        } else {
+            Button(action: gameCenter.signIn) {
+                Label("Sign In to Game Center", systemImage: "gamecontroller.fill")
+                    .font(.phone(.body, weight: .medium))
+            }
+            .accessibilityIdentifier(A11y.Profile.gameCenterSignIn)
         }
     }
 

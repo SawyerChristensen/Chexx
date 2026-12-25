@@ -29,9 +29,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 
+/// The space above the Play Games button, and below it to the account's buttons (`ProfileView`).
+val achievementButtonSpacing = 16.dp
+
 /// The achievements on the profile page, under their heading (`AchievementHeading`), which stays
 /// in place as they scroll (`ProfileView`): each in one card, earned first, with its badge beside
-/// the ones earned. A Play Games player can open them in Play Games too.
+/// the ones earned. Under them, a Play Games player can open them in Play Games; a player with an
+/// account but signed out of Play Games can sign in to it instead. A guest is asked to at the top
+/// of the page, which stays in place (`GuestProfile`), so not here again.
 @Composable
 fun AchievementList(modifier: Modifier = Modifier) {
   val achievementManager = LocalAchievementManager.current
@@ -43,7 +48,7 @@ fun AchievementList(modifier: Modifier = Modifier) {
   val ordered = achievementManager.achievements.filter { it.isUnlocked } + achievementManager.achievements.filter { !it.isUnlocked }
   val earned = achievementManager.achievements.count { it.isUnlocked }
 
-  Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+  Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(achievementButtonSpacing), horizontalAlignment = Alignment.CenterHorizontally) {
     Column(Modifier.fillMaxWidth().profileCard()) {
       ordered.forEachIndexed { index, achievement ->
         if (index > 0) {
@@ -54,10 +59,15 @@ fun AchievementList(modifier: Modifier = Modifier) {
         AchievementRow(achievement = achievement, badge = if (achievement.isUnlocked && id != null) playGames.achievementBadges[id] else null)
       }
     }
-    if (account.isPlayGamesAccount) {
+    if (account.isPlayGamesAccount && !playGames.isSignedOut) {
       ProfileButton(
         LPlayGames("View in Game Center"), onClick = { playGames.showAchievements() },
-        systemImage = "gamecontroller.fill", modifier = Modifier.padding(top = 4.dp),
+        systemImage = "gamecontroller.fill",
+      )
+    } else if (account.isLoggedIn) {
+      ProfileButton(
+        LPlayGames("Sign In to Game Center"), onClick = { playGames.signIn() },
+        systemImage = "gamecontroller.fill", modifier = Modifier.testTag(A11y.Profile.gameCenterSignIn),
       )
     }
   }

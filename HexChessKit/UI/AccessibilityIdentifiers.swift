@@ -177,7 +177,8 @@ public enum A11y {
         /// Signing out and deleting the account, which only a player without Game Center has.
         public static let signOut = "profile.signOut"
         public static let deleteAccount = "profile.deleteAccount"
-        /// A guest's way in: Game Center.
+        /// The way in to Game Center: on a guest's card, and under the achievements of a player with
+        /// an account but no Game Center.
         public static let gameCenterSignIn = "profile.gameCenterSignIn"
         /// A Game Center player's button at the top left, which opens Game Center over the app.
         public static let gameCenter = "profile.gameCenter"

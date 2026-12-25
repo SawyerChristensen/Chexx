@@ -62,7 +62,10 @@ class PlayGamesManager {
   /// Set once the launch's check has answered (signed in or not). Used to tell "not signed in
   /// yet because the check is still in flight" from "not signed in, and we already know that":
   /// callers made while it is in flight are answered when it lands.
-  private var hasCompletedInitialAuthenticationAttempt = false
+  private var hasCompletedInitialAuthenticationAttempt by mutableStateOf(false)
+  /// Whether Play Games has said that nobody is signed in to it on this device. False until it
+  /// answers at launch, so that a player who is signed in is never asked to sign in.
+  val isSignedOut: Boolean get() = hasCompletedInitialAuthenticationAttempt && !isAuthenticated
   private val pendingAuthenticationCallbacks = mutableListOf<() -> Unit>()
 
   /// Play Games' artwork for the achievements this player has earned, for the profile's list.
@@ -99,7 +102,7 @@ class PlayGamesManager {
     if (player != null) onAuthenticated(player)
   }
 
-  /// A guest's "Sign in with Play Games": Play Games' own sign-in, over the app; word of where to
+  /// The profile's "Sign In to Play Games": Play Games' own sign-in, over the app; word of where to
   /// sign in (`showsSignInHelp`) where it cannot be shown at all. A player signed in already,
   /// whose account did not move to Play Games (offline, say), gets another try at that instead.
   /// A player who closes Play Games' sign-in stays a guest, and is told nothing.
