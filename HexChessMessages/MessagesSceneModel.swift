@@ -50,6 +50,9 @@ final class MessagesSceneModel {
     /// where the gear grew the window to show them before (Sawyer, December 2026).
     private(set) var showsSettings = false
     let wins: WinCount
+    /// The size of the screen the window comes up, from which its own is known before Messages has
+    /// given it one (`MessagesLayout.fullHeightWindow`).
+    let screen: CGSize
 
     @ObservationIgnored private let actions: Actions
     /// Every game on the table plays on these, which outlive it, so that no player is let go of
@@ -58,8 +61,9 @@ final class MessagesSceneModel {
     /// The board before the first move, for the menu when no game is on the table.
     @ObservationIgnored private let newGame = Game(MessageGame.variant)
 
-    init(isExpanded: Bool, wins: WinCount, sounds: SoundEffects, actions: Actions) {
+    init(isExpanded: Bool, screen: CGSize, wins: WinCount, sounds: SoundEffects, actions: Actions) {
         self.isExpanded = isExpanded
+        self.screen = screen
         self.wins = wins
         self.sounds = sounds
         self.actions = actions
@@ -143,13 +147,22 @@ final class MessagesSceneModel {
         actions.expand()
     }
 
+    /// From a game being laid out at the window's full height to its last move being played. The
+    /// window takes about half of it to come up the screen, or the board to glide to the middle,
+    /// and Messages says nothing when a window opened by a tap on a bubble has arrived: played 350
+    /// ms in, the move was over before there was a board to see it on (Sawyer, December 2026).
+    private static let revealDelay = Duration.milliseconds(900)
+
     /// Plays the last move of the bubble that was opened, once the board is at the window's full
-    /// height and has stopped moving, so that the move is seen.
+    /// height and has stopped moving, so that the move is seen. Called as soon as the game is laid
+    /// out there.
     func revealLastMove() async {
         guard isExpanded, let table, table.isBehind else { return }
+        let seen = ContinuousClock.now + Self.revealDelay
         await actions.settled()
-        // The board is still gliding to the middle.
-        do { try await Task.sleep(for: .milliseconds(350)) } catch { return }
+        // Where Messages does say the window has stopped, and later, not on the heels of that.
+        let still = ContinuousClock.now + .milliseconds(350)
+        do { try await Task.sleep(until: max(seen, still), clock: .continuous) } catch { return }
         guard isExpanded, table === self.table else { return }
         table.revealLastMove()
     }

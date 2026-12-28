@@ -165,6 +165,7 @@ class MessagesViewController: MSMessagesAppViewController {
         let settling = settling
         let scene = MessagesSceneModel(
             isExpanded: presentationStyle == .expanded,
+            screen: (view.window?.windowScene?.screen ?? .main).bounds.size,
             wins: wins,
             // Made here, for the window alone: a bubble's controller plays nothing.
             sounds: SoundEffects(),

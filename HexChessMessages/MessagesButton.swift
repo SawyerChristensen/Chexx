@@ -49,7 +49,8 @@ struct MessagesButtonLabel: View {
         /// At the window's full height.
         case large
         /// A second thing to do, under the menu's button in the keyboard's place: smaller than
-        /// that button, and only as wide as its words (Sawyer, December 2026).
+        /// that button, and only as wide as its words (Sawyer, December 2026). It was 40 points
+        /// tall with words of 18; Sawyer had it a bit bigger on 28 December 2026.
         case small
 
         // A little smaller than they were, and the lines under them larger: the button and
@@ -58,16 +59,17 @@ struct MessagesButtonLabel: View {
             switch self {
             case .large: 62
             case .regular: 54
-            case .small: 40
+            case .small: 46
             }
         }
 
         var fontSize: CGFloat {
             switch self {
             case .large: 28
-            case .regular: 24
-            // The words about as large beside the height as the other two's.
-            case .small: 18
+            // Larger beside the height than the other two's: at 24 points View Board was small in
+            // its button (Sawyer, December 2026).
+            case .regular: 28
+            case .small: 22
             }
         }
 
@@ -103,7 +105,8 @@ struct MessagesButtonLabel: View {
             Text(title)
                 .font(.system(size: size.fontSize, weight: .semibold, design: .serif))
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                // The longest, Spanish's Start Game, comes to two thirds beside the board.
+                .minimumScaleFactor(0.5)
                 .id(wordsID)
                 .transition(.messagesWordsReplace)
         }

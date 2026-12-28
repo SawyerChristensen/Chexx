@@ -668,7 +668,11 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   that arrives brings it back. In the menu only what can be pressed is drawn as a button: whose
   move it is is words beside a dot, with the move just made under them, which in the keyboard's
   place stand in the middle of the window, over the board and the menu both, as "Waiting for
-  opponent" does there alone (`MessagesLayout.waitingLine`). Until there is a game the board is seen from Black's side: whoever invites plays Black,
+  opponent" does there alone (`MessagesLayout.waitingLine`). Those words are half way between the
+  name and the button (`MessagesLayout.statusRaise`), and New Game, a size smaller than View
+  Board, stands under its right end (Sawyer, December 2026: buttons of one size, and the words at
+  the left of them, were tried on the 28th, and he came back to this).
+  Until there is a game the board is seen from Black's side: whoever invites plays Black,
   and `BoardView` turns half a circle when its side changes. Start Game puts an invitation in the
   message field for the person to send, which they can only do in the keyboard's place; once it
   is sent (`didStartSending`) its game is on the table, waiting. A move made here is sent at once
@@ -678,10 +682,12 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   small, are level with it (`MessagesLayout.rowMiddle`) in the keyboard's place, in the middle
   of the row, or from its leading edge where the language makes the name long
   (`MessagesTitle.widestCentered`); only the menu at full height has them large, over its
-  button. When a game against someone playing White opens, the king leaves the name and is
-  carried, larger and on a shadow as a piece picked up, into their bar as their king
+  button. When a game against someone playing White opens, the king leaves the name and
+  glides into their bar as their king
   (`MessagesTitleKing`, `MessagesLayout.kingInBar`), and back when the game is put away: left
-  beside the name, it made three kings on the screen. Where the player plays White it fades out
+  beside the name, it made three kings on the screen. It was carried there larger and on a
+  shadow, as a piece picked up; Sawyer had that commented out for now (28 December 2026).
+  Where the player plays White it fades out
   where it stands, and in again when the game is put away, and their own bar has its king
   (`MessagesLayout.showsKing`): carried there, it went the length of the screen (Sawyer,
   December 2026). The table's layout is worked out a frame before Messages grows the window
@@ -690,6 +696,18 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   came to rest, and is only scaled, turned and moved, as one picture (`MessagesScene.boardFrame`):
   laid out at each size as it went, on a phone the last move's tint stood a few points off the
   tiles until the board was at rest. No simulator showed it.
+  A tapped bubble's window has no size at all when Messages first shows it, and Messages shrinks
+  it to none again as it is closed. While it has none it is laid out at the size it is about to
+  have (`MessagesLayout.fullHeightWindow`), nothing glides the first time, and a table keeps its
+  layout while its window is only being made shorter (`MessagesLayout.isCutShort`): laid out at no
+  size, a game came in from the left in pieces and its board flashed in last, and with nothing laid
+  out until there was a size, the window came up empty, since the first drawing of a board takes
+  a few tenths of a second (Sawyer, December 2026). The game must be on the window from the first
+  frame it is seen. Opening the menu in Messages does not show this, in a simulator or on a
+  phone: only a tapped bubble does. The last
+  move is played again once the game has been at rest a moment (`MessagesSceneModel.revealLastMove`),
+  because Messages says the window has settled a third of a second before it moves it, and until
+  that move is played no bar says whose turn it is.
   `MessagesGameModel` plays the moves and shows the last move of an opened bubble being played;
   whose turn it is and what a bubble says are `MessageGame`'s and `MessageBubble`'s
   (`HexChessFormats`), where they are tested. A bubble is a live layout (`MSMessageLiveLayout`,

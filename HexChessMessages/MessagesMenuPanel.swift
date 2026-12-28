@@ -38,6 +38,9 @@ struct MessagesMenuPanel: View {
     /// leading edge, and how wide a line there may be.
     var toWindowMiddle: CGFloat = 0
     var windowLineWidth: CGFloat = 0
+    /// In the keyboard's place: how much higher than its place in the column whose move it is
+    /// stands (`MessagesLayout.statusRaise`).
+    var statusRaise: CGFloat = compactStatusRaise
     /// Start Game, New Game and Rematch.
     let start: () -> Void
     /// The board, at the window's full height.
@@ -47,10 +50,17 @@ struct MessagesMenuPanel: View {
     @Environment(\.appTheme) private var theme
 
     /// In the keyboard's place, how much higher than its place in the column whose move it is
-    /// stands, and how much further under a button a second thing to do, or the wins, is: all
-    /// were close to the button (Sawyer, December 2026). `MessagesLayout.smallMenuPair` counts the
-    /// second.
+    /// stands, at the least, and how much further under a button a second thing to do, or the
+    /// wins, is: all were close to the button (Sawyer, December 2026).
+    /// `MessagesLayout.smallMenuPair` counts the second.
     static let compactStatusRaise: CGFloat = 10
+    /// In the keyboard's place, how much higher than their places in the column View Board and New
+    /// Game stand under whose move it is, which is then as far from View Board as from the name
+    /// over it, 21 points as drawn (Sawyer, December 2026: it was nearer the name).
+    static let compactButtonsRaise: CGFloat = 3.5
+    /// How much higher the words stand with no move made yet to say under them, to be half way
+    /// between the two then too: the column is a line shorter.
+    private static let compactLoneStatusRaise: CGFloat = 5
     static let compactSecondGap: CGFloat = 7
     /// At full height, the more room between Start Game and the wins under it: 10 and 30 were not
     /// enough (Sawyer, December 2026). Start Game stays where it is: the menu stands at the top of
@@ -61,11 +71,20 @@ struct MessagesMenuPanel: View {
         VStack(spacing: isLarge ? 14 : 9) {
             over
             button
+                .offset(y: buttonsRaise)
             under
+                .offset(y: buttonsRaise)
         }
         .animation(.easeInOut(duration: 0.2), value: menu)
         // The room is the keyboard's: the largest text sizes are held to what fits it.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+
+    private var buttonsRaise: CGFloat {
+        switch menu {
+        case .yourTurn, .check: isLarge ? 0 : -Self.compactButtonsRaise
+        default: 0
+        }
     }
 
     /// Over the button: whose move it is, or how the game ended. In the keyboard's place the
@@ -121,8 +140,11 @@ struct MessagesMenuPanel: View {
                 hint
                     .transition(.messagesWordsReplace)
             case .yourTurn, .check, .waiting, .over:
+                // Its right end under the menu's button's (the left one, in a right-to-left
+                // language), not its middle (Sawyer, December 2026).
                 secondButton
-                    .frame(maxWidth: Self.compactSecondWidest)
+                    .frame(maxWidth: Self.compactSecondWidest, alignment: isLarge ? .center : .trailing)
+                    .frame(maxWidth: .infinity, alignment: isLarge ? .center : .trailing)
                     .transition(.messagesWordsReplace)
             }
         }
@@ -135,13 +157,13 @@ struct MessagesMenuPanel: View {
     static let compactLineHeight = MessagesButtonLabel.Size.small.height
     /// The widest the second button gets, a little wider than New Game. The board's edge runs down
     /// past the column's leading corner, and `MessagesLayout` keeps the button at its widest clear
-    /// of it. Where a language's words are long, they are made smaller instead.
-    static let compactSecondWidest: CGFloat = 112
+    /// of it, as it was when it was smaller and stood in the column's middle. Where a language's words are long, they are made smaller instead.
+    static let compactSecondWidest: CGFloat = 144
     /// In the keyboard's place, how far under the column's middle the second button's foot comes
     /// at the lowest, at the text sizes most people use: with whose move it is and the move just
     /// made over the menu's button, which take room in the column. `MessagesLayout` keeps it clear
-    /// of the board.
-    static let compactSecondFoot: CGFloat = 84
+    /// of the board. The buttons' raise (`compactButtonsRaise`) is not in it.
+    static let compactSecondFoot: CGFloat = 87
 
     /// With a game on the table, a second thing to do: New Game, or View Board once the game is
     /// over. Outlined, as the app's menu has its other buttons, and smaller than the menu's button
@@ -184,7 +206,7 @@ struct MessagesMenuPanel: View {
         .minimumScaleFactor(0.7)
         .padding(.bottom, 3)
         .modifier(InWindowMiddle(shift: isLarge ? nil : max(0, toWindowMiddle), width: windowLineWidth))
-        .offset(y: isLarge ? 0 : -Self.compactStatusRaise)
+        .offset(y: isLarge ? 0 : -statusRaise - (lastMove == nil ? Self.compactLoneStatusRaise : 0))
         // The board under it is the way to the game.
         .allowsHitTesting(false)
         .accessibilityElement(children: .combine)

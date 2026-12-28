@@ -51,6 +51,8 @@ struct MessagesControls: View {
         .padding(.horizontal, 16)
         .animation(.easeInOut(duration: 0.2), value: asksToResign)
         .animation(.easeInOut(duration: 0.2), value: isOver)
+        // The steps light up as the last move is played.
+        .animation(.easeInOut(duration: 0.2), value: table.isBehind)
         .animation(.easeInOut(duration: 0.2), value: table.showsResult)
         .sensoryFeedback(.selection, trigger: table.shownPly)
         .sensoryFeedback(.selection, trigger: asksToResign)

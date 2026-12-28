@@ -23,7 +23,8 @@ enum MessagesTitle {
     /// How tall it is as drawn in the keyboard's place: the king's height.
     static let smallHeight = smallKingHeight * smallScale
     /// How much larger the king is drawn while it goes between the name and the opponent's bar: as
-    /// large as a piece picked up off the board, which it is carried as.
+    /// large as a piece picked up off the board, which it is carried as. Not used for now: see the
+    /// king in `MessagesScene`.
     static let carriedScale: CGFloat = 1.25
 
     /// The widest name, at full size, that stands in the middle of the top row: a longer one starts

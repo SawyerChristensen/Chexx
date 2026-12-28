@@ -93,7 +93,9 @@ struct MessagesSeatNoteView: View {
     static let height: CGFloat = 30
 
     var body: some View {
-        Group {
+        // A stack, which stays as what is in it comes and goes: in a `Group` each pill carried the
+        // animation itself, and one that had just come had none, so they changed at once.
+        ZStack(alignment: .trailing) {
             switch note {
             case .none:
                 EmptyView()
@@ -120,7 +122,6 @@ struct MessagesSeatNoteView: View {
                 }
             }
         }
-        .transition(.opacity)
         .animation(.easeInOut(duration: 0.2), value: note)
         .accessibilityIdentifier(A11y.Game.status)
     }
