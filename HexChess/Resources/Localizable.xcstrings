@@ -28584,209 +28584,6 @@
         }
       }
     },
-    "Games you play from now on will be here." : {
-      "comment" : "In the place of the player's past games while there are none. Games played before this version were not kept.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ستجد هنا الألعاب التي تلعبها من الآن فصاعدًا."
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "এখন থেকে আপনি যে খেলাগুলো খেলবেন, সেগুলো এখানে থাকবে।"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hry, které od teď odehrajete, najdete tady."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spil, du spiller fra nu af, vises her."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spiele, die du ab jetzt spielst, findest du hier."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Οι παρτίδες που θα παίζετε από εδώ και πέρα θα εμφανίζονται εδώ."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las partidas que juegues a partir de ahora aparecerán aquí."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tästä lähtien pelaamasi pelit näkyvät täällä."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les parties que tu joueras désormais seront ici."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "המשחקים שישוחקו מעכשיו יופיעו כאן."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अब से आप जो गेम खेलेंगे, वे यहाँ दिखेंगे।"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partije koje od sada odigrate bit će ovdje."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A mostantól játszott játszmáid itt lesznek."
-          }
-        },
-        "hy" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Այսուհետ խաղացած ձեր խաղերը կլինեն այստեղ։"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Game yang Anda mainkan mulai sekarang akan ada di sini."
-          }
-        },
-        "is" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leikir sem þú spilar héðan í frá birtast hér."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le partite che giocherai d'ora in poi saranno qui."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "これから対局したゲームがここに表示されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지금부터 플레이하는 게임이 여기에 표시됩니다."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spill du spiller fra nå av, vises her."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spellen die je vanaf nu speelt, staan hier."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gry rozegrane od teraz pojawią się tutaj."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As partidas que você jogar a partir de agora aparecerão aqui."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partidele jucate de acum înainte vor fi aici."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Игры, сыгранные с этого момента, появятся здесь."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hry, ktoré odteraz odohráte, nájdete tu."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spel du spelar från och med nu visas här."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "เกมที่คุณเล่นนับจากนี้จะอยู่ที่นี่"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bundan sonra oynadığın oyunlar burada olacak."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ігри, зіграні відтепер, будуть тут."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Các ván bạn chơi từ bây giờ sẽ ở đây."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "从现在起，你的对局会显示在这里。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "從現在起，你的對局會顯示在這裡。"
-          }
-        }
-      }
-    },
     "Get Game Code" : {
       "comment" : "Host's featured button, the full width of the menu: makes a game on the server, whose code then shows in the title over it for a friend to type in. Keep it short enough for a phone: a shorter wording, such as \"Get Code\", is better than one that shrinks.",
       "localizations" : {
@@ -40595,6 +40392,209 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "來和我下六角國際象棋吧！點「線上」，再點「加入」，然後輸入對局碼 %@。"
+          }
+        }
+      }
+    },
+    "Play some games to start seeing them here!" : {
+      "comment" : "In the place of the player's past games while there are none.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العب بعض الألعاب لتبدأ في رؤيتها هنا!"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কয়েকটি খেলা খেলুন, সেগুলো এখানে দেখতে পাবেন!"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahrajte si pár her a hned je tu uvidíte!"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spil et par spil, så dukker de op her!"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spiel ein paar Spiele, und schon siehst du sie hier!"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Παίξτε μερικές παρτίδες για να αρχίσετε να τις βλέπετε εδώ!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Juega algunas partidas para empezar a verlas aquí!"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pelaa muutama peli, niin ne ilmestyvät tänne!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Joue quelques parties pour commencer à les voir ici !"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שחקו כמה משחקים ותתחילו לראות אותם כאן!"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुछ गेम खेलें और उन्हें यहाँ देखना शुरू करें!"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odigrajte nekoliko partija i pojavit će se ovdje!"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Játssz néhány játszmát, és máris itt látod őket!"
+          }
+        },
+        "hy" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Խաղացեք մի քանի խաղ, և դրանք կհայտնվեն այստեղ!"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mainkan beberapa game untuk mulai melihatnya di sini!"
+          }
+        },
+        "is" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spilaðu nokkra leiki og þeir birtast hér!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gioca alcune partite per iniziare a vederle qui!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "さっそく対局して、ここに記録を残していきましょう！"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임을 플레이하고 여기에서 확인해 보세요!"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spill noen spill, så dukker de opp her!"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speel een paar spellen en je ziet ze hier verschijnen!"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozegraj kilka gier, a zaraz się tu pojawią!"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jogue algumas partidas para começar a vê-las aqui!"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jucați câteva partide ca să începeți să le vedeți aici!"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сыграй несколько игр, и они появятся здесь!"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahrajte si pár hier a hneď ich tu uvidíte!"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spela några spel så dyker de upp här!"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เล่นสักสองสามเกม แล้วเกมเหล่านั้นจะมาอยู่ที่นี่!"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birkaç oyun oyna ve onları burada görmeye başla!"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зіграйте кілька ігор, і вони з’являться тут!"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy chơi vài ván để bắt đầu thấy chúng ở đây!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快去下几盘棋吧，对局会显示在这里！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快去下幾盤棋吧，對局會顯示在這裡！"
           }
         }
       }
