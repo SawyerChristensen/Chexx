@@ -12,6 +12,8 @@ public struct ThemePicker: View {
         _selection = selection
     }
 
+    @ReducesMotion private var reducesMotion: Bool
+
     public var body: some View {
         HStack(spacing: 12) {
             ForEach(AppTheme.allCases, id: \.self) { theme in
@@ -25,7 +27,7 @@ public struct ThemePicker: View {
     private func swatch(_ theme: AppTheme) -> some View {
         let isChosen = theme == selection
         return Button {
-            withAnimation(.snappy(duration: 0.2)) { selection = theme }
+            withAnimation(reducesMotion ? nil : .snappy(duration: 0.2)) { selection = theme }
         } label: {
             VStack(spacing: 3) {
                 ThemeSwatch(theme: theme)

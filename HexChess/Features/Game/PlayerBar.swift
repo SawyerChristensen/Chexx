@@ -134,16 +134,23 @@ struct PlayerBar: View {
                     .foregroundStyle(Color.secondary)
                     .padding(.leading, isNarrow ? -5 : -4.5)
                     .padding(.trailing, isNarrow ? 4 : 5.5)
-                    .accessibilityHidden(true)
             }
             Text(verbatim: seat.name)
                 .font(nameFont)
                 .foregroundStyle(seat.isEmpty ? Color.secondary : Color.primary)
                 .lineLimit(1)
-                // What UI tests know a joined opponent by; an empty seat is nobody's.
-                .accessibilityIdentifier(seat.isOpponentElsewhere ? A11y.Online.opponent : "")
         }
+        // The name alone, not the chip, which would be read out as "Cpu Chip", and the side they play,
+        // which the king beside it shows. Two people at one device are named by their sides already.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: seat.name))
+        .accessibilityValue(Text(verbatim: seat.name == sideName ? "" : sideName))
+        .accessibilityAddTraits(.isStaticText)
+        // What UI tests know a joined opponent by; an empty seat is nobody's.
+        .accessibilityIdentifier(seat.isOpponentElsewhere ? A11y.Online.opponent : "")
     }
+
+    private var sideName: String { GameSeats.name(of: seat.side) }
 
     /// The CPU's chip's, a little smaller than the name.
     private var chipFont: Font {
@@ -162,6 +169,7 @@ struct PlayerBar: View {
                     .font(.phone(arrangement == .panel ? .body : .subheadline, design: .serif).monospacedDigit())
                     .foregroundStyle(Color.secondary)
                     .fixedSize()
+                    .accessibilityLabel(Text("Elo: \(String(rating))"))
             }
             if hasTaken {
                 TakenPieces(pieces: taken, lead: lead, variant: variant, size: arrangement == .panel ? 24 : 17)

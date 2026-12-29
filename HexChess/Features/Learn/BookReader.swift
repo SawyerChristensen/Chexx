@@ -1,4 +1,5 @@
 import SwiftUI
+import HexChessUI
 
 #if os(macOS)
 /// The rules on the Mac, as Books shows a book there: one page, or two facing pages, slid sideways
@@ -30,6 +31,7 @@ struct BookReader: View {
     /// How many times each page has left the screen (`pageVisit`).
     @State private var visits: [Int: Int] = [:]
     @Environment(\.layoutDirection) private var layoutDirection
+    @ReducesMotion private var reducesMotion: Bool
 
     /// In Arabic and Hebrew the book opens from the right, and its pages turn the other way.
     private var isRightToLeft: Bool { layoutDirection == .rightToLeft }
@@ -119,7 +121,7 @@ struct BookReader: View {
             bookmark = index
             position.scrollTo(x: geometry.offset(ofFirstPage: index))
         }
-        if animated {
+        if animated, !reducesMotion {
             withAnimation(.smooth, move)
         } else {
             move()

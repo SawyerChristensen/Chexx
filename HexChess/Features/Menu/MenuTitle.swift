@@ -44,6 +44,9 @@ struct MenuTitle: View {
     /// The code has taken Host's place. A moment after the code comes, so that its name is first
     /// drawn out of sight and then turns in, as a page's name does.
     @State private var showsCode = false
+    /// VoiceOver goes to the new page's name as a page turns: the button it was on is gone, and it
+    /// would otherwise be anywhere. The page's options and buttons follow the name.
+    @AccessibilityFocusState private var spokenName: Name?
 
     /// What the title can say: a page's name, or the code of the game Host made.
     private enum Name: Hashable {
@@ -70,6 +73,7 @@ struct MenuTitle: View {
                     .modifier(MenuTitleTurn(
                         isShown: isShown, lift: lift(of: name, isShown: isShown), blur: fontSize(of: name) / 5))
                     .accessibilityHidden(!isShown)
+                    .accessibilityFocused($spokenName, equals: name)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier(name.isCode ? A11y.Online.code : A11y.Menu.title)
                     .layoutValue(key: SizesMenuPage.self, value: isShown)
@@ -97,6 +101,12 @@ struct MenuTitle: View {
         }
         .readsLowPowerMode($isLowPower)
         .task(id: code) { showsCode = code != nil }
+        .onChange(of: shown) {
+            Task {
+                try? await Task.sleep(for: voiceOverSettling)
+                spokenName = shownName
+            }
+        }
     }
 
     /// Held still: with Reduce Motion, Low Motion or Low Power Mode on.

@@ -27,6 +27,8 @@ struct MessagesControls: View {
                 ) {
                     asksToResign = false
                 }
+                // The way out of the question, which VoiceOver goes to as the row turns into it.
+                .takesVoiceOverFocus()
                 GameRowAnswer(Text("Resign"), identifier: A11y.Game.confirmResign, fill: .red, words: .white) {
                     asksToResign = false
                     table.resign()

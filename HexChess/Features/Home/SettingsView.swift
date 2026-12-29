@@ -121,6 +121,7 @@ struct SettingsView: View {
             SettingLabel("Theme", systemImage: "paintpalette")
             Spacer(minLength: 0)
             ThemePicker(selection: $theme)
+                .accessibilityLabel(Text("Theme"))
         }
         .padding(.vertical, 6)
     }
@@ -193,6 +194,7 @@ private struct SettingLabel: View {
             Image(systemName: systemImage)
                 .foregroundStyle(theme.accent)
                 .frame(width: 28)
+                .accessibilityHidden(true)
             Text(title)
         }
     }
@@ -316,6 +318,8 @@ struct SettingsPopup: View {
             in: RoundedRectangle(cornerRadius: 28, style: .continuous))
         .shadow(color: .black.opacity(0.18), radius: 28, y: 10)
         .padding(20)
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
         .accessibilityAction(.escape, close)
     }
 

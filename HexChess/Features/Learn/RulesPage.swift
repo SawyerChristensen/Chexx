@@ -122,6 +122,7 @@ private struct RulesTitle: View {
                 .fontWeight(.semibold)
                 .multilineTextAlignment(.center)
                 .padding(.top, 20)
+                .accessibilityAddTraits(.isHeader)
             // The key misspells Gliński; its English translation does not.
             Text("Glińkski's Variant")
                 .font(.phone(.title3))
@@ -148,6 +149,7 @@ private struct PartHeading: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 5)
             .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -164,6 +166,7 @@ private struct PieceHeading: View {
             .font(.phone(.title2))
             .italic()
             .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 

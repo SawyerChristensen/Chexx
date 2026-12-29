@@ -61,6 +61,7 @@ struct PlayerNote: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.appTheme) private var theme
     @Environment(\.boardPageArrangement) private var arrangement
+    @ReducesMotion private var reducesMotion: Bool
 
     /// In the large panel, where the bar is larger.
     private var isLarge: Bool { arrangement == .panel }
@@ -90,9 +91,9 @@ struct PlayerNote: View {
         case .yourTurn:
             pill(Text("Your turn"), words: onAccent, fill: theme.accent)
         case .thinking:
-            pill(dotted(Text("Thinking")), words: theme.words(in: colorScheme), fill: track)
+            waitingPill(Text("Thinking"))
         case .waiting:
-            pill(dotted(Text("Waiting")), words: theme.words(in: colorScheme), fill: track)
+            waitingPill(Text("Waiting"))
         case .check:
             pill(Text("Check!"), words: .white, fill: .red)
         case .left:
@@ -120,6 +121,13 @@ struct PlayerNote: View {
                 scorePill
             }
         }
+    }
+
+    /// The words with their dots coming and going, which VoiceOver hears as the words alone.
+    private func waitingPill(_ words: Text) -> some View {
+        pill(dotted(words), words: theme.words(in: colorScheme), fill: track)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(words)
     }
 
     private var height: CGFloat { isLarge ? 36 : 30 }
@@ -181,12 +189,12 @@ struct PlayerNote: View {
     }
 
     /// The words, then one, two and three dots, over and over. Room is kept for all three, so the
-    /// pill keeps its width as they come and go.
+    /// pill keeps its width as they come and go. With less motion, all three, still.
     private func dotted(_ words: Text) -> some View {
         HStack(spacing: 0) {
             words
             TimelineView(.periodic(from: .now, by: 0.3)) { timeline in
-                let dots = Int(timeline.date.timeIntervalSinceReferenceDate / 0.3) % 4
+                let dots = reducesMotion ? 3 : Int(timeline.date.timeIntervalSinceReferenceDate / 0.3) % 4
                 Text(verbatim: "...")
                     .hidden()
                     .overlay(alignment: .leading) {

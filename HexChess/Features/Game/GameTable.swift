@@ -52,6 +52,7 @@ struct GameTable: View {
         } below: {
             GameControls(controller: controller, showResult: showResult)
         }
+        .saysGameNews(controller, seats: seats, nearby: nearby)
     }
 
     private var board: some View {

@@ -3482,7 +3482,7 @@
       }
     },
     "Opponent" : {
-      "comment" : "The other player of a game in Messages, whose name Messages does not tell the app",
+      "comment" : "The player on the other device",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4497,7 +4497,7 @@
       }
     },
     "Send the invitation" : {
-      "comment" : "iMessage menu, after Start Game: the invitation is in the message field and is the person's to send",
+      "comment" : "Hint under Start Game",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7145,6 +7145,7 @@
       }
     },
     "You" : {
+      "comment" : "The player on this device",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7765,7 +7766,7 @@
       }
     },
     "Your turn" : {
-      "comment" : "iMessage bubble: the person looking is to move",
+      "comment" : "Menu status\niMessage bubble: the person looking is to move",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

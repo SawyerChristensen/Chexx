@@ -111,6 +111,7 @@ struct LeaderboardView: View {
 
     private var title: some View {
         TopBarTitle("Leaderboard")
+            .accessibilityAddTraits(.isHeader)
     }
 
     #if !os(macOS)
@@ -282,10 +283,12 @@ struct LeaderboardView: View {
             Image(systemName: symbol)
                 .font(.system(size: 44, weight: .medium))
                 .foregroundStyle(theme.accent)
+                .accessibilityHidden(true)
             Text(text)
                 .font(.phone(.title3, design: .serif))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
+                .takesVoiceOverFocus()
             action()
         }
         .padding(32)
@@ -297,6 +300,8 @@ struct LeaderboardView: View {
         do {
             let entries = try await lobby.leaderboard()
             withAnimation(.smooth) { board = .loaded(entries) }
+            // The rows were not there for VoiceOver a moment ago.
+            AccessibilityNotification.LayoutChanged().post()
         } catch {
             print("Error loading leaderboard: \(error.localizedDescription)")
             withAnimation(.smooth) { board = .failed }

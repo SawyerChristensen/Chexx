@@ -30,6 +30,11 @@ struct CodeSlots: View {
         .animation(.snappy, value: code)
     }
 
+    /// A code as VoiceOver says it, a letter at a time.
+    static func spoken(_ code: String) -> String {
+        code.map(String.init).joined(separator: " ")
+    }
+
     /// What can be part of a code, typed in any case: its letters, made capitals, and no more of
     /// them than a code has. Anything else, a slash included (it would name another document on the
     /// server), is left out.

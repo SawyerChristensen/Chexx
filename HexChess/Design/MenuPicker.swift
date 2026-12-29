@@ -29,6 +29,7 @@ struct MenuPicker<Value: Hashable>: View {
     @Environment(\.menuScale) private var scale
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.appTheme) private var theme
+    @ReducesMotion private var reducesMotion: Bool
 
     /// The track's height on a phone.
     static var height: CGFloat { 44 }
@@ -45,10 +46,10 @@ struct MenuPicker<Value: Hashable>: View {
         // The picker's own, so the frame slides however the choice changes. The single-player
         // menu's go through `@AppStorage`, and with only `withAnimation` round the press the frame
         // jumped to the new option in one frame.
-        .animation(.snappy(duration: 0.25), value: selection)
+        .animation(reducesMotion ? nil : .snappy(duration: 0.25), value: selection)
         // And so a look that follows another choice (the CPU's level, the person's side) turns
         // with that choice's frame, not at once.
-        .animation(.snappy(duration: 0.25), value: look(selection))
+        .animation(reducesMotion ? nil : .snappy(duration: 0.25), value: look(selection))
         .padding(3 * scale)
         .frame(height: Self.height * scale)
         .background {
@@ -111,6 +112,8 @@ struct MenuPicker<Value: Hashable>: View {
         .buttonStyle(.plain)
         .crossPlatformHoverEffect()
         .accessibilityAddTraits(isChosen ? .isSelected : [])
+        // The menu's type does not grow with the text size: held, an option shows large.
+        .accessibilityShowsLargeContentViewer { title(option) }
     }
 
     private func name(_ option: Value, weight: Font.Weight) -> some View {

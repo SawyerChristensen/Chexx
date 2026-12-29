@@ -53,7 +53,11 @@ struct HostMenu: View {
             if match?.opponentID != nil, !started { start() }
         }
         // Into the title. A page made anew, after a game, clears the last one's code.
-        .onChange(of: match?.code, initial: true) { _, made in code = made }
+        .onChange(of: match?.code, initial: true) { _, made in
+            code = made
+            // What the title now shows. The letters apart, so that they are read as a code.
+            if let made { Speech.say("\(String(localized: "Game Code")): \(CodeSlots.spoken(made))") }
+        }
         // Back, or another tab: a game nobody has joined is deleted, as when its board is left, so
         // nobody can join it later, and Get Game Code is new again for when the page is back.
         .onDisappear {

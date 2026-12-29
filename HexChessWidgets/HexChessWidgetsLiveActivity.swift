@@ -35,8 +35,10 @@ struct GameLiveActivityWidget: Widget {
                         .dynamicIsland(verticalPlacement: .belowIfTooWide)
                 }
             } compactLeading: {
+                // The words after the camera say it.
                 LiveGameMark(game: context.state)
                     .environment(\.appTheme, theme)
+                    .accessibilityHidden(true)
             } compactTrailing: {
                 LiveGameShortStatus(game: context.state)
                     .environment(\.appTheme, theme)

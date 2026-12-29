@@ -67,6 +67,10 @@ public struct MoveSteps: View {
         .disabled(!isOn)
         // From this package's own strings: `Bundle.main` would be the extension's under iMessage.
         .accessibilityLabel(Text(label, bundle: .module))
+        // The symbols do not grow with the text size: held, one shows large, with its name.
+        .accessibilityShowsLargeContentViewer {
+            Label { Text(label, bundle: .module) } icon: { Image(systemName: symbol) }
+        }
         .accessibilityIdentifier(identifier)
     }
 }
@@ -121,6 +125,10 @@ public struct GameRowHexagon<Symbol: View>: View {
         .transition(.opacity)
         .animation(.easeInOut(duration: 0.2), value: isLit)
         .accessibilityLabel(label)
+        .accessibilityShowsLargeContentViewer {
+            symbol
+            label
+        }
         .accessibilityIdentifier(identifier)
     }
 }

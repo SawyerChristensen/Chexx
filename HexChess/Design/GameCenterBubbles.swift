@@ -17,7 +17,7 @@ struct GameCenterBubbles: View {
     let pointSize: CGFloat
     var isShown = true
 
-    @AppStorage(.lowMotionEnabled) private var lowMotionEnabled: Bool
+    @ReducesMotion private var reducesMotion: Bool
     @State private var hasAppeared = false
 
     /// The glyph's height for SF Symbols of `pointSize` at the large scale, as tall as they are:
@@ -32,8 +32,8 @@ struct GameCenterBubbles: View {
             ForEach(Bubble.allCases) { bubble in
                 BubbleShape(bubble: bubble)
                     .fill(bubble.gradient)
-                    .scaleEffect(isVisible || lowMotionEnabled ? 1 : 0.3, anchor: bubble.middle)
-                    .blur(radius: isVisible || lowMotionEnabled ? 0 : side * 0.1)
+                    .scaleEffect(isVisible || reducesMotion ? 1 : 0.3, anchor: bubble.middle)
+                    .blur(radius: isVisible || reducesMotion ? 0 : side * 0.1)
                     .opacity(isVisible ? 1 : 0)
                     .animation(animation(for: bubble), value: isVisible)
             }
@@ -49,7 +49,7 @@ struct GameCenterBubbles: View {
 
     /// In from the back and out from the front, each bubble a beat after the last.
     private func animation(for bubble: Bubble) -> Animation {
-        if lowMotionEnabled { return .easeInOut(duration: 0.16) }
+        if reducesMotion { return .easeInOut(duration: 0.16) }
         let beat = 0.05
         if isVisible {
             return .spring(duration: 0.32, bounce: 0.35).delay(Double(bubble.rawValue) * beat)

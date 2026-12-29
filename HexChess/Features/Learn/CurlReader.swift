@@ -27,9 +27,11 @@ struct CurlReader: View {
     /// A page the table of contents asks for; the reader turns to it and clears it.
     @Binding var request: RulesPage?
 
+    @ReducesMotion private var reducesMotion: Bool
+
     var body: some View {
         let book = geometry.bookFrame
-        CurlBook(geometry: geometry, topBleed: bleed.top, bookmark: $bookmark)
+        CurlBook(geometry: geometry, topBleed: bleed.top, isStill: reducesMotion, bookmark: $bookmark)
             // The spine is set as the book is made: one page or two facing pages make a new one.
             .id(geometry.arrangement.pagesPerScreen)
             .transition(.opacity)
@@ -54,6 +56,7 @@ struct CurlReader: View {
     private func turn(by screens: Int) {
         guard let page = geometry.firstPage(turning: screens, from: bookmark) else { return }
         bookmark = page
+        AccessibilityNotification.PageScrolled("\(page + 1) / \(RulesPage.allCases.count)").post()
     }
 }
 
@@ -63,6 +66,8 @@ private struct CurlBook: UIViewControllerRepresentable {
     let geometry: BookGeometry
     /// How far above the tab's space a leaf starts (`CurlReader.bleed`).
     let topBleed: CGFloat
+    /// With less motion a page asked for is there at once; one under the finger still curls.
+    let isStill: Bool
     @Binding var bookmark: Int
 
     func makeCoordinator() -> Leaves {
@@ -111,6 +116,7 @@ private struct CurlBook: UIViewControllerRepresentable {
         leaves.bookmark = $bookmark
         leaves.geometry = geometry
         leaves.topBleed = topBleed
+        leaves.isStill = isStill
         leaves.show(bookmark, animated: true)
     }
 }
@@ -133,6 +139,8 @@ private final class Leaves: NSObject, UIPageViewControllerDataSource, UIPageView
     }
     var bookmark: Binding<Int>
     weak var book: UIPageViewController?
+    /// Turns by itself without curling (`CurlBook.isStill`).
+    var isStill = false
     /// The book is drawn mirrored, for a language read from the right (`CurlBook.isMirrored`).
     var isMirrored = false
     /// The tab's text size, which the leaves, hosted on their own, are given rather than work out
@@ -173,7 +181,7 @@ private final class Leaves: NSObject, UIPageViewControllerDataSource, UIPageView
         guard shown != first else { return }
         let leaves = (first..<min(first + perScreen, count)).map(leaf)
         let before = book.viewControllers ?? []
-        let animated = animated && shown != nil
+        let animated = animated && shown != nil && !isStill
         isTurning = animated
         book.setViewControllers(leaves, direction: first > (shown ?? 0) ? .forward : .reverse, animated: animated) { [weak self] _ in
             // UIKit calls this on the main thread, once the leaf has turned. The bookmark may have

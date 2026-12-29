@@ -28,7 +28,7 @@ public struct TakenPieces: View {
         }
         .frame(height: size, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: spoken))
+        .accessibilityLabel(Text(verbatim: "\(packageString("Captured")): \(spoken)"))
         .accessibilityHidden(pieces.isEmpty && lead == nil)
     }
 
@@ -67,7 +67,7 @@ public struct TakenPieces: View {
         return groups
     }
 
-    /// For VoiceOver: "Pawn, Pawn, Knight, +2".
+    /// For VoiceOver, after "Captured": "Pawn, Pawn, Knight, +2".
     private var spoken: String {
         let names = pieces.compactMap { variant.kind(withID: $0.kind)?.localizedName }
         return (names + (lead.map { ["+\($0)"] } ?? [])).joined(separator: ", ")

@@ -92,7 +92,7 @@ struct JoinMenu: View {
             }
             .crossPlatformHoverEffect()
             .accessibilityLabel(Text("Enter Code"))
-            .accessibilityValue(Text(verbatim: code))
+            .accessibilityValue(Text(verbatim: CodeSlots.spoken(code)))
             .accessibilityIdentifier(A11y.Online.codeSlots)
             .transition(.menuWordsReplace)
         case .searching:
@@ -228,6 +228,7 @@ private struct NearbyStatus: View {
     var body: some View {
         MenuStatusFace(title: title, caption: caption, isBusy: trouble == nil)
             .accessibilityIdentifier(A11y.Online.nearbyStatus)
+            .takesVoiceOverFocus()
     }
 
     private var trouble: NearbyTrouble? { match?.trouble }

@@ -109,18 +109,18 @@ private extension View {
 /// "Searching for opponent", then one, two and three dots, over and over; with less motion, all
 /// three, still. VoiceOver hears the words alone.
 private struct SearchingWords: View {
-    @AppStorage(.lowMotionEnabled) private var lowMotion: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ReducesMotion private var reducesMotion: Bool
 
     var body: some View {
         let words = NSLocalizedString("Searching for opponent", comment: "Random matchmaking searching text")
         TimelineView(.periodic(from: .now, by: 0.5)) { timeline in
-            let dots = lowMotion || reduceMotion ? 3 : Int(timeline.date.timeIntervalSinceReferenceDate * 2) % 4
+            let dots = reducesMotion ? 3 : Int(timeline.date.timeIntervalSinceReferenceDate * 2) % 4
             Text(Self.line(words, dots: dots))
         }
         .font(.phone(.title2, design: .serif, weight: .semibold))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: words))
+        .takesVoiceOverFocus()
     }
 
     /// All three dots are always there, some of them clear, so that the words stand still.

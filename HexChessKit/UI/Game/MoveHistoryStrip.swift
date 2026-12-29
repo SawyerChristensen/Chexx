@@ -115,6 +115,7 @@ public struct MoveHistoryStrip: View {
         // One element whose value is every move, so VoiceOver reads the game in one go and a UI
         // test can wait for a move without scrolling to it.
         .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
         .accessibilityValue(moves.joined(separator: " "))
         .accessibilityIdentifier(A11y.Game.moveHistory)
     }

@@ -88,6 +88,7 @@ struct LeaderboardRow: View {
             Text(verbatim: "\(entry.elo)")
                 .font(.phone(.body, design: .serif, weight: .semibold))
                 .monospacedDigit()
+                .accessibilityLabel(Text("Elo: \(String(entry.elo))"))
         }
         .padding(.horizontal, 16)
         .frame(minHeight: height)

@@ -100,6 +100,8 @@ private struct ProfileError: View {
                 .font(.phone(.footnote))
                 .foregroundStyle(.red)
                 .multilineTextAlignment(.center)
+                .onAppear { Speech.say(account.errorMessage) }
+                .onChange(of: account.errorMessage) { Speech.say(account.errorMessage) }
         }
     }
 }

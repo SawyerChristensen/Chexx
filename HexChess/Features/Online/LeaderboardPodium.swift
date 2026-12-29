@@ -23,6 +23,7 @@ struct LeaderboardPodium: View {
                 }
             }
         }
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -56,9 +57,12 @@ private struct PodiumPlace: View {
             Text(verbatim: "\(entry.elo)")
                 .font(.phone(rank == 1 ? .title2 : .title3, design: .serif, weight: .bold))
                 .monospacedDigit()
+                .accessibilityLabel(Text("Elo: \(String(entry.elo))"))
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
+        // First, second, third, though second stands at the left; and the podium before the list.
+        .accessibilitySortPriority(Double(4 - rank))
     }
 
     private var height: CGFloat { width * CGFloat(3).squareRoot() / 2 }

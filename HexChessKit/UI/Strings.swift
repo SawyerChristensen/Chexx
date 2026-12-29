@@ -7,7 +7,8 @@ extension PieceKind {
 }
 
 extension Side {
-    var localizedName: String { packageString(name) }
+    /// "White" or "Black", in the player's language.
+    public var localizedName: String { packageString(name) }
 }
 
 extension Variant {

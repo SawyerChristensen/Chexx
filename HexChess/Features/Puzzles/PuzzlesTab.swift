@@ -18,6 +18,7 @@ struct PuzzlesTab: View {
 
     @AppStorage(.highlightEnabled) private var highlightEnabled: Bool
     @AppStorage(.lowMotionEnabled) private var lowMotionEnabled: Bool
+    @ReducesMotion private var reducesMotion: Bool
     @AppStorage(.coordinatesEnabled) private var coordinatesEnabled: Bool
     /// The system's bars run down the side of the screen (`readsVerticalBar(_:)`).
     @State private var hasVerticalBar = false
@@ -86,7 +87,8 @@ struct PuzzlesTab: View {
             game: session.game, orientation: session.puzzle.solver,
             movable: session.canMove ? [session.puzzle.solver] : [],
             showsLegalMoves: highlightEnabled, showsCoordinates: coordinatesEnabled,
-            lowMotion: lowMotionEnabled, hint: session.hint
+            // A wrong move taken back, or the arrow's, is told by the status and the arrow.
+            lowMotion: lowMotionEnabled, hint: session.hint, speech: .playedMoves
         ) { move in
             Task { await session.play(move) }
         }
@@ -123,10 +125,11 @@ struct PuzzlesTab: View {
                 Text(session.puzzle.solver == .white ? sideToMove.white : sideToMove.black)
                     .font(.phone(.title2, design: .serif, weight: .semibold))
                     .foregroundStyle(Color.primary)
+                    .accessibilityAddTraits(.isHeader)
                 goal(of: session)
                     .font(.phone(.body, design: .serif))
                     .contentTransition(.numericText(countsDown: true))
-                    .animation(lowMotionEnabled ? nil : .default, value: session.movesLeft)
+                    .animation(reducesMotion ? nil : .default, value: session.movesLeft)
                     .accessibilityIdentifier(A11y.Puzzle.goal)
             }
         }

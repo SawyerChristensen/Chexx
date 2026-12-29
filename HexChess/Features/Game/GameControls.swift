@@ -130,18 +130,20 @@ struct GameControls: View {
             isLit: isLit, track: track, wordsOnAccent: onAccent, action: action, symbol: symbol)
     }
 
-    /// The two answers to `question`, in the row's place: the way out of it first, then, filled,
-    /// the one that goes through with it.
+    /// The two answers to `question`, in the row's place: the way out of it first, which VoiceOver
+    /// goes to, then, filled, the one that goes through with it.
     @ViewBuilder
     private func answers(to question: Question) -> some View {
         switch question {
         case .resign:
             answer(Text("Cancel"), A11y.Game.cancel) {}
+                .takesVoiceOverFocus()
             answer(Text("Resign"), A11y.Game.confirmResign, fill: .red, words: .white) {
                 controller.resign()
             }
         case .offerDraw:
             answer(Text("Cancel"), A11y.Game.cancel) {}
+                .takesVoiceOverFocus()
             answer(Text("Offer Draw"), A11y.Game.confirmDraw, fill: theme.accent, words: onAccent) {
                 controller.offerDraw()
             }
@@ -149,6 +151,7 @@ struct GameControls: View {
             answer(Text("Decline"), A11y.Game.declineDraw) {
                 controller.answerDraw(accepting: false)
             }
+            .takesVoiceOverFocus()
             answer(Text("Accept Draw"), A11y.Game.acceptDraw, fill: theme.accent, words: onAccent) {
                 controller.answerDraw(accepting: true)
             }

@@ -1,4 +1,9 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#else
+import AppKit
+#endif
 
 /// The colours the board is drawn in, and what goes with them: the menu's buttons and pickers, the
 /// icons in the top bar, a game's bars and its game-over card, the Live Activity. Chosen in
@@ -26,14 +31,22 @@ public enum AppTheme: String, CaseIterable, Codable, Sendable {
     public var lightTile: Color { tiles[2] }
 
     /// For what is filled, framed or picked out: the page's main button, an outlined button's
-    /// frame, the top bar's icons, a piece to promote to. Beige's is its middle tile.
+    /// frame, the top bar's icons, a piece to promote to. Beige's is its middle tile. With the
+    /// system's Increase Contrast on, in light mode it is as dark as the words (`words(in:)`), so
+    /// that white words read on it, and it reads on white.
     public var accent: Color {
         switch self {
-        case .beige: Color(hex: 0xE8AB6F)
-        case .green: Color(hex: 0x7FA650)
-        case .blue: Color(hex: 0x7392B2)
+        case .beige: Self.beigeAccent
+        case .green: Self.greenAccent
+        case .blue: Self.blueAccent
         }
     }
+
+    // Made once: a colour that asks the system is equal only to itself, and a new one each time
+    // would have every view that takes it drawn again.
+    private static let beigeAccent = Color(hex: 0xE8AB6F, increasedContrast: 0xA3662E)
+    private static let greenAccent = Color(hex: 0x7FA650, increasedContrast: 0x4C7529)
+    private static let blueAccent = Color(hex: 0x7392B2, increasedContrast: 0x3F5F80)
 
     /// The accent darkened, for words on white, where the accent itself is too faint to read: an
     /// outlined button's, a chosen option's. In dark mode the accent itself reads.
@@ -89,5 +102,23 @@ private extension Color {
         self.init(
             red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255,
             blue: Double(hex & 0xFF) / 255)
+    }
+
+    /// `hex`, or `increasedContrast` in light mode with the system's Increase Contrast on.
+    init(hex: UInt32, increasedContrast: UInt32) {
+        #if canImport(UIKit)
+        let (usual, increased) = (UIColor(Color(hex: hex)), UIColor(Color(hex: increasedContrast)))
+        self.init(uiColor: UIColor { traits in
+            traits.accessibilityContrast == .high && traits.userInterfaceStyle != .dark ? increased : usual
+        })
+        #else
+        let (usual, increased) = (NSColor(Color(hex: hex)), NSColor(Color(hex: increasedContrast)))
+        self.init(nsColor: NSColor(name: nil) { appearance in
+            let shown = appearance.bestMatch(from: [
+                .aqua, .darkAqua, .accessibilityHighContrastAqua, .accessibilityHighContrastDarkAqua,
+            ])
+            return shown == .accessibilityHighContrastAqua ? increased : usual
+        })
+        #endif
     }
 }

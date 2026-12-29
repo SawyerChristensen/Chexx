@@ -91,6 +91,7 @@ struct AchievementHeading: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("Achievements")
                     .font(.phone(.title2, design: .serif, weight: .semibold))
+                    .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Text(verbatim: "\(earned)/\(achievementManager.achievements.count)")
                     .font(.phone(.subheadline, weight: .semibold))
@@ -136,6 +137,8 @@ private struct AchievementRow: View {
             badgeView
                 .frame(width: badgeSide, height: badgeSide)
                 .clipShape(Circle())
+                // The row's value says whether it is earned.
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: achievement.isHidden ? "???" : achievement.title)
@@ -153,6 +156,7 @@ private struct AchievementRow: View {
                 Image(systemName: "checkmark.seal.fill")
                     .font(.phone(.title3))
                     .foregroundStyle(Medal.color(forPlace: 1).gradient)
+                    .accessibilityHidden(true)
             }
         }
         .padding(.horizontal, 14)

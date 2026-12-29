@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// One choice in a submenu: a small caption over its control, as wide as the menu's buttons.
+/// One choice in a submenu: a small caption over its control, as wide as the menu's buttons. The
+/// caption is the control's name to VoiceOver, said as it comes to one of its options.
 struct MenuOption<Control: View>: View {
     let title: LocalizedStringKey
     @ViewBuilder let control: Control
@@ -17,8 +18,11 @@ struct MenuOption<Control: View>: View {
             Text(title)
                 .font(.system(size: 18 * scale, weight: .medium, design: .serif))
                 .foregroundStyle(.secondary)
+                // Said with the control, which it names.
+                .accessibilityHidden(true)
             control
                 .frame(maxWidth: .infinity)
+                .accessibilityLabel(Text(title))
         }
     }
 }

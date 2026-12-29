@@ -28,9 +28,13 @@ struct CountryPickerSheet: View {
                         if country == selection {
                             Image(systemName: "checkmark")
                                 .foregroundStyle(.tint)
+                                .accessibilityHidden(true)
                         }
                     }
                 }
+                // The name alone: the flag before it is read out as the same name again.
+                .accessibilityLabel(country == .noFlag ? Text("None") : Text(verbatim: country.localizedName))
+                .accessibilityAddTraits(country == selection ? .isSelected : [])
             }
             .searchable(text: $searchText)
             .navigationTitle("Country")

@@ -25,6 +25,7 @@ struct MessageComposer {
         layout.caption = NSLocalizedString("Let's Play Hex Chess!", comment: "iMessage layout text")
         message.layout = MSMessageLiveLayout(alternateLayout: layout)
         message.summaryText = NSLocalizedString("Let's Play Hex Chess!", comment: "1st iMessage summary text")
+        message.accessibilityLabel = layout.caption
         message.url = try? MessageGame.invitation(from: senderID).url()
         return message
     }
@@ -34,7 +35,11 @@ struct MessageComposer {
     func move(_ game: MessageGame, in session: MSSession) -> MSMessage? {
         guard let url = try? game.link.url() else { return nil }
         let message = MSMessage(session: session)
-        message.layout = MSMessageLiveLayout(alternateLayout: template(for: game))
+        let layout = template(for: game)
+        message.layout = MSMessageLiveLayout(alternateLayout: layout)
+        // What VoiceOver says of the bubble where this app does not draw it: its picture says
+        // nothing.
+        message.accessibilityLabel = Speech.sentences(layout.caption, layout.subcaption)
         // What a folded bubble says: the move, "Knight took pawn on f5", or that the game was
         // given up, "White wins by Resignation!".
         message.summaryText = resignation(in: game) ?? game.game.lastMoveLine

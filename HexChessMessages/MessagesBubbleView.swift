@@ -112,6 +112,8 @@ struct MessagesBubbleView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(Text(verbatim: bubble.spoken))
+        .accessibilityInputLabels([Text("Hex Chess"), Text(verbatim: bubble.spoken)])
+        .accessibilityAction(.default, open)
     }
 
     private var caption: some View {

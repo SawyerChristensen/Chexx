@@ -31,6 +31,9 @@ struct MessagesSettingsButton: View {
         }
         .buttonStyle(MessagesButtonPress())
         .accessibilityLabel(Text("Settings"))
+        .accessibilityShowsLargeContentViewer {
+            Label("Settings", systemImage: "gearshape.fill")
+        }
         .accessibilityIdentifier(A11y.Messages.settings)
     }
 }
@@ -83,6 +86,8 @@ struct MessagesSettingsCard: View {
             in: RoundedRectangle(cornerRadius: 28, style: .continuous))
         .shadow(color: .black.opacity(0.18), radius: 28, y: 10)
         .padding(isCompact ? 8 : 20)
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
         .accessibilityAction(.escape, close)
     }
 
@@ -165,6 +170,7 @@ struct MessagesSettingsCard: View {
             label("Theme", systemImage: "paintpalette")
             Spacer(minLength: 0)
             ThemePicker(selection: $theme)
+                .accessibilityLabel(Text("Theme"))
         }
         .padding(.vertical, isCompact ? 2 : 6)
     }
@@ -219,6 +225,7 @@ struct MessagesSettingsCard: View {
             Image(systemName: systemImage)
                 .foregroundStyle(theme.accent)
                 .frame(width: 28)
+                .accessibilityHidden(true)
             Text(title)
         }
     }

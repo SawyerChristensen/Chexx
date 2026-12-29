@@ -42,6 +42,10 @@ struct GameOverCard: View {
             card
                 .padding(.horizontal, 28)
         }
+        // Over the board, which VoiceOver leaves alone until the card is put away.
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape, close)
     }
 
     private var card: some View {
@@ -58,6 +62,7 @@ struct GameOverCard: View {
                     .minimumScaleFactor(0.7)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier(A11y.GameOver.result)
+                    .takesVoiceOverFocus()
             }
             score
             if !rating.isEmpty {

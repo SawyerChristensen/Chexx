@@ -1,4 +1,5 @@
 import AuthenticationServices
+import HexChessUI
 import SwiftUI
 
 /// Signing in with Google or Apple: for a 1.x player coming back to the account they made with one
@@ -21,6 +22,8 @@ struct SignInForm: View {
                     .font(.system(size: 15 * scale))
                     .foregroundStyle(.red)
                     .multilineTextAlignment(.center)
+                    .onAppear { Speech.say(account.errorMessage) }
+                    .onChange(of: account.errorMessage) { Speech.say(account.errorMessage) }
             }
         }
         .frame(maxWidth: MenuButtonLabel.width * scale)
@@ -59,6 +62,7 @@ struct GoogleButton: View {
                 Image("google_logo")
                     .resizable()
                     .frame(width: 24 * scale, height: 24 * scale)
+                    .accessibilityHidden(true)
                 Text(title)
                     .font(.system(size: 19 * scale, weight: .medium))
             }

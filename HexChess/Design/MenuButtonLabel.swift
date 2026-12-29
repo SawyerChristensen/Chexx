@@ -57,7 +57,9 @@ struct MenuButtonLabel: View {
     var body: some View {
         HStack(spacing: size.symbolGap * scale) {
             if let systemImage {
+                // The words say it all to VoiceOver, as with the trailing one.
                 symbol(systemImage)
+                    .accessibilityHidden(true)
             }
             Text(title)
             if let trailingImage {
@@ -75,6 +77,14 @@ struct MenuButtonLabel: View {
         .overlay {
             if isWaiting { MenuButtonSpinner() }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(title))
+        .accessibilityValue(isWaiting ? Text("Waiting") : Text(verbatim: ""))
+        // The menu's type does not grow with the text size: held, a button shows its words large.
+        .accessibilityShowsLargeContentViewer {
+            if let image = systemImage ?? trailingImage { Image(systemName: image) }
+            Text(title)
+        }
     }
 
     private func symbol(_ name: String) -> some View {
@@ -91,6 +101,8 @@ struct MenuButtonSpinner: View {
     var body: some View {
         ProgressView()
             .tint(colorScheme == .dark ? MenuBackground.color(colorScheme) : .white)
+            // What is waited on is said by the words beside it, or the button's value.
+            .accessibilityHidden(true)
     }
 }
 

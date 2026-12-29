@@ -118,6 +118,8 @@ struct MessagesButtonLabel: View {
         .frame(height: size.height)
         .background { face }
         .contentShape(HexagonEdgeRectangleShape())
+        // The words do not grow with the text size: held, a button shows them large.
+        .accessibilityShowsLargeContentViewer { Text(title) }
     }
 
     /// An outlined button's words: the darkened accent, or in dark mode white inside the accent's
@@ -178,14 +180,14 @@ struct WaitingWords: View {
     /// One in a bubble, whose height is fixed.
     var lineLimit = 1
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ReducesMotion private var reducesMotion: Bool
 
     private static let beat = 0.6
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: Self.beat)) { timeline in
-            // Reduce Motion: the three dots, still.
-            let dots = reduceMotion ? 3 : Int(timeline.date.timeIntervalSinceReferenceDate / Self.beat) % 4
+            // With less motion the three dots, still.
+            let dots = reducesMotion ? 3 : Int(timeline.date.timeIntervalSinceReferenceDate / Self.beat) % 4
             ViewThatFits(in: .horizontal) {
                 balanced(dots)
                 // A little too long: the words keep the middle, and the last dots are typed a
@@ -255,11 +257,11 @@ private struct Overhanging: Layout {
 struct WaitingDots: View {
     var size: CGFloat = 6
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ReducesMotion private var reducesMotion: Bool
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.3)) { timeline in
-            let lit = reduceMotion ? -1 : Int(timeline.date.timeIntervalSinceReferenceDate / 0.3) % 4
+            let lit = reducesMotion ? -1 : Int(timeline.date.timeIntervalSinceReferenceDate / 0.3) % 4
             HStack(spacing: size * 0.6) {
                 ForEach(0..<3, id: \.self) { dot in
                     Circle()

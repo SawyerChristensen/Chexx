@@ -13,6 +13,7 @@ public struct BoardView: View {
     private let lowMotion: Bool
     private let hint: BoardHint?
     private let passesIdleTouches: Bool
+    private let speech: BoardSpeech
     private let onPickUp: (Cell?) -> Void
     private let onMove: (Move) -> Void
 
@@ -27,6 +28,7 @@ public struct BoardView: View {
     @GestureState private var isTouching = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiatesWithoutColor
     @Environment(\.dragMeter) private var meter
     @Environment(\.appTheme) private var theme
 
@@ -41,13 +43,14 @@ public struct BoardView: View {
     ///   - passesIdleTouches: Whether a touch that would do nothing, while nothing is picked up,
     ///     goes to what holds the board: on a page that scrolls, a swipe that starts on an empty
     ///     tile scrolls it (`touchArea`).
+    ///   - speech: Which moves VoiceOver says as the board shows them.
     ///   - onPickUp: Called with the piece's tile, or nil when it is put down.
     ///   - onMove: Called with a legal move.
     public init(
         game: Game, orientation: Side = .white, movable: Set<Side> = [.white, .black],
         showsLegalMoves: Bool = true, showsLastMove: Bool = true, showsCoordinates: Bool = false,
         lowMotion: Bool = false, hint: BoardHint? = nil, passesIdleTouches: Bool = false,
-        onPickUp: @escaping (Cell?) -> Void = { _ in }, onMove: @escaping (Move) -> Void
+        speech: BoardSpeech = .everyStep, onPickUp: @escaping (Cell?) -> Void = { _ in }, onMove: @escaping (Move) -> Void
     ) {
         self.game = game
         self.orientation = orientation
@@ -58,6 +61,7 @@ public struct BoardView: View {
         self.lowMotion = lowMotion
         self.hint = hint
         self.passesIdleTouches = passesIdleTouches
+        self.speech = speech
         self.onPickUp = onPickUp
         self.onMove = onMove
     }
@@ -98,8 +102,9 @@ public struct BoardView: View {
                 Group {
                     turnedBoard(layout)
                     BoardAccessibility(
-                        game: game, layout: layout, orientation: orientation, selected: interaction.selected,
-                        touch: touch)
+                        game: game, layout: layout, orientation: orientation, movable: movable,
+                        interaction: interaction, showsLegalMoves: showsLegalMoves, showsLastMove: showsLastMove,
+                        touch: touch, putDown: putDown)
                 }
                 .neverMirrored()
                 // Its words go the language's way, as the rest of the app's do.
@@ -113,7 +118,11 @@ public struct BoardView: View {
         // Nothing stays picked up on a board that takes no moves: one that has just been stepped
         // back to an earlier move may show the very position it showed before.
         .onChange(of: movable) { if movable.isEmpty { putDown() } }
-        .onChange(of: interaction.selected) { onPickUp(interaction.selected) }
+        .onChange(of: interaction.selected) {
+            onPickUp(interaction.selected)
+            sayLegalMoves()
+        }
+        .onChange(of: game.moves) { old, new in sayLastMove(isBack: new.count < old.count) }
         .onChange(of: isTouching) {
             frameRate.set(active: isTouching)
             if !isTouching && isPressed { cancelTouch() }
@@ -123,7 +132,7 @@ public struct BoardView: View {
         // A wiggle VoiceOver cannot see: it says the piece's tile instead.
         .onChange(of: hint) {
             guard let hint else { return }
-            AccessibilityNotification.Announcement(BoardAccessibility.label(for: hint.cell, in: game)).post()
+            Speech.say(BoardAccessibility.label(for: hint.cell, in: game))
         }
     }
 
@@ -134,6 +143,7 @@ public struct BoardView: View {
         return ZStack {
             BoardTiles(board: game.board, layout: layout)
             BoardTint(tiles: lastMoveTiles, color: theme.lastMove, layout: layout)
+            if differentiatesWithoutColor { outlines(layout) }
             BoardMateTile(tile: matedKing, layout: layout, reducesMotion: reducesMotion)
             if showsCoordinates {
                 BoardCoordinates(board: game.board, layout: layout, turn: turn, reducesMotion: reducesMotion)
@@ -157,6 +167,15 @@ public struct BoardView: View {
         .gesture(dragGesture(layout))
         .rotationEffect(turn)
         .animation(reducesMotion ? nil : BoardTheme.turn, value: orientation)
+    }
+
+    /// With Differentiate Without Color, a line round what is otherwise told by colour alone: thin
+    /// round the last move's tiles, thick and broken round each piece that may be taken.
+    private func outlines(_ layout: BoardLayout) -> some View {
+        ZStack {
+            BoardOutline(tiles: lastMoveTiles, layout: layout)
+            BoardOutline(tiles: Array(takeable), layout: layout, isBroken: true)
+        }
     }
 
     private var reducesMotion: Bool { lowMotion || reduceMotion }
@@ -249,7 +268,10 @@ public struct BoardView: View {
         case .nothing: break
         case .move(let move): onMove(move)
         case .promotion(let moves): promotion = moves
-        case .refused: refusals += 1
+        case .refused:
+            refusals += 1
+            // The buzz alone does not say what it is about.
+            Speech.say(packageString("Can't move there"))
         }
     }
 
@@ -270,6 +292,40 @@ public struct BoardView: View {
         promotion = []
         drag.location = nil
     }
+}
+
+// MARK: - VoiceOver
+
+extension BoardView {
+    /// The move just played, or, once the player has stepped back or taken a move back, the one the
+    /// board now stands after. One made by a side that nobody here plays comes unasked for, and is
+    /// said to the end, as is one that ends the game.
+    private func sayLastMove(isBack: Bool) {
+        guard speech == .everyStep || speech == .playedMoves && !isBack else { return }
+        let isAnswer = game.lastMove.map {
+            !movable.contains($0.piece.side) && movable.contains(game.sideToMove)
+        } ?? false
+        Speech.say(
+            game.spokenLastMove ?? packageString("First move"),
+            isAnswer || game.outcome != nil ? .urgent : .normal)
+    }
+
+    /// "Legal moves, 6", as a piece is picked up: where a sighted player sees the dots.
+    private func sayLegalMoves() {
+        guard showsLegalMoves, interaction.selected != nil else { return }
+        Speech.say("\(packageString("Legal moves")), \(interaction.targets.count)", .queued)
+    }
+}
+
+/// Which moves VoiceOver says as a board shows them (`BoardView`).
+public enum BoardSpeech: Sendable {
+    /// None: a picture of a game.
+    case nothing
+    /// Each as it is played, but nothing as one is taken back, which something else speaks of.
+    case playedMoves
+    /// Each as it is played, and, stepping through a game or taking a move back, the move the board
+    /// then stands after.
+    case everyStep
 }
 
 /// A piece the player is pointed to, as a puzzle's hint points to the piece to move. It is not

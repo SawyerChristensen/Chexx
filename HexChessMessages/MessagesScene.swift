@@ -151,7 +151,8 @@ struct MessagesScene: View {
         return BoardView(
             game: scene.boardGame, orientation: scene.boardSide, movable: movable,
             showsLegalMoves: showsLegalMoves, showsCoordinates: showsCoordinates && isTable && isAtRest,
-            lowMotion: lowMotion, onMove: { scene.table?.play($0) }
+            // In the menus the menu says what happened (`MessagesMenuPanel`).
+            lowMotion: lowMotion, speech: isTable ? .everyStep : .nothing, onMove: { scene.table?.play($0) }
         )
         .frame(width: frame.width, height: frame.height)
         .scaleEffect(

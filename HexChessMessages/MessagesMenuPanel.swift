@@ -76,6 +76,7 @@ struct MessagesMenuPanel: View {
                 .offset(y: buttonsRaise)
         }
         .animation(.easeInOut(duration: 0.2), value: menu)
+        .onChange(of: menu) { Speech.say(news, .urgent) }
         // The room is the keyboard's: the largest text sizes are held to what fits it.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
@@ -84,6 +85,19 @@ struct MessagesMenuPanel: View {
         switch menu {
         case .yourTurn, .check: isLarge ? 0 : -Self.compactButtonsRaise
         default: 0
+        }
+    }
+
+    /// What VoiceOver says as the menu changes, since it changes by itself: a move arrives, one is
+    /// sent, the invitation is ready to send. The menu's own words, the move made with them.
+    private var news: String {
+        switch menu {
+        case .start: ""
+        case .invitationWaits: NSLocalizedString("Send the invitation", comment: "Hint under Start Game")
+        case .yourTurn: Speech.sentences(lastMove, NSLocalizedString("Your turn", comment: "Menu status"))
+        case .check: Speech.sentences(lastMove, NSLocalizedString("Check!", comment: "Menu status"))
+        case .waiting: NSLocalizedString("Waiting for opponent", comment: "Waiting text in iMessage")
+        case .over(let result): result
         }
     }
 

@@ -14,7 +14,7 @@ struct StreakBadge: View {
     /// VoiceOver and to say where it is.
     var isClear = false
 
-    @AppStorage(.lowMotionEnabled) private var lowMotionEnabled: Bool
+    @ReducesMotion private var reducesMotion: Bool
 
     static let symbol = "flame.fill"
     static let flameColor = Color.orange
@@ -43,14 +43,14 @@ struct StreakBadge: View {
             Image(systemName: Self.symbol)
                 .font(Self.font)
                 .foregroundStyle(isClear ? Color.clear : Self.flameColor)
-                .symbolEffect(.bounce, value: lowMotionEnabled ? 0 : count)
+                .symbolEffect(.bounce, value: reducesMotion ? 0 : count)
             Self.number(count)
                 .foregroundStyle(isClear ? Color.clear : Color.primary)
         }
         .padding(.horizontal, Self.sidePadding)
         .frame(height: Self.height)
         .background(isClear ? Color.clear : Self.tint(isLit: isLit), in: Capsule())
-        .animation(lowMotionEnabled ? nil : .snappy, value: count)
+        .animation(reducesMotion ? nil : .snappy, value: count)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Puzzle streak: \(count)"))
         .accessibilityIdentifier(A11y.Puzzle.streak)

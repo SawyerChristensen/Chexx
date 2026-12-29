@@ -108,7 +108,7 @@ final class OnlineUITests: HexChessUITestCase {
 
         // Into the field out of sight behind the slots, which has the keyboard.
         app.textFields[A11y.Online.codeField].typeText("abc1def")
-        XCTAssertEqual(slots.value as? String, "ABCDEF", "letters only, as capitals")
+        XCTAssertEqual(slots.value as? String, "A B C D E F", "letters only, as capitals, said one by one")
         XCTAssertTrue(app.buttons[A11y.Online.confirmJoin].isEnabled, "Join takes six letters")
 
         app.buttons[A11y.Online.confirmJoin].tap()
@@ -131,10 +131,10 @@ final class OnlineUITests: HexChessUITestCase {
 
         let slots = element(A11y.Online.codeSlots, in: app)
         require(slots, "Join's slots, with the invite's code")
-        XCTAssertEqual(slots.value as? String, "ABCDEF", "the code, as capitals")
+        XCTAssertEqual(slots.value as? String, "A B C D E F", "the code, as capitals")
         require(app.alerts.firstMatch, "the alert for a code nobody made")
         app.alerts.firstMatch.buttons.firstMatch.tap()
-        XCTAssertEqual(slots.value as? String, "ABCDEF", "the code is still there")
+        XCTAssertEqual(slots.value as? String, "A B C D E F", "the code is still there")
     }
 
     /// Bluetooth finds the one who is always looking under UI test, and the board opens with them

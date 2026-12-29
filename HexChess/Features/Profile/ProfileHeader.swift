@@ -56,6 +56,7 @@ struct ProfileHeader: View {
             .font(.phone(.title, design: .serif, weight: .semibold))
             .lineLimit(1)
             .minimumScaleFactor(0.6)
+            .accessibilityAddTraits(.isHeader)
             .accessibilityIdentifier(A11y.Profile.name)
     }
 }
@@ -92,6 +93,7 @@ private struct EditableName: View {
                     .font(.phone(.title, design: .serif, weight: .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
+                    .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier(A11y.Profile.name)
                 Button {
                     newName = account.displayName

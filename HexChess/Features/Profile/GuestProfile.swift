@@ -21,6 +21,7 @@ struct GuestProfile: View {
                 ProfileAvatar(image: nil, url: nil, name: "", width: avatarWidth)
                 Text("Guest")
                     .font(.phone(.title, design: .serif, weight: .semibold))
+                    .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier(A11y.Profile.name)
             }
             gameCenterCard
@@ -34,6 +35,7 @@ struct GuestProfile: View {
             } icon: {
                 Image(systemName: "gamecontroller.fill")
                     .foregroundStyle(theme.accent)
+                    .accessibilityHidden(true)
             }
             .font(.phone(.subheadline))
             .foregroundStyle(.secondary)
@@ -68,6 +70,7 @@ struct ReturningSignIn: View {
                     Text("Signed in before 2.0?")
                     Image(systemName: "chevron.down")
                         .rotationEffect(.degrees(showsReturningSignIn ? 180 : 0))
+                        .accessibilityHidden(true)
                 }
                 .font(.phone(.footnote, weight: .medium))
                 .foregroundStyle(.secondary)

@@ -49,6 +49,34 @@ final class ThemeChoiceTests: XCTestCase {
         XCTAssertEqual(AppTheme.chosen(in: defaults), .beige)
     }
 
+    /// With the system's Increase Contrast on, the accent darkens in light mode, so that white words
+    /// read on it; in dark mode, where the page's black is on it already, it stays. Off, it is the
+    /// theme's own in both.
+    func testTheAccentDarkensWithIncreasedContrast() throws {
+        func accent(_ theme: AppTheme, _ style: UIUserInterfaceStyle, _ contrast: UIAccessibilityContrast) -> UIColor {
+            UIColor(theme.accent).resolvedColor(with: UITraitCollection {
+                $0.userInterfaceStyle = style
+                $0.accessibilityContrast = contrast
+            })
+        }
+        for theme in AppTheme.allCases {
+            let usual = accent(theme, .light, .normal)
+            XCTAssertEqual(accent(theme, .dark, .normal), usual, theme.rawValue)
+            XCTAssertEqual(accent(theme, .dark, .high), usual, theme.rawValue)
+            let increased = accent(theme, .light, .high)
+            XCTAssertGreaterThanOrEqual(try contrastWithWhite(increased), 4.5, theme.rawValue)
+            XCTAssertLessThan(try contrastWithWhite(usual), 4.5, theme.rawValue)
+        }
+    }
+
+    /// WCAG's contrast ratio of a colour with white.
+    private func contrastWithWhite(_ color: UIColor) throws -> Double {
+        let parts = try XCTUnwrap(color.cgColor.converted(
+            to: XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB)), intent: .defaultIntent, options: nil)?.components)
+        let linear = parts.prefix(3).map { Double($0) }.map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+        return 1.05 / (0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2] + 0.05)
+    }
+
     /// UI tests start from a clean slate by removing every `SharedSetting`, the theme included.
     func testTheUITestsResetForgetsIt() {
         XCTAssertTrue(SharedSetting.allCases.contains(.theme))

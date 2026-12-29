@@ -11,7 +11,7 @@ struct TopCornerSymbol: View {
     /// The last SF Symbol shown, which goes as Game Center's bubbles come (`TopCorner.lastSymbol`).
     let lastSymbol: String
 
-    @AppStorage(.lowMotionEnabled) private var lowMotionEnabled: Bool
+    @ReducesMotion private var reducesMotion: Bool
     @Environment(\.appTheme) private var theme
     /// Counts the days the streak has grown while it was shown, for its flame to bounce.
     @State private var bounces = 0
@@ -20,8 +20,8 @@ struct TopCornerSymbol: View {
         ZStack {
             symbolOrStreak
                 // Away as the bubbles come in, as a replaced symbol goes; back once they have gone.
-                .scaleEffect(isBubbles && !lowMotionEnabled ? 0.4 : 1)
-                .blur(radius: isBubbles && !lowMotionEnabled ? 6 : 0)
+                .scaleEffect(isBubbles && !reducesMotion ? 0.4 : 1)
+                .blur(radius: isBubbles && !reducesMotion ? 6 : 0)
                 .opacity(isBubbles ? 0 : 1)
                 .animation(
                     isBubbles ? .easeIn(duration: 0.12) : .spring(duration: 0.32, bounce: 0.3).delay(0.16),
@@ -49,7 +49,7 @@ struct TopCornerSymbol: View {
         .background(streak.map { StreakBadge.tint(isLit: $0.isLit) } ?? .clear, in: Capsule())
         .onChange(of: streak) { old, new in
             // A day more, on the Puzzles tab; not the streak coming in from another tab's icon.
-            if let old, let new, new.count != old.count, !lowMotionEnabled { bounces += 1 }
+            if let old, let new, new.count != old.count, !reducesMotion { bounces += 1 }
         }
     }
 
@@ -87,7 +87,7 @@ struct TopCornerSymbol: View {
 
     /// One symbol out, then the next in. Only a fade with less motion, as Game Center's bubbles.
     private var turn: AnyTransition {
-        let change = lowMotionEnabled ? AnyTransition.opacity : .scale(scale: 0.3).combined(with: .opacity)
+        let change = reducesMotion ? AnyTransition.opacity : .scale(scale: 0.3).combined(with: .opacity)
         return .asymmetric(
             insertion: change.animation(.smooth(duration: 0.28).delay(0.12)),
             removal: change.animation(.easeIn(duration: 0.14)))

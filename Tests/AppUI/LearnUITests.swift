@@ -164,7 +164,10 @@ final class LearnUITests: HexChessUITestCase {
         let app = openLearn()
         turnWithContents(to: 8, in: app)
         let page = element(A11y.Learn.page(8), in: app)
-        func tile(_ name: String) -> XCUIElement { page.buttons[A11y.Board.tile(name)] }
+        // Of any kind: only a tile a touch does something on is a button (`BoardAccessibility`).
+        func tile(_ name: String) -> XCUIElement {
+            page.descendants(matching: .any)[A11y.Board.tile(name)]
+        }
         var swipes = 0
         while !(tile("e7").exists && tile("e7").isHittable && tile("e4").isHittable) && swipes < 6 {
             // Over the text, above the board, which takes a touch itself.

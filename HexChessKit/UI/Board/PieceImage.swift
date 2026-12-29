@@ -12,7 +12,9 @@ public struct PieceImage: View {
     }
 
     public var body: some View {
-        Image(name, bundle: .module)
+        // Decorative: whatever draws a piece says what it is, in words. An image left to name
+        // itself is read out as its file, "black_king".
+        Image(decorative: name, bundle: .module)
             .resizable()
             .interpolation(.high)
             .scaledToFit()

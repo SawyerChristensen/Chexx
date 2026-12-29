@@ -220,6 +220,21 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   Don't enlarge a phone's layout with `scaleEffect` to fill a Mac window: what is drawn off screen
   (a mask, a shadow, glass) is drawn at the small size and stretched, and Sawyer saw it blur. Give
   the Mac a layout and sizes of its own instead, as a game's panel has (`BoardPageArrangement.panel`).
+- **VoiceOver, Voice Control and the display settings are looked after by hand, and no test hears
+  them** (audited December 2026). What speaks is in `HexChessKit/UI/Accessibility`.
+  - The board (`BoardAccessibility`) is an element per tile, read rank by rank from the player's
+    side; only the tiles where a touch does something are buttons and offered to Voice Control and
+    Switch Control (`BoardStatus.isActive`). A `BoardView` says its own moves (`BoardSpeech`): one
+    that is only a picture, or whose screen says them, is given `.nothing` or `.playedMoves`, or a
+    move is heard twice.
+  - News nobody pressed for is said with `Speech.say`; a pop-up over the page is `.isModal`, closes
+    on the escape action and takes the focus (`takesVoiceOverFocus()`).
+  - A picture beside words is `Image(decorative:)` or hidden: one left alone is read out as its
+    file's name. (The simulator tool's `inspect` lists hidden children too.)
+  - Ask `@ReducesMotion`, not `lowMotionEnabled` alone, which misses the system's Reduce Motion.
+  - A button of fixed-size words or a bare icon has the Large Content Viewer. Whatever a colour
+    alone says needs an outline or a word too with Differentiate Without Color
+    (`BoardOutline`). The accent darkens with Increase Contrast (`AppTheme.accent`).
 - **Always build for the Mac.** A synchronized folder builds everything in it for every platform
   the target supports, so a file only iOS can build (a storyboard) fails the Mac build while every
   iOS build and test passes. There are no storyboards (Sawyer, December 2026). The launch screen

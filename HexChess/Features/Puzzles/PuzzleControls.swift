@@ -28,7 +28,7 @@ struct PuzzleActions: View {
     let session: PuzzleSession
     let arrangement: BoardPageArrangement
 
-    @AppStorage(.lowMotionEnabled) private var lowMotionEnabled: Bool
+    @ReducesMotion private var reducesMotion: Bool
     /// Counts the moves taken back, for the tap each gives.
     @State private var undos = 0
 
@@ -61,9 +61,9 @@ struct PuzzleActions: View {
     }
 
     /// The arrow coming in or going, and the buttons and the note giving way to each other: at
-    /// once under Low Motion.
+    /// once with less motion.
     private var animation: Animation? {
-        lowMotionEnabled ? nil : .smooth(duration: 0.35)
+        reducesMotion ? nil : .smooth(duration: 0.35)
     }
 
     private var row: some View {
@@ -117,6 +117,8 @@ struct PuzzleActions: View {
         Button {
             session.undo()
             undos += 1
+            Speech.say(session.puzzle.solver == .white
+                ? String(localized: "White to move") : String(localized: "Black to move"))
         } label: {
             // The words' size, and never dimmed: off only while a reply is on its way, as Hint and
             // Next move are, and none of them looks it (`PuzzleButtonPress`).
@@ -174,10 +176,19 @@ struct PuzzleStatus: View {
     /// Over the note beside the arrow, not over the whole row (`PuzzleActions`).
     let isBesideUndo: Bool
 
-    @AppStorage(.lowMotionEnabled) private var lowMotionEnabled: Bool
+    @ReducesMotion private var reducesMotion: Bool
 
     private enum Line: Equatable {
         case none, right, wrong, solved
+
+        /// What VoiceOver says as the line changes: after the move, which the board says.
+        var spoken: String {
+            switch self {
+            case .none, .solved: ""
+            case .right: String(localized: "Best move!")
+            case .wrong: String(localized: "Not quite. Try again!")
+            }
+        }
     }
 
     var body: some View {
@@ -190,9 +201,10 @@ struct PuzzleStatus: View {
             .minimumScaleFactor(0.5)
             .frame(maxWidth: .infinity)
             .padding(.leading, isBesideUndo ? PuzzleActions.statusShift : 0)
-            .animation(lowMotionEnabled ? nil : .smooth(duration: 0.35), value: line)
-            .animation(lowMotionEnabled ? nil : .smooth(duration: 0.35), value: isBesideUndo)
+            .animation(reducesMotion ? nil : .smooth(duration: 0.35), value: line)
+            .animation(reducesMotion ? nil : .smooth(duration: 0.35), value: isBesideUndo)
             .accessibilityIdentifier(A11y.Puzzle.status)
+            .onChange(of: line) { Speech.say(line.spoken, .queued) }
     }
 
     /// A puzzle over is "Checkmate!", whether the player made the mate or was shown it (Sawyer,

@@ -51,8 +51,7 @@ public struct LessonBoard: View {
     /// board was drawn at 60 (Instruments, December 2026).
     @State private var frameRate = FrameRateRequest()
 
-    @AppStorage(.lowMotionEnabled) private var lowMotion: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ReducesMotion private var reducesMotion: Bool
 
     /// The coordinates a drag is measured in: the board's own.
     private static let space = "lessonBoard"
@@ -122,8 +121,6 @@ public struct LessonBoard: View {
             putDown(animated: false)
         }
     }
-
-    private var reducesMotion: Bool { lowMotion || reduceMotion }
 
     /// The pieces where they are shown: a pawn being promoted on the tile it is going to.
     private var shownMen: [Lesson.Man] {
@@ -241,6 +238,7 @@ public struct LessonBoard: View {
     /// Let go where it may not go: put down, with a buzz.
     private func refuse() {
         refusals += 1
+        Speech.say(packageString("Can't move there"))
         putDown(animated: true)
     }
 
@@ -261,6 +259,7 @@ public struct LessonBoard: View {
     private func send(_ moves: [Move]) -> Bool {
         guard let move = moves.first, !isMoving, isLit, lit.contains(move.to) else { return false }
         isMoving = true
+        if move.promotion == nil { say(move) }
         // The dots go at once, as a game's do.
         selected = nil
         let promotes = move.promotion != nil
@@ -292,6 +291,7 @@ public struct LessonBoard: View {
     private func promote(_ move: Move) {
         withAnimation(reducesMotion ? nil : Self.fadeOut) { isAsking = false }
         promotion = []
+        say(move)
         lesson.play(move)
         light()
     }
@@ -325,6 +325,7 @@ public struct LessonBoard: View {
     private func accessibility(_ layout: BoardLayout) -> some View {
         let board = lesson.variant.board
         let size = layout.radius * 1.5
+        let order = board.readingOrder(seenFrom: .white)
         return ZStack {
             ForEach(shownMen) { man in
                 Color.clear
@@ -336,11 +337,12 @@ public struct LessonBoard: View {
                     .accessibilityIdentifier(A11y.Board.tile(board.name(of: man.cell)))
                     .position(layout.center(of: man.cell))
             }
-            ForEach(isLit ? lit : [], id: \.self) { cell in
+            ForEach(isLit ? order.filter(lit.contains) : [], id: \.self) { cell in
                 Color.clear
                     .frame(width: size, height: size)
                     .accessibilityElement()
                     .accessibilityLabel(board.name(of: cell))
+                    .accessibilityValue(packageString("Can move here"))
                     .accessibilityAddTraits(.isButton)
                     .accessibilityIdentifier(A11y.Board.tile(board.name(of: cell)))
                     .accessibilityAction { send(lesson.moves(to: cell)) }
@@ -348,6 +350,15 @@ public struct LessonBoard: View {
             }
         }
         .allowsHitTesting(false)
+    }
+
+    /// "Rook to f9", or "Pawn to d9, Queen": what a tap on a lit tile did.
+    private func say(_ move: Move) {
+        guard let piece = lesson.men.first(where: { $0.cell == move.from })?.piece,
+              let kind = lesson.variant.kind(withID: piece.kind) else { return }
+        let words = LiveGame.moveWords(kind, taking: nil, to: lesson.variant.board.name(of: move.to))
+        let became = move.promotion.flatMap { lesson.variant.kind(withID: $0) }?.localizedName
+        Speech.say([words, became].compactMap { $0 }.joined(separator: ", "))
     }
 
     /// For example "f6, White, Rook", as a game's board says it.

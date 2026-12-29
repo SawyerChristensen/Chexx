@@ -44,7 +44,7 @@ public struct BoardCloseUp: View {
                 footRoom: game.lastMove == nil ? Self.armyFootRoom : 0, in: space.size)
             BoardView(
                 game: replaysLastMove && !hasPlayed ? before : game, orientation: side, movable: [],
-                showsLegalMoves: false, lowMotion: lowMotion, onMove: { _ in }
+                showsLegalMoves: false, lowMotion: lowMotion, speech: .nothing, onMove: { _ in }
             )
             .frame(width: framing.boardSize.width, height: framing.boardSize.height)
             .position(

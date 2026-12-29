@@ -26,6 +26,8 @@ struct MenuHeader: View {
                 .resizable()
                 .scaledToFit()
                 .frame(height: (isFull ? 136 : 72) * scale)
+                // The name under it says what this is.
+                .accessibilityHidden(true)
                 // As the app opens, the launch screen's king flies here and becomes the logo
                 // (`LaunchCurtain`): until it lands, the logo is its to take the place of.
                 .opacity(launch?.hidesLogo == true ? 0 : 1)

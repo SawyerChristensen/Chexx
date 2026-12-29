@@ -39,6 +39,8 @@ struct PromotionPicker: View {
             Text(packageString("Choose a piece to promote to:"))
                 .font(.phone(.title3, design: .serif, weight: .semibold))
                 .foregroundStyle(Color.primary)
+                .accessibilityAddTraits(.isHeader)
+                .takesVoiceOverFocus()
             HStack(spacing: 6) {
                 ForEach(moves, id: \.self) { move in
                     button(for: move)

@@ -80,6 +80,8 @@ struct ProfileStats: View {
             HStack(spacing: 6) {
                 Text(verbatim: selectedCountry.emoji)
                     .font(.phone(.title3))
+                    // The name beside it, twice.
+                    .accessibilityHidden(true)
                 Text(verbatim: selectedCountry.localizedName)
                     .font(.phone(.headline, design: .serif))
                     .lineLimit(1)

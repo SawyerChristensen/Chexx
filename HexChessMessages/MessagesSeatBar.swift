@@ -56,6 +56,8 @@ struct MessagesSeatBar: View {
                     .font(.system(.title3, design: .serif).weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
+                    // With the side the king beside it shows.
+                    .accessibilityLabel(Text(verbatim: "\(spokenName), \(side.localizedName)"))
                 if hasTaken {
                     TakenPieces(pieces: taken, lead: lead, variant: variant)
                         .transition(.opacity)
@@ -71,6 +73,12 @@ struct MessagesSeatBar: View {
         .padding(.horizontal, Self.inset)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(A11y.Game.playerBar(side))
+    }
+
+    private var spokenName: String {
+        isPlayer
+            ? NSLocalizedString("You", comment: "The player on this device")
+            : NSLocalizedString("Opponent", comment: "The player on the other device")
     }
 
     private var king: some View {

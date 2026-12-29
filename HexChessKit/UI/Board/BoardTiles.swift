@@ -45,6 +45,25 @@ struct BoardTint: View {
     }
 }
 
+/// A line just inside each tile's edge, for whoever cannot tell the board's colours apart
+/// (Differentiate Without Color): thin, or thick and broken. Dark, which every shade of tile
+/// shows in every theme.
+struct BoardOutline: View {
+    let tiles: [Cell]
+    let layout: BoardLayout
+    var isBroken = false
+
+    var body: some View {
+        let width = layout.radius * (isBroken ? 0.2 : 0.1)
+        let dashes = isBroken ? [layout.radius * 0.5, layout.radius * 0.5] : []
+        ScaledToFrame(path: Path(tiles: tiles, in: layout, inset: width * 0.6), size: layout.size)
+            .stroke(.black.opacity(0.75), style: StrokeStyle(lineWidth: width, dash: dashes))
+            .animation(nil, value: tiles)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 /// The checkmated king's tile, red. It fades in once the king has landed on it, on its side
 /// (`BoardTheme.mateTile`), and goes at once: stepped back from the mate, the board is as it was.
 struct BoardMateTile: View {
