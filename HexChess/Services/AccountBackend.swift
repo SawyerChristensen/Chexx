@@ -259,4 +259,17 @@ extension AchievementProgress {
         if openings != Set(winningOpenings ?? []) { merged.winningOpenings = openings.sorted() }
         return merged
     }
+
+    /// What two devices know, or two accounts: every device's wins once, however many have heard of
+    /// them, and of the wins in no tally the larger count, since the two may be the same games
+    /// (`winsOfBoth` in the server's `src/accounts/model.ts`).
+    func joined(with other: AchievementProgress) -> AchievementProgress {
+        let all = (tallies ?? [:]).merging(other.tallies ?? [:], uniquingKeysWith: max)
+        return AchievementProgress(
+            totalWins: max(winsInNoTally, other.winsInNoTally) + all.values.reduce(0, +),
+            winningOpenings: Set(winningOpenings ?? []).union(other.winningOpenings ?? []).sorted(),
+            tallies: all)
+    }
+
+    private var winsInNoTally: Int { max(0, (totalWins ?? 0) - (tallies ?? [:]).values.reduce(0, +)) }
 }

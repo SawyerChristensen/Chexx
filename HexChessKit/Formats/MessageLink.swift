@@ -44,6 +44,16 @@ public struct MessageLink: Hashable, Sendable {
         }
     }
 
+    /// Tells the game from others by its moves and who gave it up, and says nothing of who played:
+    /// the same on each of a player's devices, which know the players by ids of their own.
+    public var fingerprint: String? {
+        guard let bytes = try? HexPgnV1.bytes(for: moves) else { return nil }
+        let end: UInt8 = switch resigned { case .white: 1; case .black: 2; case nil: 0 }
+        // FNV-1a, since Swift's own hashes differ at each launch. Never change it: they are kept.
+        let hash = (bytes + [end]).reduce(0xcbf2_9ce4_8422_2325 as UInt64) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }
+        return String(hash, radix: 36)
+    }
+
     public func url() throws(FormatError) -> URL? {
         let bytes = isInvitation ? [] : try HexPgnV1.bytes(for: moves)
         var components = URLComponents()

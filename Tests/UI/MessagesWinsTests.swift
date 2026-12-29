@@ -49,6 +49,32 @@ struct MessagesWinsTests {
         #expect(wins.take(keptIn: app) == 0)
     }
 
+    // MARK: - Several devices
+
+    /// A friend's resignation, whose bubble was opened on another device first.
+    @Test func aWinCountedOnAnotherDeviceIsNotTaken() {
+        let other = MessagesWins.Count(won: 5, resigned: ["a", "b"])
+        wins.leave(3, resigned: ["b"])
+        #expect(wins.take(keptIn: app, besides: [other]) == 2)
+        wins.leave(4, resigned: ["b", "c"])
+        #expect(wins.take(keptIn: app, besides: [other]) == 1, "and c, which only this one has")
+        #expect(wins.take(keptIn: app, besides: [other]) == 0)
+    }
+
+    @Test func theNumberShownHasTheOtherDevicesWinsOnceEach() {
+        #expect(wins.elsewhere == 0)
+        wins.leave(3, resigned: ["b"])
+        wins.hear(of: [.init(won: 5, resigned: ["a", "b"]), .init(won: 2, resigned: ["b"])])
+        #expect(3 + wins.elsewhere == 8, "10 counted, b by all three")
+    }
+
+    /// The newest fifty are all the iMessage app remembers of its own.
+    @Test func whatWasResignedIsKeptOnceForgotten() {
+        wins.leave(2, resigned: ["a", "b"])
+        wins.leave(3, resigned: ["b", "c"])
+        #expect(wins.count == .init(won: 3, resigned: ["a", "b", "c"]))
+    }
+
     /// The iMessage app lost its count and began again: nothing is taken away, and the next win
     /// counts.
     @Test func aCountThatBeganAgainIsFollowedFromThere() {

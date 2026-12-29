@@ -45,18 +45,22 @@ final class AchievementManager: ObservableObject {
         Achievement(id: $0.rawValue, isUnlocked: false)
     }
 
-    private let account: Account
+    let account: Account
     private let gameCenter: GameCenterManager
     private let defaults: UserDefaults
     /// The games won in the iMessage app that have not been counted here yet.
-    private let messagesWins: MessagesWins
+    let messagesWins: MessagesWins
+    /// The games won on the player's other devices, through their iCloud; nil has none.
+    let cloud: WinsCloud?
 
     init(account: Account, gameCenter: GameCenterManager, defaults: UserDefaults = .standard,
-         messagesWins: MessagesWins = MessagesWins()) {
+         messagesWins: MessagesWins = MessagesWins(), cloud: WinsCloud? = nil) {
         self.account = account
         self.gameCenter = gameCenter
         self.defaults = defaults
         self.messagesWins = messagesWins
+        self.cloud = cloud
+        cloud?.onNews = { [weak self] in self?.appBecameActive() }
         // Load achievements from UserDefaults and update the local array
         for i in 0..<achievements.count {
             achievements[i].isUnlocked = defaults.bool(forKey: achievements[i].id)
@@ -108,6 +112,7 @@ final class AchievementManager: ObservableObject {
         // The last of the others may have come from the server, earned on another device: then
         // nothing unlocked here would ever ask.
         unlockSeasonedHexpertIfEarned()
+        shareWins()
     }
 
     /// Unlocks an achievement locally and reports it to Game Center.
@@ -158,17 +163,21 @@ final class AchievementManager: ObservableObject {
     // Two counts, for that: every win the device knows of, wherever it was won, which is what the
     // achievements go by, and the device's own since 2.1 (`tally`), which is what the server adds
     // up. Adding up the first would count a win once for each device that had heard of it.
+    //
+    // The player's iCloud adds the wins of devices the server knows nothing of
+    // (`AchievementManager+Cloud`). They are in neither count, and the server never hears of them.
 
     private let winCountKey = "achievement_total_wins"
     private let tallyKey = "achievement_win_tally"
     private let tallyIDKey = "achievement_win_tally_id"
+    private let knownTalliesKey = "achievement_known_tallies"
     private let winningOpeningsKey = "achievement_winning_openings"
 
     /// Threshold constants, kept next to the logic so the numbers in the achievement descriptions
     /// and the code can't drift apart.
-    private static let hexathonWinTarget = 26
-    private static let hextraordinaryWinTarget = 100
-    private static let hexperimenterOpeningTarget = 10
+    static let hexathonWinTarget = 26
+    static let hextraordinaryWinTarget = 100
+    static let hexperimenterOpeningTarget = 10
 
     var totalWins: Int {
         defaults.integer(forKey: winCountKey)
@@ -200,21 +209,22 @@ final class AchievementManager: ObservableObject {
         }
 
         reportProgress()
+        shareWins()
     }
 
-    /// The app came to the front, maybe from Messages: counts the games won there since. Not before
-    /// GameKit has said at launch who is signed in, since an achievement unlocked before then never
-    /// reaches Game Center; `AppComposition` counts them once it has.
+    /// The app came to the front, maybe from Messages, or iCloud has something new: counts the games
+    /// won there since. Not before GameKit has said at launch who is signed in, since an achievement
+    /// unlocked before then never reaches Game Center; `AppComposition` counts them once it has.
     func appBecameActive() {
         guard gameCenter.hasCompletedInitialAuthenticationAttempt else { return }
-        countMessagesWins()
+        countWinsElsewhere()
     }
 
     /// Counts the games won in the iMessage app since it was last asked. They count toward the
     /// achievements for winning many games and nothing else (Sawyer, December 2026): the iMessage
     /// app says how many were won, not how.
     func countMessagesWins() {
-        let wins = messagesWins.take(keptIn: defaults)
+        let wins = messagesWins.take(keptIn: defaults, besides: cloud?.others.compactMap(\.messages) ?? [])
         guard wins > 0 else { return }
         countWins(wins)
         reportProgress()
@@ -250,11 +260,13 @@ final class AchievementManager: ObservableObject {
             // A server that does not keep devices apart has these wins in its larger count, so
             // they are not to be added to it once it does.
             if let sent, kept.tallies?[sent.id] == nil { forgetTally() }
+            shareWins()
         }
     }
 
     /// Takes the server's count of the wins, and those won here since it last heard.
     private func takeWins(from kept: AchievementProgress) {
+        defaults.set(kept.tallies, forKey: knownTalliesKey)
         guard let wins = kept.totalWins else { return }
         let unheard = tally.flatMap { own in kept.tallies?[own.id].map { max(0, own.wins - $0) } } ?? 0
         if wins + unheard > totalWins { setTotalWins(wins + unheard) }
@@ -269,6 +281,15 @@ final class AchievementManager: ObservableObject {
     /// The cross-game tallies, as the server keeps them.
     private var progress: AchievementProgress {
         AchievementProgress(totalWins: totalWins, winningOpenings: winningOpenings.sorted())
+    }
+
+    /// The same with each device's wins apart, this one's and those the server has told of.
+    var progressByDevice: AchievementProgress {
+        var known = progress
+        var tallies = defaults.dictionary(forKey: knownTalliesKey) as? [String: Int] ?? [:]
+        if let tally { tallies[tally.id] = max(tally.wins, tallies[tally.id] ?? 0) }
+        known.tallies = tallies
+        return known
     }
 
     private func unlockSeasonedHexpertIfEarned() {
@@ -294,9 +315,11 @@ final class AchievementManager: ObservableObject {
         }
         defaults.removeObject(forKey: winCountKey)
         defaults.removeObject(forKey: winningOpeningsKey)
+        defaults.removeObject(forKey: knownTalliesKey)
         forgetTally()
         // Won in Messages by the player who is leaving, and not counted yet: they are not the next
         // player's.
         _ = messagesWins.take(keptIn: defaults)
+        shareWins()
     }
 }

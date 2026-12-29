@@ -251,7 +251,7 @@ struct MessagesScene: View {
                 .accessibilityHidden(true)
         }
         MessagesMenuPanel(
-            menu: scene.menu, wins: scene.wins.count, lastMove: scene.lastMove, isLarge: isLarge,
+            menu: scene.menu, wins: scene.wins.total, lastMove: scene.lastMove, isLarge: isLarge,
             toWindowMiddle: layout.menu.midX - layout.window.whole.middle,
             windowLineWidth: max(0, layout.window.clear.width - 32), statusRaise: layout.statusRaise,
             start: scene.startGame, open: scene.openBoard

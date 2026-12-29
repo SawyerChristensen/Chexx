@@ -107,7 +107,9 @@ final class AppComposition {
             }
         }
         gameCenter = GameCenterManager()
-        achievements = AchievementManager(account: account, gameCenter: gameCenter)
+        let cloud = AppEnvironment.isOffline ? nil : PlayerCloud()
+        achievements = AchievementManager(
+            account: account, gameCenter: gameCenter, cloud: cloud.map { WinsCloud(cloud: $0) })
         account.onSignOut = { [weak achievements] in achievements?.resetLocalAchievements() }
         gameCenter.onAuthenticated = { [weak account, weak achievements, weak gameCenter] player in
             Task {
@@ -116,8 +118,9 @@ final class AppComposition {
                 if await account.adoptGameCenter(player, proof: gameCenter.identityProof) {
                     await achievements?.syncWithGameCenter()
                 }
-                // Now that they have somewhere to go: the games won in Messages since last time.
-                achievements?.countMessagesWins()
+                // Now that they have somewhere to go: the games won in Messages since last time, and
+                // on the player's other devices.
+                achievements?.countWinsElsewhere()
                 if account.isGameCenterAccount, let avatar = await gameCenter.avatar() {
                     account.setAvatar(avatar)
                 }
@@ -129,7 +132,7 @@ final class AppComposition {
                 account?.keepNearbyPhoto(small, of: player)
             }
         }
-        gameCenter.onSignedOut = { [weak achievements] in achievements?.countMessagesWins() }
+        gameCenter.onSignedOut = { [weak achievements] in achievements?.countWinsElsewhere() }
         if let name = AppEnvironment.devPlayer {
             Task { [account] in await account.adoptDevPlayer(named: name) }
         }
@@ -138,7 +141,7 @@ final class AppComposition {
             reviews: AppEnvironment.isOffline ? NoReviewPrompts() : ReviewRequestManager(),
             sounds: sounds,
             history: AppEnvironment.history,
-            historyCloud: AppEnvironment.isOffline ? nil : HistoryCloud(AppEnvironment.history))
+            historyCloud: cloud.map { HistoryCloud(AppEnvironment.history, cloud: $0) })
         lobby = OnlineLobby(services: OnlineMatch.Services(
             server: server,
             player: account,

@@ -1,8 +1,10 @@
 import Foundation
+import HexChessFormats
 import HexChessUI
 import Observation
 
-/// The "Total Wins" the iMessage menu shows: games won from this device in Messages. Kept under
+/// The "Total Wins" the iMessage menu shows: games won in Messages, on this device and, as far as
+/// the app has heard through the player's iCloud, on their others. This device's are kept under
 /// 1.x's "totalWins" key, in this app's own defaults, so the count survives the update.
 /// `MessagesViewController` makes one and hands it to the menu and the game.
 ///
@@ -11,7 +13,12 @@ import Observation
 @MainActor
 @Observable
 final class WinCount {
-    private(set) var count: Int
+    /// Won on this device.
+    private var count: Int
+    private var elsewhere: Int
+
+    /// What the menu shows.
+    var total: Int { count + elsewhere }
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let forTheApp = MessagesWins()
@@ -22,6 +29,7 @@ final class WinCount {
     init(defaults: UserDefaults) {
         self.defaults = defaults
         count = defaults.integer(forKey: key)
+        elsewhere = forTheApp.elsewhere
     }
 
     func addWin() {
@@ -31,9 +39,13 @@ final class WinCount {
     }
 
     /// As the window opens too, not only at a win: those from before the app counted them, 1.x's
-    /// included, have never been left for it.
+    /// included, have never been left for it. What the app has left here is read then.
     func leaveForTheApp() {
-        forTheApp.leave(count)
+        let resigned = (defaults.stringArray(forKey: countedKey) ?? []).compactMap {
+            URL(string: $0).flatMap(MessageLink.init(url:))?.fingerprint
+        }
+        forTheApp.leave(count, resigned: resigned)
+        elsewhere = forTheApp.elsewhere
     }
 
     /// A win that arrived in a bubble, such as the other person's resignation, which is there

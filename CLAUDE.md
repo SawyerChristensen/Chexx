@@ -164,7 +164,8 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   other key is the app's alone, a `SettingsKey`, but one more in the group: `MessagesWins`
   (`HexChessKit/UI/Settings`), the games won in the iMessage app, which count toward Hexathon and
   Hextraordinary and nothing else (Sawyer, December 2026). The iMessage app leaves its total there
-  and the app keeps how many it has taken, so each is counted once. The app takes them as it comes
+  and the app keeps how many it has taken, so each is counted once; the app leaves there in turn
+  how many were won on the player's other devices (below). The app takes them as it comes
   to the front, but not before GameKit has answered at launch: an achievement unlocked before that
   never reaches Game Center, and nothing fails.
   The group's folder also holds "Games", the player's history (below): the iMessage app writes its
@@ -702,9 +703,9 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   The games are the same on all the player's devices (Sawyer, December 2026), through a folder in
   their own iCloud: iCloud Documents, not CloudKit, in the container `iCloud.SawyerChristensen.Chexx`,
   whose name is for good, out of the Files app's sight. No server of ours has them. Each device plays
-  from and lists its own folder; `HistoryCloud` (`Services/`, nil offline) makes the two the same
-  (`GameHistory.merge`) as the app comes to the front, as it is left, as a game ends and as iCloud has
-  something new. Of a game both have, the one played last stands. A game missing on one side is never
+  from and lists its own folder; `HistoryCloud` (`Services/`, on `PlayerCloud`, nil offline) makes the
+  two the same (`GameHistory.merge`) as the app comes to the front, as it is left, as a game ends and
+  as iCloud has something new. Of a game both have, the one played last stands. A game missing on one side is never
   taken as deleted, since an iCloud signed out of looks empty: a game taken back to its start keeps
   its file, with no moves, which no list shows. The iMessage app reaches no iCloud: its games go when
   the app next opens. A game played in Messages on two devices is two files and one game in the list
@@ -869,6 +870,20 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   the other devices' wins in it already. A tally is sent whole, not what is new, so a report sent
   twice counts once. 2.0 sends no tally, and wins from before 2.1 stay the larger of two devices'
   counts, since nothing says which were in both.
+- The player's iCloud adds up their wins too, a guest's devices' with them, whose accounts the
+  server cannot know are one person's (Sawyer, December 2026; `WinsCloud`,
+  `AchievementManager+Cloud`). Each device writes one file of its own in "Wins", beside "Games", and
+  only reads the others': what it knows without iCloud, each device's tally apart, so a win is
+  counted once whichever way it was heard of (`AchievementProgress.joined`, the server's
+  `winsOfBoth`). Never write there, nor send the server, what came from there. Another account's
+  file is passed over. What iCloud adds unlocks Hexathon, Hextraordinary and Hexperimenter and
+  changes no stored count.
+- The iMessage app's "Total Wins" is the games won in Messages alone, on all the player's devices as
+  far as the app has heard (`WinCount.total`). It matches the "iMessage opponent" wins of Game
+  History but for those from before there was one, and is never lowered to match (Sawyer, December
+  2026). A friend's resignation is counted on every device that opens its bubble, so those are known
+  by a hash of their moves (`MessageLink.fingerprint`), which says nothing of whom they were with,
+  and added up once.
 - `HexChessCore` and `HexChessEngine` import nothing, not even Foundation. Anything in
   `HexChessKit/UI` that the app uses must be `public`.
 

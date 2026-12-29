@@ -16,12 +16,13 @@ extension GameHistory {
     /// by its record, which has no moves (`remove`).
     @discardableResult
     public func merge(withCloud cloud: URL) -> Bool {
-        let mine = Set(files().map(\.lastPathComponent)), shared = Self.names(in: cloud)
+        let cloud = CloudFolder(cloud)
+        let mine = Set(files().map(\.lastPathComponent)), shared = cloud.names(ending: "." + Self.fileExtension)
         var hasChanged = false
         for name in mine.union(shared) {
-            let here = directory.appendingPathComponent(name), there = cloud.appendingPathComponent(name)
+            let here = directory.appendingPathComponent(name)
             // This device's last, since the game may be going on.
-            let theirs = shared.contains(name) ? Self.cloudRecord(at: there) : nil
+            let theirs = shared.contains(name) ? Self.record(name, in: cloud) : nil
             let ours = mine.contains(name) ? read(here) : nil
             if shared.contains(name), theirs == nil { continue }
             if mine.contains(name), ours == nil { continue }
@@ -30,11 +31,11 @@ extension GameHistory {
             case (let ours?, let theirs?) where ours.isOlder(than: theirs):
                 hasChanged = write(theirs, to: here) || hasChanged
             case (let ours?, let theirs?) where theirs.isOlder(than: ours):
-                Self.writeToCloud(ours, at: there)
+                Self.write(ours, to: name, in: cloud)
             case (nil, let theirs?) where !theirs.moves.isEmpty:
                 hasChanged = write(theirs, to: here) || hasChanged
             case (let ours?, nil) where !ours.moves.isEmpty:
-                Self.writeToCloud(ours, at: there)
+                Self.write(ours, to: name, in: cloud)
             default:
                 break
             }
@@ -42,37 +43,13 @@ extension GameHistory {
         return hasChanged
     }
 
-    /// The files in iCloud's folder, those not on this device yet among them: on an older
-    /// system each of those is a stand-in, a hidden file named after it.
-    private static func names(in cloud: URL) -> Set<String> {
-        let all = (try? FileManager.default.contentsOfDirectory(at: cloud, includingPropertiesForKeys: nil)) ?? []
-        return Set(all.map { file in
-            let name = file.lastPathComponent
-            return name.hasPrefix(".") && name.hasSuffix(".icloud") ? String(name.dropFirst().dropLast(7)) : name
-        }.filter { $0.hasSuffix(".\(fileExtension)") && !$0.hasPrefix(".") })
+    /// A game in iCloud's folder; nil where it is still to come down, or cannot be read.
+    private static func record(_ name: String, in cloud: CloudFolder) -> GameRecord? {
+        cloud.text(of: name).flatMap { try? GameRecord(text: $0) }
     }
 
-    /// A game in iCloud's folder; nil, and asked for, where its newest version is not on this device.
-    private static func cloudRecord(at file: URL) -> GameRecord? {
-        let status = try? file.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey])
-        if let status = status?.ubiquitousItemDownloadingStatus, status != .current {
-            try? FileManager.default.startDownloadingUbiquitousItem(at: file)
-            return nil
-        }
-        var text: String?
-        NSFileCoordinator().coordinate(readingItemAt: file, options: .withoutChanges, error: nil) {
-            text = try? String(contentsOf: $0, encoding: .utf8)
-        }
-        return text.flatMap { try? GameRecord(text: $0) }
-    }
-
-    private static func writeToCloud(_ record: GameRecord, at file: URL) {
-        try? FileManager.default.createDirectory(
-            at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        guard let text = try? record.text() else { return }
-        NSFileCoordinator().coordinate(writingItemAt: file, options: .forReplacing, error: nil) {
-            try? Data(text.utf8).write(to: $0, options: .atomic)
-        }
+    private static func write(_ record: GameRecord, to name: String, in cloud: CloudFolder) {
+        if let text = try? record.text() { cloud.write(text, to: name) }
     }
 }
 
