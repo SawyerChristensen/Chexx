@@ -93,10 +93,12 @@ final class OnlineLobby {
     }
 
     /// Waits until the server pairs this player with someone, then opens that game. Cancelling
-    /// the task leaves the queue.
-    func findRandomMatch() async throws -> OnlineMatch {
+    /// the task leaves the queue. `onWaiting` hears what to expect, unless someone is there at once.
+    func findRandomMatch(
+        onWaiting: @escaping @MainActor (MatchOutlook) -> Void = { _ in }
+    ) async throws -> OnlineMatch {
         _ = try await currentPlayer()
-        let code = try await server.findMatch()
+        let code = try await server.findMatch(onWaiting: onWaiting)
         try Task.checkCancellation()
         services.lastGame.code = code
         return try await resume()

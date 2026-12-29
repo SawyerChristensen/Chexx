@@ -115,6 +115,21 @@ final class OnlineTests: XCTestCase {
         XCTAssertEqual(first.lastGame.code, "RANDOM")
     }
 
+    func testWhoeverWaitsIsToldWhatToExpectAndWhoeverFindsSomeoneIsNot() async throws {
+        let server = InMemoryServer()
+        server.outlook = MatchOutlook(playersToday: 38, usualWait: .seconds(95))
+        let first = OnlineDevice("first", on: server)
+        let second = OnlineDevice("second", on: server)
+        var told: [String: MatchOutlook] = [:]
+
+        let waiting = Task { try await first.lobby.findRandomMatch { told["first"] = $0 } }
+        try await waitFor("the first player to wait") { server.waitingInQueue == ["first"] }
+        _ = try await second.lobby.findRandomMatch { told["second"] = $0 }
+        _ = try await waiting.value
+
+        XCTAssertEqual(told, ["first": server.outlook])
+    }
+
     func testGivingUpTheSearchLeavesTheQueue() async throws {
         let server = InMemoryServer()
         let device = OnlineDevice("alone", on: server)

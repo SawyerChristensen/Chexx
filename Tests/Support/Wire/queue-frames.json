@@ -1,6 +1,8 @@
 [
   {
-    "t": "waiting"
+    "t": "waiting",
+    "players": 38,
+    "wait": 95
   },
   {
     "t": "matched",

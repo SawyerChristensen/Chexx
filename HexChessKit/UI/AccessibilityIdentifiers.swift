@@ -42,6 +42,12 @@ public enum A11y {
 
     public enum Online {
         public static let randomMatch = "online.randomMatch"
+        /// On Random Match's sheet: how many play and how long it takes, or that it may take a while;
+        /// the ways to play at once; and Cancel.
+        public static let searchOutlook = "online.search.outlook"
+        public static let searchSinglePlayer = "online.search.singlePlayer"
+        public static let searchHost = "online.search.host"
+        public static let searchCancel = "online.search.cancel"
         /// Host and Join, side by side on the Online page.
         public static let host = "online.host"
         public static let join = "online.join"

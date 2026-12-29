@@ -261,7 +261,17 @@ final class WireTests: XCTestCase {
         let frames = try decode([QueueFrame].self, from: "queue-frames")
 
         XCTAssertEqual(frames.map(\.t), ["waiting", "matched"])
+        XCTAssertEqual(frames.first?.outlook, MatchOutlook(playersToday: 38, usualWait: .seconds(95)))
         XCTAssertEqual(frames.last?.code, "ADCKOY")
+    }
+
+    /// The server says null where it cannot tell, and one from before December 2026 nothing at all.
+    func testAWaitTheServerSaysNothingOfIsRead() throws {
+        for json in [#"{"t":"waiting","players":null,"wait":null}"#, #"{"t":"waiting"}"#] {
+            let frame = try HexChessAPI.decoder.decode(QueueFrame.self, from: Data(json.utf8))
+            XCTAssertEqual(frame.t, "waiting")
+            XCTAssertEqual(frame.outlook, MatchOutlook())
+        }
     }
 
     // MARK: - Players

@@ -5,8 +5,10 @@
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { playersToday } from "../../src/accounts/today";
 import type { GameObject } from "../../src/durable/game-object";
 import type { GameView } from "../../src/games/match";
+import type { Search } from "../../src/games/outlook";
 import { newsPayload } from "../../src/push/push";
 import { call, callJSON, devPlayer, guest, openSocket, type Session } from "./helpers";
 import { age, day, elo, gameObject, mateWinner, newGame, playByHTTP, shortestMate, startedGame, wire } from "./play";
@@ -32,7 +34,7 @@ describe("Random Match", () => {
   it("pairs the two who have waited longest, the first as Black, in a game already begun", async () => {
     const [alice, bob, cat] = await Promise.all(["alice", "bob", "cat"].map((n) => devPlayer(n)));
     const first = await openSocket("/v1/queue/socket", alice.token);
-    expect(await first.next("waiting")).toEqual({ t: "waiting" });
+    expect(await first.next("waiting")).toEqual({ t: "waiting", players: null, wait: null });
     const second = await openSocket("/v1/queue/socket", bob.token);
     const a = await first.next("matched");
     const b = await second.next("matched");
@@ -66,6 +68,44 @@ describe("Random Match", () => {
     const staying = await openSocket("/v1/queue/socket", bob.token);
     await staying.next("waiting");
     expect(staying.frames.some((f) => f.t === "matched")).toBe(false);
+  });
+
+  it("tells whoever waits how many played today, once that is ten, and only those on 2.0", async () => {
+    const players = await Promise.all(Array.from({ length: 10 }, (_, i) => devPlayer(`player${i}`)));
+    const longAgo = Date.now() - 25 * 60 * 60 * 1000;
+    await env.DB.prepare("UPDATE players SET seen = ? WHERE id = ?").bind(longAgo, players[9].player.id).run();
+    // A 1.x player the import brought over today, who has not opened 2.0.
+    await env.DB.prepare("INSERT INTO players (id, name, elo, created, seen) VALUES ('imported', 'Ana', 1000, ?, ?)").bind(longAgo, Date.now()).run();
+    const nine = await openSocket("/v1/queue/socket", players[0].token);
+    expect(await nine.next("waiting")).toMatchObject({ players: null });
+
+    // The count is kept a minute; another object counts afresh.
+    await env.DB.prepare("UPDATE players SET seen = ? WHERE id = ?").bind(Date.now(), players[9].player.id).run();
+    expect(await playersToday(env.DB, Date.now())).toBe(10);
+  });
+
+  it("tells whoever waits how long it usually takes, from how the last searches went", async () => {
+    const [alice, bob] = await Promise.all(["alice", "bob"].map((n) => devPlayer(n)));
+    const queue = env.QUEUE.get(env.QUEUE.idFromName("queue"));
+    const kept = () => runInDurableObject(queue, (_, state) => state.storage.get<Search[]>("searches"));
+    // A match: one search, the first player's. Bob found someone there.
+    const first = await openSocket("/v1/queue/socket", alice.token);
+    await first.next("waiting");
+    const second = await openSocket("/v1/queue/socket", bob.token);
+    await second.next("matched");
+    await vi.waitFor(async () => expect(await kept()).toMatchObject([{ matched: true }]));
+    // Given up: a search too. One moved to another device goes on there.
+    const phone = await openSocket("/v1/queue/socket", alice.token);
+    await phone.next("waiting");
+    const ipad = await openSocket("/v1/queue/socket", alice.token);
+    await ipad.next("waiting");
+    ipad.ws.close(1000, "bye");
+    await vi.waitFor(async () => expect(await kept()).toMatchObject([{ matched: true }, { matched: false }]));
+
+    const now = Date.now();
+    await runInDurableObject(queue, (_, state) => state.storage.put("searches", [40, 50, 90, 100, 200].map((s) => ({ waited: s * 1000, matched: true, ended: now }))));
+    const waiting = await openSocket("/v1/queue/socket", alice.token);
+    expect(await waiting.next("waiting")).toMatchObject({ wait: 90 });
   });
 });
 

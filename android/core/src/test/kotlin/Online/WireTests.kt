@@ -312,6 +312,8 @@ class WireTests {
     val frames = HexChessAPI.decoder.decodeFromString(ListSerializer(QueueFrame.serializer()), WireExamples.example("queue-frames"))
 
     assertEquals(listOf("waiting", "matched"), frames.map { it.t })
+    assertEquals(38, frames.first().players)
+    assertEquals(95.0, frames.first().wait)
     assertEquals("ADCKOY", frames.last().code)
   }
 

@@ -22966,6 +22966,209 @@
         }
       }
     },
+    "Don't want to wait?\nPlay the computer, or invite a friend!" : {
+      "comment" : "On Random Match’s waiting sheet, over two buttons, Single Player and Host.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا تريد الانتظار؟\nالعب ضد الكمبيوتر أو ادعُ صديقًا!"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "অপেক্ষা করতে চান না?\nকম্পিউটারের সঙ্গে খেলুন, অথবা কোনো বন্ধুকে আমন্ত্রণ জানান!"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nechcete čekat?\nZahrajte si s počítačem, nebo pozvěte kamaráda!"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vil du ikke vente?\nSpil mod computeren, eller inviter en ven!"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keine Lust zu warten?\nSpiel gegen den Computer oder lade jemanden ein!"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Δεν θέλετε να περιμένετε;\nΠαίξτε με τον υπολογιστή ή προσκαλέστε έναν φίλο!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿No quieres esperar?\n¡Juega contra la CPU o invita a un amigo!"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Etkö halua odottaa?\nPelaa tietokonetta vastaan tai kutsu ystävä!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pas envie d’attendre ?\nJoue contre l’ordinateur ou invite un ami !"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "לא רוצים לחכות?\nשחקו נגד המחשב או הזמינו חבר!"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इंतज़ार नहीं करना चाहते?\nकंप्यूटर के साथ खेलें या किसी दोस्त को बुलाएँ!"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ne želite čekati?\nIgrajte protiv računala ili pozovite prijatelja!"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nem akarsz várni?\nJátssz a gép ellen, vagy hívd meg egy barátodat!"
+          }
+        },
+        "hy" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Չե՞ք ուզում սպասել։\nԽաղացեք համակարգչի դեմ կամ հրավիրեք ընկերոջը!"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tidak mau menunggu?\nLawan komputer atau undang teman!"
+          }
+        },
+        "is" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Viltu ekki bíða?\nTefldu við tölvuna eða bjóddu vini!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Non vuoi aspettare?\nGioca contro il computer o invita un amico!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "待ちたくないときは、\nコンピュータと対戦するか、友だちを招待しましょう！"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "기다리기 싫으신가요?\n컴퓨터와 대전하거나 친구를 초대하세요!"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vil du ikke vente?\nSpill mot datamaskinen, eller inviter en venn!"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geen zin om te wachten?\nSpeel tegen de computer of nodig een vriend uit!"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie chcesz czekać?\nZagraj z komputerem albo zaproś znajomego!"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não quer esperar?\nJogue contra o computador ou convide um amigo!"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nu doriți să așteptați?\nJucați cu calculatorul sau invitați un prieten!"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Не хочешь ждать?\nСыграй с компьютером или пригласи друга!"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nechcete čakať?\nZahrajte si s počítačom alebo pozvite kamaráta!"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vill du inte vänta?\nSpela mot datorn eller bjud in en vän!"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ไม่อยากรอใช่ไหม\nเล่นกับคอมพิวเตอร์หรือชวนเพื่อนก็ได้!"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beklemek istemiyor musun?\nBilgisayara karşı oyna ya da bir arkadaşını davet et!"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Не хочете чекати?\nЗіграйте з комп’ютером або запросіть друга!"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không muốn chờ?\nHãy đấu với máy hoặc mời bạn bè!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "不想等？\n可以与电脑对战，或邀请好友！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "不想等？\n可以與電腦對戰，或邀請好友！"
+          }
+        }
+      }
+    },
     "Draw agreed" : {
       "comment" : "Beside each player's score once a game is over: the two players agreed a draw. Short, it shares a line with a name.",
       "localizations" : {
@@ -27181,6 +27384,209 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "六角國際象棋"
+          }
+        }
+      }
+    },
+    "Hex Chess is still growing, so finding someone may take a while." : {
+      "comment" : "On Random Match’s waiting sheet, where few people play yet and nobody can say how long finding an opponent takes. Friendly and honest. Hex Chess is the app’s name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ما زال مجتمع الشطرنج السداسي ينمو، لذا قد يستغرق العثور على خصم بعض الوقت."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "হেক্স চেস এখনও বড় হচ্ছে, তাই কাউকে খুঁজে পেতে কিছুটা সময় লাগতে পারে।"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexašachy se teprve rozrůstají, takže hledání soupeře může chvíli trvat."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexskak vokser stadig, så det kan tage lidt tid at finde nogen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexschach wächst noch, daher kann es eine Weile dauern, jemanden zu finden."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Το Εξαγωνικό σκάκι μεγαλώνει ακόμα, οπότε ίσως χρειαστεί λίγη ώρα για να βρεθεί αντίπαλος."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexajedrez sigue creciendo, así que encontrar a alguien puede llevar un rato."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heksashakki kasvaa vielä, joten vastustajan löytyminen voi kestää hetken."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Échex grandit encore : trouver quelqu’un peut prendre un moment."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "שחמט משושה עדיין גדל, ולכן ייתכן שייקח זמן למצוא מישהו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "षट्कोणीय शतरंज अभी बढ़ रहा है, इसलिए किसी को ढूँढने में थोड़ा समय लग सकता है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heksašah još raste, pa pronalazak protivnika može potrajati."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A Hexasakk még növekszik, ezért eltarthat egy ideig, amíg ellenfelet találunk."
+          }
+        },
+        "hy" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Հեքս շախմատը դեռ աճում է, ուստի մրցակից գտնելը կարող է որոշ ժամանակ տևել։"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Catur Heksagon masih berkembang, jadi mencari lawan mungkin butuh waktu."
+          }
+        },
+        "is" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexskák er enn að vaxa, svo það getur tekið smá tíma að finna andstæðing."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Scacchi esagonali sta ancora crescendo, quindi trovare qualcuno può richiedere un po’ di tempo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ヘックスチェスはまだ成長中のため、相手が見つかるまで時間がかかることがあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "육각형 체스는 아직 성장 중이라 상대를 찾는 데 시간이 걸릴 수 있습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexsjakk vokser fortsatt, så det kan ta litt tid å finne noen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexschaak groeit nog, dus iemand vinden kan even duren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hekszachy wciąż się rozwijają, więc znalezienie przeciwnika może chwilę potrwać."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexadrez ainda está crescendo, então pode demorar um pouco para encontrar alguém."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Șah hexagonal este încă în creștere, așa că găsirea unui adversar poate dura puțin."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Гекс-шахматы ещё растут, поэтому поиск соперника может занять время."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexašach sa ešte len rozrastá, takže hľadanie súpera môže chvíľu trvať."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hexschack växer fortfarande, så det kan ta en stund att hitta någon."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "หมากรุกเฮกซ์ยังเติบโตอยู่ การหาคู่แข่งจึงอาจใช้เวลาสักพัก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Altıgen Satranç hâlâ büyüyor, bu yüzden birini bulmak biraz zaman alabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Гекс-шахи ще зростають, тож пошук суперника може тривати певний час."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cờ lục giác vẫn đang phát triển, nên có thể mất một lúc để tìm được đối thủ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "六角国际象棋仍在成长，寻找对手可能需要一些时间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "六角國際象棋仍在成長，尋找對手可能需要一些時間。"
           }
         }
       }
@@ -36134,6 +36540,209 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "มาเล่นหมากรุกเฮกซ์กับฉันสิ! กด “ออนไลน์” แล้วกด “เข้าร่วม” และป้อนรหัส %@"
+          }
+        }
+      }
+    },
+    "Players Today" : {
+      "comment" : "On Random Match’s waiting sheet, a small heading over a number: how many people have played in the last day. Short: half a phone’s width.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اللاعبون اليوم"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "আজকের খেলোয়াড়"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hráči dnes"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Spillere i dag"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Spieler heute"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Παίκτες σήμερα"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jugadores hoy"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pelaajia tänään"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Joueurs aujourd’hui"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "שחקנים היום"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "आज के खिलाड़ी"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Igrači danas"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Játékosok ma"
+          }
+        },
+        "hy" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Խաղացողներ այսօր"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pemain hari ini"
+          }
+        },
+        "is" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Leikmenn í dag"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Giocatori oggi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今日のプレイヤー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "오늘의 플레이어"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Spillere i dag"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Spelers vandaag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gracze dzisiaj"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jogadores hoje"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jucători azi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Игроки сегодня"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hráči dnes"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Spelare i dag"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ผู้เล่นวันนี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bugünkü oyuncular"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Гравці сьогодні"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Người chơi hôm nay"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今日玩家"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今日玩家"
           }
         }
       }
@@ -47602,6 +48211,209 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "請更新 Hex Chess 以進行線上對戰。"
+          }
+        }
+      }
+    },
+    "Usual Wait" : {
+      "comment" : "On Random Match’s waiting sheet, a small heading over a time such as \"~2 min\": how long finding an opponent usually takes. Short: half a phone’s width.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الانتظار المعتاد"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "সাধারণ অপেক্ষা"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Obvyklé čekání"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Typisk ventetid"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Übliche Wartezeit"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Συνήθης αναμονή"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Espera habitual"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tavallinen odotus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Attente habituelle"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "המתנה רגילה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "सामान्य इंतज़ार"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uobičajeno čekanje"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Szokásos várakozás"
+          }
+        },
+        "hy" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Սովորական սպասում"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Waktu tunggu biasa"
+          }
+        },
+        "is" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Venjuleg bið"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Attesa abituale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "通常の待ち時間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "보통 대기 시간"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vanlig ventetid"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Normale wachttijd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Typowe oczekiwanie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Espera habitual"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Așteptare obișnuită"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Обычное ожидание"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zvyčajné čakanie"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vanlig väntetid"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "เวลารอโดยปกติ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Olağan bekleme"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Звичне очікування"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thời gian chờ thường"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "通常等待"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "通常等待"
           }
         }
       }

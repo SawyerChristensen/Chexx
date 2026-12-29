@@ -23,7 +23,7 @@ Change a file only with both sides.
 | `draw-request.json`, `game-draw-offered.json` | `POST /v1/games/<code>/draw` (`offer`, `accept` or `decline`), and its answer: the game, the offer standing |
 | `game-drawn.json` | the answer to `accept`: the game, drawn by agreement |
 | `draw-refused.json` | the answer to an offer made too soon after the last: 409, as a move refused |
-| `queue-frames.json` | Random Match's socket: `waiting`, then `matched` |
+| `queue-frames.json` | Random Match's socket: `waiting`, with how many played today and how many seconds a search usually takes (each null where the server cannot tell), then `matched` |
 | `leaderboard.json` | `GET /v1/leaderboard?limit=100` |
 | `player.json` | `GET /v1/players/<id>` |
 | `live-activity-request.json` | `PUT /v1/games/<code>/live-activity`: the Lock Screen's activity of the game, its push token and the name it shows the opponent by |

@@ -70,7 +70,7 @@ final class WorkerServer: OnlineServer {
 
     // MARK: - Random Match
 
-    func findMatch() async throws -> String {
+    func findMatch(onWaiting: @escaping @MainActor (MatchOutlook) -> Void) async throws -> String {
         let socket = try await api.socket("queue/socket")
         let life = SocketLife()
         let keepingAlive = GameSocket.keepAlive(socket, life)
@@ -90,9 +90,10 @@ final class WorkerServer: OnlineServer {
                     throw ServerError.unreachable
                 }
                 guard case .string(let text) = message,
-                      let frame = try? HexChessAPI.decoder.decode(QueueFrame.self, from: Data(text.utf8)),
-                      frame.t == "matched", let code = frame.code else { continue }
-                return code
+                      let frame = try? HexChessAPI.decoder.decode(QueueFrame.self, from: Data(text.utf8))
+                else { continue }
+                if frame.t == "waiting" { onWaiting(frame.outlook) }
+                if frame.t == "matched", let code = frame.code { return code }
             }
         } onCancel: {
             socket.cancel(with: .goingAway, reason: nil)

@@ -577,7 +577,12 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   stays the Play tab's own `HomeTopBar`, its corner button now the way out of the game
   (`MenuCornerButton`'s `leavesGame`, `A11y.Game.back`) and the gear untouched. On the Mac the
   chevron is in the window's toolbar.
-- **Online.** The Online page is Random Match over Host and Join, as in Pocket Poker. Host
+- **Online.** The Online page is Random Match over Host and Join, as in Pocket Poker. Few people
+  play yet, so Random Match's sheet (`RandomMatchSheet`) says what to expect (Sawyer, December
+  2026): how long it has looked, the players today and the usual wait where the server can tell
+  (`MatchOutlook`), else that it may take a while, and Single Player and Host in its place. The
+  server says a number only when it is true and worth saying (ten players or more; a wait that
+  counts the searches given up, `Backend/cloudflare/src/games/outlook.ts`). Host
   (`HostMenu`) makes a game, a spinner on Get Game Code's own shape at once; its code then takes
   the title's place, in Host's, and Get Game Code turns into Share Code (Sawyer, December 2026), which
   shares the code in words and as a link, `https://owlorchard.com/hexchess/join/ABCDEF`

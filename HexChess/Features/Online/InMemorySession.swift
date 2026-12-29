@@ -46,7 +46,9 @@ final class InMemorySession: OnlineServer {
         server.watch(code, onChange: onChange)
     }
 
-    func findMatch() async throws -> String { try await server.findMatch(by: try me()) }
+    func findMatch(onWaiting: @escaping @MainActor (MatchOutlook) -> Void) async throws -> String {
+        try await server.findMatch(by: try me(), onWaiting: onWaiting)
+    }
     func profile(of playerID: String) async throws -> PlayerProfile? { server.profile(of: playerID) }
     func leaderboard(limit: Int) async throws -> [LeaderboardEntry] { server.leaderboard(limit: limit) }
 }

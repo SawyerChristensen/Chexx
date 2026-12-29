@@ -142,9 +142,18 @@ extension OnlineGame {
 
 /// What the server sends down the Random Match socket.
 struct QueueFrame: Decodable {
-    /// `waiting`, then `matched` with the game's code, after which the server closes the socket.
+    /// `waiting` unless someone is there at once, then `matched` with the game's code, after which
+    /// the server closes the socket.
     let t: String
     let code: String?
+    /// With `waiting`: how many played in the last day, and how many seconds a search usually takes.
+    /// Null where the server cannot tell, and absent from one older than December 2026.
+    let players: Int?
+    let wait: Double?
+
+    var outlook: MatchOutlook {
+        MatchOutlook(playersToday: players, usualWait: wait.map { .seconds($0) })
+    }
 }
 
 /// `POST /v1/games/<code>/moves`.

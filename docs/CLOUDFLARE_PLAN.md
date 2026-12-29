@@ -136,7 +136,11 @@ writes in order, and D1's transactions already do that for the few writes a play
 **`MatchmakingObject`:** the app opens a socket to it. It pairs the two who have waited longest, as
 `matchPlayers` does (`Backend/functions/index.js`), with the first to come playing Black. It creates
 the game in a `GameObject`, sends both players `{t:"matched", code}` and closes. Closing the socket
-leaves the queue. Rating-band matching can come later, inside this one object.
+leaves the queue. Rating-band matching can come later, inside this one object. Whoever finds nobody
+there is told what to expect (since 29 December 2026): how many players opened 2.0 in the last day
+(`accounts/today.ts`; null under ten), and how long a search usually takes (`games/outlook.ts`),
+which it works out from the last hundred searches it keeps, those given up counted; null when it
+cannot tell.
 
 ### 2.3 D1 for players and the leaderboard
 
@@ -473,7 +477,7 @@ request after sign-in carries `Authorization: Bearer <token>`, and every request
 | `POST /v1/games/<code>/draw` `{action}` | `"offer"` asks the other player for a draw; `"accept"` agrees to theirs, and the game is over by `agreement`, a half each; `"decline"` turns it down. An offer stands until the other player answers it or moves, and offering while theirs stands accepts it. After offering, a player waits until two more moves have been made before offering again (`tooSoon`). | the game; 409 as above (`noOffer`, `tooSoon`, `notPlaying`) |
 | `DELETE /v1/games/<code>` | leaves a game nobody joined (`OnlineMatch.leave`) | |
 | `GET /v1/games/<code>/socket` | the game's socket (frames below) | |
-| `GET /v1/queue/socket` | Random Match; closing it leaves the queue | `{t:"waiting"}`, then `{t:"matched", code}` |
+| `GET /v1/queue/socket` | Random Match; closing it leaves the queue | `{t:"waiting", players, wait}` unless someone is there at once, then `{t:"matched", code}` |
 
 ### 4.2 Game frames
 

@@ -18,16 +18,18 @@ struct OnlineMenu: View {
 
     @State private var showsSearch = false
     @State private var search: Task<Void, Never>?
+    /// What the server says of the wait, once it has.
+    @State private var outlook: MatchOutlook?
+    /// The page chosen in the search's place, opened once its sheet has gone.
+    @State private var pageInstead: PlayTab.Page?
     @State private var error: String?
 
     var body: some View {
         MenuButtonStack {
             menuButton("Random Match", A11y.Online.randomMatch, action: findRandomMatch)
                 .morphs(as: .featured)
-                .sheet(isPresented: $showsSearch, onDismiss: stopSearching) {
-                    RandomMatchSheet(onCancel: { showsSearch = false })
-                        .presentationDetents([.medium])
-                        .presentationDragIndicator(.visible)
+                .sheet(isPresented: $showsSearch, onDismiss: searchClosed) {
+                    RandomMatchSheet(outlook: outlook, playInstead: playInstead) { showsSearch = false }
                 }
 
             MenuPair {
@@ -54,10 +56,11 @@ struct OnlineMenu: View {
     // MARK: - Starting a game
 
     private func findRandomMatch() {
+        outlook = nil
         showsSearch = true
         search = Task {
             do {
-                let found = try await lobby.findRandomMatch()
+                let found = try await lobby.findRandomMatch { news in outlook = news }
                 showsSearch = false
                 play(.online(found))
             } catch is CancellationError {
@@ -71,6 +74,21 @@ struct OnlineMenu: View {
     private func stopSearching() {
         search?.cancel()
         search = nil
+    }
+
+    /// Off to another page rather than wait: out of the queue at once, and the page turns once the
+    /// sheet is out of its way.
+    private func playInstead(_ page: PlayTab.Page) {
+        stopSearching()
+        pageInstead = page
+        showsSearch = false
+    }
+
+    private func searchClosed() {
+        stopSearching()
+        guard let page = pageInstead else { return }
+        pageInstead = nil
+        open(page)
     }
 
     /// A game that has gone is forgotten without a word, as in 1.x.

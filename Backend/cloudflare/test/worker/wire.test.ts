@@ -4,9 +4,12 @@
 // each answer the server gives in the same game must have the example's shape: the same keys, and
 // values of the same kinds. If either side drifts, one of the two tests fails.
 
+import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
+import { fewestPlayers } from "../../src/accounts/today";
 import type { GameView } from "../../src/games/match";
+import { fewestMatches, type Search } from "../../src/games/outlook";
 import { newsPayload, newsWords, type GameNews } from "../../src/push/push";
 import { call, callJSON, devPlayer, openSocket } from "./helpers";
 
@@ -175,7 +178,11 @@ describe("the wire, as the app has it", () => {
   });
 
   it("pairs Random Match as the app waits for it", async () => {
-    const [carol, dave] = await Promise.all(["carol", "dave"].map((n) => devPlayer(n)));
+    // Enough players today, and enough searches before, for the server to say what to expect.
+    const [carol, dave] = await Promise.all(["carol", "dave", ...Array.from({ length: fewestPlayers }, (_, i) => `player${i}`)].map((n) => devPlayer(n)));
+    await runInDurableObject(env.QUEUE.get(env.QUEUE.idFromName("queue")), (_, state) =>
+      state.storage.put("searches", Array<Search>(fewestMatches).fill({ waited: 95_000, matched: true, ended: Date.now() })),
+    );
     const first = await openSocket("/v1/queue/socket", carol.token);
     await first.next("waiting");
     await openSocket("/v1/queue/socket", dave.token);

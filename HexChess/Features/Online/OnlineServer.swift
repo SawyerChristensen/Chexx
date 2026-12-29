@@ -41,8 +41,9 @@ protocol OnlineServer: AnyObject {
     // MARK: Random Match
 
     /// Waits until the server pairs the player with someone, and gives the code of their game.
-    /// Cancelling the task leaves the queue.
-    func findMatch() async throws -> String
+    /// Cancelling the task leaves the queue. Calls `onWaiting` with what to expect, unless someone
+    /// is there at once.
+    func findMatch(onWaiting: @escaping @MainActor (MatchOutlook) -> Void) async throws -> String
 
     // MARK: Players
 
@@ -50,6 +51,16 @@ protocol OnlineServer: AnyObject {
     func profile(of playerID: String) async throws -> PlayerProfile?
     /// The highest-rated players, best first.
     func leaderboard(limit: Int) async throws -> [LeaderboardEntry]
+}
+
+/// What a player waiting in Random Match may expect, as far as the server can honestly tell. It says
+/// nothing where it cannot: too few players to be worth a number, or too few searches that ended
+/// well to know how long one takes (`Backend/cloudflare/src/games/outlook.ts`).
+struct MatchOutlook: Equatable, Sendable {
+    /// How many have played in the last day.
+    var playersToday: Int?
+    /// How long a search usually takes, those given up counted.
+    var usualWait: Duration?
 }
 
 /// Something the server keeps telling us about until it is cancelled.

@@ -33,6 +33,8 @@ final class InMemoryServer {
     var codes: [String] = []
     private var boards: [String: Game] = [:]
     private var watchers: [UUID: (code: String, onChange: @MainActor (OnlineGame) -> Void)] = [:]
+    /// What whoever waits in Random Match is told. Nothing, as from a server with few players.
+    var outlook = MatchOutlook()
     private var queue: [(id: UUID, playerID: String, found: CheckedContinuation<String, Error>)] = []
     /// Rated games between the same two players, by the pair.
     private var ratedGames: [String: Int] = [:]
@@ -210,7 +212,9 @@ final class InMemoryServer {
 
     // MARK: - Random Match
 
-    func findMatch(by player: String) async throws -> String {
+    func findMatch(
+        by player: String, onWaiting: @MainActor (MatchOutlook) -> Void = { _ in }
+    ) async throws -> String {
         let id = UUID()
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { found in
@@ -221,6 +225,7 @@ final class InMemoryServer {
                     found.resume(returning: game.code)
                 } else {
                     queue.append((id, player, found))
+                    onWaiting(outlook)
                 }
             }
         } onCancel: {

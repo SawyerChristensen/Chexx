@@ -64,7 +64,8 @@ first reads the real Firebase project, the second writes the real database. Thos
 src/index.ts          the router (plan §4.1), the cron
 src/rules/            Gliński's rules, ported from HexChessKit/Core; hexPgn's two-number moves
 src/games/            the referee (match.ts), Elo as 1.x has it, results and ratings in D1, game routes
-src/durable/          GameObject (one game) and MatchmakingObject (Random Match)
+src/durable/          GameObject (one game) and MatchmakingObject (Random Match, and what it
+                      tells whoever waits: src/games/outlook.ts)
 src/accounts/         sign-in and the merge rules of plan §3.4 and §3.6, profiles, the leaderboard, the sweep
 src/auth/             each proof: device secret, Game Center, Apple, Google, Firebase (the 1.x claim), Play Games
 src/push/             APNs straight from the Worker: a move, a resignation, a draw offered or accepted,

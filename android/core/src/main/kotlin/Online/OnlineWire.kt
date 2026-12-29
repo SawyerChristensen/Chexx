@@ -168,9 +168,14 @@ fun OnlineGame.applying(frame: GameFrame): OnlineGame? = when (frame) {
 /// What the server sends down the Random Match socket.
 @Serializable
 data class QueueFrame(
-  /// `waiting`, then `matched` with the game's code, after which the server closes the socket.
+  /// `waiting` unless someone is there at once, then `matched` with the game's code, after which
+  /// the server closes the socket.
   val t: String,
   val code: String? = null,
+  /// With `waiting`: how many played in the last day, and how many seconds a search usually takes.
+  /// Null where the server cannot tell, and absent from one older than December 2026.
+  val players: Int? = null,
+  val wait: Double? = null,
 )
 
 /// `POST /v1/games/<code>/moves`.

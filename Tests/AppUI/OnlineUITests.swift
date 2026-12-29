@@ -20,6 +20,33 @@ final class OnlineUITests: HexChessUITestCase {
         require(app.buttons[A11y.Menu.singlePlayer], "the main menu again")
     }
 
+    /// Nobody else plays on the in-memory server: Random Match says it may take a while, and its
+    /// sheet has a way to play the CPU or a friend at once, each opening that page.
+    @MainActor
+    func testRandomMatchSaysWhatToExpectAndOffersOtherWaysToPlay() {
+        let app = openOnline()
+        let waysToPlay = [
+            (A11y.Online.searchHost, A11y.Online.gameCode), (A11y.Online.searchSinglePlayer, A11y.Menu.newGame)
+        ]
+
+        app.buttons[A11y.Online.randomMatch].tap()
+        require(element(A11y.Online.searchOutlook, in: app), "what to expect of the wait")
+        XCTAssertTrue(app.buttons[A11y.Online.searchCancel].isHittable, "expected Cancel on screen without scrolling")
+        app.buttons[A11y.Online.searchCancel].tap()
+        require(app.buttons[A11y.Online.randomMatch], "the Online page again")
+
+        for (way, button) in waysToPlay {
+            app.buttons[A11y.Online.randomMatch].tap()
+            require(app.buttons[way], "\(way) on the sheet")
+            app.buttons[way].tap()
+            require(app.buttons[button], "\(button) on the page \(way) opens")
+            app.buttons[A11y.Menu.back].tap()
+            if way == A11y.Online.searchHost {
+                require(app.buttons[A11y.Online.randomMatch], "the Online page again")
+            }
+        }
+    }
+
     /// Get Game Code makes the game: its code takes the title's place, under the king, and the button
     /// turns into Share Code. Start opens the board to wait there.
     @MainActor

@@ -94,8 +94,8 @@ struct ProfileStats: View {
 }
 
 /// A small heading in capitals over a value on one line, both in the middle of the cell, which
-/// is half the card wide and is all of it to press.
-private struct StatCell<Value: View>: View {
+/// is half the card wide and is all of it to press. The card on Random Match's sheet has them too.
+struct StatCell<Value: View>: View {
     let title: LocalizedStringKey
     @ViewBuilder let value: Value
 
