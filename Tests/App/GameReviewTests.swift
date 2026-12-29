@@ -101,6 +101,47 @@ final class GameReviewTests: XCTestCase {
         XCTAssertEqual(asked, ["ada"])
     }
 
+    // MARK: - Sharing
+
+    private func shared(_ record: GameRecord) throws -> SharedGame? {
+        let review = try XCTUnwrap(GameReview(record))
+        let sam = account(.signedIn("sam", name: "Sam", [.gameCenter]))
+        sam.rename(to: "Sam") // as the launch's sign-in does, a moment later
+        let seats = GameSeats(review: review, account: sam)
+        return try review.share(naming: seats).map { try XCTUnwrap(SharedGame(url: $0.link)) }
+    }
+
+    /// The link is the one its game-over card would have sent: every move, and both players.
+    func testAFinishedGameIsSharedAsItsLink() throws {
+        let friend = GameRecord.Opponent.online(.init(name: "Ada", id: "ada"), code: "ABCDEF", isRandomMatch: false)
+        let link = try XCTUnwrap(shared(record(friend, side: .black)))
+        XCTAssertEqual(link.moves, TestGames.whiteMatesInNine)
+        XCTAssertEqual(link.white, .init(name: "Ada", id: "ada"))
+        XCTAssertEqual(link.black, .init(name: "Sam", id: "sam"))
+
+        let given = try XCTUnwrap(shared(record(
+            .cpu(level: "hard"), side: .white, plies: 4, outcome: .resignation(winner: .black))))
+        XCTAssertEqual(try given.game().outcome, .resignation(winner: .black))
+        XCTAssertEqual(given.black, .init(name: "Hard CPU"))
+    }
+
+    func testAGameInMessagesIsSharedWithoutWhomItWasAgainst() throws {
+        let link = try XCTUnwrap(shared(record(.messages, side: .white)))
+        XCTAssertEqual(link.white.name, "Sam")
+        XCTAssertEqual(link.black, .init())
+    }
+
+    /// A stranger from Random Match by name, as on their board, and never by id.
+    func testAStrangerIsSharedByNameAlone() throws {
+        let link = try XCTUnwrap(shared(record(
+            .online(.init(name: "Bo"), code: "GHIJKL", isRandomMatch: true), side: .white)))
+        XCTAssertEqual(link.black, .init(name: "Bo"))
+    }
+
+    func testAGameNeverFinishedHasNoLink() throws {
+        XCTAssertNil(try shared(record(.passAndPlay, side: nil, plies: 6)))
+    }
+
     // MARK: - The list's words
 
     func testTheResultIsThePlayers() {

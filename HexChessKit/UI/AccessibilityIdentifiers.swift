@@ -113,6 +113,8 @@ public enum A11y {
         public static let cancel = "game.cancel"
         /// In their place once the game is over: brings its card back over the board.
         public static let showResult = "game.showResult"
+        /// There in a finished game from the player's history: its link, to the share sheet.
+        public static let share = "game.share"
     }
 
     public enum Puzzle {

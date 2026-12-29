@@ -31,6 +31,8 @@ struct GameTable: View {
     /// Brings the game-over card back over the board, once the game is over. Nil for a game from
     /// the player's history (`GameReviewPage`), which has no card.
     let showResult: (() -> Void)?
+    /// What Share sends, in a finished game from the player's history.
+    var share: GameShare?
 
     @AppStorage(.highlightEnabled) private var highlightEnabled: Bool
     @AppStorage(.coordinatesEnabled) private var coordinatesEnabled: Bool
@@ -51,7 +53,7 @@ struct GameTable: View {
         } footer: { _ in
             bar(for: controller.orientation, toward: .top, material)
         } below: {
-            GameControls(controller: controller, showResult: showResult)
+            GameControls(controller: controller, showResult: showResult, share: share)
         }
         .saysGameNews(controller, seats: seats, nearby: nearby)
     }

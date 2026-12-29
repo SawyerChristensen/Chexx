@@ -140,6 +140,7 @@ final class ProfileUITests: HexChessUITestCase {
         XCTAssertLessThan(tile("f1", in: app).frame.minY, tile("f11", in: app).frame.minY, "Black is at the bottom")
         XCTAssertFalse(app.buttons[A11y.Game.undo].exists, "nothing is taken back")
         XCTAssertFalse(app.buttons[A11y.Game.showResult].exists, "there is no card to bring back")
+        XCTAssertTrue(app.buttons[A11y.Game.share].isEnabled, "its link can be shared")
 
         let next = app.buttons[A11y.Game.nextMove], previous = app.buttons[A11y.Game.previousMove]
         XCTAssertFalse(next.isEnabled, "that is the last move")

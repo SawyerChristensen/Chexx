@@ -18,11 +18,16 @@ import SwiftUI
 /// Once the game is over those are gone, and in their place is a checkered flag, which brings the
 /// game-over card back over the board (`GameOverCard`): stepping through a finished game is its
 /// review, and the card has what to do after it. It only shows the card, so it too may arrive
-/// under a thumb.
+/// under a thumb. A finished game from the player's history has no card, and Share in its place: the
+/// card's own, which sends the game's link for someone else to step through (`GameShare`; Sawyer,
+/// December 2026).
 struct GameControls: View {
     let controller: GameController
     /// Shows the game-over card again. Nil for a game from the player's history, which has none.
     let showResult: (() -> Void)?
+    /// What Share sends, for a finished game from the player's history. Nil for one being played,
+    /// whose card has it.
+    let share: GameShare?
 
     /// The question the row has turned into.
     private enum Question: Equatable {
@@ -32,6 +37,8 @@ struct GameControls: View {
     @State private var question: Question?
     /// Counts the moves taken back, for the tap each gives.
     @State private var undos = 0
+    /// Where the share sheet opens from: Share's hexagon.
+    @State private var shareAnchor = ShareAnchor()
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.appTheme) private var theme
     @Environment(\.boardPageArrangement) private var arrangement
@@ -49,6 +56,7 @@ struct GameControls: View {
             } else {
                 ForEach(actions, id: \.self, content: actionButton)
                 if isOver, let showResult { resultButton(showResult) }
+                if let share { shareButton(share) }
                 steps
             }
         }
@@ -119,6 +127,17 @@ struct GameControls: View {
         } action: {
             showResult()
         }
+    }
+
+    /// The finished game's link, to the system's share sheet, as the card has it.
+    private func shareButton(_ share: GameShare) -> some View {
+        hexagon(Text("Share"), A11y.Game.share, isOn: true) {
+            // Its arrow makes it look low in the hexagon.
+            Image(systemName: "square.and.arrow.up").font(.system(size: 16, weight: .semibold)).offset(y: -1)
+        } action: {
+            shareAnchor.open(share)
+        }
+        .background { ShareAnchor.Marker(anchor: shareAnchor).accessibilityHidden(true) }
     }
 
     private func hexagon(

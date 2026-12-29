@@ -698,7 +698,9 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   iMessage app (`MessagesHistory`) knows it by its moves, and two games there with the same first
   moves are one until they part. A past game is a `GameReview`: a `ReplayMode` board from the side
   the player had, stepped through with the game's own buttons, that takes no move, makes no sound
-  and has no card. It opens on its last move. The two games to resume (`SavedGame`, JSON) are files
+  and has no card. A finished one has Share where a game just played has the checkered flag (Sawyer,
+  December 2026): the card's own link, which leaves an opponent from Messages unnamed and a stranger
+  without their id; one never finished has none, since no link carries it. It opens on its last move. The two games to resume (`SavedGame`, JSON) are files
   of their own, as before.
   The games are the same on all the player's devices (Sawyer, December 2026), through a folder in
   their own iCloud: iCloud Documents, not CloudKit, in the container `iCloud.SawyerChristensen.Chexx`,

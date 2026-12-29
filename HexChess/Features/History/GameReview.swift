@@ -28,12 +28,23 @@ final class GameReview {
         guard opponentPhoto == nil, case .online(let player, _, _) = record.opponent, let id = player.id else { return }
         opponentPhoto = await profile(id)?.photo
     }
+
+    /// What Share sends: the game's link, as its game-over card's Share would have (`GameShare`).
+    /// Nil for a game never finished, which no link carries (`SharedGame`).
+    func share(naming seats: GameSeats) -> GameShare? {
+        let game = controller.game
+        guard let outcome = game.outcome else { return nil }
+        let transcript = GameTranscript(
+            game, seats: seats, result: outcome.resultText(in: game.variant, naming: seats))
+        return transcript.link.map { GameShare(link: $0, subject: transcript.title) }
+    }
 }
 
 /// A past game, in the Profile tab in the profile's place: the same table as a game being played
 /// (`GameTable`), the player's side at the bottom, stepped through by the buttons under the board
 /// and by its moves. No piece can be picked up, and there is no card for how it ended: the bars
-/// have the score. It opens as the game was left.
+/// have the score, and Share, which the card would have, is before the buttons that step. It opens
+/// as the game was left.
 struct GameReviewPage: View {
     let review: GameReview
 
@@ -41,8 +52,9 @@ struct GameReviewPage: View {
     @Environment(OnlineLobby.self) private var lobby
 
     var body: some View {
+        let seats = GameSeats(review: review, account: account)
         GameTable(
-            controller: review.controller, seats: GameSeats(review: review, account: account), showResult: nil)
+            controller: review.controller, seats: seats, showResult: nil, share: review.share(naming: seats))
             .task { await review.findOpponent(profile: lobby.profile(of:)) }
     }
 }

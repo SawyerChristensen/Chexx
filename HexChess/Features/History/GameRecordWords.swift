@@ -23,6 +23,22 @@ extension GameRecord {
         }
     }
 
+    /// A friend's id on the server, played online, which the game's link carries. A stranger's from
+    /// Random Match was never kept.
+    var opponentID: String? {
+        if case .online(let player, _, _) = opponent { player.id } else { nil }
+    }
+
+    /// `opponentName` says nothing of who it was, so the game's link leaves them their colour:
+    /// someone in Messages, or a device that gave no name.
+    var isOpponentNameless: Bool {
+        switch opponent {
+        case .messages, .passAndPlay: true
+        case .cpu: false
+        case .online(let player, _, _), .nearby(let player, _): player.name == nil
+        }
+    }
+
     /// How the game was played, where whom it was against does not say.
     var kind: String? {
         switch opponent {

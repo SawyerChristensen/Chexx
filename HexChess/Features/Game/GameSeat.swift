@@ -124,7 +124,9 @@ struct GameSeats: Equatable {
                 return GameSeat(side: side, name: Self.name(of: side), isNameless: true)
             }
             if side == own { return Self.player(account, side: side, isRated: false) }
-            return GameSeat(side: side, name: record.opponentName, photo: review.opponentPhoto)
+            return GameSeat(
+                side: side, name: record.opponentName, photo: review.opponentPhoto, playerID: record.opponentID,
+                isNameless: record.isOpponentNameless)
         }
         white = seat(.white)
         black = seat(.black)
