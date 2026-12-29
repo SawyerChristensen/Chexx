@@ -423,10 +423,34 @@
       "comment" : "Privacy - Bluetooth Always Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يبحث Bluetooth عن صديق قريب ضغط على Bluetooth أيضًا، لتتمكنا من اللعب دون اتصال بالإنترنت."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ব্লুটুথ কাছাকাছি থাকা এমন বন্ধুকে খুঁজে দেয় যিনি নিজেও ব্লুটুথে ট্যাপ করেছেন, যাতে ইন্টারনেট ছাড়াই খেলতে পারেন।"
+          }
+        },
         "cs" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Přes Bluetooth najdete kamaráda poblíž, který také klepl na Bluetooth, takže můžete hrát i bez připojení k internetu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth finder en ven i nærheden, som også har trykket på Bluetooth, så I kan spille uden internetforbindelse."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth findet in deiner Nähe jemanden, der ebenfalls auf Bluetooth getippt hat, damit ihr ohne Internetverbindung spielen könnt."
           }
         },
         "el" : {
@@ -441,6 +465,36 @@
             "value" : "Bluetooth finds a friend near you who pressed Bluetooth too, so you can play without an internet connection."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth encuentra a un amigo cercano que también haya pulsado Bluetooth, para jugar sin conexión a internet."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth löytää lähelläsi olevan ystävän, joka myös napautti Bluetoothia, joten voitte pelata ilman internetyhteyttä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth trouve à proximité un ami qui a lui aussi touché Bluetooth, pour jouer sans connexion à Internet."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth מוצא חבר בקרבת מקום שהקיש גם הוא על Bluetooth, כדי שתוכלו לשחק ללא חיבור לאינטרנט."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth आस-पास के ऐसे दोस्त को ढूँढता है जिसने ख़ुद भी Bluetooth दबाया हो, ताकि आप इंटरनेट के बिना खेल सकें।"
+          }
+        },
         "hr" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -453,10 +507,76 @@
             "value" : "A Bluetooth megkeresi a közeledben azt a barátodat, aki szintén megnyomta a Bluetooth-gombot, így internetkapcsolat nélkül is játszhattok."
           }
         },
+        "hy" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth-ը գտնում է մոտակայքում գտնվող ընկերոջը, ով նույնպես հպել է Bluetooth-ին, որպեսզի կարողանաք խաղալ առանց ինտերնետի։"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth mencari teman di sekitar yang juga menekan Bluetooth, sehingga Anda bisa bermain tanpa koneksi internet."
+          }
+        },
+        "is" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth finnur vin nálægt þér sem ýtti líka á Bluetooth, svo þið getið teflt án nettengingar."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth trova un amico nelle vicinanze che ha toccato a sua volta Bluetooth, così potete giocare senza connessione a internet."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "同じくBluetoothを押した近くの友だちをBluetoothで見つけて、インターネット接続なしで対戦できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth로 주변에서 함께 Bluetooth를 누른 친구를 찾아 인터넷 연결 없이 대국할 수 있습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth finner en venn i nærheten som også har trykket på Bluetooth, så dere kan spille uten internett."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth vindt een vriend in de buurt die ook op Bluetooth heeft getikt, zodat jullie zonder internet kunnen spelen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth znajduje w pobliżu znajomego, który też stuknął Bluetooth, dzięki czemu możecie grać bez internetu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Bluetooth encontra um amigo por perto que também tocou em Bluetooth, para vocês jogarem sem conexão com a internet."
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Bluetooth găsește un prieten din apropiere care a apăsat la rândul său pe Bluetooth, ca să puteți juca fără conexiune la internet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth находит поблизости друга, который тоже нажал Bluetooth, чтобы вы могли играть без интернета."
           }
         },
         "sk" : {
@@ -465,10 +585,46 @@
             "value" : "Bluetooth nájde niekoho vo vašej blízkosti, kto tiež klepne na Bluetooth, takže môžete hrať aj bez pripojenia na internet."
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth hittar en vän i närheten som också har tryckt på Bluetooth, så att ni kan spela utan internet."
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "บลูทูธช่วยค้นหาเพื่อนที่อยู่ใกล้คุณซึ่งกดบลูทูธเช่นกัน คุณจึงเล่นด้วยกันได้โดยไม่ต้องใช้อินเทอร์เน็ต"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth, yakınınızda kendisi de Bluetooth'a dokunan bir arkadaşınızı bulur; böylece internet bağlantısı olmadan oynayabilirsiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth знаходить поруч друга, який теж натиснув Bluetooth, щоб ви могли грати без інтернету."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bluetooth tìm người bạn ở gần cũng đã nhấn Bluetooth, để hai bạn chơi mà không cần kết nối internet."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "蓝牙会寻找附近同样按下“蓝牙”的好友，让你们无需联网也能对战。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "藍牙會尋找附近同樣按下「藍牙」的好友，讓你們不必連上網路也能對戰。"
           }
         }
       }
