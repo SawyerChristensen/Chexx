@@ -64,7 +64,6 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "BE7D04AE2E5A77D6000920FC"
             BuildableName = "HexChessMessages.appex"
-            BlueprintName = "HexChessMessages"
             ReferencedContainer = "container:HexChess.xcodeproj">
          </BuildableReference>
       </RemoteRunnable>
