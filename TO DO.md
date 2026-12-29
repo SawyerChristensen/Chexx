@@ -21,21 +21,9 @@ Claude never uploads, deploys, merges into `main`, tags or pushes: each of those
   - [ ] 👤 On your phone, with a build from Xcode: win a game in Messages (a friend's resignation counts), then open Hex Chess. There is no number to see in the app, so with 26 wins or more in all, Hexathon unlocks and Game Center says so.
   - [ ] 👤 Decide which of the board's achievements count there too (a promotion, en passant, a mate…).
   - [ ] 🤖 Those you pick, handed to the app through the App Group as the wins are (`MessagesWins`), which unlocks and reports them the next time it opens. "Hexpress Delivery" (Ideas) could come with it.
-- [ ] Better brackets of five places in the leaderboard — 🤖 agent · 👤 human (Sawyer, 12 December 2026). The list under the podium should make places easy to count in fives. The first try, a line three hairlines thick after every fifth place (twice as thick was barely seen), is commented out in `LeaderboardList` (`HexChess/Features/Online/LeaderboardRow.swift`), on every platform: today every row has the same single hairline.
-  - [ ] 🤖 Try a better way on iPhone, iPad and the Mac, and show Sawyer screenshots of each.
-  - [ ] 👤 Pick one, or none.
 
 ## 🧹 Left over from 2.0
 Nothing here holds 2.1 up.
-- [~] SharePlay: play a friend over FaceTime — 👤 human
-  - [ ] the checks on two devices — 👤 human. The simulator has no FaceTime, so only two devices on two Apple Accounts can try it.
-    - [ ] Run the app from Xcode on your iPhone. It has a capability, Group Activities, which Xcode should add to your developer account by itself. If it says the provisioning profile doesn't include it: click the project, then the HexChess target, then **Signing & Capabilities**, and press **Try Again**. Run once on **My Mac** too, so the Mac gets it.
-    - [ ] Put the same build on a second device signed in to another Apple Account, and FaceTime it from the first.
-    - [ ] On the first, press **SharePlay** on the main menu. It should say "Waiting for opponent".
-    - [ ] On the second, press **Join** in FaceTime's banner. Hex Chess should open, and both should be at the board, each from their own side, with the other's name.
-    - [ ] Play a few moves. Put one phone on its home screen, move on the other, and come back: the move is there.
-    - [ ] Resign on one: both show the card with **Rematch**. Press it on one: a new game opens on both, sides swapped.
-    - [ ] Leave the call on one phone: the other's bar says "Your opponent left".
 - [ ] Empty the Bin — 👤 human. `hexchess-2ca93-6b8b2a5a315e.json`, the server's Google key, is in it. Leave the key of that name in Google Cloud: the server may be using it.
 - [ ] 2.0 into `main`, tagged `v2.0` — 🤖 agent, once Sawyer says go. What shipped is build 3, the last one uploaded, archived on 12 December 2026 and committed that evening on `menu-polish` as `068e8f4`. `main` has no commit that it lacks, so `main` only moves forward to it. Ask before pushing.
 - [ ] The checks on two phones, now with the App Store's 2.0 — 👤 human. The steps are the device pass's, `docs/HEXCHESS_2.0_PLAN.md` §11. Delete what you did before the release. The App Store's 2.0 plays on the real server, so a finished game counts for both ratings.
