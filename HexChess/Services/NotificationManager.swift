@@ -14,7 +14,9 @@ struct NotificationManager {
     /// (`Resources/NotificationSounds`), where iOS and macOS look for a notification's sound. A
     /// notification naming a file the app lacks plays the device's own sound, and nothing fails.
     /// iOS plays uncompressed or IMA4 audio up to 30 seconds, so the win is the game's MP3
-    /// converted (`afconvert -f caff -d ima4 game_win.mp3 notification_win.caf`).
+    /// converted and turned down 10 dB, about as loud as iOS's own tone
+    /// (`ffmpeg -i game_win.mp3 -af volume=-10dB win.wav`, then
+    /// `afconvert -f caff -d ima4 win.wav notification_win.caf`).
     nonisolated enum Sound: String, CaseIterable {
         /// A move online, the piece put down, which the server names in its push
         /// (`Backend/cloudflare/src/push/push.ts`).
