@@ -52,7 +52,10 @@ final class MessagesSceneModel {
     let wins: WinCount
     /// The size of the screen the window comes up, from which its own is known before Messages has
     /// given it one (`MessagesLayout.fullHeightWindow`).
-    let screen: CGSize
+    private(set) var screen: CGSize
+    /// How far down the window the camera and the clock reach at its side, on an iPhone Duo
+    /// (`UIView.statusColumnDepth`).
+    private(set) var statusColumnDepth: CGFloat?
 
     @ObservationIgnored private let actions: Actions
     /// Every game on the table plays on these, which outlive it, so that no player is let go of
@@ -100,6 +103,13 @@ final class MessagesSceneModel {
             // In the keyboard's place the board is a picture of the game as it stands.
             table?.show(ply: .max)
         }
+    }
+
+    /// The window was laid out: on this screen, which an iPhone Duo changes as it is opened, closed
+    /// or turned, and with the system's column this far down its side.
+    func windowPlaced(on screen: CGSize, statusColumnDepth: CGFloat?) {
+        if screen != self.screen { self.screen = screen }
+        if statusColumnDepth != self.statusColumnDepth { self.statusColumnDepth = statusColumnDepth }
     }
 
     /// A bubble was opened or arrived, or the app was opened from the app drawer (nil).

@@ -1,8 +1,7 @@
-import HexChessUI
 import SwiftUI
 
-/// The game's moves down the panel beside the board (`BoardPageArrangement.panel`, `narrowPanel`),
-/// one row per full move, as a desktop chess app lists them: the move's number, White's move and
+/// The game's moves down the panel beside the board (the app's `BoardPageArrangement.panel` and
+/// `narrowPanel`, the iMessage app's `TableLayout.Form.beside`), one row per full move, as a desktop chess app lists them: the move's number, White's move and
 /// Black's, under the game's name. A phone has them in a bar across the top instead
 /// (`MoveHistoryStrip`), and this marks them as that does: the move the board shows on a filled
 /// accent capsule, and a click or a tap on a move shows the board as it stood after it. In the
@@ -10,17 +9,14 @@ import SwiftUI
 /// stepping through the game keeps the move shown in sight. It is only as tall as its moves, down
 /// to as tall as it is given, and then scrolls (Sawyer, December 2026: as tall as the panel from
 /// the first move, it was mostly empty).
-struct MoveList: View {
-    let title: Text
-    let moves: [String]
-    let shownPly: Int
-    /// The pale accent the list is drawn on.
-    let track: Color
-    /// The words on the move the board shows, which is filled with the accent.
-    let wordsOnAccent: Color
-    /// In the narrow panel: a size smaller.
-    var isNarrow = false
-    let show: (Int) -> Void
+public struct MoveList: View {
+    private let title: Text
+    private let moves: [String]
+    private let shownPly: Int
+    private let track: Color
+    private let wordsOnAccent: Color
+    private let isNarrow: Bool
+    private let show: (Int) -> Void
 
     @Environment(\.appTheme) private var theme
 
@@ -31,6 +27,24 @@ struct MoveList: View {
     /// Round a move, inside the capsule the one the board shows is on.
     private var capsulePadding: CGFloat { isNarrow ? 6 : 9 }
     private static let end = "end"
+
+    /// - Parameters:
+    ///   - track: The pale accent the list is drawn on.
+    ///   - wordsOnAccent: The words on the move the board shows, which is filled with the accent.
+    ///   - isNarrow: In the narrow panel: a size smaller.
+    ///   - show: Shows the board after that many moves.
+    public init(
+        title: Text, moves: [String], shownPly: Int, track: Color, wordsOnAccent: Color,
+        isNarrow: Bool = false, show: @escaping (Int) -> Void
+    ) {
+        self.title = title
+        self.moves = moves
+        self.shownPly = shownPly
+        self.track = track
+        self.wordsOnAccent = wordsOnAccent
+        self.isNarrow = isNarrow
+        self.show = show
+    }
 
     private struct Pair {
         let number: Int
@@ -44,7 +58,7 @@ struct MoveList: View {
         }
     }
 
-    var body: some View {
+    public var body: some View {
         VStack(spacing: 0) {
             title
                 .font(.phone(.subheadline, design: .serif).smallCaps())

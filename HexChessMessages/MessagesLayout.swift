@@ -11,17 +11,14 @@ struct MessagesLayout: Equatable {
         case menuCompact
         /// At full height with no game: the name over the menu, the board running off the bottom.
         case menuExpanded
-        /// At full height with a game: the name and the gear at the top, as in the keyboard's
-        /// place, the moves in a bar under them, the board in the middle, a player's bar over and
-        /// under it, and under the player's the flag and the step buttons.
+        /// At full height with a game: the gear at the top and all but in a small window the name,
+        /// as in the keyboard's place, and the board with what is round it (`TableLayout`).
         case table
     }
 
     let arrangement: Arrangement
-    /// The window less its safe area, which everything but the board keeps inside.
-    let size: CGSize
-    /// The window's whole height, the safe area over and under `size` included.
-    let wholeHeight: CGFloat
+    /// The window, which everything here is placed in: across, from its own leading edge.
+    let window: TableWindow
 
     let boardSize: CGSize
     /// The board's middle. In the menus it is near or past the window's bottom edge.
@@ -52,33 +49,32 @@ struct MessagesLayout: Equatable {
     /// In the keyboard's place, how much higher than its place in the menu whose move it is
     /// stands: half way between the name and the menu's button, however tall the window is.
     let statusRaise: CGFloat
-    /// The middles of the two players' bars, the opponent's and the player's own. Only at a table.
-    let opponentBarY: CGFloat
-    let playerBarY: CGFloat
-    /// As wide as the board.
-    let barWidth: CGFloat
-    /// The game's moves, under the name and the gear: half way between their row and the
-    /// opponent's bar, and in from the edges as far as the bars are (Sawyer, December 2026). Only
-    /// at a table.
-    let strip: CGRect
-    /// The row under the player's bar: the flag and the step buttons. Only at a table.
-    let controls: CGRect
-
-    /// Whether a window now `wholeHeight` tall and `width` wide is this one on its way down the
-    /// screen, under a finger or being put away: at full height, shorter, and as wide but for what
-    /// Messages takes off its sides.
-    func isCutShort(by wholeHeight: CGFloat, width: CGFloat) -> Bool {
-        arrangement != .menuCompact && wholeHeight < self.wholeHeight - 0.5
-            && abs(width - size.width) <= Self.sidesOfMovingWindow
+    /// Everything round the board at a table; nil in the menus.
+    let table: TableLayout?
+    /// Whether the name is drawn: at a table the moves may have its place.
+    var showsName: Bool { table.map { $0.name != nil } ?? true }
+    /// From the window's trailing edge to the gear's room, which is clear of what the system has at
+    /// that side.
+    var gearMargin: CGFloat {
+        window.size.width - window.span(from: 0).end + MessagesSettingsButton.margin
     }
 
-    /// The window at its full height on a screen, less its safe area, and the safe area over and
-    /// under that: as Messages has it on an iPhone. Nil for a screen with no room for one.
-    static func fullHeightWindow(on screen: CGSize) -> (size: CGSize, top: CGFloat, bottom: CGFloat)? {
-        let overTheWindow: CGFloat = 62, top: CGFloat = 20, bottom: CGFloat = 34
-        let height = screen.height - overTheWindow - top - bottom
+    /// Whether `window` is this one on its way down the screen, under a finger or being put away:
+    /// at full height, shorter, and as wide but for what Messages takes off its sides.
+    func isCutShort(by window: TableWindow) -> Bool {
+        arrangement != .menuCompact && window.wholeHeight < self.window.wholeHeight - 0.5
+            && abs(window.size.width - self.window.size.width) <= Self.sidesOfMovingWindow
+    }
+
+    /// The window at its full height on a screen, as Messages has it on an iPhone. Nil for a screen
+    /// with no room for one.
+    static func fullHeightWindow(on screen: CGSize) -> TableWindow? {
+        let overTheWindow: CGFloat = 62, insets = EdgeInsets(top: 20, leading: 0, bottom: 34, trailing: 0)
+        let height = screen.height - overTheWindow - insets.top - insets.bottom
         guard screen.width > 0, height > 0 else { return nil }
-        return (CGSize(width: screen.width, height: height), top, bottom)
+        return TableWindow(
+            space: CGSize(width: screen.width, height: height), insets: insets, columnDepth: nil,
+            screenHeight: screen.height)
     }
 
     /// The most a window is narrower for being moved.
@@ -126,15 +122,6 @@ struct MessagesLayout: Equatable {
     static let rowMiddle: CGFloat = 26.5
     /// In from the leading edge, where a small name that does not stand in the middle starts.
     private static let titleMargin: CGFloat = 16
-    static let barHeight: CGFloat = 52
-    /// The least between the top row and the opponent's bar: the moves' bar, and a little over
-    /// and under it.
-    private static let movesRoom = MoveHistoryStrip.height + 8
-    /// In from the edges, as what is in a player's bar and in the row of buttons is.
-    private static let movesMargin: CGFloat = 16
-    /// Between the player's bar and the row under it, and under that row.
-    private static let controlsGap: CGFloat = 10
-    private static let controlsMargin: CGFloat = 8
     /// At full height, from where the foot of the king would be, unraised (`largeTitleRaise`), to
     /// Start Game, and the room under its top for it and the line or two under it. It stood in the
     /// middle of room kept for a taller menu, which is never there with no game, some 70 points
@@ -148,6 +135,10 @@ struct MessagesLayout: Equatable {
     /// At full height, how much higher than that the name stands, away from the menu (Sawyer,
     /// December 2026).
     private static let largeTitleRaise: CGFloat = 12
+    /// At full height, how far down the large name's king starts where the name reaches under the
+    /// gear: a closed iPhone Duo, whose gear stands in from the clock, or a long name. Its letters
+    /// are then 12 points under the gear.
+    private static let largeTitleUnderGear: CGFloat = 45
     /// How much higher than with most of it in sight the board rests at full height: as far as
     /// Start Game came up, so that it stays as far under the menu (Sawyer, December 2026).
     private static let largeBoardRaise: CGFloat = 38
@@ -182,12 +173,12 @@ struct MessagesLayout: Equatable {
     /// Where the king and the name go side by side, the king first, drawn `scale` times smaller,
     /// their middles `y` down: in the middle of the window, or in from its leading edge.
     private static func title(
-        kingHeight: CGFloat, spacing: CGFloat, scale: CGFloat, y: CGFloat, centred: Bool, width: CGFloat
+        kingHeight: CGFloat, spacing: CGFloat, scale: CGFloat, y: CGFloat, centred: Bool, across: TableWindow.Span
     ) -> (king: CGPoint, side: CGFloat, name: CGPoint) {
         let side = kingHeight * scale
         let nameWidth = MessagesTitle.nameWidth * scale
         let whole = side + spacing * scale + nameWidth
-        let start = centred ? (width - whole) / 2 : titleMargin
+        let start = centred ? across.middle - whole / 2 : across.start + titleMargin
         return (CGPoint(x: start + side / 2, y: y), side, CGPoint(x: start + whole - nameWidth / 2, y: y))
     }
 
@@ -201,20 +192,26 @@ struct MessagesLayout: Equatable {
         return MessagesTitle.nameWidth <= MessagesTitle.widestCentered && (width + whole) / 2 <= width - gear
     }
 
+    private static func topRow(centresSmallTitle: Bool) -> TableLayout.TopRow {
+        .init(
+            height: topBar, middle: rowMiddle, nameWidth: MessagesTitle.nameWidth * MessagesTitle.smallScale,
+            centersName: centresSmallTitle, gearRoom: MessagesSettingsButton.margin + MessagesSettingsButton.side)
+    }
+
     /// - Parameters:
-    ///   - topInset: The safe area over `size`.
-    ///   - bottomInset: The safe area under `size`, which the board runs through in the menus.
     ///   - showsCoordinates: Whether room is kept over and under a table's board for the letters.
     ///   - whiteAtFoot: Whether the player here plays White, whose bar, under the board, draws
     ///     its own king; the title's king then fades out. Only at a table.
     init(
-        _ arrangement: Arrangement, size: CGSize, topInset: CGFloat, bottomInset: CGFloat, board: BoardShape,
-        showsCoordinates: Bool, whiteAtFoot: Bool = false
+        _ arrangement: Arrangement, in window: TableWindow, board: BoardShape, showsCoordinates: Bool,
+        whiteAtFoot: Bool = false
     ) {
         self.arrangement = arrangement
-        self.size = size
-        wholeHeight = topInset + size.height + bottomInset
-        let width = size.width, height = size.height
+        self.window = window
+        // What is free at the window's top, and with it all the way down: in the keyboard's place
+        // the whole window, on an iPhone Duo too.
+        let across = window.span(from: 0)
+        let width = across.width, height = window.size.height, bottomInset = window.insets.bottom
         let centresSmallTitle = Self.centresSmallTitle(in: width)
         // Width over height, a little under one.
         let aspect = BoardView.size(of: board, clearOfEdgesIn: CGSize(width: 1000, height: 100_000))
@@ -227,14 +224,15 @@ struct MessagesLayout: Equatable {
             boardAngle = Self.tilt
             let title = Self.title(
                 kingHeight: MessagesTitle.smallKingHeight, spacing: MessagesTitle.smallSpacing,
-                scale: MessagesTitle.smallScale, y: Self.rowMiddle, centred: centresSmallTitle, width: width)
+                scale: MessagesTitle.smallScale, y: Self.rowMiddle, centred: centresSmallTitle, across: across)
             (kingCenter, kingSide, nameCenter) = title
             kingInBar = false
             nameScale = MessagesTitle.smallScale
-            let left = max(width * 0.47, width - MessagesButtonLabel.maxWidth - 16)
+            let left = across.start + max(width * 0.47, width - MessagesButtonLabel.maxWidth - 16)
             // Over the middle of what is under the gear's row, with the waiting line as far over
             // the button as it is.
-            let under = CGRect(x: left, y: Self.topBar + 4, width: width - 16 - left, height: height - Self.topBar - 18)
+            let under = CGRect(
+                x: left, y: Self.topBar + 4, width: across.end - 16 - left, height: height - Self.topBar - 18)
             let underName = Self.rowMiddle + MessagesTitle.smallHeight / 2
             // On a short window the menu and the board come down together, as far as keeps whose
             // move it is clear of the name, and the board runs further off the window's foot.
@@ -250,18 +248,19 @@ struct MessagesLayout: Equatable {
             // Its corner comes up beside the menu, and its edge runs down clear of the button and
             // of the line under it, where the button stood before it moved over.
             let middle = height + bottomInset + boardSize.height * 0.02 - Self.smallBoardRaise + drop
-            let across = Self.middle(
+            let clear = Self.middle(
                 ofBoard: boardWidth, down: middle,
                 clearOf: CGPoint(x: left + 14, y: under.midY + 52 - Self.smallBoardRaise + drop))
             boardCenter = CGPoint(
-                x: min(max(across, width * 0.08), width * 0.3) + Self.smallBoardShift, y: middle)
+                x: min(max(clear, across.start + width * 0.08), across.start + width * 0.3) + Self.smallBoardShift,
+                y: middle)
             // Its button's point as far in from the window's edge as the gear's symbol: it went
             // past it, and Start Game, which stood further in, now stands where View Board does,
             // which it turns into (Sawyer, December 2026). The board stays where it was, and the
             // menu goes over only as far as the second button, at its widest and lowest, must to
             // stay clear of it.
             let level = under.offsetBy(
-                dx: width - MessagesSettingsButton.symbolInset - under.maxX, dy: drop - Self.smallMenuRaise)
+                dx: across.end - MessagesSettingsButton.symbolInset - under.maxX, dy: drop - Self.smallMenuRaise)
             let secondCorner = CGPoint(
                 x: level.maxX - MessagesMenuPanel.compactSecondWidest + MessagesButtonLabel.Size.small.height / 4,
                 y: level.midY + MessagesMenuPanel.compactSecondFoot)
@@ -271,101 +270,69 @@ struct MessagesLayout: Equatable {
                 dy: 0)
             let overButton = menu.midY - Self.smallMenuPair / 2
             // On a short window it stays clear of the name.
-            waitingLine = CGPoint(x: width / 2, y: max(underName + 13, overButton - Self.waitingLineGap))
-            opponentBarY = 0
-            playerBarY = height
-            barWidth = width
-            strip = .zero
-            controls = .zero
+            waitingLine = CGPoint(x: across.middle, y: max(underName + 13, overButton - Self.waitingLineGap))
+            table = nil
 
         case .menuExpanded:
-            let boardWidth = min(width * 1.2, 640)
+            let boardWidth = min(window.size.width * 1.2, 640)
             boardSize = CGSize(width: boardWidth, height: boardWidth / ratio)
-            let menuWidth = min(width - 48, MessagesButtonLabel.maxWidth)
             // Most of the board is in sight, and a little more.
             let resting = height + bottomInset - boardSize.height * 0.16 - Self.largeBoardRaise
             // The name and the menu are one group, a little over the middle of what is clear over
             // the board's nearest tile, as the app's menu stands on its page.
             let clear = resting - boardSize.height * 0.42
             let groupTop = max(30, (clear - Self.titleGroup) * 0.4)
-            let titleTop = max(30, groupTop - Self.largeTitleRaise)
+            var titleTop = max(30, groupTop - Self.largeTitleRaise)
+            // Down the middle of the whole window, but for what would be beside the system's column.
+            let titleWidth = MessagesTitle.kingHeight + MessagesTitle.spacing + MessagesTitle.nameWidth
+            let gear = across.end - MessagesSettingsButton.symbolInset - MessagesSettingsButton.symbol
+            if window.middle(for: titleWidth, from: titleTop) + titleWidth / 2 > gear - 8 {
+                titleTop = max(titleTop, Self.largeTitleUnderGear)
+            }
+            let titleMiddle = window.middle(for: titleWidth, from: titleTop)
             let title = Self.title(
                 kingHeight: MessagesTitle.kingHeight, spacing: MessagesTitle.spacing, scale: 1,
-                y: titleTop + MessagesTitle.kingHeight / 2, centred: true, width: width)
+                y: titleTop + MessagesTitle.kingHeight / 2, centred: true,
+                across: .init(start: titleMiddle, end: titleMiddle))
             (kingCenter, kingSide, nameCenter) = title
             kingInBar = false
             nameScale = 1
+            let menuTop = groupTop + MessagesTitle.kingHeight + Self.largeMenuGap
+            let menuWidth = min(window.span(from: menuTop).width - 48, MessagesButtonLabel.maxWidth)
             menu = CGRect(
-                x: (width - menuWidth) / 2, y: groupTop + MessagesTitle.kingHeight + Self.largeMenuGap,
+                x: window.middle(for: menuWidth, from: menuTop) - menuWidth / 2, y: menuTop,
                 width: menuWidth, height: Self.largeMenuHeight)
             waitingLine = .zero
             statusRaise = 0
             // And it keeps clear of the menu on a short window.
-            boardCenter = CGPoint(x: width / 2, y: max(resting, menu.maxY + 20 + boardSize.height / 2))
+            boardCenter = CGPoint(x: window.whole.middle, y: max(resting, menu.maxY + 20 + boardSize.height / 2))
             boardAngle = .zero
-            opponentBarY = 0
-            playerBarY = height
-            barWidth = width
-            strip = .zero
-            controls = .zero
+            table = nil
 
         case .table:
-            let footer = Self.controlsGap + MoveSteps.height + Self.controlsMargin
-            let gap: CGFloat = 6
-            func letters(beside boardWidth: CGFloat) -> CGFloat {
-                showsCoordinates ? BoardView.roomForCoordinates(beside: board, width: boardWidth) : 0
-            }
-            // What is over and under the board, at its widest.
-            let around = 2 * (Self.barHeight + gap + letters(beside: width)) + footer
-            let room = max(0, height - Self.topBar - Self.movesRoom - around - 8)
-            // A window with no room for a table is one in the keyboard's place about to grow: the
-            // table is laid out as Messages says it will (`willTransition`), a frame before the
-            // window is taller. The board is then as wide as the window, as at full height: laid
-            // out at no size, it drew that frame's pieces with no tiles under them (Sawyer,
-            // December 2026).
-            let boardWidth = room > 0 ? min(width, room * ratio, 640) : min(width, 640)
-            boardSize = CGSize(width: boardWidth, height: boardWidth / ratio)
-            let beside = Self.barHeight + gap + letters(beside: boardWidth)
-            let group = boardSize.height + 2 * beside + footer
-            // In the middle of what is under the top row, down to the foot of the screen: under
-            // the window is the safe area, which is as empty. And far enough under that row for
-            // the moves.
-            let spare = max(0, height - Self.topBar - group)
-            let top = Self.topBar + max(Self.movesRoom, min(spare, (spare + bottomInset) / 2))
-            boardCenter = CGPoint(x: width / 2, y: top + beside + boardSize.height / 2)
+            let table = TableLayout(
+                in: window, board: board, showsCoordinates: showsCoordinates,
+                topRow: Self.topRow(centresSmallTitle: centresSmallTitle))
+            self.table = table
+            boardSize = table.board.size
+            boardCenter = CGPoint(x: table.board.midX, y: table.board.midY)
             boardAngle = .zero
-            opponentBarY = top + Self.barHeight / 2
-            playerBarY = top + beside + boardSize.height + beside - Self.barHeight / 2
-            barWidth = boardWidth
             nameScale = MessagesTitle.smallScale
             // The name alone at the top: beside it while the player's bar drew their own king,
             // there were three kings on the screen (Sawyer, December 2026). Against someone
             // playing White its king stands in their bar, where that bar's own would be; where the
             // player here plays White it fades out instead (`showsKing`).
             kingInBar = !whiteAtFoot
-            let smallName = MessagesTitle.nameWidth * MessagesTitle.smallScale
-            nameCenter = CGPoint(
-                x: centresSmallTitle ? width / 2 : Self.titleMargin + smallName / 2, y: Self.rowMiddle)
+            nameCenter = table.name ?? CGPoint(x: across.middle, y: Self.rowMiddle)
             kingCenter = CGPoint(
-                x: (width - boardWidth) / 2 + MessagesSeatBar.inset + MessagesSeatBar.kingWidth / 2,
-                y: opponentBarY - MessagesSeatBar.kingRaise)
+                x: table.opponentBar.minX + table.barInset + MessagesSeatBar.kingWidth / 2,
+                y: table.opponentBar.midY - MessagesSeatBar.kingRaise)
             // The logo is the piece's picture, framed alike, so it is drawn at the other king's
             // size.
             kingSide = MessagesSeatBar.kingSide
             menu = .zero
             waitingLine = .zero
             statusRaise = 0
-            // Half way between what is drawn: the name ends about 14 points under the row's
-            // middle; the opponent's name starts about 5 under the top of its bar.
-            let overMoves = Self.rowMiddle + 14
-            let underMoves = top + 5
-            strip = CGRect(
-                x: (width - boardWidth) / 2 + Self.movesMargin,
-                y: (overMoves + underMoves - MoveHistoryStrip.height) / 2,
-                width: max(0, boardWidth - 2 * Self.movesMargin), height: MoveHistoryStrip.height)
-            controls = CGRect(
-                x: (width - boardWidth) / 2, y: playerBarY + Self.barHeight / 2 + Self.controlsGap,
-                width: boardWidth, height: MoveSteps.height)
         }
     }
 }

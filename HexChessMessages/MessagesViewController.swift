@@ -34,6 +34,14 @@ class MessagesViewController: MSMessagesAppViewController {
         CGSize(width: size.width, height: MessagesBubbleView.height)
     }
 
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        guard let scene else { return }
+        scene.windowPlaced(
+            on: view.window?.windowScene?.screen.bounds.size ?? scene.screen,
+            statusColumnDepth: view.statusColumnDepth)
+    }
+
     // MARK: - Conversation Handling
 
     override func willBecomeActive(with conversation: MSConversation) {

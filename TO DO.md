@@ -11,7 +11,8 @@ Claude never uploads, deploys, merges into `main`, tags or pushes: each of those
 
 ---
 ## 🔜 2.1
-- [ ] iPhone Duo support in the iMessage app? — 👤 human: say whether you want it, and it becomes 🤖 agent. The app itself has layouts for a Duo; the iMessage app has none of its own.
+- [~] The iMessage app's games fill an iPhone Duo — 👤 human. Built 29 December 2026: a panel beside the board where the window is wide, a tighter layout where it is short, everything centred. Seen in the simulator, which cannot open a tapped bubble.
+  - [ ] On a real Duo, with a build from Xcode: tap a game's bubble in Messages, closed and open, and turn and fold the phone while the game is up. The board should be there at once and never cut off.
 - [~] Random Match's sheet says what to expect: the players today and the usual wait — 👤 human. Built 29 December 2026, and on production since. It gives a number only once there is one worth saying (ten players in a day, five matches in two weeks); until then it says that finding someone may take a while.
   - [ ] Look at Random Match in a build from Xcode.
 - [~] Wins on a player's several devices add up toward Hexathon and Hextraordinary — 👤 human. Built 29 December 2026, on Android too. The server has it since that day, staging and production; it starts for players with 2.1. Wins from before the update stay the larger of two devices' counts.

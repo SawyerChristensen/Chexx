@@ -10,6 +10,8 @@ import SwiftUI
 /// Rematch's.
 struct MessagesControls: View {
     let table: MessagesGameModel
+    /// In from the edges as far as the bars over it.
+    var inset: CGFloat = TableLayout.margin
     /// An invitation to another game, for the person to send.
     let rematch: () -> Void
 
@@ -49,8 +51,7 @@ struct MessagesControls: View {
             }
         }
         .frame(height: MoveSteps.height)
-        // In from the edges as far as the bars over it.
-        .padding(.horizontal, 16)
+        .padding(.horizontal, inset)
         .animation(.easeInOut(duration: 0.2), value: asksToResign)
         .animation(.easeInOut(duration: 0.2), value: isOver)
         // The steps light up as the last move is played.

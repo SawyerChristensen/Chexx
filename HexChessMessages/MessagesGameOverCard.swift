@@ -13,6 +13,7 @@ struct MessagesGameOverCard: View {
     let winner: Side?
     /// The side played on this device.
     let side: Side
+    let window: TableWindow
     /// An invitation to another game, for the person to send.
     let rematch: () -> Void
     let close: () -> Void
@@ -26,8 +27,10 @@ struct MessagesGameOverCard: View {
                 .ignoresSafeArea()
                 .onTapGesture(perform: close)
                 .accessibilityHidden(true)
-            card
-                .padding(.horizontal, 28)
+            CardPlace(window: window, margin: 28) {
+                card
+                    .padding(.horizontal, 28)
+            }
         }
         // Over the board, which VoiceOver leaves alone until the card is put away.
         .accessibilityElement(children: .contain)

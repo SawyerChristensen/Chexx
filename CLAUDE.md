@@ -687,7 +687,16 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   2026). Round a game it is laid out as the app's games are, with the same views
   (`HexChessKit/UI/Game`): the moves in a `MoveHistoryStrip` under the name and the gear, half
   way between their row and the opponent's bar, and under the player's bar a flag and the four
-  `MoveSteps` (`MessagesControls`). The letters and numbers round the board are drawn only once
+  `MoveSteps` (`MessagesControls`). An iPhone Duo's windows are not a phone's, so a game is laid
+  out by its window's size (`TableLayout`, in `HexChessKit/UI/Game`, pure geometry, which
+  `TableLayoutTests` pins for each window a Duo gives, and for a phone, whose layout it leaves
+  alone): `stacked`, a phone's; `beside`, in a window wider than tall, a panel beside the board
+  with the app's own `MoveList`; `tight`, in a short one, where the moves take the name's place
+  beside the gear. Everything is centred in the whole window (`TableWindow`), not in what the
+  safe area leaves: on a closed Duo the clock and the camera stand in a column down one side, of
+  which only the top is taken (`statusColumnDepth`), so the board reaches under it. The small
+  pop-up on an open Duo is Messages's own: the app cannot make it larger, only fill it. The
+  letters and numbers round the board are drawn only once
   it is at rest there (`MessagesScene.settled`): drawn while it glided, they stood where it was
   going. Looking back is
   `MessagesGameModel`'s (`show(ply:)`, `onBoard`), as it is `GameController`'s in the app: the
