@@ -51,7 +51,7 @@ struct GameHistoryList: View {
 
     /// Games were not kept before 2.1, so a player of long standing has none here either.
     private var nothing: some View {
-        Text("Play some games to start seeing them here!")
+        Text("Play some games to start first seeing them here!")
             .font(.phone(.body, design: .serif))
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
