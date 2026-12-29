@@ -132,8 +132,10 @@ struct GameControls: View {
     /// The finished game's link, to the system's share sheet, as the card has it.
     private func shareButton(_ share: GameShare) -> some View {
         hexagon(Text("Share"), A11y.Game.share, isOn: true) {
-            // Its arrow makes it look low in the hexagon.
-            Image(systemName: "square.and.arrow.up").font(.system(size: 16, weight: .semibold)).offset(y: -1)
+            // Heavy, for its lines to be as thick as the steps' semibold arrows, which are simpler
+            // shapes with thicker lines at the same weight (Sawyer, December 2026). Its own arrow
+            // makes it look low in the hexagon.
+            Image(systemName: "square.and.arrow.up").font(.system(size: 16, weight: .heavy)).offset(y: -1)
         } action: {
             shareAnchor.open(share)
         }
