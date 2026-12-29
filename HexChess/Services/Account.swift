@@ -135,9 +135,10 @@ final class Account: ObservableObject {
         }
     }
 
-    /// Adds to the achievements the server keeps.
-    func report(_ achievements: AchievementReport) {
-        change { try await $0.report(achievements) }
+    /// Adds to the achievements the server keeps. `kept` hears the progress it has after, if it
+    /// answers.
+    func report(_ achievements: AchievementReport, kept: @escaping @MainActor (AchievementProgress) -> Void = { _ in }) {
+        change { kept(try await $0.report(achievements)) }
     }
 
     /// The profile as the server has it now.

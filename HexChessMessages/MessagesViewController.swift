@@ -162,6 +162,7 @@ class MessagesViewController: MSMessagesAppViewController {
 
     /// The window: made once, and kept for as long as Messages keeps this controller.
     private func makeScene() -> MessagesSceneModel {
+        wins.leaveForTheApp()
         let settling = settling
         let scene = MessagesSceneModel(
             isExpanded: presentationStyle == .expanded,

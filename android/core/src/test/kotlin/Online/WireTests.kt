@@ -139,6 +139,22 @@ class WireTests {
     assertEquals(report.progress, kept.progress)
   }
 
+  @Test
+  fun testTheWinsOfThisDeviceReportedAndAddedUp() {
+    val phone = "6F2C1C52-8A0B-4D0E-9B37-52C1D1B0A7E4"
+    val report = AchievementReport(
+      unlocked = emptyList(),
+      progress = AchievementProgress(totalWins = 3, winningOpenings = listOf("f5f6")),
+      tally = WinTally(id = phone, wins = 2),
+    )
+    assertSends(report, "tally-report")
+
+    val kept = decode<AchievementsAnswer>("tally-answer")
+    assertEquals(AchievementProgress(totalWins = 3, winningOpenings = listOf("f5f6"), tallies = mapOf(phone to 2)), kept.progress)
+    // What stands in for the server offline keeps the same.
+    assertEquals(kept.progress, AchievementProgress(totalWins = 1, winningOpenings = listOf("f5f6")).adding(report))
+  }
+
   /// An iPhone's is the example; Android's differs in its kind alone, and has no sandbox.
   @Test
   fun testTurnNotificationsForThisDevice() {
@@ -352,6 +368,8 @@ class WireTests {
       "me" to { decode<ServerPlayer>(it) },
       "achievements-report" to { decode<AchievementReport>(it) },
       "achievements-answer" to { decode<AchievementsAnswer>(it) },
+      "tally-report" to { decode<AchievementReport>(it) },
+      "tally-answer" to { decode<AchievementsAnswer>(it) },
       "device-request" to { decode<DeviceRequest>(it) },
       "game-waiting" to { decode<OnlineGame>(it) },
       "move-request" to { decode<MoveRequest>(it) },

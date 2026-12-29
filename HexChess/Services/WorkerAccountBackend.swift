@@ -67,10 +67,11 @@ final class WorkerAccountBackend: AccountBackend {
         _ = try await refresh()
     }
 
-    func report(_ achievements: AchievementReport) async throws {
+    func report(_ achievements: AchievementReport) async throws -> AchievementProgress {
         let kept: AchievementsAnswer = try await api.send("POST", "me/achievements", json: achievements)
         player?.achievements = kept.achievements
         player?.progress = kept.progress
+        return kept.progress
     }
 
     func setDevice(_ token: String, turnNotifications: Bool) async throws {

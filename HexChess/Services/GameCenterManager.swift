@@ -19,6 +19,8 @@ final class GameCenterManager: NSObject, ObservableObject {
     /// Told who is signed in each time GameKit says: at launch, and after the player changes in
     /// Settings. `AppComposition` moves the account to them.
     var onAuthenticated: (GameCenterPlayer) -> Void = { _ in }
+    /// Told when GameKit says that nobody is.
+    var onSignedOut: () -> Void = {}
 
     /// The view controller type GameKit uses to present its own UI —
     /// `UIViewController` on iOS/Catalyst, `NSViewController` on native macOS.
@@ -34,7 +36,7 @@ final class GameCenterManager: NSObject, ObservableObject {
     /// distinguish "not authenticated yet because the async handshake is still in flight" (e.g.
     /// right after launch) from "not authenticated, and we already know that" — callers made
     /// while the handshake is still in flight get retried instead of permanently failing.
-    private var hasCompletedInitialAuthenticationAttempt = false
+    private(set) var hasCompletedInitialAuthenticationAttempt = false
     /// Whether GameKit has said that nobody is signed in to Game Center on this device. False until
     /// it answers at launch, so that a player who is signed in is never asked to sign in.
     @Published private(set) var isSignedOut = false
@@ -82,6 +84,8 @@ final class GameCenterManager: NSObject, ObservableObject {
 
         if localPlayer.isAuthenticated {
             onAuthenticated(GameCenterPlayer(id: localPlayer.teamPlayerID, alias: localPlayer.alias))
+        } else {
+            onSignedOut()
         }
     }
     

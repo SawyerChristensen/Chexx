@@ -19,6 +19,8 @@ final class FakeAccountBackend: AccountBackend {
     private(set) var updates: [(name: String?, country: String?)] = []
     private(set) var avatars: [Data] = []
     private(set) var reports: [AchievementReport] = []
+    /// What the server keeps of the progress after a report.
+    var keeping: (AchievementProgress, AchievementReport) -> AchievementProgress = { $0.adding($1) }
     /// Each device told of, by token: whether it wants turn notifications. The last word.
     private(set) var devices: [String: Bool] = [:]
     private(set) var signOuts = 0
@@ -70,9 +72,12 @@ final class FakeAccountBackend: AccountBackend {
         player?.avatar = "v\(avatars.count)"
     }
 
-    func report(_ achievements: AchievementReport) async throws {
+    func report(_ achievements: AchievementReport) async throws -> AchievementProgress {
         reports.append(achievements)
         for id in achievements.unlocked { player?.achievements[id] = true }
+        let kept = keeping(player?.progress ?? AchievementProgress(), achievements)
+        player?.progress = kept
+        return kept
     }
 
     func setDevice(_ token: String, turnNotifications: Bool) async throws {

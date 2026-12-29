@@ -116,6 +116,8 @@ final class AppComposition {
                 if await account.adoptGameCenter(player, proof: gameCenter.identityProof) {
                     await achievements?.syncWithGameCenter()
                 }
+                // Now that they have somewhere to go: the games won in Messages since last time.
+                achievements?.countMessagesWins()
                 if account.isGameCenterAccount, let avatar = await gameCenter.avatar() {
                     account.setAvatar(avatar)
                 }
@@ -127,6 +129,7 @@ final class AppComposition {
                 account?.keepNearbyPhoto(small, of: player)
             }
         }
+        gameCenter.onSignedOut = { [weak achievements] in achievements?.countMessagesWins() }
         if let name = AppEnvironment.devPlayer {
             Task { [account] in await account.adoptDevPlayer(named: name) }
         }

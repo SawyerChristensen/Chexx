@@ -35,7 +35,7 @@ side is in the next Android build.
 | **The foldable** emulator: open (a rail, the logo beside the buttons, a game, Learn as a book of two pages), half open (the board in one half, the panel in the other) | By hand. Closed, it is a phone. |
 | **The release build** (R8, 9 MB) | On the phone emulator with no network: the menu, a game against the CPU, leaving and resuming it, every tab; the leaderboard says it cannot load. |
 
-502 unit tests in all (`./gradlew :core:test :app:testDebugUnitTest`: 212 and 290): none failing;
+511 unit tests in all (`./gradlew :core:test :app:testDebugUnitTest`: 213 and 298): none failing;
 five of `:core`'s need a local server and are skipped without one (`HEXCHESS_TEST_SERVER`).
 
 ### Built, never run for real

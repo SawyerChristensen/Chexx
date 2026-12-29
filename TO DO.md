@@ -5,13 +5,27 @@
 This is the only list. An item's steps and notes sit under it; where an item has both kinds, each step is tagged.
 Auto-dev works top to bottom. It never starts anything in 💡 Ideas; move an item into a section above to queue it.
 
-2.0 is the next release. Updates 1.5 to 1.8 were folded into it (decision D1), and everything they
-planned is built. How 2.0 was built and what is left: `docs/HEXCHESS_2.0_PLAN.md` §11 (the progress
-log, the device pass, *Before 2.0 ships*). The server: `docs/CLOUDFLARE_PLAN.md`.
+**2.0 went live on the App Store on Christmas Day, 25 December 2026**, on iPhone, iPad and Mac. Next is
+2.1. How 2.0 was built: `docs/HEXCHESS_2.0_PLAN.md` §11. The server: `docs/CLOUDFLARE_PLAN.md`.
+Claude never uploads, deploys, merges into `main`, tags or pushes: each of those waits for Sawyer's yes.
 
 ---
+## 🔜 2.1
+- [ ] iPhone Duo support in the iMessage app? — 👤 human: say whether you want it, and it becomes 🤖 agent. The app itself has layouts for a Duo; the iMessage app has none of its own.
+- [~] Random Match's sheet says what to expect: the players today and the usual wait — 👤 human. Built 29 December 2026, and on production since. It gives a number only once there is one worth saying (ten players in a day, five matches in two weeks); until then it says that finding someone may take a while.
+  - [ ] Look at Random Match in a build from Xcode.
+- [~] Wins on a player's several devices add up toward Hexathon and Hextraordinary — 👤 human. Built 29 December 2026, on Android too. The server has it since that day, staging and production; it starts for players with 2.1. Wins from before the update stay the larger of two devices' counts.
+  - [ ] Try it with a build from Xcode on two devices signed in to the same Game Center player: win a game on each. With 26 or more in all, Hexathon unlocks at the win, or as the profile opens.
+- [~] Games in the iMessage app earn achievements — 🤖 agent · 👤 human (Sawyer, 11 December 2026). Since 29 December 2026 a game won there counts toward Hexathon (26 wins) and Hextraordinary (100 wins), those won before the update too; nothing else is earned there.
+  - [ ] 👤 On your phone, with a build from Xcode: win a game in Messages (a friend's resignation counts), then open Hex Chess. There is no number to see in the app, so with 26 wins or more in all, Hexathon unlocks and Game Center says so.
+  - [ ] 👤 Decide which of the board's achievements count there too (a promotion, en passant, a mate…).
+  - [ ] 🤖 Those you pick, handed to the app through the App Group as the wins are (`MessagesWins`), which unlocks and reports them the next time it opens. "Hexpress Delivery" (Ideas) could come with it.
+- [ ] Better brackets of five places in the leaderboard — 🤖 agent · 👤 human (Sawyer, 12 December 2026). The list under the podium should make places easy to count in fives. The first try, a line three hairlines thick after every fifth place (twice as thick was barely seen), is commented out in `LeaderboardList` (`HexChess/Features/Online/LeaderboardRow.swift`), on every platform: today every row has the same single hairline.
+  - [ ] 🤖 Try a better way on iPhone, iPad and the Mac, and show Sawyer screenshots of each.
+  - [ ] 👤 Pick one, or none.
 
-## 🎮 In 2.0
+## 🧹 Left over from 2.0
+Nothing here holds 2.1 up.
 - [~] SharePlay: play a friend over FaceTime — 👤 human
   - [ ] the checks on two devices — 👤 human. The simulator has no FaceTime, so only two devices on two Apple Accounts can try it.
     - [ ] Run the app from Xcode on your iPhone. It has a capability, Group Activities, which Xcode should add to your developer account by itself. If it says the provisioning profile doesn't include it: click the project, then the HexChess target, then **Signing & Capabilities**, and press **Try Again**. Run once on **My Mac** too, so the Mac gets it.
@@ -21,63 +35,27 @@ log, the device pass, *Before 2.0 ships*). The server: `docs/CLOUDFLARE_PLAN.md`
     - [ ] Play a few moves. Put one phone on its home screen, move on the other, and come back: the move is there.
     - [ ] Resign on one: both show the card with **Rematch**. Press it on one: a new game opens on both, sides swapped.
     - [ ] Leave the call on one phone: the other's bar says "Your opponent left".
-
-## 🚀 Ship 2.0
-Launch is **1 January 2027** (Sawyer, 2026-12-11). iOS 2.0 and Mac 2.0 are both set to release by
-themselves after App Review, no earlier than **31 December at 3 p.m. Pacific** (midnight on
-1 January in Central Europe), in place of a manual release; if Apple approves later, each goes live
-the moment it is approved. Claude never uploads, deploys, merges into `main`, tags or pushes.
-- [ ] Upload 2.0, and the TestFlight checks on staging — 👤 human. By about 14 December. The parts are those of the device pass, `docs/HEXCHESS_2.0_PLAN.md` §11.
-  - [ ] In Xcode: **Any iOS Device**, Product ▸ Archive, then Distribute App ▸ App Store Connect. The same with **Any Mac**.
-  - [ ] TestFlight plays on the staging server. Add yourself as a tester, then:
-    - [ ] Part 5 first, on the old phone: install 2.0 over 1.x. The saved game, the settings and your account come over.
-    - [ ] Part 3, online between the two phones, and part 3b, Bluetooth. In a game by code, lock one phone and move on the other: within a few seconds its Lock Screen shows "Your turn!", the new board and the move, without opening the app, and how the game ended once it does.
-    - [ ] Part 6, Game Center accounts.
-    - [ ] Step 6, signing in on the Mac.
-  - [ ] With both phones on 2.0: Random Match on both at once (they find each other). During that game, leave Hex Chess on one phone while the other moves: a "your move" notification arrives, and tapping it opens the game.
-- [ ] A longer TestFlight with friends — 👤 human. A week or two, a few friends, on iPhone and iPad (decision D1). With launch on 1 January there is no room for it before review: either friends test the review build while it waits for review and for launch day, or this is skipped. A serious bug they find then means a new build and a new review, over Christmas. Your call.
-- [ ] Launch day (C6): production, review, the import, the scheduled release — 👤 human · 🤖 agent. The dates work back from 1 January, leaving room for a rejection and a second try before Christmas slows App Review. The server's commands: `Backend/cloudflare/README.md`, *Launch day (phase C6)*.
-  - [ ] 👤 **Now:** production's three secret keys, which only you put in. Until they are in, signing in to production fails. In Terminal, in `~/Documents/Chexx/Backend/cloudflare`:
-    1. In Finder, open the Bin, and drag `hexchess-2ca93-6b8b2a5a315e.json` (the Google key you kept) to Downloads. In Google Cloud ▸ IAM & Admin ▸ Service Accounts ▸ `hexchess-worker` ▸ **Keys**, check that a key whose ID starts `6b8b2a5a315e` is listed; if not, that key was deleted, and you make a new one there (Add key ▸ Create new key ▸ JSON) and use it instead.
-    2. `openssl rand -base64 48 | npx wrangler secret put SESSION_SECRET`
-    3. `npx wrangler secret put APNS_KEY < ~/HexChessCollection/AuthKey_527UTVYU3Z.p8`
-    4. `npx wrangler secret put GOOGLE_SERVICE_KEY < ~/Downloads/hexchess-2ca93-6b8b2a5a315e.json`
-    5. Keep the key file in Downloads if you run the import now, and delete it from Downloads and the Bin after.
-    Then tell Claude.
-  - [ ] 🤖 Check the three secrets are there (by name; nobody can read a secret back). Once the TestFlight checks on staging are done, switch the Release build's server address to production (`HEXCHESS_SERVER_URL`, `https://hexchess.owlorchard.com/v1`). Not before: a TestFlight build made after that plays on production.
-  - [ ] 👤 **By about 17 December:** archive and upload the review build (iOS and Mac) from that change and attach each to its 2.0 version. Write a line of your own in the Mac version's review notes, which still say 1.x's "Added some localizations and fixed some bugs". **Add for Review** on each (iOS joins the draft that holds the 25 achievements), then **Submit for Review**. Not sooner: submitted without 2.0, the 16 new achievements would be reviewed against 1.4, which can't earn them.
-  - [ ] 👤 **Before 31 December at 3 p.m. Pacific:** run the import that brings 1.x players over and check its counts (README steps 1 to 4 and 6; skip step 5: Apple releases 2.0 by itself). It must come first: a 1.x player who opens 2.0 before the import has a rating over 1200 brought in at 1000 and held (`docs/CLOUDFLARE_PLAN.md` §6.2, step 3), and the leaderboard lacks 1.x players who haven't updated. A day or two earlier is safe too: the nightly sync, and each player's claim when they update, bring along whatever changes on 1.x after it.
-  - [ ] 👤 **1 January:** check the first night's sync ran (README step 7).
-
-## 🌙 After 2.0 is out
-- [ ] Shadow mode off, two weeks after launch — 🤖 agent · 👤 human
-  - [ ] 👤 Two weeks after 2.0 is released, tell Claude, with the first two weeks' logs.
+- [ ] Empty the Bin — 👤 human. `hexchess-2ca93-6b8b2a5a315e.json`, the server's Google key, is in it. Leave the key of that name in Google Cloud: the server may be using it.
+- [ ] 2.0 into `main`, tagged `v2.0` — 🤖 agent, once Sawyer says go. What shipped is build 3, the last one uploaded, archived on 12 December 2026 and committed that evening on `menu-polish` as `068e8f4`. `main` has no commit that it lacks, so `main` only moves forward to it. Ask before pushing.
+- [ ] The checks on two phones, now with the App Store's 2.0 — 👤 human. The steps are the device pass's, `docs/HEXCHESS_2.0_PLAN.md` §11. Delete what you did before the release. The App Store's 2.0 plays on the real server, so a finished game counts for both ratings.
+  - [ ] Part 5 first, if the old phone still has 1.x: install 2.0 over it. The saved game, the settings and your account come over.
+  - [ ] Part 3, online between the two phones, and part 3b, Bluetooth. In a game by code, lock one phone and move on the other: within a few seconds its Lock Screen shows "Your turn!", the new board and the move, without opening the app, and how the game ended once it does.
+  - [ ] Random Match on both at once: they find each other. During that game, leave Hex Chess on one phone while the other moves: a "your move" notification arrives, and tapping it opens the game.
+  - [ ] Part 6, Game Center accounts.
+  - [ ] Step 6, signing in on the Mac.
+- [ ] Shadow mode off, from 8 January 2027, two weeks after launch — 🤖 agent · 👤 human
+  - [ ] 👤 On 8 January 2027 or after, tell Claude, with the first two weeks' logs.
   - [ ] 🤖 Read the logs first: any end report that disagreed with the server's referee is a bug in one of the two rules ports, to fix before shadow mode goes. Then set `SHADOW_MODE = "false"` for production in `Backend/cloudflare/wrangler.toml` (and staging with it), and say what changes: an app's end report no longer takes back a rating, and the server's own referee decides (`docs/CLOUDFLARE_PLAN.md` §5).
   - [ ] 👤 Deploy what it changes.
-- [ ] 2.0 into `main`, tagged `v2.0` — 🤖 agent · 👤 human
-  - [ ] 👤 When 2.0 is live on the App Store, tell Claude to merge it into `main` and tag it.
-  - [ ] 🤖 Merge the branch 2.0 shipped from into `main` and tag it `v2.0`; ask before pushing. The plan says `app-rewrite`, but 2.0's work has gone on in `menu-polish` since (it holds `app-rewrite` and the Cloudflare branches): ask Sawyer which branch the App Store build came from.
 - [ ] 1.x wind-down (C7) — 🤖 agent · 👤 human
-  - [ ] 🤖 At D6's end (six months after 2.0 unless Sawyer says otherwise): the closing Firestore rules (`Backend/firestore.rules`), one last nightly sync, then the sync off (`docs/CLOUDFLARE_PLAN.md` §6.3, §6.6).
+  - [ ] 🤖 At D6's end (25 June 2027, six months after 2.0, unless Sawyer says otherwise): the closing Firestore rules (`Backend/firestore.rules`), one last nightly sync, then the sync off (`docs/CLOUDFLARE_PLAN.md` §6.3, §6.6).
   - [ ] 👤 Then deploy the closing rules, and delete the functions.
-  - [ ] 🤖 12 months after 2.0: remove FirebaseAuth, `FirebaseLegacySession`, GoogleSignIn and `GoogleService-Info.plist` from the app, with "Signed in before 2.0?" (`GuestProfile`), then update `CLAUDE.md`. Firebase 12 and GoogleSignIn 10 were never taken: both leave the app then, so a major bump in between is not worth it.
-  - [ ] 👤 12 months after 2.0: delete the Firebase sign-ins and `users` (`docs/CLOUDFLARE_PLAN.md` §6.6).
-- [ ] Mac App Store listing without the "Designed for iPad" badge — 👤 human. Once Mac 2.0 is live, check the listing no longer says "Designed for iPad. Not verified for macOS".
-
-## 🔜 2.1
-- [ ] Random Match's sheet says what to expect: the players today and the usual wait — 👤 human. Built 29 December 2026. Until the server has it, the sheet says only that finding someone may take a while.
-  - [ ] Put the server up, in Terminal, in `~/Documents/Chexx/Backend/cloudflare`: staging with `npx wrangler deploy --env staging`, look at Random Match in a build from Xcode, then production with `npx wrangler deploy`. The 2.0 already on people's phones plays on as before.
-- [ ] Games in the iMessage app earn achievements — 🤖 agent · 👤 human (Sawyer, 11 December 2026). Today the iMessage app (`HexChessMessages/`) earns nothing, as 1.x's never did: its wins don't count toward Hexathon or Hextraordinary, and nothing played there earns anything else.
-  - [ ] 🤖 A game won in the iMessage app counts toward Hexathon (26 wins) and Hextraordinary (100 wins), as a game won in the app does (Sawyer, 11 December 2026). Once per game, however many times its bubbles are opened: the iMessage app already counts its wins so, for its menu's Total Wins (`WinCount`, in its own defaults on this device), and those are the wins to hand over.
-  - [ ] 👤 Decide which of the board's achievements count there too (a promotion, en passant, a mate…).
-  - [ ] 🤖 Find out whether the extension may report to Game Center itself. If not, it hands what it earned to the app through the App Group, as the five shared settings go, and the app unlocks and reports it the next time it opens. "Hexpress Delivery" (Ideas) could come with it.
-- [ ] Better brackets of five places in the leaderboard — 🤖 agent · 👤 human (Sawyer, 12 December 2026). The list under the podium should make places easy to count in fives. The first try, a line three hairlines thick after every fifth place (twice as thick was barely seen), is commented out in `LeaderboardList` (`HexChess/Features/Online/LeaderboardRow.swift`), on every platform: today every row has the same single hairline.
-  - [ ] 🤖 Try a better way on iPhone, iPad and the Mac, and show Sawyer screenshots of each.
-  - [ ] 👤 Pick one, or none.
+  - [ ] 🤖 25 December 2027, 12 months after 2.0: remove FirebaseAuth, `FirebaseLegacySession`, GoogleSignIn and `GoogleService-Info.plist` from the app, with "Signed in before 2.0?" (`GuestProfile`), then update `CLAUDE.md`. Firebase 12 and GoogleSignIn 10 were never taken: both leave the app then, so a major bump in between is not worth it.
+  - [ ] 👤 The same day: delete the Firebase sign-ins and `users` (`docs/CLOUDFLARE_PLAN.md` §6.6).
 
 ## 🤖 Android
 - [~] The Android app (`android/`, begun 11 December 2026: a native port of 2.0, which plays the iPhone online). It has a list of its own, `android/TO DO.md` — 🤖 agent · 👤 human
-  - [ ] 👤 Say whether the package name `com.owlorchard.hexchess` is right, and try the app in Android Studio. None of it holds 2.0 up.
+  - [ ] 👤 Say whether the package name `com.owlorchard.hexchess` is right, and try the app in Android Studio.
 
 ## ❓ Open questions (not blocking)
 - [ ] A sound of its own for a draw — 👤 human. A draw plays the loss sound, as it always has, which may read as "you lost". A neutral one needs a sound file.
@@ -107,7 +85,7 @@ its Game Center id is still `Hexecutioner`.
 
 #### On Game Center (345 points)
 Live in 13 languages with their first badges. Version 3 of each, made on 8 December 2026, has the
-new badges, all 29 languages and Hexterminator's English name, and goes to review with 2.0.
+new badges, all 29 languages and Hexterminator's English name, and went to review with 2.0.
 
 | Achievement | Description | Points |
 | --- | --- | --- |
@@ -121,7 +99,7 @@ new badges, all 29 languages and Hexterminator's English name, and goes to revie
 | Hextra Power | Promote a pawn for the first time | 15 |
 | Hextreme Measures | Checkmate using your own king | 70 |
 
-#### In App Store Connect, going to review with 2.0 (585 points)
+#### New in 2.0 (585 points)
 Created on 8 December 2026 by `scripts/create_achievements.py`, with these points; App Store
 Connect holds them now. Hexplorer and Hexperimenter went from 60 to 50 and Seasoned Hexpert from
 100 to 70 to make room for the last seven,
@@ -156,7 +134,7 @@ the app has always counted (Sawyer).
 #### Ideas
 Not built. 20 points are left of Game Center's 1,000 while Hexplorer stays in App Store Connect
 (70 without it), so adding one means lowering others' proposals.
-Seasoned Hexpert asks for every other achievement, so the list should be settled before 2.0 ships.
+Seasoned Hexpert asks for every other achievement, so each one added makes that one harder to earn.
 
 | Achievement | Earn it by |
 | --- | --- |
@@ -196,7 +174,8 @@ Generation Hex, Hexclamation Point, Hexpat.
 - C1 to C5 are done and merged into `menu-polish`: the server (`Backend/cloudflare`), the rules port,
   the app on the Worker, the 1.x import and claim (rehearsed 2026-12-05 with Sawyer's real export: 61
   players), and staging (`https://hexchess-staging.owlorchard.com/v1`). Production is set up since
-  2026-12-11 (`https://hexchess.owlorchard.com/v1`); what is left of C6 is under *Launch day*, above.
+  2026-12-11 (`https://hexchess.owlorchard.com/v1`), and 2.0 plays on it since 25 December 2026. C6,
+  launch day, is done too: the import, the three secret keys and the nightly sync.
 - Never run `wrangler deploy`, `wrangler secret`, `wrangler d1 … --remote` or any `firebase` command:
   Sawyer runs those. Never rename or remove a Durable Object class or a `[[migrations]]` tag: it
   deletes the storage.

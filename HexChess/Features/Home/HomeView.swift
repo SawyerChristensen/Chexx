@@ -60,9 +60,10 @@ struct HomeView: View {
                 if !isCovering { authenticateGameCenter() }
             }
             // Each time the app comes to the front: the week's puzzle reminders, planned again,
-            // and a game on a FaceTime call caught up.
+            // a game on a FaceTime call caught up, and the games won in Messages counted.
             .modifier(WhenActive {
                 sharePlay.appBecameActive()
+                services.achievements.appBecameActive()
                 Task { await PuzzleReminders.refresh() }
             })
             .onChange(of: backgroundMusicEnabled) {

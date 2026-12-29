@@ -10,6 +10,7 @@ final class SpyAchievementService: AchievementService {
 
     func unlock(_ achievement: AchievementID) { unlocked.append(achievement) }
     func recordWin(openingKey: String?) { recordedWins.append(openingKey) }
+    func appBecameActive() {}
 }
 
 final class SpyReviewPrompting: ReviewPrompting {

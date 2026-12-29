@@ -35,6 +35,33 @@ describe("the player's profile", () => {
     expect((await send({ progress: { totalWins: -1 } })).status).toBe(400);
   });
 
+  it("adds up the wins of a player's devices, each once", async () => {
+    const alice = await devPlayer("alice");
+    const [phone, ipad] = [crypto.randomUUID(), crypto.randomUUID()];
+    const report = async (totalWins: number, tally?: unknown) =>
+      (await callJSON<{ progress: unknown }>("/v1/me/achievements", { method: "POST", token: alice.token, body: { unlocked: [], progress: { totalWins }, ...(tally ? { tally } : {}) } })).body.progress;
+    await report(15);
+    expect(await report(16, { id: phone, wins: 1 })).toEqual({ totalWins: 16, tallies: { [phone]: 1 } });
+    expect(await report(17, { id: ipad, wins: 2 })).toEqual({ totalWins: 18, tallies: { [phone]: 1, [ipad]: 2 } });
+    // Again, as after an answer that never arrived.
+    const kept = { totalWins: 18, tallies: { [phone]: 1, [ipad]: 2 } };
+    expect(await report(17, { id: ipad, wins: 2 })).toEqual(kept);
+    expect((await callJSON("/v1/me", { token: alice.token })).body).toMatchObject({ progress: kept });
+    // Nobody else hears of any of it.
+    const bob = await devPlayer("bob");
+    expect(Object.keys((await callJSON<object>(`/v1/players/${alice.player.id}`, { token: bob.token })).body)).not.toContain("progress");
+    const refused = await callJSON("/v1/me/achievements", { method: "POST", token: alice.token, body: { tally: { id: "constructor", wins: 1 } } });
+    expect(refused).toEqual({ status: 400, body: { error: "badAchievements" } });
+  });
+
+  it("keeps an achievement and the win that earned it, sent at once", async () => {
+    const alice = await devPlayer("alice");
+    const send = (body: unknown) => callJSON("/v1/me/achievements", { method: "POST", token: alice.token, body });
+    const phone = crypto.randomUUID();
+    await Promise.all([send({ unlocked: ["hexathon"], progress: {} }), send({ unlocked: [], progress: { totalWins: 26 }, tally: { id: phone, wins: 26 } })]);
+    expect((await callJSON("/v1/me", { token: alice.token })).body).toMatchObject({ achievements: { hexathon: true }, progress: { totalWins: 26, tallies: { [phone]: 26 } } });
+  });
+
   it("shows another player as `PlayerProfile` does: name, flag, photo, rating, and nothing of theirs", async () => {
     const alice = await devPlayer("alice");
     const bob = await devPlayer("bob");

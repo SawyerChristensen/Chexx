@@ -372,8 +372,9 @@ does in several Firebase calls and a second Firebase app. That Firebase code doe
 | another account holds P otherwise | P moves to this account; the other's earnings come into this one; the other is deleted |
 
 In short, one player's two accounts become the older one. "Earnings" are as
-`Account+GameCenter.earnings` defines them: every achievement either account has, the larger
-`totalWins`, the union of `winningOpenings`, and the other's flag if the kept account has none.
+`earnings` (`src/accounts/model.ts`) defines them: every achievement either account has, the wins
+of both (every device's tally added up, and of the wins from before there were tallies the larger
+count; §4.1), the union of `winningOpenings`, and the other's flag if the kept account has none.
 **A rating is never merged:** the kept account keeps its own.
 
 The same rules apply when the player links Google and that Google account already has a Hex Chess
@@ -424,8 +425,8 @@ The rules that carry over:
 
 - One player's two accounts become the older one. An account with no profile never counts as the
   older: it has nothing to keep.
-- Achievements are the union of both accounts', `totalWins` is the larger, and `winningOpenings`
-  is the union.
+- Achievements are the union of both accounts', and so is `winningOpenings`. `totalWins` is every
+  device's tally added up, with the larger of the two counts of wins that are in no tally.
 - The flag comes from the other account if the kept one has none.
 - The rating is the kept account's own. Ratings are never merged.
 - Apple and email sign-in come off an account that gets Game Center. Google stays, for Android.
@@ -461,7 +462,7 @@ request after sign-in carries `Authorization: Bearer <token>`, and every request
 | `PATCH /v1/me` `{name?, country?}` | | the same |
 | `POST /v1/me/identities` `{proof}` | links Google, Apple or Game Center to this account | `{player, happened}` |
 | `PUT /v1/me/avatar` (a JPEG) | | `{version}` |
-| `POST /v1/me/achievements` `{unlocked: [...], progress: {totalWins, winningOpenings}}` | the server keeps the union and the larger counts, so sending twice is harmless | |
+| `POST /v1/me/achievements` `{unlocked: [...], progress: {totalWins, winningOpenings}, tally?: {id, wins}}` | the server keeps the union and the larger counts, and adds up the devices' tallies (all a device has won since 2.1, never only what is new), so sending twice is harmless. 2.0 sends no tally | `{achievements, progress}`, the progress with `tallies` once there are any |
 | `PUT /v1/me/devices/<token>` `{kind, sandbox, turns}` | Settings ▸ Online Turn Notification | |
 | `DELETE /v1/me/devices/<token>` | | |
 | `DELETE /v1/me` | deletes the account | |

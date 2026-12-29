@@ -19,6 +19,8 @@ class FakeAccountBackend(player: ServerPlayer? = null) : AccountBackend {
   val updates = mutableListOf<Pair<String?, String?>>()
   val avatars = mutableListOf<ByteArray>()
   val reports = mutableListOf<AchievementReport>()
+  /// What the server keeps of the progress after a report.
+  var keeping: (AchievementProgress, AchievementReport) -> AchievementProgress = { kept, report -> kept.adding(report) }
   /// Each device told of, by token: whether it wants turn notifications. The last word.
   val devices = mutableMapOf<String, Boolean>()
   var signOuts = 0
@@ -64,9 +66,11 @@ class FakeAccountBackend(player: ServerPlayer? = null) : AccountBackend {
     player = player?.copy(avatar = "v${avatars.size}")
   }
 
-  override suspend fun report(achievements: AchievementReport) {
+  override suspend fun report(achievements: AchievementReport): AchievementProgress {
     reports.add(achievements)
-    player = player?.let { it.copy(achievements = it.achievements + achievements.unlocked.associateWith { true }) }
+    val kept = keeping(player?.progress ?: AchievementProgress(), achievements)
+    player = player?.let { it.copy(achievements = it.achievements + achievements.unlocked.associateWith { true }, progress = kept) }
+    return kept
   }
 
   override suspend fun setDevice(token: String, turnNotifications: Boolean) {

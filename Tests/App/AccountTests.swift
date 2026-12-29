@@ -284,7 +284,7 @@ final class UnreachableAccountBackend: AccountBackend {
     func refresh() async throws -> ServerPlayer { try fail() }
     func update(name: String?, country: String?) async throws { try fail() }
     func setAvatar(_ jpeg: Data) async throws { try fail() }
-    func report(_ achievements: AchievementReport) async throws { try fail() }
+    func report(_ achievements: AchievementReport) async throws -> AchievementProgress { try fail() }
     func setDevice(_ token: String, turnNotifications: Bool) async throws { try fail() }
     func signOut() async throws { try fail() }
     func deleteAccount() async throws { try fail() }

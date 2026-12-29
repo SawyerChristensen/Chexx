@@ -88,6 +88,19 @@ final class WireTests: XCTestCase {
         XCTAssertEqual(kept.progress, report.progress)
     }
 
+    func testTheWinsOfThisDeviceReportedAndAddedUp() throws {
+        let phone = "6F2C1C52-8A0B-4D0E-9B37-52C1D1B0A7E4"
+        let report = AchievementReport(unlocked: [],
+                                       progress: AchievementProgress(totalWins: 3, winningOpenings: ["f5f6"]),
+                                       tally: WinTally(id: phone, wins: 2))
+        try assertSends(report, as: "tally-report")
+
+        let kept = try decode(AchievementsAnswer.self, from: "tally-answer")
+        XCTAssertEqual(kept.progress, AchievementProgress(totalWins: 3, winningOpenings: ["f5f6"], tallies: [phone: 2]))
+        // What stands in for the server offline keeps the same.
+        XCTAssertEqual(AchievementProgress(totalWins: 1, winningOpenings: ["f5f6"]).adding(report), kept.progress)
+    }
+
     func testTurnNotificationsForThisDevice() throws {
         try assertSends(DeviceRequest(kind: "apns", sandbox: true, turns: true), as: "device-request")
     }

@@ -13,7 +13,7 @@ import type { Env } from "../env";
 import { json, notFound, readBody } from "../http";
 import { legacyFor } from "../legacy/claim";
 import { signInFromToken, type LegacySignIn } from "../legacy/players";
-import { cleanName, isCountry, isGuest, isPlayerID, type Account, type Identity, type Progress } from "./model";
+import { cleanName, countingWins, isCountry, isGuest, isPlayerID, isTally, type Account, type Identity } from "./model";
 import { AnotherPlayer, link, NoAccount, signIn } from "./signin";
 import { AccountStore } from "./store";
 
@@ -84,20 +84,23 @@ export async function updateMe(request: Request, env: Env, player: string): Prom
   return me(env, player);
 }
 
-/** `POST /v1/me/achievements` `{unlocked: [...], progress: {totalWins, winningOpenings}}`. The
- *  server keeps the union and the larger counts, so sending twice is harmless. */
+/** `POST /v1/me/achievements` `{unlocked: [...], progress: {totalWins, winningOpenings}, tally?: {id,
+ *  wins}}`. The server keeps the union and the larger counts, and adds up the devices' tallies
+ *  (`countingWins`), so sending twice is harmless. 2.0 sends no tally. */
 export async function reportAchievements(request: Request, env: Env, player: string): Promise<Response> {
   const body = await readBody(request);
   const unlocked = body?.unlocked ?? [];
   const progress = (body?.progress ?? {}) as Record<string, unknown>;
   const wins = progress.totalWins ?? 0;
   const openings = progress.winningOpenings ?? [];
+  const tally = body?.tally;
   const isID = (v: unknown) => typeof v === "string" && /^[A-Za-z0-9_.-]{1,64}$/.test(v);
   if (
     !body ||
     !Array.isArray(unlocked) || unlocked.length > 500 || !unlocked.every(isID) ||
     typeof wins !== "number" || !Number.isSafeInteger(wins) || wins < 0 ||
-    !Array.isArray(openings) || openings.length > 1000 || !openings.every(isID)
+    !Array.isArray(openings) || openings.length > 1000 || !openings.every(isID) ||
+    (tally !== undefined && !isTally(tally))
   ) {
     return json({ error: "badAchievements" }, 400);
   }
@@ -106,12 +109,16 @@ export async function reportAchievements(request: Request, env: Env, player: str
   if (!account) return json({ error: "signIn" }, 401);
   const achievements = { ...account.achievements };
   for (const id of unlocked as string[]) achievements[id] = true;
-  const merged: Progress = { ...account.progress };
-  if (wins > (merged.totalWins ?? 0)) merged.totalWins = wins;
+  const merged = countingWins(account.progress, wins, tally);
   const known = merged.winningOpenings ?? [];
   const all = new Set([...known, ...(openings as string[])]);
   if (all.size !== new Set(known).size) merged.winningOpenings = [...all].sort();
-  await store.run([store.saveEarnings(player, { achievements, progress: merged })]);
+  // Only what the report is about: the app sends an achievement and the count that earned it as two
+  // requests at once, and neither may put back what the other has just changed.
+  const saves: D1PreparedStatement[] = [];
+  if (unlocked.length) saves.push(store.saveAchievements(player, achievements));
+  if (wins || openings.length || tally) saves.push(store.saveProgress(player, merged));
+  await store.run(saves);
   return json({ achievements, progress: merged });
 }
 

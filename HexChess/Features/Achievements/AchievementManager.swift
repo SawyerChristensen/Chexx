@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import HexChessUI
 
 struct Achievement: Identifiable, Codable {
     let id: String          // "hex_machina"
@@ -46,20 +47,29 @@ final class AchievementManager: ObservableObject {
 
     private let account: Account
     private let gameCenter: GameCenterManager
+    private let defaults: UserDefaults
+    /// The games won in the iMessage app that have not been counted here yet.
+    private let messagesWins: MessagesWins
 
-    init(account: Account, gameCenter: GameCenterManager) {
+    init(account: Account, gameCenter: GameCenterManager, defaults: UserDefaults = .standard,
+         messagesWins: MessagesWins = MessagesWins()) {
         self.account = account
         self.gameCenter = gameCenter
+        self.defaults = defaults
+        self.messagesWins = messagesWins
         // Load achievements from UserDefaults and update the local array
         for i in 0..<achievements.count {
-            achievements[i].isUnlocked = UserDefaults.standard.bool(forKey: achievements[i].id)
+            achievements[i].isUnlocked = defaults.bool(forKey: achievements[i].id)
         }
     }
 
     /// Takes what the server keeps of the player's achievements, as the profile opens.
     func loadUserAchievements() {
         Task {
-            if let player = await account.earnings() { merge(player) }
+            guard let player = await account.earnings() else { return }
+            merge(player)
+            // Wins the server never heard of, for want of a network, which it adds to the others'.
+            if let tally, player.progress.tallies?[tally.id] != tally.wins { reportProgress() }
         }
     }
 
@@ -72,30 +82,27 @@ final class AchievementManager: ObservableObject {
         let unlocked = achievements.filter(\.isUnlocked)
         let missing = unlocked.map(\.id).filter { player?.achievements[$0] != true }
         if !missing.isEmpty || totalWins > 0 || !winningOpenings.isEmpty {
-            account.report(AchievementReport(unlocked: missing, progress: progress))
+            reportProgress(unlocked: missing)
         }
         gameCenter.reportEarlierAchievements(
             identifiers: unlocked.compactMap { AchievementID(rawValue: $0.id)?.gameCenterIdentifier })
     }
 
-    /// Takes what the server's copy has unlocked, and whichever progress is further along.
+    /// Takes what the server's copy has unlocked, and the progress it has of every device's.
     private func merge(_ player: ServerPlayer) {
         for (id, isUnlocked) in player.achievements where isUnlocked {
             if let index = achievements.firstIndex(where: { $0.id == id }) {
                 achievements[index].isUnlocked = true
-                UserDefaults.standard.set(true, forKey: id)
+                defaults.set(true, forKey: id)
             }
         }
 
-        // Restore cross-game progress after a reinstall. Merged rather than overwritten —
-        // take whichever side is further along, so a local tally earned while offline
-        // isn't thrown away by a staler remote copy.
-        if let remoteWins = player.progress.totalWins, remoteWins > totalWins {
-            UserDefaults.standard.set(remoteWins, forKey: winCountKey)
-        }
+        // Restore cross-game progress after a reinstall. Merged rather than overwritten, so that
+        // a win earned while offline isn't thrown away by a staler remote copy.
+        takeWins(from: player.progress)
         if let remoteOpenings = player.progress.winningOpenings {
             let merged = winningOpenings.union(remoteOpenings)
-            UserDefaults.standard.set(Array(merged), forKey: winningOpeningsKey)
+            defaults.set(Array(merged), forKey: winningOpeningsKey)
         }
 
         // The last of the others may have come from the server, earned on another device: then
@@ -115,7 +122,7 @@ final class AchievementManager: ObservableObject {
 
     func unlockAchievement(withID id: String) {
         // Check if the achievement is already unlocked in UserDefaults
-        let isAlreadyUnlockedLocally = UserDefaults.standard.bool(forKey: id)
+        let isAlreadyUnlockedLocally = defaults.bool(forKey: id)
         if isAlreadyUnlockedLocally { //do nothing, its alread unlocked!
             //print("Achievement \(id) is already unlocked locally.")
             return
@@ -126,7 +133,7 @@ final class AchievementManager: ObservableObject {
         achievements[index].isUnlocked = true
         
         // Save to UserDefaults
-        UserDefaults.standard.set(true, forKey: id)
+        defaults.set(true, forKey: id)
         //print("Achievement \(id) set to unlocked in UserDefaults.")
         
         // And on the server, so that it survives a reinstall.
@@ -144,10 +151,17 @@ final class AchievementManager: ObservableObject {
     //
     // Hexathon, Hextraordinary and Hexperimenter count across games, so unlike everything else here they need a
     // running tally rather than a one-shot flag. Stored in UserDefaults for immediacy and reported
-    // to the server, which keeps the larger count and every opening, so a reinstall doesn't wipe
-    // 25 wins' worth of progress.
+    // to the server, which keeps every opening and adds up the wins of the player's devices, so a
+    // reinstall doesn't wipe 25 wins' worth of progress and 13 wins on each of two devices are 26
+    // (Sawyer, December 2026).
+    //
+    // Two counts, for that: every win the device knows of, wherever it was won, which is what the
+    // achievements go by, and the device's own since 2.1 (`tally`), which is what the server adds
+    // up. Adding up the first would count a win once for each device that had heard of it.
 
     private let winCountKey = "achievement_total_wins"
+    private let tallyKey = "achievement_win_tally"
+    private let tallyIDKey = "achievement_win_tally_id"
     private let winningOpeningsKey = "achievement_winning_openings"
 
     /// Threshold constants, kept next to the logic so the numbers in the achievement descriptions
@@ -157,24 +171,64 @@ final class AchievementManager: ObservableObject {
     private static let hexperimenterOpeningTarget = 10
 
     var totalWins: Int {
-        UserDefaults.standard.integer(forKey: winCountKey)
+        defaults.integer(forKey: winCountKey)
+    }
+
+    /// The games won on this device since the server last started counting them apart. Nil before
+    /// the first.
+    private var tally: WinTally? {
+        defaults.string(forKey: tallyIDKey).map { WinTally(id: $0, wins: defaults.integer(forKey: tallyKey)) }
     }
 
     var winningOpenings: Set<String> {
-        Set(UserDefaults.standard.stringArray(forKey: winningOpeningsKey) ?? [])
+        Set(defaults.stringArray(forKey: winningOpeningsKey) ?? [])
     }
 
     /// Call once per game the local player wins. `openingKey` is that player's own first move
     /// (`GameState.openingKey(for:)`); pass nil when it isn't known.
     func recordWin(openingKey: String?) {
-        let wins = totalWins + 1
-        UserDefaults.standard.set(wins, forKey: winCountKey)
+        countWins(1)
 
         var openings = winningOpenings
         if let openingKey {
             openings.insert(openingKey)
-            UserDefaults.standard.set(Array(openings), forKey: winningOpeningsKey)
+            defaults.set(Array(openings), forKey: winningOpeningsKey)
         }
+
+        if openings.count >= AchievementManager.hexperimenterOpeningTarget {
+            unlock(.hexperimenter)
+        }
+
+        reportProgress()
+    }
+
+    /// The app came to the front, maybe from Messages: counts the games won there since. Not before
+    /// GameKit has said at launch who is signed in, since an achievement unlocked before then never
+    /// reaches Game Center; `AppComposition` counts them once it has.
+    func appBecameActive() {
+        guard gameCenter.hasCompletedInitialAuthenticationAttempt else { return }
+        countMessagesWins()
+    }
+
+    /// Counts the games won in the iMessage app since it was last asked. They count toward the
+    /// achievements for winning many games and nothing else (Sawyer, December 2026): the iMessage
+    /// app says how many were won, not how.
+    func countMessagesWins() {
+        let wins = messagesWins.take(keptIn: defaults)
+        guard wins > 0 else { return }
+        countWins(wins)
+        reportProgress()
+    }
+
+    /// Counts games just won on this device.
+    private func countWins(_ number: Int) {
+        defaults.set((tally?.wins ?? 0) + number, forKey: tallyKey)
+        if tally == nil { defaults.set(UUID().uuidString, forKey: tallyIDKey) }
+        setTotalWins(totalWins + number)
+    }
+
+    private func setTotalWins(_ wins: Int) {
+        defaults.set(wins, forKey: winCountKey)
 
         if wins >= AchievementManager.hexathonWinTarget {
             unlock(.hexathon)
@@ -183,12 +237,33 @@ final class AchievementManager: ObservableObject {
         if wins >= AchievementManager.hextraordinaryWinTarget {
             unlock(.hextraordinary)
         }
+    }
 
-        if openings.count >= AchievementManager.hexperimenterOpeningTarget {
-            unlock(.hexperimenter)
+    /// Tells the server the tallies, with any achievements it lacks, and takes its count, which has
+    /// the other devices' wins in it: this win may be the one that makes 26 with theirs.
+    private func reportProgress(unlocked: [String] = []) {
+        let sent = tally
+        account.report(AchievementReport(unlocked: unlocked, progress: progress, tally: sent)) { [weak self] kept in
+            // Not if the device has started counting again meanwhile, for another player.
+            guard let self, tally?.id == sent?.id else { return }
+            takeWins(from: kept)
+            // A server that does not keep devices apart has these wins in its larger count, so
+            // they are not to be added to it once it does.
+            if let sent, kept.tallies?[sent.id] == nil { forgetTally() }
         }
+    }
 
-        account.report(AchievementReport(unlocked: [], progress: progress))
+    /// Takes the server's count of the wins, and those won here since it last heard.
+    private func takeWins(from kept: AchievementProgress) {
+        guard let wins = kept.totalWins else { return }
+        let unheard = tally.flatMap { own in kept.tallies?[own.id].map { max(0, own.wins - $0) } } ?? 0
+        if wins + unheard > totalWins { setTotalWins(wins + unheard) }
+    }
+
+    /// The next win starts another, under another id.
+    private func forgetTally() {
+        defaults.removeObject(forKey: tallyKey)
+        defaults.removeObject(forKey: tallyIDKey)
     }
 
     /// The cross-game tallies, as the server keeps them.
@@ -215,9 +290,13 @@ final class AchievementManager: ObservableObject {
         
         // Remove achievement-related data from UserDefaults
         for achievement in achievements {
-            UserDefaults.standard.removeObject(forKey: achievement.id)
+            defaults.removeObject(forKey: achievement.id)
         }
-        UserDefaults.standard.removeObject(forKey: winCountKey)
-        UserDefaults.standard.removeObject(forKey: winningOpeningsKey)
+        defaults.removeObject(forKey: winCountKey)
+        defaults.removeObject(forKey: winningOpeningsKey)
+        forgetTally()
+        // Won in Messages by the player who is leaving, and not counted yet: they are not the next
+        // player's.
+        _ = messagesWins.take(keptIn: defaults)
     }
 }

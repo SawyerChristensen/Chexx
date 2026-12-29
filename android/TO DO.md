@@ -49,6 +49,9 @@ The three commits after `3df3485` (the game-over card: the flag on the player's 
 `Country.split`, the flag's place, the card's fade at View Board) are in, the last having no
 Android side: there the card is a window of its own.
 
+Also in, ahead of the commit above: wins on a player's several devices add up
+(`AchievementManager.tally`, 29 December 2026), but for the iMessage app's, which Android has none of.
+
 Found on the way, in the iPhone's own files: about twenty strings of the Online, Host, Join and
 Bluetooth pages are in only 7 of the 33 languages (`HexChess/Resources/Localizable.xcstrings`).
 Android reads the same catalogs, so it shows them in English too until the iPhone's are filled in.

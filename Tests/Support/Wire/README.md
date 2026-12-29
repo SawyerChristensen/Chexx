@@ -12,7 +12,8 @@ Change a file only with both sides.
 | `session-request.json` | `POST /v1/session`, a made-up player (`-devPlayer`) |
 | `session-answer.json` | its answer: the session, and the player as `GET /v1/me` gives them |
 | `profile-change.json`, `me.json` | `PATCH /v1/me`, and its answer |
-| `achievements-report.json`, `achievements-answer.json` | `POST /v1/me/achievements`, and its answer |
+| `achievements-report.json`, `achievements-answer.json` | `POST /v1/me/achievements` as 2.0 sends it, and its answer |
+| `tally-report.json`, `tally-answer.json` | the same since 2.1, with the wins of this device alone (`tally`), sent after the two above, and its answer: every device's tally, added to the win from before |
 | `device-request.json` | `PUT /v1/me/devices/<APNs token>`: Settings ▸ Online Turn Notification |
 | `game-waiting.json` | `POST /v1/games`: a game made, waiting for White |
 | `move-request.json` | `POST /v1/games/<code>/moves`, and the socket's `move` frame without its `t` |

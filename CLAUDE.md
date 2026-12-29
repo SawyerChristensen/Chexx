@@ -159,7 +159,12 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   test passes, and the iMessage app never hears of it. 1.x kept them in the app's own defaults,
   so the app copies them over once (`SharedSetting.bringOver`, first thing in `AppComposition`).
   The Mac is in no App Group (it has no iMessage app): there `appGroup` is `.standard`. Every
-  other key is the app's alone, a `SettingsKey`.
+  other key is the app's alone, a `SettingsKey`, but one more in the group: `MessagesWins`
+  (`HexChessKit/UI/Settings`), the games won in the iMessage app, which count toward Hexathon and
+  Hextraordinary and nothing else (Sawyer, December 2026). The iMessage app leaves its total there
+  and the app keeps how many it has taken, so each is counted once. The app takes them as it comes
+  to the front, but not before GameKit has answered at launch: an achievement unlocked before that
+  never reaches Game Center, and nothing fails.
 - **The CPU thinks off the main thread.** `HexChessEngine`'s `CPUPlayer` is an actor;
   `CPUMode` awaits it. Don't call the engine synchronously or wrap it in anything that searches on
   the caller's thread: every test still passes, and the board freezes for up to two seconds.
@@ -794,6 +799,13 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
 - Achievements are `AchievementID` cases; `unlock(_:)` on the injected `AchievementManager` also
   reports to Game Center. A Game Center player's tap on one in the profile's list opens its own page
   there (`GameCenterManager.showAchievement`), as in Pocket Poker (Sawyer, December 2026).
+- Wins on a player's several devices add up (Sawyer, December 2026). A device keeps two counts: every
+  win it knows of (`totalWins`), which the achievements go by, and its own since 2.1
+  (`AchievementManager.tally`, under a made-up id), which the server adds to the others'
+  (`countingWins`, `src/accounts/model.ts`) and answers with the sum. Never add up the first: it has
+  the other devices' wins in it already. A tally is sent whole, not what is new, so a report sent
+  twice counts once. 2.0 sends no tally, and wins from before 2.1 stay the larger of two devices'
+  counts, since nothing says which were in both.
 - `HexChessCore` and `HexChessEngine` import nothing, not even Foundation. Anything in
   `HexChessKit/UI` that the app uses must be `public`.
 

@@ -52,9 +52,10 @@ class WorkerAccountBackend(private val api: HexChessAPI) : AccountBackend {
     refresh()
   }
 
-  override suspend fun report(achievements: AchievementReport) {
+  override suspend fun report(achievements: AchievementReport): AchievementProgress {
     val kept: AchievementsAnswer = api.send("POST", "me/achievements", json = achievements)
     player = player?.copy(achievements = kept.achievements, progress = kept.progress)
+    return kept.progress
   }
 
   /// `token` is Firebase Cloud Messaging's for this device.

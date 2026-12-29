@@ -18,9 +18,23 @@ export interface Identity {
 }
 
 export interface Progress {
+  /** Every win: those in `tallies`, and those from before there were any (or from 2.0, which sends
+   *  none), of which only the larger of two devices' counts is known. */
   totalWins?: number;
   winningOpenings?: string[];
+  /** The wins each device has reported as its own since 2.1, by the tally's id. */
+  tallies?: Record<string, number>;
 }
+
+/** The games won on one device, by the player signed in on it now. The id is made up by the device,
+ *  and a new one whenever it starts counting again: after a reinstall, or for another player. */
+export interface Tally {
+  id: string;
+  wins: number;
+}
+
+/** An account's tallies past this are not kept apart: their wins count as 2.0's do. */
+export const mostTallies = 100;
 
 export interface Account {
   id: string;
@@ -57,16 +71,51 @@ export function keepsTheirs(held: Account, current: Account): boolean {
   return !isGuest(held) && held.created < current.created;
 }
 
-/** What `kept` holds once `theirs` is added to it: every achievement either has, the larger
- *  `totalWins`, both sets of winning openings, and their flag if the kept account has none. Not the
- *  rating: the kept account's stands. */
+export function isTally(value: unknown): value is Tally {
+  if (typeof value !== "object" || value === null) return false;
+  const { id, wins } = value as Record<string, unknown>;
+  return typeof id === "string" && /^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$/.test(id) && typeof wins === "number" && Number.isSafeInteger(wins) && wins > 0;
+}
+
+/** `kept` after a device's report: the wins it has not told of before are added to the other
+ *  devices'. A tally is all the device has won, not what is new, so one sent twice, or never
+ *  answered, changes nothing. `total` is every win the device knows of, all that 2.0 sends: the
+ *  larger count, as ever, since it may hold wins that are in no tally. */
+export function countingWins(kept: Progress, total: number, tally?: Tally): Progress {
+  const progress: Progress = { ...kept };
+  if (tally) {
+    const tallies = { ...kept.tallies };
+    const before = tallies[tally.id];
+    if (tally.wins > (before ?? 0) && (before !== undefined || Object.keys(tallies).length < mostTallies)) {
+      progress.totalWins = (kept.totalWins ?? 0) + tally.wins - (before ?? 0);
+      tallies[tally.id] = tally.wins;
+      progress.tallies = tallies;
+    }
+  }
+  if (total > (progress.totalWins ?? 0)) progress.totalWins = total;
+  return progress;
+}
+
+const sum = (tallies: Record<string, number> = {}) => Object.values(tallies).reduce((all, wins) => all + wins, 0);
+
+/** The wins of one player's two accounts: every device's added up. Of the wins in no tally the
+ *  larger count, since the two may be the same games. */
+function winsOfBoth(theirs: Progress, kept: Progress): Pick<Progress, "totalWins" | "tallies"> {
+  const tallies = { ...kept.tallies };
+  for (const [id, wins] of Object.entries(theirs.tallies ?? {})) tallies[id] = Math.max(wins, tallies[id] ?? 0);
+  const apart = Math.max(...[theirs, kept].map((p) => (p.totalWins ?? 0) - sum(p.tallies)));
+  const totalWins = apart + sum(tallies);
+  return { ...(totalWins > 0 ? { totalWins } : {}), ...(Object.keys(tallies).length ? { tallies } : {}) };
+}
+
+/** What `kept` holds once `theirs` is added to it: every achievement either has, the wins of both
+ *  (`winsOfBoth`), both sets of winning openings, and their flag if the kept account has none. Not
+ *  the rating: the kept account's stands. */
 export function earnings(theirs: Account, kept: Account): Pick<Account, "achievements" | "progress" | "country"> {
   const achievements = { ...kept.achievements };
   for (const [id, unlocked] of Object.entries(theirs.achievements)) if (unlocked === true) achievements[id] = true;
 
-  const progress: Progress = { ...kept.progress };
-  const theirWins = theirs.progress.totalWins ?? 0;
-  if (theirWins > (kept.progress.totalWins ?? 0)) progress.totalWins = theirWins;
+  const progress: Progress = { ...kept.progress, ...winsOfBoth(theirs.progress, kept.progress) };
   const ours = kept.progress.winningOpenings ?? [];
   const openings = new Set([...ours, ...(theirs.progress.winningOpenings ?? [])]);
   if (openings.size !== new Set(ours).size) progress.winningOpenings = [...openings].sort();

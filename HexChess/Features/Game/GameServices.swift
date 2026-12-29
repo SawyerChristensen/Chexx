@@ -9,6 +9,8 @@ protocol AchievementService: AnyObject {
     func unlock(_ achievement: AchievementID)
     /// Call once per game the local player wins. `openingKey` is that player's own first move.
     func recordWin(openingKey: String?)
+    /// The app came to the front: counts the games won since in the iMessage app.
+    func appBecameActive()
 }
 
 /// Asking for an App Store review, which the system may or may not show.
@@ -59,6 +61,7 @@ private final class NoAchievements: AchievementService {
     nonisolated init() {}
     func unlock(_ achievement: AchievementID) {}
     func recordWin(openingKey: String?) {}
+    func appBecameActive() {}
 }
 
 /// Also the app's own offline, so that a UI test which wins finds no pop-up over the board.

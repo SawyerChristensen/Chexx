@@ -55,6 +55,17 @@ data class ServerPlayer(
 data class AchievementProgress(
   val totalWins: Int? = null,
   val winningOpenings: List<String>? = null,
+  /// The server's answer only: the wins each device has reported as its own (`WinTally`), by the
+  /// tally's id. They are in `totalWins`.
+  val tallies: Map<String, Int>? = null,
+)
+
+/// The games won on this device by the player signed in, which the server adds to those won on
+/// their others. The id is made up, and a new one whenever the device starts counting again.
+@Serializable
+data class WinTally(
+  val id: String,
+  val wins: Int,
 )
 
 /// What the device sends the server to say who the player is (`POST /v1/session`).
@@ -137,11 +148,12 @@ data class SignInResult(
 )
 
 /// Achievements to add to the server's (`POST /v1/me/achievements`). The server keeps the union
-/// and the larger counts, so sending one twice is harmless.
+/// and the larger counts, and adds up the devices' tallies, so sending one twice is harmless.
 @Serializable
 data class AchievementReport(
   val unlocked: List<String>,
   val progress: AchievementProgress,
+  val tally: WinTally? = null,
 )
 
 sealed class AccountError : Exception() {
@@ -189,7 +201,8 @@ interface AccountBackend {
   /// A JPEG, 64 KB at most.
   suspend fun setAvatar(jpeg: ByteArray)
 
-  suspend fun report(achievements: AchievementReport)
+  /// Answers with the progress the server keeps after it.
+  suspend fun report(achievements: AchievementReport): AchievementProgress
 
   /// Settings ▸ Online Turn Notification, for this device's push token.
   suspend fun setDevice(token: String, turnNotifications: Boolean)
@@ -231,12 +244,14 @@ class OfflineAccountBackend(
 
   override suspend fun setAvatar(jpeg: ByteArray) {}
 
-  override suspend fun report(achievements: AchievementReport) {
-    val player = player ?: return
+  override suspend fun report(achievements: AchievementReport): AchievementProgress {
+    val player = player ?: throw offline
+    val kept = player.progress.adding(achievements)
     this.player = player.copy(
       achievements = player.achievements + achievements.unlocked.associateWith { true },
-      progress = player.progress.adding(achievements.progress),
+      progress = kept,
     )
+    return kept
   }
 
   override suspend fun setDevice(token: String, turnNotifications: Boolean) {
@@ -261,12 +276,24 @@ class OfflineAccountBackend(
   }
 }
 
-/// The larger win count and both sets of openings: what the server keeps of two reports.
-fun AchievementProgress.adding(other: AchievementProgress): AchievementProgress {
+/// What the server keeps after `report`: the wins its device had not told of yet added to the
+/// others', or the larger count, and both sets of openings (`countingWins` in the server's
+/// `src/accounts/model.ts`).
+fun AchievementProgress.adding(report: AchievementReport): AchievementProgress {
   var merged = this
-  val wins = other.totalWins
-  if (wins != null && wins > (totalWins ?: 0)) merged = merged.copy(totalWins = wins)
-  val openings = (winningOpenings ?: emptyList()).toSet() + (other.winningOpenings ?: emptyList())
+  val tally = report.tally
+  if (tally != null) {
+    val before = tallies?.get(tally.id) ?: 0
+    if (tally.wins > before) {
+      merged = merged.copy(
+        totalWins = (totalWins ?: 0) + tally.wins - before,
+        tallies = (tallies ?: emptyMap()) + (tally.id to tally.wins),
+      )
+    }
+  }
+  val wins = report.progress.totalWins
+  if (wins != null && wins > (merged.totalWins ?: 0)) merged = merged.copy(totalWins = wins)
+  val openings = (winningOpenings ?: emptyList()).toSet() + (report.progress.winningOpenings ?: emptyList())
   if (openings != (winningOpenings ?: emptyList()).toSet()) merged = merged.copy(winningOpenings = openings.sorted())
   return merged
 }

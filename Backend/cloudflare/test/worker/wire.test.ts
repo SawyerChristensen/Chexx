@@ -53,6 +53,8 @@ describe("the wire, as the app has it", () => {
     expectShape(me.body, example("me"));
     const kept = await callJSON("/v1/me/achievements", { method: "POST", token: alice.token, body: example("achievements-report") });
     expect(kept.body).toEqual(example("achievements-answer"));
+    const added = await callJSON("/v1/me/achievements", { method: "POST", token: alice.token, body: example("tally-report") });
+    expect(added.body).toEqual(example("tally-answer"));
     const token = "0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9";
     const device = await callJSON(`/v1/me/devices/${token}`, { method: "PUT", token: alice.token, body: example("device-request") });
     expect(device.status).toBe(200);

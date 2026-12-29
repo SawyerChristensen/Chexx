@@ -114,8 +114,12 @@ export class AccountStore {
     return this.db.prepare("UPDATE players SET claimed = 1 WHERE id = ?").bind(id);
   }
 
-  saveEarnings(id: string, earned: Pick<Account, "achievements" | "progress">): D1PreparedStatement {
-    return this.db.prepare("UPDATE players SET achievements = ?, progress = ? WHERE id = ?").bind(JSON.stringify(earned.achievements), JSON.stringify(earned.progress), id);
+  saveAchievements(id: string, achievements: Account["achievements"]): D1PreparedStatement {
+    return this.db.prepare("UPDATE players SET achievements = ? WHERE id = ?").bind(JSON.stringify(achievements), id);
+  }
+
+  saveProgress(id: string, progress: Progress): D1PreparedStatement {
+    return this.db.prepare("UPDATE players SET progress = ? WHERE id = ?").bind(JSON.stringify(progress), id);
   }
 }
 

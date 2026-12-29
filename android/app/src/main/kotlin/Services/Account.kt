@@ -177,9 +177,10 @@ class Account(
     }
   }
 
-  /// Adds to the achievements the server keeps.
-  fun report(achievements: AchievementReport) {
-    change { it.report(achievements) }
+  /// Adds to the achievements the server keeps. `kept` hears the progress it has after, if it
+  /// answers.
+  fun report(achievements: AchievementReport, kept: (AchievementProgress) -> Unit = {}) {
+    change { kept(it.report(achievements)) }
   }
 
   /// The profile as the server has it now.
