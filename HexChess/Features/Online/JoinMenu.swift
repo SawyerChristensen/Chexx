@@ -144,15 +144,16 @@ struct JoinMenu: View {
             .textInputAutocapitalization(.characters)
             .submitLabel(.join)
             #endif
-            // Only what cannot be part of a code is taken out. Letters are left in the case they
-            // came in, and made capitals in `code`: writing to a field while it is typed into
-            // drops the keys that land meanwhile.
-            .onChange(of: typed) {
-                if code != typed.uppercased() { typed = code }
+            // What is typed is left as it came, and `code` is what of it counts: writing to a field
+            // while it is typed into drops the keys that land meanwhile. Taking a digit out as it
+            // came lost the letters typed right after it.
+            .onChange(of: typed) { before, now in
+                guard stage == .typing, !isJoining else { return }
+                if let shorter = CodeSlots.backspaced(from: before, to: now) { typed = shorter }
             }
             .onChange(of: isTyping) {
                 // Put away with nothing typed: Enter Code and Bluetooth again.
-                if !isTyping, stage == .typing, typed.isEmpty, !isJoining {
+                if !isTyping, stage == .typing, code.isEmpty, !isJoining {
                     withAnimation(.snappy) { stage = .choosing }
                 }
             }

@@ -41,4 +41,13 @@ struct CodeSlots: View {
     static func cleaned(_ text: String) -> String {
         String(text.uppercased().filter { ("A"..."Z").contains($0) }.prefix(length))
     }
+
+    /// The field may hold what no slot shows: a digit, or a seventh letter. A backspace that took
+    /// only such a one away would seem to do nothing, so it takes the last letter shown too. This
+    /// is what is then left in the field, or nothing where the backspace needs no help.
+    static func backspaced(from before: String, to now: String) -> String? {
+        guard now.count < before.count, before.hasPrefix(now) else { return nil }
+        let code = cleaned(now)
+        return code == cleaned(before) ? String(code.dropLast()) : nil
+    }
 }

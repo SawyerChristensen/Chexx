@@ -107,8 +107,15 @@ final class OnlineUITests: HexChessUITestCase {
         if slidingIntro.waitForExistence(timeout: 1) { slidingIntro.tap() }
 
         // Into the field out of sight behind the slots, which has the keyboard.
-        app.textFields[A11y.Online.codeField].typeText("abc1def")
+        // What is no letter is left out, and takes none of the letters round it along: taken out of
+        // the field as it was typed into, it did.
+        let field = app.textFields[A11y.Online.codeField]
+        field.typeText("a1b2c3d4e5f6")
         XCTAssertEqual(slots.value as? String, "A B C D E F", "letters only, as capitals, said one by one")
+        field.typeText(XCUIKeyboardKey.delete.rawValue)
+        XCTAssertEqual(slots.value as? String, "A B C D E", "a backspace takes the last letter shown")
+        field.typeText("f")
+        XCTAssertEqual(slots.value as? String, "A B C D E F", "and it can be typed again")
         XCTAssertTrue(app.buttons[A11y.Online.confirmJoin].isEnabled, "Join takes six letters")
 
         app.buttons[A11y.Online.confirmJoin].tap()
