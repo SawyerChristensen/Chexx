@@ -2,10 +2,12 @@ import HexChessUI
 import SwiftUI
 
 /// The achievements on the profile page, under their heading (`AchievementHeading`), which stays
-/// in place as they scroll (`ProfileView`): each in one card, earned first, with Game Center's
-/// artwork beside the ones earned. Under them, a Game Center player can open them in Game Center;
-/// a player with an account but signed out of Game Center can sign in to it instead. A guest is
-/// asked to at the top of the page, which stays in place (`GuestProfile`), so not here again.
+/// in place as they scroll (`ProfileView`): each in one card, earned first and secret ones last
+/// (`asListed`), with Game Center's artwork beside the ones earned. A Game Center player's tap on
+/// one opens it in Game Center, as in Pocket Poker (Sawyer, December 2026), and the button under
+/// them opens them all there; a player with an account but signed out of Game Center can sign in
+/// to it instead. A guest is asked to at the top of the page, which stays in place
+/// (`GuestProfile`), so not here again.
 struct AchievementList: View {
     @EnvironmentObject private var achievementManager: AchievementManager
     @EnvironmentObject private var gameCenter: GameCenterManager
@@ -14,24 +16,22 @@ struct AchievementList: View {
     /// The space above the Game Center button, and below it to the account's buttons (`ProfileView`).
     static let buttonSpacing: CGFloat = 16
 
-    /// Earned first, each half in `AchievementID`'s order.
-    private var ordered: [Achievement] {
-        achievementManager.achievements.filter(\.isUnlocked) + achievementManager.achievements.filter { !$0.isUnlocked }
-    }
-
     private var earned: Int { achievementManager.achievements.filter(\.isUnlocked).count }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Self.buttonSpacing) {
             VStack(spacing: 0) {
-                ForEach(Array(ordered.enumerated()), id: \.element.id) { index, achievement in
+                ForEach(Array(achievementManager.achievements.asListed.enumerated()), id: \.element.id) { index, achievement in
                     if index > 0 {
                         // Level with the titles, clear of the badges.
                         Divider().padding(.leading, 72)
                     }
-                    AchievementRow(achievement: achievement, badge: badge(for: achievement))
+                    AchievementRow(achievement: achievement, badge: badge(for: achievement),
+                                   open: opening(achievement))
                 }
             }
+            // The first and last rows' highlight, to the card's round corners.
+            .clipShape(ProfileCard.shape)
             .profileCard()
             if account.isLoggedIn {
                 gameCenterButton
@@ -48,10 +48,19 @@ struct AchievementList: View {
         }
     }
 
+    /// Whether the player's achievements are in Game Center, to be opened there.
+    private var areInGameCenter: Bool { account.isGameCenterAccount && !gameCenter.isSignedOut }
+
+    /// What a tap on an achievement does: opens it in Game Center. Nil where it is not there.
+    private func opening(_ achievement: Achievement) -> (() -> Void)? {
+        guard areInGameCenter, let id = AchievementID(rawValue: achievement.id) else { return nil }
+        return { gameCenter.showAchievement(id) }
+    }
+
     @ViewBuilder
     private var gameCenterButton: some View {
         // The words' font is on the words themselves: a Mac's button sets its own over one given to it.
-        if account.isGameCenterAccount, !gameCenter.isSignedOut {
+        if areInGameCenter {
             Button(action: gameCenter.showAchievements) {
                 Label("View in Game Center", systemImage: "gamecontroller.fill")
                     .font(.phone(.body, weight: .medium))
@@ -96,16 +105,33 @@ struct AchievementHeading: View {
     }
 }
 
-/// One achievement: its badge, its name and what it takes, and a seal once it is earned. A secret
-/// one says "???" for both until then, as Game Center hides it (Sawyer, December 2026).
+/// One achievement: its badge, its name and what it takes, and a seal once it is earned. Until
+/// then a secret one is "???", with "Secret Achievement" under it, as Game Center hides it (Sawyer,
+/// December 2026). The whole row is a button where it can be opened in Game Center.
 private struct AchievementRow: View {
     let achievement: Achievement
     /// Game Center's artwork, for one earned; nil without Game Center, or until it loads.
     let badge: PlatformImage?
+    /// Opens it in Game Center; nil for a player without it, whose rows are not buttons.
+    let open: (() -> Void)?
 
     @ScaledMetric(relativeTo: .body) private var badgeSide: CGFloat = 44
 
     var body: some View {
+        Group {
+            if let open {
+                Button(action: open) { row }
+                    .buttonStyle(AchievementRowPress())
+                    .accessibilityHint(Text("View in Game Center"))
+            } else {
+                row.accessibilityElement(children: .combine)
+            }
+        }
+        .accessibilityValue(Text(LocalizedStringKey(achievement.isUnlocked ? "Unlocked" : "Locked")))
+        .accessibilityIdentifier(A11y.Profile.achievement(achievement.id))
+    }
+
+    private var row: some View {
         HStack(spacing: 14) {
             badgeView
                 .frame(width: badgeSide, height: badgeSide)
@@ -114,7 +140,7 @@ private struct AchievementRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: achievement.isHidden ? "???" : achievement.title)
                     .font(.phone(.body, design: .serif, weight: .semibold))
-                Text(verbatim: achievement.isHidden ? "???" : achievement.description)
+                (achievement.isHidden ? Text("Secret Achievement") : Text(verbatim: achievement.description))
                     .font(.phone(.footnote))
                     .foregroundStyle(.secondary)
             }
@@ -131,9 +157,6 @@ private struct AchievementRow: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 11)
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(Text(LocalizedStringKey(achievement.isUnlocked ? "Unlocked" : "Locked")))
-        .accessibilityIdentifier(A11y.Profile.achievement(achievement.id))
     }
 
     /// Game Center's artwork once earned; a trophy on gold while it has not come (or never will,
@@ -161,5 +184,44 @@ private struct AchievementRow: View {
                         .foregroundStyle(.secondary)
                 }
         }
+    }
+}
+
+/// A row darkens a touch while pressed, from edge to edge, as a list's row does. Under a pointer it
+/// darkens half as much on the Mac, and on an iPad takes the system's highlight.
+private struct AchievementRowPress: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        AchievementRowFace(label: configuration.label, isPressed: configuration.isPressed)
+    }
+}
+
+private struct AchievementRowFace<Label: View>: View {
+    let label: Label
+    let isPressed: Bool
+
+    #if os(macOS)
+    @State private var isHovering = false
+    /// Under a sheet, which takes the clicks but not the pointer (`macSheet`).
+    @Environment(\.isUnderSheet) private var isUnderSheet
+    #endif
+
+    private var shade: Double {
+        if isPressed { return 0.08 }
+        #if os(macOS)
+        if isHovering, !isUnderSheet { return 0.04 }
+        #endif
+        return 0
+    }
+
+    var body: some View {
+        label
+            .contentShape(.rect)
+            .background(.primary.opacity(shade))
+            .animation(.easeOut(duration: 0.15), value: shade)
+            #if os(macOS)
+            .onHover { isHovering = $0 }
+            #else
+            .hoverEffect(.highlight)
+            #endif
     }
 }

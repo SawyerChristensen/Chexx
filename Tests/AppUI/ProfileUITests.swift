@@ -21,8 +21,15 @@ final class ProfileUITests: HexChessUITestCase {
         XCTAssertTrue(element(A11y.Profile.achievement("hex_machina"), in: app).exists, "expected the achievements")
 
         // A secret one not yet earned says neither its name nor what it takes; any other says both.
-        XCTAssertEqual(element(A11y.Profile.achievement("un_hexciting_finish"), in: app).label, "???, ???")
+        // Under the "???" are words that say it is a secret, which are translated.
+        let secret = element(A11y.Profile.achievement("un_hexciting_finish"), in: app).label
+        XCTAssertTrue(secret.hasPrefix("???, "), secret)
+        XCTAssertFalse(secret.dropFirst(5).contains("?"), secret)
         XCTAssertFalse(element(A11y.Profile.achievement("hexodus"), in: app).label.contains("???"))
+
+        // A tap on one opens it in Game Center, earned or not. Offline there is none to open.
+        XCTAssertTrue(app.buttons[A11y.Profile.achievement("hex_machina")].exists, "expected a way to it in Game Center")
+        XCTAssertTrue(app.buttons[A11y.Profile.achievement("un_hexciting_finish")].exists, "a secret one opens too")
     }
 
     /// A tap on the rating opens the leaderboard, as the main menu's trophy does, and Close goes back.
@@ -74,6 +81,7 @@ final class ProfileUITests: HexChessUITestCase {
         require(signIn, "Sign In to Game Center")
         XCTAssertFalse(element(A11y.Profile.signOut, in: app).exists, "a guest has nothing to sign out of")
         XCTAssertTrue(element(A11y.Profile.achievement("hex_machina"), in: app).exists, "a guest earns achievements too")
+        XCTAssertFalse(app.buttons[A11y.Profile.achievement("hex_machina")].exists, "a guest has no Game Center to open it in")
 
         signIn.tap()
         XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: HexChessUITestCase.timeout),

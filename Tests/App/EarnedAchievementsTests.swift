@@ -262,6 +262,25 @@ final class EarnedAchievementsTests: XCTestCase {
     // MARK: - Secret ones
 
     /// The profile hides the ones Game Center does, and only until they are earned.
+    /// The profile's list: earned, then the rest it names, then every "???" at the bottom. A secret
+    /// one that is earned goes up among the earned.
+    func testTheProfileListsSecretAchievementsLastUntilEarned() {
+        func listed(earned: Set<AchievementID>) -> [AchievementID] {
+            AchievementID.allCases
+                .map { Achievement(id: $0.rawValue, isUnlocked: earned.contains($0)) }
+                .asListed.compactMap { AchievementID(rawValue: $0.id) }
+        }
+        let secret = AchievementID.allCases.filter(\.isSecret)
+        let named = AchievementID.allCases.filter { !$0.isSecret }
+
+        XCTAssertEqual(listed(earned: []), named + secret)
+        XCTAssertEqual(
+            listed(earned: [.hexhausted, .hexodus]),
+            AchievementID.allCases.filter { [.hexhausted, .hexodus].contains($0) }
+                + named.filter { $0 != .hexodus } + secret.filter { $0 != .hexhausted })
+        XCTAssertEqual(listed(earned: Set(AchievementID.allCases)), AchievementID.allCases)
+    }
+
     func testSecretAchievementsAreHiddenUntilEarned() {
         let locked = AchievementID.allCases.map { Achievement(id: $0.rawValue, isUnlocked: false) }
         XCTAssertEqual(

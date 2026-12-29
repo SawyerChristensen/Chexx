@@ -787,7 +787,8 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   a guest has none. A game nearby sends the same, made small and kept on the device. Settings ▸ Online Turn
   Notification is sent per device (`setDevice`), so each of a player's phones keeps its own.
 - Achievements are `AchievementID` cases; `unlock(_:)` on the injected `AchievementManager` also
-  reports to Game Center.
+  reports to Game Center. A Game Center player's tap on one in the profile's list opens its own page
+  there (`GameCenterManager.showAchievement`), as in Pocket Poker (Sawyer, December 2026).
 - `HexChessCore` and `HexChessEngine` import nothing, not even Foundation. Anything in
   `HexChessKit/UI` that the app uses must be `public`.
 

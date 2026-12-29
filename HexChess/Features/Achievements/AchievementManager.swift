@@ -20,6 +20,15 @@ struct Achievement: Identifiable, Codable {
     var isHidden: Bool { !isUnlocked && AchievementID(rawValue: id)?.isSecret == true }
 }
 
+extension [Achievement] {
+    /// As the profile lists them: the ones earned, then the ones it names that are not, then at the
+    /// bottom the secret ones, until each is earned (Sawyer, December 2026). In `AchievementID`'s
+    /// order within each part.
+    var asListed: [Achievement] {
+        filter(\.isUnlocked) + filter { !$0.isUnlocked && !$0.isHidden } + filter(\.isHidden)
+    }
+}
+
 import SwiftUI
 
 /// What this player has earned, kept on the device, reported to Game Center, and to the server so
@@ -27,9 +36,9 @@ import SwiftUI
 @MainActor
 final class AchievementManager: ObservableObject {
     /// Built from `AchievementID.allCases`, in declaration order — which is the order the
-    /// profile screen lists them in, and which an 82-line hand-written array used to repeat
-    /// id by id. Keeping both meant a fourth place that had to agree with the other three
-    /// (see `scripts/check_achievement_ids.py`); the enum is now the only source, so adding
+    /// profile screen lists them in (`asListed`), and which an 82-line hand-written array used
+    /// to repeat id by id. Keeping both meant a fourth place that had to agree with the other
+    /// three (see `scripts/check_achievement_ids.py`); the enum is now the only source, so adding
     /// an achievement is one case rather than two edits that nothing checked.
     @Published var achievements: [Achievement] = AchievementID.allCases.map {
         Achievement(id: $0.rawValue, isUnlocked: false)

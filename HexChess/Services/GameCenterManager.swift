@@ -221,6 +221,16 @@ final class GameCenterManager: NSObject, ObservableObject {
         GKAccessPoint.shared.trigger(state: .achievements) { @Sendable in }
     }
 
+    /// Opens one achievement's own page in Game Center, over the app: its badge, what it takes and
+    /// which friends have it, as a tap on one does in Pocket Poker. One not earned yet opens too.
+    /// Before iOS 18 and macOS 15 GameKit opens no single one, so the whole list opens.
+    func showAchievement(_ achievement: AchievementID) {
+        guard localPlayer.isAuthenticated else { return }
+        guard #available(iOS 18, macOS 15, *) else { return showAchievements() }
+        // GameKit does not say which thread the handler runs on, and there is nothing to do there.
+        GKAccessPoint.shared.trigger(achievementID: achievement.gameCenterIdentifier) { @Sendable in }
+    }
+
     // MARK: - Achievement artwork
 
     /// Loads Game Center's artwork for the achievements given (Game Center identifiers, earned ones

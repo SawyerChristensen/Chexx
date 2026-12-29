@@ -122,11 +122,13 @@ extension View {
     }
 }
 
-private struct ProfileCard: ViewModifier {
+struct ProfileCard: ViewModifier {
+    static let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+
     @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
-        content.background(LeaderboardList.card(colorScheme), in: .rect(cornerRadius: 20, style: .continuous))
+        content.background(LeaderboardList.card(colorScheme), in: Self.shape)
     }
 }
 
