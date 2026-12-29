@@ -40396,7 +40396,7 @@
         }
       }
     },
-    "Play some games to start first seeing them here!" : {
+    "Play some games first to start seeing them here!" : {
       "comment" : "In the place of the player's past games while there are none.",
       "localizations" : {
         "ar" : {
