@@ -23,6 +23,11 @@ public struct BoardCloseUp: View {
     /// on an invitation's caption (Sawyer, December 2026).
     static let armyFootRoom: CGFloat = 8
 
+    /// How long the board stands as it was before the last move is played. Messages makes a bubble
+    /// before it is on screen, so part of this passes unseen (Sawyer, December 2026: after half a
+    /// second the move started too soon, and a second and a half was longer than needed).
+    static let replayDelay: Duration = .seconds(1)
+
     /// - Parameters:
     ///   - side: The side at the bottom: whoever is looking.
     ///   - replaysLastMove: Whether the last move is played a moment after this appears.
@@ -59,8 +64,7 @@ public struct BoardCloseUp: View {
         .accessibilityHidden(true)
         .task {
             guard replaysLastMove, !hasPlayed else { return }
-            // Once the bubble has settled into the conversation.
-            do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+            do { try await Task.sleep(for: Self.replayDelay) } catch { return }
             hasPlayed = true
         }
     }
