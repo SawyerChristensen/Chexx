@@ -7,4 +7,5 @@ import { beforeEach } from "vitest";
 beforeEach(async () => {
   await reset();
   await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
+  await applyD1Migrations(env.TEST_LIVE_DB, env.TEST_MIGRATIONS);
 });

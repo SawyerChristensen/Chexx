@@ -1,8 +1,11 @@
 // A player's own things (CLOUDFLARE_PLAN.md §4.1): name and flag, achievements, photo in R2, push
 // devices, the leaderboard, another player's profile, and deleting the account.
 
+import { createExecutionContext, waitOnExecutionContext } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
+import { leaderboard, photo } from "../../src/accounts/routes";
+import { avatarKey } from "../../src/avatar/avatar";
 import { call, callJSON, devPlayer, guest } from "./helpers";
 
 const jpeg = (fill: number, size = 600) => {
@@ -144,6 +147,46 @@ describe("the leaderboard", () => {
     ]);
     expect(body.me).toEqual({ rank: 4, elo: 900 });
     expect((await callJSON<{ me: unknown }>("/v1/leaderboard?limit=7", { token: somebody.token })).body.me).toBeNull();
+  });
+});
+
+describe("staging's leaderboard", () => {
+  const staging = { ...env, LIVE_DB: env.TEST_LIVE_DB, LIVE_AVATARS: env.TEST_LIVE_AVATARS };
+  const version = "0123456789abcdef";
+
+  async function ask<T>(answer: (ctx: ExecutionContext) => Promise<Response>): Promise<{ status: number; body: T }> {
+    const ctx = createExecutionContext();
+    const response = await answer(ctx);
+    const body = (response.headers.get("Content-Type") === "image/jpeg" ? new Uint8Array(await response.arrayBuffer()) : await response.json()) as T;
+    await waitOnExecutionContext(ctx);
+    return { status: response.status, body };
+  }
+
+  it("is production's: its players and ratings, not those of the games tried here", async () => {
+    const tester = await devPlayer("tester");
+    await env.DB.prepare("UPDATE players SET elo = 2000 WHERE id = ?").bind(tester.player.id).run();
+    const add = env.TEST_LIVE_DB.prepare("INSERT INTO players (id, name, elo, created, seen) VALUES (?, ?, ?, 1, 1)");
+    await env.TEST_LIVE_DB.batch([add.bind("liveAda", "Ada", 1400), add.bind(tester.player.id, "tester", 1010)]);
+
+    const request = () => new Request("https://staging.test/v1/leaderboard?limit=10");
+    const { body } = await ask<{ rows: { name: string; elo: number }[]; me: unknown }>((ctx) => leaderboard(request(), staging, ctx, tester.player.id));
+    expect(body.rows.map((r) => [r.name, r.elo])).toEqual([["Ada", 1400], ["tester", 1010]]);
+    expect(body.me).toEqual({ rank: 2, elo: 1010 });
+    // Someone who has only ever played here has no place on it.
+    expect((await ask<{ me: unknown }>((ctx) => leaderboard(request(), staging, ctx, "onlyOnStaging"))).body.me).toBeNull();
+  });
+
+  it("shows production's photos, and its own first", async () => {
+    await env.TEST_LIVE_AVATARS.put(avatarKey("liveAda", version), jpeg(5));
+    await env.TEST_LIVE_AVATARS.put(avatarKey("both", version), jpeg(6));
+    await env.AVATARS.put(avatarKey("both", version), jpeg(7));
+    const picture = (player: string, settings = staging as typeof env, host = "staging.test") =>
+      ask<Uint8Array>((ctx) => photo(new Request(`https://${host}/v1/avatars/${player}/${version}`), settings, ctx, player, version));
+    expect((await picture("liveAda")).body).toEqual(jpeg(5));
+    expect((await picture("both")).body).toEqual(jpeg(7));
+    expect((await picture("nobody")).status).toBe(404);
+    // Production has neither, and shows only its own.
+    expect((await picture("liveAda", env, "production.test")).status).toBe(404);
   });
 });
 

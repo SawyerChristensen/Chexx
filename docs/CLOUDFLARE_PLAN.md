@@ -953,6 +953,10 @@ launch-day commands and `--env staging --remote`. Production is untouched and ge
 launch day. Staging's sync stays off, so their ratings stay as of the export. Done 2026-12-08, with
 61 players.
 
+Since launch staging's leaderboard is production's own (Sawyer, December 2026): it reads
+production's players and photos through `LIVE_DB` and `LIVE_AVATARS`, and never writes to them. All
+else on staging stays its own, so C11's clean leaderboard holds.
+
 ### 9.3 Checks only Sawyer can do (phase C5)
 
 With two phones on the 2.0 TestFlight build, one of them signed in to Game Center. They play on

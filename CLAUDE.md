@@ -114,7 +114,9 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   `npm run dev` in `Backend/cloudflare` instead, under `-uiTesting` too (only an address on this
   Mac is taken then), and `-devPlayer alice` signs it in as a made-up player in place of Game
   Center, which the local server allows (`DEV_AUTH`). Two simulators so launched play each other.
-  The server's README says what never to run from here.
+  The server's README says what never to run from here. Staging's leaderboard is production's, read
+  through `LIVE_DB` and never written (Sawyer, December 2026), so a Debug build shows the live
+  players; its own games and ratings stay on staging and never show there.
 - **No singletons.** `AppComposition` (`HexChess/App/`) builds the long-lived objects once and
   `composed(by:)` hands them to the views through the environment. Add one there, not as a
   `static let shared`.

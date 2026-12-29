@@ -96,6 +96,18 @@ migrations_dir = "migrations"
 binding = "AVATARS"
 bucket_name = "hexchess-avatars-staging"
 
+# Production's database and photos, for staging's leaderboard to be the live one (plan §9.2). Only the
+# leaderboard and its photos read them, and nothing on staging writes to them. After staging's own,
+# which `npm run import -- … --env staging` takes the first bucket for.
+[[env.staging.d1_databases]]
+binding = "LIVE_DB"
+database_name = "hexchess"
+database_id = "d0518d01-37c3-416d-a0b3-09799a05a397"
+
+[[env.staging.r2_buckets]]
+binding = "LIVE_AVATARS"
+bucket_name = "hexchess-avatars"
+
 [[env.staging.durable_objects.bindings]]
 name = "GAME"
 class_name = "GameObject"

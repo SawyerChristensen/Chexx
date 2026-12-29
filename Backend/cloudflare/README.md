@@ -7,10 +7,17 @@ referees it with a TypeScript port of Gliński's rules and works out the ratings
 and the Worker bring 1.x players over from Firebase (plan §6): an export and an import for launch
 day, the claim on first launch, and a nightly sync until D6 ends.
 
-**Staging is live** (`https://hexchess-staging.owlorchard.com/v1`, since 2026-12-05), and Debug and
-TestFlight builds play on it. Production is not created yet: its database id in `wrangler.toml` is a
-placeholder until launch day. Putting either live is Sawyer's (plan §9.4, and *Launch day* below);
+**Both servers are live:** staging (`https://hexchess-staging.owlorchard.com/v1`, since 2026-12-05),
+which Debug builds play on, and production (`https://hexchess.owlorchard.com/v1`), which the App
+Store's and TestFlight's do. Deploying either is Sawyer's (plan §9.4, and *Launch day* below);
 everything else here runs on the Mac.
+
+**Staging's leaderboard is production's** (Sawyer, December 2026), so that a build from Xcode shows
+the players everyone sees. Staging has two more bindings, `LIVE_DB` and `LIVE_AVATARS`, production's
+database and bucket, which only the leaderboard and its photos read; nothing on staging writes to
+them (`test/unit/config.test.ts` checks). Accounts, games and ratings on staging stay its own, so a
+game played there never moves a place on the leaderboard. Because of `LIVE_DB`, `wrangler d1 …
+hexchess --env staging` now reaches production's database: staging's is `hexchess-staging`.
 
 ## Running it
 

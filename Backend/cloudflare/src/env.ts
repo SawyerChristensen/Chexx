@@ -4,6 +4,10 @@ import type { MatchmakingObject } from "./durable/matchmaking-object";
 export interface Env {
   DB: D1Database;
   AVATARS: R2Bucket;
+  /** Staging alone: production's database and photos, for its leaderboard to be the live one (plan
+   *  §9.2). Only `accounts/routes.ts` names them, and it only reads: nothing here may write to them. */
+  LIVE_DB?: D1Database;
+  LIVE_AVATARS?: R2Bucket;
   GAME: DurableObjectNamespace<GameObject>;
   QUEUE: DurableObjectNamespace<MatchmakingObject>;
   /** Signs session tokens. A secret: `wrangler secret put SESSION_SECRET`, or `.dev.vars` locally. */

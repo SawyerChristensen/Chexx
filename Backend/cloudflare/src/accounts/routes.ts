@@ -143,7 +143,8 @@ export async function photo(request: Request, env: Env, ctx: ExecutionContext, p
   const key = new Request(new URL(request.url).origin + new URL(request.url).pathname, { method: "GET" });
   const cached = await caches.default.match(key);
   if (cached) return cached;
-  const object = await env.AVATARS.get(avatarKey(player, version));
+  // On staging, a photo on the live leaderboard is in production's bucket.
+  const object = (await env.AVATARS.get(avatarKey(player, version))) ?? (await env.LIVE_AVATARS?.get(avatarKey(player, version)));
   if (!object) return notFound();
   const response = new Response(await object.arrayBuffer(), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable" } });
   ctx.waitUntil(caches.default.put(key, response.clone()));
@@ -194,8 +195,10 @@ export async function playerProfile(env: Env, id: string): Promise<Response> {
 }
 
 /** `GET /v1/leaderboard?limit=100`: the top players by rating, kept 30 s at each Cloudflare location,
- *  with the asking player's own rank and rating, which is not. */
+ *  with the asking player's own rank and rating, which is not. Staging's is production's: a build from
+ *  Xcode shows the live players, and its own games never touch them. */
 export async function leaderboard(request: Request, env: Env, ctx: ExecutionContext, player: string): Promise<Response> {
+  const db = env.LIVE_DB ?? env.DB;
   const url = new URL(request.url);
   const limit = Math.min(100, Math.max(1, Number(url.searchParams.get("limit")) || 100));
   const key = new Request(`${url.origin}/v1/leaderboard?limit=${limit}`, { method: "GET" });
@@ -203,7 +206,7 @@ export async function leaderboard(request: Request, env: Env, ctx: ExecutionCont
   const cached = await caches.default.match(key);
   if (cached) rows = (await cached.json()) as unknown[];
   else {
-    const result = await env.DB.prepare(
+    const result = await db.prepare(
       "SELECT id, name, country, elo, avatar, photo_url FROM players WHERE elo IS NOT NULL AND hidden = 0 ORDER BY elo DESC, created ASC LIMIT ?",
     )
       .bind(limit)
@@ -217,7 +220,7 @@ export async function leaderboard(request: Request, env: Env, ctx: ExecutionCont
     });
     ctx.waitUntil(caches.default.put(key, new Response(JSON.stringify(rows), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=30" } })));
   }
-  const own = await env.DB.prepare(
+  const own = await db.prepare(
     "SELECT elo, (SELECT COUNT(*) FROM players AS other WHERE other.elo > players.elo AND other.hidden = 0) + 1 AS rank FROM players WHERE id = ? AND elo IS NOT NULL",
   )
     .bind(player)

@@ -64,6 +64,9 @@ export default defineConfig({
             return {
               wrangler: { configPath: "./wrangler.toml" },
               miniflare: {
+                // Stand in for production's, which staging's leaderboard reads (LIVE_DB, LIVE_AVATARS).
+                d1Databases: { TEST_LIVE_DB: "test-live-db" },
+                r2Buckets: { TEST_LIVE_AVATARS: "test-live-avatars" },
                 bindings: {
                   SESSION_SECRET: "test-session-secret",
                   DEV_AUTH: "true",

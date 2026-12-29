@@ -1,6 +1,6 @@
 // wrangler.toml, read as text: what must never go live.
 
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const toml = readFileSync(new URL("../../wrangler.toml", import.meta.url), "utf8");
@@ -45,6 +45,27 @@ describe("wrangler.toml", () => {
     const [production, staging] = toml.split("[env.staging]");
     expect(production).toMatch(/^LEGACY_SYNC = "true"$/m);
     expect(staging).toMatch(/^LEGACY_SYNC = "false"$/m);
+  });
+
+  it("gives staging production's players and photos, for its leaderboard alone to read", () => {
+    const [production, staging] = toml.split("[env.staging]");
+    expect(production).not.toMatch(/^binding = "LIVE_/m);
+    const id = /database_id = "([^"]+)"/.exec(production)![1];
+    const bucket = /bucket_name = "([^"]+)"/.exec(production)![1];
+    expect(staging).toContain(`binding = "LIVE_DB"\ndatabase_name = "hexchess"\ndatabase_id = "${id}"`);
+    expect(staging).toContain(`binding = "LIVE_AVATARS"\nbucket_name = "${bucket}"`);
+    // The import takes the first bucket and `DB`: staging's own must come first.
+    expect(/bucket_name = "([^"]+)"/.exec(staging)![1]).toBe("hexchess-avatars-staging");
+
+    // The Worker's code names them in two lines, each a read.
+    const source = new URL("../../src/", import.meta.url);
+    const uses = readdirSync(source, { recursive: true, encoding: "utf8" })
+      .filter((name) => name.endsWith(".ts") && name !== "env.ts")
+      .flatMap((name) => readFileSync(new URL(name, source), "utf8").split("\n").filter((line) => line.includes("LIVE_")).map((line) => `${name}: ${line.trim()}`));
+    expect(uses).toEqual([
+      "accounts/routes.ts: const object = (await env.AVATARS.get(avatarKey(player, version))) ?? (await env.LIVE_AVATARS?.get(avatarKey(player, version)));",
+      "accounts/routes.ts: const db = env.LIVE_DB ?? env.DB;",
+    ]);
   });
 
   it("keeps .dev.vars, and the export and import's files, out of git", () => {

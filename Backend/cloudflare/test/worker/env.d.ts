@@ -11,6 +11,9 @@ declare global {
   namespace Cloudflare {
     interface Env extends WorkerEnv {
       TEST_MIGRATIONS: D1Migration[];
+      /** Stand in for production's database and bucket, which staging reads. */
+      TEST_LIVE_DB: D1Database;
+      TEST_LIVE_AVATARS: R2Bucket;
       /** The stand-in Game Center certificate, DER in base64, and its private key, PEM. */
       TEST_GC_CERT: string;
       TEST_GC_KEY: string;
