@@ -88,9 +88,94 @@ final class ProfileUITests: HexChessUITestCase {
                       "expected word of where to sign in to Game Center")
     }
 
+    /// Under the rating, one button turns the achievements into the player's past games and back. The
+    /// app opens on the achievements, whichever was there last.
     @MainActor
-    private func openProfile(as seed: String?) -> XCUIApplication {
-        let app = launchApp(extraArguments: seed.map { [$0] } ?? [])
+    func testOneButtonTurnsTheAchievementsIntoPastGamesAndBack() {
+        let app = openProfile(as: "-uiTestingSeedGameCenterProfile", "-uiTestingSeedGameHistory")
+        let achievement = element(A11y.Profile.achievement("hex_machina"), in: app)
+        let game = app.buttons[A11y.Profile.historyGame(1)]
+        let listSwitch = app.buttons[A11y.Profile.listSwitch]
+        require(achievement, "the achievements first")
+        XCTAssertFalse(game.exists)
+        XCTAssertGreaterThanOrEqual(
+            listSwitch.frame.minY, element(A11y.Profile.rating, in: app).frame.maxY - 1, "it is under the rating")
+        let words = listSwitch.label
+
+        listSwitch.tap()
+        require(game, "the past games")
+        XCTAssertFalse(achievement.exists, "in the achievements' place")
+        XCTAssertTrue(element(A11y.Profile.name, in: app).exists, "under the profile, which stays")
+        XCTAssertNotEqual(listSwitch.label, words, "the button now names the achievements")
+        XCTAssertTrue(app.buttons[A11y.Profile.gameCenter].exists, "no way back is needed")
+
+        listSwitch.tap()
+        require(achievement, "the achievements again")
+        XCTAssertFalse(game.exists)
+        XCTAssertEqual(listSwitch.label, words)
+
+        listSwitch.tap()
+        require(game, "the past games")
+        app.terminate()
+        let reopened = openProfile(as: "-uiTestingSeedGameCenterProfile", "-uiTestingSeedGameHistory")
+        require(element(A11y.Profile.achievement("hex_machina"), in: reopened), "the achievements, as the app opens")
+    }
+
+    /// A past game opens from the side the player had, is stepped through and takes no move, and the
+    /// button at the top left leads back to the games.
+    @MainActor
+    func testAPastGameIsSteppedThrough() {
+        let app = openProfile(as: "-uiTestingSeedGameCenterProfile", "-uiTestingSeedGameHistory")
+        app.buttons[A11y.Profile.listSwitch].tap()
+        // The second game: lost to Ada, playing Black.
+        let game = app.buttons[A11y.Profile.historyGame(2)]
+        require(game, "the past games")
+        game.tap()
+
+        let moves = element(A11y.Game.moveHistory, in: app)
+        require(moves, "the game's moves")
+        XCTAssertTrue((moves.value as? String ?? "").hasSuffix("Nxi7#"), "it opens on its last move")
+        XCTAssertFalse(game.exists, "the list is out of sight")
+        XCTAssertFalse(element(A11y.Profile.name, in: app).exists, "and so is the profile")
+        XCTAssertLessThan(tile("f1", in: app).frame.minY, tile("f11", in: app).frame.minY, "Black is at the bottom")
+        XCTAssertFalse(app.buttons[A11y.Game.undo].exists, "nothing is taken back")
+        XCTAssertFalse(app.buttons[A11y.Game.showResult].exists, "there is no card to bring back")
+
+        let next = app.buttons[A11y.Game.nextMove], previous = app.buttons[A11y.Game.previousMove]
+        XCTAssertFalse(next.isEnabled, "that is the last move")
+        previous.tap()
+        XCTAssertTrue(next.isEnabled, "one back, there is one to go on to")
+        app.buttons[A11y.Game.firstMove].tap()
+        XCTAssertFalse(previous.isEnabled, "that is the start")
+        XCTAssertFalse(app.buttons[A11y.Board.tile("e4")].exists, "no piece can be picked up")
+        tap("e4", then: "e5", in: app)
+        XCTAssertFalse(previous.isEnabled, "and none was moved")
+        next.tap()
+        XCTAssertTrue(previous.isEnabled, "the first move is shown")
+
+        app.buttons[A11y.Profile.back].tap()
+        require(game, "the games again")
+        require(app.buttons[A11y.Profile.gameCenter], "Game Center in the way back's place")
+    }
+
+    /// A guest's games are on this device, and need no account.
+    @MainActor
+    func testAGuestHasPastGamesToo() {
+        let app = openProfile(as: nil, "-uiTestingSeedGameHistory")
+        app.buttons[A11y.Profile.listSwitch].tap()
+        let game = app.buttons[A11y.Profile.historyGame(1)]
+        require(game, "a guest's past games")
+        game.tap()
+        let back = app.buttons[A11y.Profile.back]
+        require(back, "the way back")
+        back.tap()
+        require(game, "the games again")
+        XCTAssertFalse(back.exists, "a guest has nothing at the top left")
+    }
+
+    @MainActor
+    private func openProfile(as seed: String?, _ others: String...) -> XCUIApplication {
+        let app = launchApp(extraArguments: (seed.map { [$0] } ?? []) + others)
         require(app.buttons[A11y.Tab.profile], "the Profile tab")
         app.buttons[A11y.Tab.profile].tap()
         return app

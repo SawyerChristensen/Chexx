@@ -24,6 +24,8 @@ enum AppEnvironment {
         case resetSavedGames = "-uiTestingResetSavedGames"
         /// Start the main menu with a resumable single-player game already on disk.
         case seedSinglePlayerGame = "-uiTestingSeedSinglePlayerGame"
+        /// Fill the profile's Game History with a game of every kind.
+        case seedGameHistory = "-uiTestingSeedGameHistory"
         /// Fill the in-memory server's leaderboard with made-up players, this device's among them.
         case seedLeaderboard = "-uiTestingSeedLeaderboard"
         /// Someone joins every online game this device makes, a moment later: Ada, who never
@@ -117,6 +119,13 @@ enum AppEnvironment {
         return isolated
     }
 
+    /// Where every game played is kept: with the iMessage app's, or under UI test with that run's
+    /// saved games.
+    static var history: GameHistory {
+        guard isUITesting else { return GameHistory(appGroup: SharedSetting.appGroup) }
+        return GameHistory(directory: documentsDirectory.appendingPathComponent("Games", isDirectory: true))
+    }
+
     /// Applies whatever launch state the tests asked for. Called once, at launch.
     ///
     /// Reset runs before seeding, since reset empties the directory the seed writes into.
@@ -124,6 +133,7 @@ enum AppEnvironment {
         guard isUITesting else { return }
         if contains(.resetSavedGames) { resetSavedState() }
         if contains(.seedSinglePlayerGame) { seedResumableSinglePlayerGame() }
+        if contains(.seedGameHistory) { seedGameHistory() }
     }
 
     private static func resetSavedState() {
@@ -170,6 +180,30 @@ enum AppEnvironment {
             SavedGame(variant: variant.id, rulesRevision: variant.rulesRevision, moves: [],
                       opponent: .cpu(side: .black, level: CPULevel.medium.id), savedAt: Date()),
             to: .singlePlayer)
+    }
+
+    /// A game of every kind, each played before the last: White's mate in nine, whole or broken
+    /// off.
+    private static func seedGameHistory() {
+        let link = "https://owlorchard.com/hexchess/game?g=glinski&m=5Wt4ucABaCsn3r83MeBti4hr9319Xx7706GVE2i84q7E7CNk9Pw"
+        guard let url = URL(string: link), let mate = try? SharedGame(url: url).game(),
+              let half = try? Game(mate.variant, trusting: Array(mate.moves.prefix(8))) else { return }
+        let resigned = half.ended(.resignation(winner: .black))?.game ?? half
+        let drawn = half.ended(.agreement)?.game ?? half
+        let games: [(Game, GameRecord.Opponent, Side?)] = [
+            (mate, .cpu(level: CPULevel.hard.id), .white),
+            (mate, .online(SharedGame.Player(name: "Ada 🇬🇧", id: "ada"), code: "ABCDEF", isRandomMatch: false), .black),
+            (resigned, .online(SharedGame.Player(name: "Tomás Ribeiro 🇵🇹"), code: "GHJKLM", isRandomMatch: true), .black),
+            (half, .passAndPlay, nil),
+            (drawn, .nearby(SharedGame.Player(name: "Yuki 🇯🇵"), isSharePlay: false), .white),
+            (mate, .messages, .black),
+            (half, .cpu(level: CPULevel.extraHard.id), .black),
+            (mate, .passAndPlay, nil),
+            (resigned, .nearby(SharedGame.Player(name: "Amélie 🇫🇷"), isSharePlay: true), .white),
+        ]
+        for (index, (game, opponent, side)) in games.enumerated() {
+            history.keep(game, as: nil, against: opponent, side: side, at: .now.addingTimeInterval(-50_000 * Double(index)))
+        }
     }
 
     /// Sixty made-up players, and this device's guest in 45th place: enough to scroll, with the

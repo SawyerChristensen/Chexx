@@ -2,15 +2,17 @@ import HexChessUI
 import SwiftUI
 
 /// The top of a signed-in player's profile, which stays in place as the achievements scroll
-/// (`ProfileView`): their picture and name, and their rating and flag side by side.
+/// (`ProfileView`): their picture and name, and their rating and flag side by side over the switch
+/// between their achievements and their past games.
 struct ProfileDetails: View {
     /// Shown when no Google account gives the player a picture.
     let gameCenterImage: PlatformImage?
+    @Binding var list: ProfileList
 
     var body: some View {
         VStack(spacing: 24) {
             ProfileHeader(gameCenterImage: gameCenterImage)
-            ProfileStats()
+            ProfileStats(list: $list)
         }
     }
 }

@@ -17,6 +17,11 @@ Claude never uploads, deploys, merges into `main`, tags or pushes: each of those
   - [ ] Look at Random Match in a build from Xcode.
 - [~] Wins on a player's several devices add up toward Hexathon and Hextraordinary — 👤 human. Built 29 December 2026, on Android too. The server has it since that day, staging and production; it starts for players with 2.1. Wins from before the update stay the larger of two devices' counts.
   - [ ] Try it with a build from Xcode on two devices signed in to the same Game Center player: win a game on each. With 26 or more in all, Hexathon unlocks at the win, or as the profile opens.
+- [~] Game History in the profile — 👤 human. Built 29 December 2026: every game from then on, against the CPU, passed between two, online, over Bluetooth or SharePlay and in Messages, stepped through from the side the player had, and the same on all the player's devices through their iCloud. Games from before were never kept, so it starts empty. The simulator can neither play in Messages nor reach iCloud.
+  - [ ] First, or no signed build works: in Xcode, the project ▸ target HexChess ▸ Signing & Capabilities ▸ iCloud. Tick iCloud Documents and the container `iCloud.SawyerChristensen.Chexx`; if it is red, press the round arrow under the list, or + and that name, to make it on the developer account. Never rename it once the app is out.
+  - [ ] On two devices with the same Apple Account (your phone and your Mac, say), with builds from Xcode: finish a game on one, then open Profile ▸ Game History on the other. The game should be there within a minute.
+  - [ ] On your phone, with a build from Xcode: play a few moves of a game in Messages, then open Hex Chess ▸ Profile ▸ Game History. It should be there once, as "iMessage opponent", with every move of both players, and still once after more moves.
+  - [ ] Its translations (12 short strings in 33 languages) are Claude's, not read by anyone who speaks them.
 - [~] Games in the iMessage app earn achievements — 🤖 agent · 👤 human (Sawyer, 11 December 2026). Since 29 December 2026 a game won there counts toward Hexathon (26 wins) and Hextraordinary (100 wins), those won before the update too; nothing else is earned there.
   - [ ] 👤 On your phone, with a build from Xcode: win a game in Messages (a friend's resignation counts), then open Hex Chess. There is no number to see in the app, so with 26 wins or more in all, Hexathon unlocks and Game Center says so.
   - [ ] 👤 Decide which of the board's achievements count there too (a promotion, en passant, a mate…).
@@ -53,7 +58,6 @@ Nothing here holds 2.1 up.
 
 ## 💡 Ideas
 - [ ] Apple Games app multiplayer invites
-- [ ] Game history in profile
 - [ ] Mirror-match option for local play (iPad)
 - [ ] Favorite opening in profile
 - [ ] Variants: the picker back on (McCooey's is built), then Mathewson's, McQuay's and Christensen's (decision D5: their rules)

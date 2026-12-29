@@ -9,8 +9,11 @@ import SwiftUI
 /// (`ReturningSignIn`).
 ///
 /// This is the top of a guest's profile, which stays in place as the achievements scroll
-/// (`ProfileView`): the figure where a picture goes, and the card that asks them to sign in.
+/// (`ProfileView`): the figure where a picture goes, the card that asks them to sign in, and the
+/// switch to their past games, which are on this device and need no account.
 struct GuestProfile: View {
+    @Binding var list: ProfileList
+
     @EnvironmentObject private var gameCenter: GameCenterManager
     @Environment(\.appTheme) private var theme
     @ScaledMetric(relativeTo: .title) private var avatarWidth = ProfileAvatar.width
@@ -24,7 +27,11 @@ struct GuestProfile: View {
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier(A11y.Profile.name)
             }
-            gameCenterCard
+            VStack(spacing: 12) {
+                gameCenterCard
+                ProfileListSwitch(list: $list)
+                    .profileCard()
+            }
         }
     }
 

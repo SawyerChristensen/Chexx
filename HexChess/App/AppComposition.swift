@@ -136,7 +136,9 @@ final class AppComposition {
         gameServices = GameServices(
             achievements: achievements,
             reviews: AppEnvironment.isOffline ? NoReviewPrompts() : ReviewRequestManager(),
-            sounds: sounds)
+            sounds: sounds,
+            history: AppEnvironment.history,
+            historyCloud: AppEnvironment.isOffline ? nil : HistoryCloud(AppEnvironment.history))
         lobby = OnlineLobby(services: OnlineMatch.Services(
             server: server,
             player: account,

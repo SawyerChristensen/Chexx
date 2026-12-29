@@ -113,6 +113,23 @@ struct GameSeats: Equatable {
         black = seat(.black)
     }
 
+    /// Who played a game from the player's history (`GameReview`): the player as they are now, on the
+    /// side they had, and whoever it was against as the history names them, with their photo where
+    /// the server knows them.
+    @MainActor
+    init(review: GameReview, account: Account) {
+        let record = review.record
+        func seat(_ side: Side) -> GameSeat {
+            guard let own = record.side else {
+                return GameSeat(side: side, name: Self.name(of: side), isNameless: true)
+            }
+            if side == own { return Self.player(account, side: side, isRated: false) }
+            return GameSeat(side: side, name: record.opponentName, photo: review.opponentPhoto)
+        }
+        white = seat(.white)
+        black = seat(.black)
+    }
+
     private static var unknown: String { NSLocalizedString("Unknown Player", comment: "") }
 
     /// "White" or "Black".
@@ -129,6 +146,18 @@ extension CPULevel {
         case .hard: NSLocalizedString("Hard", comment: "")
         case .extraHard: NSLocalizedString("Brutal", comment: "")
         default: NSLocalizedString("Medium", comment: "")
+        }
+    }
+
+    /// "Hard CPU": its name where a past game says whom it was against, with no chip before it
+    /// (Sawyer, December 2026). A string for each level, since in most languages the word for the
+    /// level changes beside the word for the CPU.
+    var opponentName: String {
+        switch self {
+        case .easy: String(localized: "Easy CPU")
+        case .hard: String(localized: "Hard CPU")
+        case .extraHard: String(localized: "Brutal CPU")
+        default: String(localized: "Medium CPU")
         }
     }
 }

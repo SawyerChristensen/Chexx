@@ -122,7 +122,7 @@ private struct AchievementRow: View {
         Group {
             if let open {
                 Button(action: open) { row }
-                    .buttonStyle(AchievementRowPress())
+                    .buttonStyle(CardRowPress())
                     .accessibilityHint(Text("View in Game Center"))
             } else {
                 row.accessibilityElement(children: .combine)
@@ -191,15 +191,16 @@ private struct AchievementRow: View {
     }
 }
 
-/// A row darkens a touch while pressed, from edge to edge, as a list's row does. Under a pointer it
+/// A row of a card (`profileCard`), an achievement's or a past game's, darkens a touch while
+/// pressed, from edge to edge, as a list's row does. Under a pointer it
 /// darkens half as much on the Mac, and on an iPad takes the system's highlight.
-private struct AchievementRowPress: ButtonStyle {
+struct CardRowPress: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        AchievementRowFace(label: configuration.label, isPressed: configuration.isPressed)
+        CardRowFace(label: configuration.label, isPressed: configuration.isPressed)
     }
 }
 
-private struct AchievementRowFace<Label: View>: View {
+private struct CardRowFace<Label: View>: View {
     let label: Label
     let isPressed: Bool
 

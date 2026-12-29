@@ -1,5 +1,6 @@
 import Foundation
 import HexChessCore
+import HexChessFormats
 import HexChessUI
 import SwiftUI
 
@@ -40,6 +41,10 @@ struct GameServices {
     var reviews: any ReviewPrompting
     /// The app's one `SoundEffects`, which outlives every game; nil plays nothing.
     var sounds: SoundEffects? = nil
+    /// Where every game played is kept, for the profile's Game History; nil keeps none.
+    var history: GameHistory? = nil
+    /// What shares them with the player's other devices; nil keeps them on this one.
+    var historyCloud: HistoryCloud? = nil
 
     /// Reports to nothing: the environment's value until the app puts the live services there.
     static let disconnected = GameServices(achievements: NoAchievements(), reviews: NoReviewPrompts())

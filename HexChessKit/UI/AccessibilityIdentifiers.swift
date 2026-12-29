@@ -194,6 +194,12 @@ public enum A11y {
         public static let gameCenter = "profile.gameCenter"
         /// The guest's small link that unfolds Apple and Google, for a 1.x account.
         public static let returningSignIn = "profile.returningSignIn"
+        /// Under the rating and the country, what turns the achievements into the player's past games
+        /// and back; a game's row, by its place in the list from 1; and the way back from a game,
+        /// at the top left.
+        public static let listSwitch = "profile.listSwitch"
+        public static func historyGame(_ number: Int) -> String { "profile.history.\(number)" }
+        public static let back = "profile.back"
         /// An achievement's row, by its local id, such as "hex_machina".
         public static func achievement(_ id: String) -> String { "profile.achievement.\(id)" }
     }

@@ -47,6 +47,9 @@ protocol GameMode: AnyObject {
     var saveSlot: SaveSlot? { get }
     /// Who the opponent is, as a saved game records it. Read only when there is a `saveSlot`.
     var savedOpponent: SavedGame.Opponent { get }
+    /// Who the opponent is, as the player's history of games records it (`HistoryReaction`). Nil
+    /// for a game it does not keep.
+    var recordedOpponent: GameRecord.Opponent? { get }
 
     /// The side at the bottom of the board.
     func orientation(in game: Game) -> Side
@@ -92,6 +95,8 @@ protocol GameMode: AnyObject {
 }
 
 extension GameMode {
+    var recordedOpponent: GameRecord.Opponent? { nil }
+
     func opponentMove(in game: Game) async -> Move? { nil }
     func personIsThinking(in game: Game, holding cell: Cell?) {}
     func stop() {}

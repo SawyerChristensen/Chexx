@@ -53,6 +53,7 @@ enum GameSetup: Hashable {
                 for: mode, rulesRevision: OnlineMatch.variant.rulesRevision, services: services, saves: saves)
                 + [OnlineReaction(match: match, players: mode.players),
                    LiveActivityReaction(match: match, activity: match.liveActivity)]
+                + Self.history(of: mode, opening: game, services)
             match.begin()
             return GameController(game: game, mode: mode, reactions: reactions)
 
@@ -62,6 +63,7 @@ enum GameSetup: Hashable {
             let reactions = GameReactions.all(
                 for: mode, rulesRevision: match.variant.rulesRevision, services: services, saves: saves)
                 + [NearbyReaction(match: match, players: mode.players, achievements: services.achievements)]
+                + Self.history(of: mode, opening: game, services)
             return GameController(game: game, mode: mode, reactions: reactions)
 
         case .replay(let replay):
@@ -99,6 +101,15 @@ enum GameSetup: Hashable {
         }
         let reactions = GameReactions.all(
             for: mode, rulesRevision: opening.rulesRevision, services: services, saves: saves)
+            + Self.history(of: mode, opening: opening.game, services)
         return GameController(game: opening.game, mode: mode, reactions: reactions)
+    }
+
+    /// What keeps the game in the player's history, where there is one to keep it in.
+    @MainActor
+    private static func history(
+        of mode: any GameMode, opening game: Game, _ services: GameServices
+    ) -> [any GameReaction] {
+        services.history.map { [HistoryReaction(mode: mode, opening: game, history: $0, cloud: services.historyCloud)] } ?? []
     }
 }

@@ -1,12 +1,15 @@
+import HexChessFormats
 import SwiftUI
 
 /// The player's page, the Profile tab: their profile and achievements, a guest's too, with what
 /// signing in to Game Center brings.
 ///
 /// Two parts, on every screen: the profile, the player's picture, name, rating and flag (a guest's
-/// figure and the card that asks them to sign in); and the achievements, their heading and bar
-/// over the list, then the account's buttons. Only the list and what follows it scroll, under the
-/// bar: however far down it goes, the profile and the heading stay where they are. The page is
+/// figure and the card that asks them to sign in); and the achievements, their heading and bar over
+/// the list, then the account's buttons. A switch at the foot of the profile puts the player's past
+/// games in the achievements' place, and them back in the games' (`ProfileListSwitch`). Only the
+/// list and what follows it scroll, under the bar: however far down it goes, the profile and the
+/// heading stay where they are. The page is
 /// arranged as the Play tab is (`MenuArrangement`): where the space stands upright the profile is
 /// over the achievements; where it is wide (an iPad on its side, a wide Mac window) the two are
 /// side by side, either side of the middle; and on a partly folded iPhone Duo either side of the
@@ -21,11 +24,15 @@ struct ProfileView: View {
     /// How far the screen goes on above and below the space: the bars, and the status bar where it
     /// is on top.
     let beyond: (above: CGFloat, below: CGFloat)
+    /// Opens one of the player's past games, over the page (`ProfileTab`).
+    let openGame: (GameRecord) -> Void
 
     @EnvironmentObject private var account: Account
     @EnvironmentObject private var gameCenter: GameCenterManager
 
     @State private var gameCenterImage: PlatformImage?
+    /// The achievements each time the app is opened (Sawyer, December 2026): kept nowhere.
+    @State private var list = ProfileList.achievements
 
     /// From the achievements' bar to where the list is cut off as it scrolls under it.
     private static let underBar: CGFloat = 4
@@ -111,9 +118,14 @@ struct ProfileView: View {
             Color.clear
                 .frame(width: isVertical ? band?.width : nil, height: isVertical ? nil : band?.height ?? 0)
 
-            achievements
-                .padding(.top, band == nil ? 8 : 16) // upright, 12 in all from the profile
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            ZStack {
+                switch list {
+                case .achievements: achievements.transition(.opacity)
+                case .games: pastGames.transition(.opacity)
+                }
+            }
+            .padding(.top, band == nil ? 8 : 16) // upright, 12 in all from the profile
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
@@ -121,29 +133,42 @@ struct ProfileView: View {
     @ViewBuilder
     private var profile: some View {
         if account.isLoggedIn {
-            ProfileDetails(gameCenterImage: gameCenterImage)
+            ProfileDetails(gameCenterImage: gameCenterImage, list: $list)
         } else {
-            GuestProfile()
+            GuestProfile(list: $list)
         }
     }
 
     /// The achievements' heading and bar, which stay; under them the achievements, then the
     /// account's buttons or a guest's way back to a 1.x account, which scroll.
     private var achievements: some View {
+        scrolling(under: AchievementHeading()) {
+            VStack(spacing: account.isLoggedIn ? AchievementList.buttonSpacing : 24) {
+                AchievementList()
+                if account.isLoggedIn {
+                    ProfileAccountButtons()
+                } else {
+                    ReturningSignIn()
+                }
+            }
+        }
+    }
+
+    private var pastGames: some View {
+        scrolling(under: GameHistoryHeading()) {
+            GameHistoryList(open: openGame)
+        }
+    }
+
+    /// A heading that stays, and under it what scrolls.
+    private func scrolling(under heading: some View, @ViewBuilder content: () -> some View) -> some View {
         VStack(spacing: 0) {
-            column(AchievementHeading())
+            column(heading)
                 .padding(.bottom, Self.underBar)
             ScrollView {
-                column(VStack(spacing: account.isLoggedIn ? AchievementList.buttonSpacing : 24) {
-                    AchievementList()
-                    if account.isLoggedIn {
-                        ProfileAccountButtons()
-                    } else {
-                        ReturningSignIn()
-                    }
-                })
-                .padding(.top, Self.listInset)
-                .padding(.bottom)
+                column(content())
+                    .padding(.top, Self.listInset)
+                    .padding(.bottom)
             }
             .scrollBounceBehavior(.basedOnSize)
         }

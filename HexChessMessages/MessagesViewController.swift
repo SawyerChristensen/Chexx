@@ -118,6 +118,7 @@ class MessagesViewController: MSMessagesAppViewController {
             // bubble and `isBehindTheTable` would refuse them all. The table is cleared, and the
             // bubble opens the game again as it was. Not for an invitation, which has no moves: one
             // left in the field after Start Game sent it went, and its game stays on the table.
+            table.lastMoveWasNotSent()
             scene.show(nil)
         }
     }
@@ -176,6 +177,7 @@ class MessagesViewController: MSMessagesAppViewController {
             isExpanded: presentationStyle == .expanded,
             screen: (view.window?.windowScene?.screen ?? .main).bounds.size,
             wins: wins,
+            history: MessagesHistory(GameHistory(appGroup: SharedSetting.appGroup)),
             // Made here, for the window alone: a bubble's controller plays nothing.
             sounds: SoundEffects(),
             actions: .init(

@@ -167,6 +167,8 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   and the app keeps how many it has taken, so each is counted once. The app takes them as it comes
   to the front, but not before GameKit has answered at launch: an achievement unlocked before that
   never reaches Game Center, and nothing fails.
+  The group's folder also holds "Games", the player's history (below): the iMessage app writes its
+  games there beside the app's, each to files the other never writes.
 - **The CPU thinks off the main thread.** `HexChessEngine`'s `CPUPlayer` is an actor;
   `CPUMode` awaits it. Don't call the engine synchronously or wrap it in anything that searches on
   the caller's thread: every test still passes, and the board freezes for up to two seconds.
@@ -298,8 +300,8 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
 - **The Mac app is sandboxed, with entitlements of its own.** The Mac App Store refuses a Mac app
   without the App Sandbox. `CODE_SIGN_ENTITLEMENTS[sdk=macosx*]` points the Mac build at
   `HexChess/Resources/HexChessMac.entitlements`: the sandbox, the internet, Sign in with Apple, Game
-  Center, and the keychain groups that Firebase and Google sign-in use on a Mac. iPhone and iPad
-  keep `HexChess.entitlements`. A capability the Mac needs goes in the Mac file too. Sawyer's Mac
+  Center, iCloud, and the keychain groups that Firebase and Google sign-in use on a Mac. iPhone and
+  iPad keep `HexChess.entitlements`. A capability the Mac needs goes in the Mac file too. Sawyer's Mac
   has the App Store's iPad version installed, with the same bundle id, and a signed Mac build may
   share its data: only Sawyer runs one there. To check the sandbox yourself, re-sign a copy with
   another bundle id ad hoc and launch that.
@@ -676,6 +678,41 @@ play, so a speed-up must not change it. `hexchess match` plays it against 1.x.
   Mac build says the provisioning profile lacks Group Activities, Xcode has not added it to the
   developer account yet: check the code with `CODE_SIGNING_ALLOWED=NO`, tell Sawyer, and keep the
   entitlement.
+- **Game history.** Under the rating and the country, on a guest's profile too, one button changes
+  the list under the profile, or beside it where the space is wide: "Game History" and an arrow, no
+  count, turns the achievements into the past games, and is then "Achievements", which turns them
+  back (`ProfileListSwitch`, `ProfileList`, `GameHistoryList`; Sawyer, December 2026: the same on
+  every device, not a page of its own). The achievements are first at each launch: the choice is
+  kept nowhere. A past game opens in the whole Profile tab, the only place there with a way back at
+  the top left (`ProfileTab`; `Features/History`). Every game is a
+  `GameRecord` (`HexChessFormats`): one line of text, three characters a move, in a file of its own
+  in the "Games" folder (`GameHistory`), written again at every move, so a game left in the middle
+  is there too, as "Unfinished". `HistoryReaction` keeps the app's games: a mode says whom its game is against with `GameMode.recordedOpponent`, and one that says nothing, as
+  `ReplayMode` does, is never kept. A game picked up again goes on in its own file, one taken back
+  follows, and one with no moves is no game. The CPU is "Hard CPU", with no chip (Sawyer, December
+  2026: a string for each level, `CPULevel.opponentName`). A stranger from Random Match is kept by
+  name, never by id. **A game in Messages is against "iMessage opponent" and nothing else about them
+  is kept or may be** (Sawyer, December 2026: we do not track whom a player texts):
+  `Opponent.messages` has no field to put it in. A bubble has nothing to tell its game by, so the
+  iMessage app (`MessagesHistory`) knows it by its moves, and two games there with the same first
+  moves are one until they part. A past game is a `GameReview`: a `ReplayMode` board from the side
+  the player had, stepped through with the game's own buttons, that takes no move, makes no sound
+  and has no card. It opens on its last move. The two games to resume (`SavedGame`, JSON) are files
+  of their own, as before.
+  The games are the same on all the player's devices (Sawyer, December 2026), through a folder in
+  their own iCloud: iCloud Documents, not CloudKit, in the container `iCloud.SawyerChristensen.Chexx`,
+  whose name is for good, out of the Files app's sight. No server of ours has them. Each device plays
+  from and lists its own folder; `HistoryCloud` (`Services/`, nil offline) makes the two the same
+  (`GameHistory.merge`) as the app comes to the front, as it is left, as a game ends and as iCloud has
+  something new. Of a game both have, the one played last stands. A game missing on one side is never
+  taken as deleted, since an iCloud signed out of looks empty: a game taken back to its start keeps
+  its file, with no moves, which no list shows. The iMessage app reaches no iCloud: its games go when
+  the app next opens. A game played in Messages on two devices is two files and one game in the list
+  (`withoutRepeatedMessages`). A signed build needs profiles with the iCloud capability: if a
+  command-line Mac build says the profile lacks it, check the code with `CODE_SIGNING_ALLOWED=NO`, as
+  for SharePlay. No simulator tests iCloud itself; two devices on one Apple Account do.
+  `-uiTestingSeedGameHistory` puts one of every kind in the list. A name or
+  result there must fit the smallest iPhone in every language, never ending in "…".
 - **iMessage.** `HexChessMessages/`. Messages makes one `MessagesViewController` for the window
   and one for every bubble. The window is one scene (`MessagesScene`, kept by
   `MessagesSceneModel`): one live `BoardView`, placed by `MessagesLayout` in three arrangements.

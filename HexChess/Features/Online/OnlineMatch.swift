@@ -113,6 +113,14 @@ final class OnlineMatch {
         opponent?.displayName ?? NSLocalizedString("Unknown Player", comment: "")
     }
 
+    /// The opponent's name and region code: as their profile has them, or until it is here, as
+    /// their seat in the game does. Nil while nobody has joined, and for someone with no name.
+    var opponentName: (name: String, country: String)? {
+        if let opponent, let name = opponent.name { return (name, opponent.country) }
+        guard let seat = game.opponent(of: playerID), !seat.name.isEmpty else { return nil }
+        return (seat.name, seat.country)
+    }
+
     // MARK: - Playing
 
     /// Starts listening to the server. Called once, when the game screen opens.

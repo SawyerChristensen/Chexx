@@ -28,23 +28,28 @@ final class MessagesGameModel {
     /// The window's, which outlive this game (`MessagesSceneModel`).
     @ObservationIgnored private let sounds: SoundEffects
     @ObservationIgnored private let wins: WinCount
+    /// Where the game is kept as it goes on, for the profile's Game History in the app.
+    @ObservationIgnored private let history: MessagesHistory
     /// Where Sound Effects is kept, which the app's settings and this app's both change.
     @ObservationIgnored private let settings: UserDefaults
 
     init(
         _ thread: MessageGame,
         wins: WinCount,
+        history: MessagesHistory,
         sounds: SoundEffects,
         settings: UserDefaults = .appGroup,
         send: @escaping (MessageGame) -> Void
     ) {
         self.thread = thread
         self.wins = wins
+        self.history = history
         self.sounds = sounds
         self.settings = settings
         self.send = send
         shown = thread.beforeLastMove
         countWinByResignation()
+        history.keep(thread)
     }
 
     var side: Side { thread.side }
@@ -89,6 +94,7 @@ final class MessagesGameModel {
         thread = newer
         showsResult = false
         countWinByResignation()
+        history.keep(newer)
         if isNextMove {
             revealLastMove()
         } else {
@@ -121,6 +127,7 @@ final class MessagesGameModel {
         play(.move)
         HapticManager.playImpact(style: .medium)
         send(thread)
+        history.keep(thread)
         // Only a win made here is counted, so opening the bubble again never counts it twice.
         if events.contains(where: { if case .ended = $0 { true } else { false } }), thread.isWon {
             wins.addWin()
@@ -136,7 +143,14 @@ final class MessagesGameModel {
         reviewed = nil
         HapticManager.playImpact(style: .medium)
         send(thread)
+        history.keep(thread)
         afterMove(byThisDevice: true)
+    }
+
+    /// The move just made here, or the resignation, was never sent: the person deleted it from the
+    /// message field.
+    func lastMoveWasNotSent() {
+        history.takeBack(thread)
     }
 
     /// A win the other person hands over by resigning arrives in a bubble, which may be opened

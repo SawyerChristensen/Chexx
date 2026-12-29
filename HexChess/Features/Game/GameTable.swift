@@ -28,8 +28,9 @@ struct GameTable: View {
     let seats: GameSeats
     /// The game with someone nearby, who may leave it.
     var nearby: NearbyMatch?
-    /// Brings the game-over card back over the board, once the game is over.
-    let showResult: () -> Void
+    /// Brings the game-over card back over the board, once the game is over. Nil for a game from
+    /// the player's history (`GameReviewPage`), which has no card.
+    let showResult: (() -> Void)?
 
     @AppStorage(.highlightEnabled) private var highlightEnabled: Bool
     @AppStorage(.coordinatesEnabled) private var coordinatesEnabled: Bool
@@ -88,6 +89,8 @@ struct GameTable: View {
             if case .resignation = outcome, winner != side { return .score("0", won: false, how: .resigned) }
             return .score(winner == side ? "1" : "0", won: winner == side)
         }
+        // A game never finished, looked at in the player's history: nobody is waited for.
+        if controller.mode is ReplayMode { return .none }
         let seat = seats[side]
         if nearby?.opponentLeft == true, seat.isOpponentElsewhere { return .left }
         let isToMove = game.sideToMove == side && !seat.isEmpty

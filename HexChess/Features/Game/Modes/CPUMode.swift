@@ -36,6 +36,7 @@ final class CPUMode: GameMode {
     }
 
     var savedOpponent: SavedGame.Opponent { .cpu(side: person.opponent, level: level.id) }
+    var recordedOpponent: GameRecord.Opponent? { .cpu(level: level.id) }
 
     func orientation(in game: Game) -> Side { person }
 

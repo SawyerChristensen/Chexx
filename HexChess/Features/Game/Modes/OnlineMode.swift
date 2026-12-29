@@ -9,6 +9,14 @@ final class OnlineMode: GameMode {
     /// The server keeps the game, not this device.
     let saveSlot: SaveSlot? = nil
     let savedOpponent = SavedGame.Opponent.passAndPlay
+    /// By their name, and a friend by their id too, for their photo; not a stranger from Random
+    /// Match, whose photo is not shown (`GameSeat.playerID`).
+    var recordedOpponent: GameRecord.Opponent? {
+        let name = match.opponentName.map { Country.name($0.name, withFlagOf: $0.country) }
+        return .online(
+            SharedGame.Player(name: name, id: match.isRandomMatch ? nil : match.opponentID),
+            code: match.code, isRandomMatch: match.isRandomMatch)
+    }
 
     init(match: OnlineMatch) {
         self.match = match

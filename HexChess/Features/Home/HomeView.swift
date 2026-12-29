@@ -60,11 +60,15 @@ struct HomeView: View {
                 if !isCovering { authenticateGameCenter() }
             }
             // Each time the app comes to the front: the week's puzzle reminders, planned again,
-            // a game on a FaceTime call caught up, and the games won in Messages counted.
+            // a game on a FaceTime call caught up, and the games won in Messages counted. The past
+            // games go to and from iCloud then and as it is left.
             .modifier(WhenActive {
+                services.historyCloud?.sync()
                 sharePlay.appBecameActive()
                 services.achievements.appBecameActive()
                 Task { await PuzzleReminders.refresh() }
+            } whenLeft: {
+                services.historyCloud?.sync()
             })
             .onChange(of: backgroundMusicEnabled) {
                 if backgroundMusicEnabled {
@@ -320,15 +324,22 @@ struct HomeView: View {
     }
 }
 
-/// What is done each time the app comes to the front. A view of its own, which reads the scene's
-/// phase: read in `HomeView`, each change of phase had it make the whole tab view again.
+/// What is done each time the app comes to the front, and as it is left. A view of its own, which
+/// reads the scene's phase: read in `HomeView`, each change of phase had it make the whole tab view
+/// again.
 private struct WhenActive: ViewModifier {
     let action: () -> Void
+    let whenLeft: () -> Void
     @Environment(\.scenePhase) private var scenePhase
 
     func body(content: Content) -> some View {
         content.onChange(of: scenePhase, initial: true) {
-            if scenePhase == .active { action() }
+            switch scenePhase {
+            case .active: action()
+            case .inactive: break // on the way in or out
+            case .background: whenLeft()
+            @unknown default: break
+            }
         }
     }
 }

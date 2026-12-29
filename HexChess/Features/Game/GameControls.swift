@@ -21,8 +21,8 @@ import SwiftUI
 /// under a thumb.
 struct GameControls: View {
     let controller: GameController
-    /// Shows the game-over card again.
-    let showResult: () -> Void
+    /// Shows the game-over card again. Nil for a game from the player's history, which has none.
+    let showResult: (() -> Void)?
 
     /// The question the row has turned into.
     private enum Question: Equatable {
@@ -48,7 +48,7 @@ struct GameControls: View {
                 answers(to: question)
             } else {
                 ForEach(actions, id: \.self, content: actionButton)
-                if isOver { resultButton }
+                if isOver, let showResult { resultButton(showResult) }
                 steps
             }
         }
@@ -113,7 +113,7 @@ struct GameControls: View {
     }
 
     /// The finished game's card, back over the board.
-    private var resultButton: some View {
+    private func resultButton(_ showResult: @escaping () -> Void) -> some View {
         hexagon(Text("Game Over!"), A11y.Game.showResult, isOn: true) {
             Image(systemName: "flag.checkered").font(.system(size: 16, weight: .semibold))
         } action: {

@@ -9,6 +9,10 @@ final class NearbyMode: GameMode {
     /// Neither device keeps it: a game nearby is played out while the two are together.
     let saveSlot: SaveSlot? = nil
     let savedOpponent = SavedGame.Opponent.passAndPlay
+    /// By the name their device gave, which ends in their flag.
+    var recordedOpponent: GameRecord.Opponent? {
+        .nearby(SharedGame.Player(name: match.opponentName), isSharePlay: match.isSharePlay)
+    }
 
     init(match: NearbyMatch) {
         self.match = match
